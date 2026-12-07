@@ -6,6 +6,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
+from .aplus import make_device
 from .const import (
     CONF_DEBUG_PACKETS,
     CONF_EXTRA_SENSORS,
@@ -24,7 +25,6 @@ from .const import (
     DEFAULT_TIMEOUT,
 )
 from .coordinator import AcCoordinator
-from .device import AcDevice
 
 type AcConfigEntry = ConfigEntry[AcCoordinator]
 
@@ -33,7 +33,7 @@ PLATFORMS = [Platform.CLIMATE, Platform.BINARY_SENSOR, Platform.SENSOR, Platform
 
 async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
     """Set up the device and its entities."""
-    device = AcDevice(
+    device = make_device(
         entry.data[CONF_HOST],
         entry.data[CONF_MAC],
         entry.data.get(CONF_PORT, DEFAULT_PORT),
@@ -59,7 +59,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
 
 async def async_unload_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
     """Tear the device down."""
-    return await hass.config_entries.async_unload_platforms(entry, _platforms(entry))
+    unloaded = await hass.config_entries.async_unload_platforms(entry, _platforms(entry))
+    if unloaded:
+        entry.runtime_data.device.close()
+    return unloaded
 
 
 def _platforms(entry: AcConfigEntry) -> list[Platform]:

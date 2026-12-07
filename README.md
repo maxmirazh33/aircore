@@ -65,6 +65,18 @@ a name. If a unit stays silent (different subnet, router filtering broadcasts), 
 address by hand: the probe aimed at a single address gets through, and the MAC is read
 from the device itself.
 
+### Newer AUX modules (experimental)
+
+AUX units of the last few years carry a module that no longer speaks the Broadlink
+protocol: firmware 52xxx or 62xxx in the vendor app, a host name like `acsmt-xx-xx-xx`,
+and no answer on UDP port 80. Such a module keeps a local TCP server on port 12416, and
+the integration talks to the unit through it, still without the cloud. The unit is found
+on the network or added by its address the same way; nothing has to be chosen.
+
+This road was worked out from the module firmware and has not been confirmed on enough
+real units yet. If yours is not added or behaves oddly, please open an issue with the
+debug log (see below) — every step of the connection is written there.
+
 ### If a unit cannot be added
 
 - **“Device does not respond”** — nothing answered the probe. The unit and Home Assistant
@@ -72,6 +84,10 @@ from the device itself.
   directions; a successful ping does not prove that it does.
 - **“…is not a supported air conditioner module”** — a Broadlink device answered, but it
   is not an air conditioner of type `0x4E2A`. Please open an issue with the type shown.
+- **“…did not let the integration read the unit”** — a newer AUX module took the
+  connection and then answered nothing. Please open an issue with the debug log.
+- **“…its MAC address could not be read”** — a newer AUX module is there, but Home
+  Assistant sits in another network and the module did not introduce itself.
 
 A unit that was handed a new address by the router is brought back the same way: add it
 again by its new address. It is recognised by MAC, and the stored address is replaced.
@@ -203,6 +219,9 @@ zero, heating pushes it past fifty, and an idle unit simply mirrors the room.
 **Horizontal louvres** have only two states — swinging or not. Intermediate positions are
 not reported, even though the remote can stop them anywhere.
 
+**The firmware version** is not shown for the newer AUX modules: they have no request
+that returns it.
+
 **Compressor fields** are read from a byte layout that may differ between brands. When a
 reading contradicts the unit's state, it is dropped and the sensor stays empty rather
 than showing a plausible but wrong number.
@@ -231,6 +250,12 @@ request at a time and refuses concurrent ones, so the integration retries.
 The key exchange starts from a key that is the same for every Broadlink device, so the
 encryption does not authenticate anyone: whoever can reach the unit over the network can
 control it, with this integration or without. Keep the units on a network you trust.
+
+The newer AUX modules carry the same requests over TCP port 12416. A message is `a5 a5`,
+its length, a type and a serial number, the payload and a CRC-16. The module hands its
+passcode to anyone who asks, the client sends a session key encrypted with a key made of
+that passcode and the MAC, and frames for the unit then travel encrypted with the session
+key (AES-128-CBC). The same warning applies: the handshake keeps nobody out.
 
 ## License
 

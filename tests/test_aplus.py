@@ -1,0 +1,211 @@
+"""The transport of the newer AUX modules, end to end against a module on loopback."""
+
+import socket
+
+import pytest
+
+from custom_components.aircore.aplus import (
+    AplusAcDevice,
+    _neighbour_mac,
+    crc16,
+    decrypt,
+    discover,
+    encrypt,
+    make_device,
+    pack,
+    probe,
+    unpack,
+)
+from custom_components.aircore.const import APLUS_PORT, DEFAULT_PORT
+from custom_components.aircore.device import (
+    AcAuthError,
+    AcDevice,
+    AcError,
+    AcNoAnswerError,
+    AcState,
+)
+
+from .data import HOST, MAC, SENSOR_WORKING, STATE_SAMPLE
+from .fake_aplus import FakeAplus
+
+pytestmark = pytest.mark.usefixtures("socket_enabled")
+
+
+@pytest.fixture(autouse=True)
+def no_retry_pause(monkeypatch):
+    monkeypatch.setattr("custom_components.aircore.device.RETRY_PAUSE", 0)
+
+
+@pytest.fixture
+def module():
+    fake = FakeAplus()
+    yield fake
+    fake.close()
+
+
+@pytest.fixture
+def device(module):
+    unit = AplusAcDevice(module.host, MAC, module.port, timeout=0.3)
+    yield unit
+    unit.close()
+
+
+def test_message_layout_matches_the_module() -> None:
+    """A frame the module firmware accepted when it was run against this code."""
+    message = pack(5, 1)
+    assert message == bytes.fromhex("a5a50a0005000100") + crc16(message[:-2]).to_bytes(2, "big")
+    assert crc16(b"123456789") == 0x29B1
+    assert unpack(pack(11, 7, b"data")) == (11, 7, b"data")
+
+
+@pytest.mark.parametrize(
+    "damaged",
+    [
+        b"",
+        b"\xa5\xa5\x0a\x00",
+        pack(5, 1)[:-1] + b"\x00",
+        b"\x5a" + pack(5, 1)[1:],
+        pack(5, 1) + b"!",
+    ],
+)
+def test_damaged_message_is_refused(damaged: bytes) -> None:
+    assert unpack(damaged) is None
+
+
+def test_wrong_key_is_told_from_the_right_one() -> None:
+    secret = encrypt(bytes(16), b"frame for the unit")
+    assert decrypt(bytes(16), secret) == b"frame for the unit"
+    assert decrypt(bytes(range(16)), secret) is None
+    assert decrypt(bytes(16), b"short") is None
+    assert decrypt(bytes(16), b"") is None
+
+
+def test_state_is_read_through_a_session(module, device) -> None:
+    """The unit behind the module is read with the requests the older transport sends."""
+    assert device.read_state() == STATE_SAMPLE
+    assert device.read_sensor() == SENSOR_WORKING
+    assert module.sessions == 1
+    assert module.requests[-1] == bytes.fromhex("bb0006800000020021011b7e")
+    assert device.authenticated
+    assert device.transport == "aplus"
+
+
+def test_mac_in_the_other_byte_order(module, device) -> None:
+    """Which way round the module keeps its MAC is found out, then remembered."""
+    module.reversed_mac = True
+    assert device.read_state() == STATE_SAMPLE
+    device.close()
+    assert device.read_state() == STATE_SAMPLE
+    assert module.sessions == 2
+
+
+def test_settings_reach_the_unit(module, device) -> None:
+    state = device.parse_state(device.read_state(), AcState())
+    state.power = True
+    state.target_temperature = 22.0
+    device.write_state(state)
+    after = device.parse_state(device.read_state(), AcState())
+    assert after.power is True
+    assert after.target_temperature == 22.0
+
+
+def test_session_is_reopened_after_the_module_hangs_up(module, device) -> None:
+    assert device.read_state() == STATE_SAMPLE
+    module.hang_up()
+    assert device.read_state() == STATE_SAMPLE
+    assert module.sessions == 2
+
+
+def test_module_that_does_not_repeat_serial_numbers(module, device) -> None:
+    module.echo = False
+    assert device.read_state() == STATE_SAMPLE
+    assert device.read_sensor() == SENSOR_WORKING
+
+
+def test_frame_sent_unasked_is_not_taken_for_the_answer(module, device) -> None:
+    """A status frame the module pushes to every client arrives ahead of the answer."""
+    device.authenticate()
+    module.push = 1
+    assert device.read_state() == STATE_SAMPLE
+
+
+def test_unit_that_stays_silent_is_reported(module, device) -> None:
+    """The passcode comes, the settings do not: the session or the unit is of another kind."""
+    module.mute = True
+    with pytest.raises(AcAuthError, match="answered no settings request"):
+        device.authenticate()
+    assert not device.authenticated
+
+
+def test_silence_in_the_middle_of_a_session(module, device) -> None:
+    device.authenticate()
+    module.mute = True
+    with pytest.raises(AcError):
+        device.read_state()
+    module.mute = False
+    assert device.read_state() == STATE_SAMPLE
+
+
+def test_bytes_that_are_not_a_message(module, device) -> None:
+    device.authenticate()
+    module.garbage = True
+    with pytest.raises(AcError):
+        device.read_state()
+    assert not device.authenticated
+
+
+def test_nothing_listens(module) -> None:
+    port = module.port
+    module.close()
+    unit = AplusAcDevice("127.0.0.1", MAC, port, timeout=0.3)
+    with pytest.raises(AcNoAnswerError, match="TCP port"):
+        unit.authenticate()
+
+
+def test_firmware_version_is_not_asked(device) -> None:
+    with pytest.raises(AcError):
+        device.read_firmware_version()
+
+
+def test_module_tells_its_mac(module) -> None:
+    found = probe(module.host, 0.3, module.port, (module.udp_port,))
+    assert found == {"host": module.host, "mac": MAC, "port": APLUS_PORT}
+
+
+def test_module_that_keeps_its_mac_to_itself(module) -> None:
+    module.answer_hello = False
+    assert probe(module.host, 0.2, module.port, (module.udp_port,))["mac"] is None
+
+
+def test_address_without_a_module(module) -> None:
+    port = module.port
+    module.close()
+    assert probe("127.0.0.1", 0.2, port, ()) is None
+
+
+def test_reply_of_another_kind_is_not_a_module() -> None:
+    """Something else answering on the port is not mistaken for a module."""
+    other = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    other.bind(("127.0.0.1", 0))
+    try:
+        assert discover(0.1, (other.getsockname()[1],)) == []
+    finally:
+        other.close()
+
+
+def test_mac_from_the_neighbour_table(tmp_path) -> None:
+    table = tmp_path / "arp"
+    table.write_text(
+        "IP address       HW type     Flags       HW address            Mask     Device\n"
+        "192.0.2.11       0x1         0x0         00:00:00:00:00:00     *        eth0\n"
+        f"{HOST}       0x1         0x2         00:00:5E:00:53:AF     *        eth0\n"
+    )
+    assert _neighbour_mac(HOST, str(table)) == MAC
+    assert _neighbour_mac("192.0.2.11", str(table)) is None
+    assert _neighbour_mac(HOST, str(tmp_path / "missing")) is None
+
+
+def test_port_tells_the_kind_of_module() -> None:
+    assert type(make_device(HOST, MAC, DEFAULT_PORT)) is AcDevice
+    assert type(make_device(HOST, MAC, APLUS_PORT)) is AplusAcDevice
+    assert make_device(HOST, MAC).transport == "broadlink"

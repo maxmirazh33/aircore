@@ -15,6 +15,8 @@ CONF_TIMEOUT = "timeout"
 CONF_EXTRA_SENSORS = "extra_sensors"
 
 DEFAULT_PORT = 80
+# Newer AUX modules listen on this TCP port instead; an entry with it uses that transport.
+APLUS_PORT = 12416
 DEFAULT_SCAN_INTERVAL_STATE = 30
 DEFAULT_SCAN_INTERVAL_SENSOR = 30
 DEFAULT_DEBUG_PACKETS = False

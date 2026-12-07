@@ -1,0 +1,421 @@
+"""Local transport of the newer AUX WiFi modules.
+
+Units sold in the last few years carry a module (firmware 52xxx and 62xxx) that no
+longer speaks the Broadlink protocol on UDP port 80. It keeps a TCP server on port
+12416 instead. The air conditioner behind it is the same: the frames that travel to its
+board are the ones the older modules carry, so only the road to the unit differs and
+everything about decoding its state is inherited.
+
+The vendor documents none of this and its own app talks to these modules through the
+cloud. The message layout and the session handshake were read out of the module
+firmware and checked by running its own routines against the code below; what a real
+unit does with them still has to be confirmed in the field, so every step is logged.
+
+A message is `a5 a5`, the total length, a type and a serial number (all little-endian
+16-bit), the payload, and a CRC-16 of everything before it (big-endian). The module
+answers a request of type N with type 0x1000 + N.
+
+A session takes three steps: the module hands out its passcode to whoever asks on the
+local network, the client picks a session key and sends it encrypted with a key made of
+that passcode and the MAC, and from then on frames for the unit travel encrypted with
+the session key.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import logging
+import os
+import socket
+import time
+
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+from .const import APLUS_PORT, DEFAULT_PORT, MANUAL_PROBE_TIMEOUT
+from .device import AcAuthError, AcDevice, AcError, AcNoAnswerError
+
+_LOGGER = logging.getLogger(__name__)
+
+MAGIC = b"\xa5\xa5"
+REPLY = 0x1000
+HELLO = 2
+PASSCODE = 5
+SESSION = 7
+DATA = 11
+
+# The port the module listens on while it is being set up; a probe is sent there too.
+SETUP_PORT = 12414
+MAX_MESSAGE = 4096
+# A session is confirmed by reading the settings, the same request the polling sends.
+SETTINGS_REQUEST = bytes.fromhex("bb0006800000020011012b7e")
+SESSION_TIMEOUT = 3.0
+DISCOVERY_TIMEOUT = 3.0
+
+
+class AcSessionLost(AcAuthError):
+    """The module closed the connection: the session has to be opened again."""
+
+
+def crc16(data: bytes) -> int:
+    """CRC-16/CCITT-FALSE, the checksum that closes every message."""
+    crc = 0xFFFF
+    for byte in data:
+        crc ^= byte << 8
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF if crc & 0x8000 else (crc << 1) & 0xFFFF
+    return crc
+
+
+def pack(kind: int, serial: int, payload: bytes = b"") -> bytes:
+    """Build a message."""
+    head = MAGIC + (len(payload) + 10).to_bytes(2, "little")
+    head += kind.to_bytes(2, "little") + serial.to_bytes(2, "little") + payload
+    return head + crc16(head).to_bytes(2, "big")
+
+
+def unpack(message: bytes) -> tuple[int, int, bytes] | None:
+    """Type, serial number and payload of a message, or None when it is damaged."""
+    if len(message) < 10 or message[:2] != MAGIC:
+        return None
+    if int.from_bytes(message[2:4], "little") != len(message):
+        return None
+    if crc16(message[:-2]) != int.from_bytes(message[-2:], "big"):
+        return None
+    kind = int.from_bytes(message[4:6], "little")
+    return kind, int.from_bytes(message[6:8], "little"), message[8:-2]
+
+
+def encrypt(key: bytes, data: bytes) -> bytes:
+    """AES-128-CBC with a zero vector and the padding the module expects."""
+    pad = 16 - len(data) % 16
+    cipher = Cipher(algorithms.AES(key), modes.CBC(bytes(16))).encryptor()
+    return cipher.update(data + bytes([pad]) * pad) + cipher.finalize()
+
+
+def decrypt(key: bytes, data: bytes) -> bytes | None:
+    """The plain text, or None when the data was not encrypted with this key."""
+    if not data or len(data) % 16:
+        return None
+    cipher = Cipher(algorithms.AES(key), modes.CBC(bytes(16))).decryptor()
+    plain = cipher.update(data) + cipher.finalize()
+    pad = plain[-1]
+    if not 1 <= pad <= 16 or plain[-pad:] != bytes([pad]) * pad:
+        return None
+    return plain[:-pad]
+
+
+class AplusAcDevice(AcDevice):
+    """An air conditioner behind a newer module: the same unit, another road to it."""
+
+    transport = "aplus"
+
+    def __init__(self, host: str, mac: str, port: int = APLUS_PORT, timeout: float = 5.0) -> None:
+        super().__init__(host, mac, port, timeout)
+        self._sock: socket.socket | None = None
+        self._buffer = b""
+        self._serial = 0
+        self._session_key = b""
+        # Which byte order of the MAC the module builds its key from, and whether it
+        # repeats the serial number of a request in the answer. Neither is known before
+        # the first exchange; both are remembered once seen.
+        self._mac_reversed = False
+        self._echoes_serial: bool | None = None
+
+    def close(self) -> None:
+        """Drop the connection; the next request opens a new session."""
+        if self._sock is not None:
+            with contextlib.suppress(OSError):
+                self._sock.close()
+        self._sock = None
+        self._buffer = b""
+        self._authenticated = False
+
+    def _connect(self) -> None:
+        self.close()
+        try:
+            self._sock = socket.create_connection((self.host, self.port), self.timeout)
+        except OSError as err:
+            raise AcNoAnswerError(
+                f"device {self.host} does not accept connections on TCP port {self.port}: {err}"
+            ) from err
+
+    def _transmit(self, kind: int, payload: bytes = b"") -> int:
+        if self._sock is None:
+            raise AcSessionLost("no connection to the module")
+        self._serial = self._serial % 0xFFFF + 1
+        try:
+            self._sock.sendall(pack(kind, self._serial, payload))
+        except OSError as err:
+            self.close()
+            raise AcSessionLost(f"connection to {self.host} lost: {err}") from err
+        return self._serial
+
+    def _receive(self, deadline: float) -> tuple[int, int, bytes]:
+        """The next message from the module."""
+        while True:
+            if len(self._buffer) >= 4:
+                length = int.from_bytes(self._buffer[2:4], "little")
+                if self._buffer[:2] != MAGIC or not 10 <= length <= MAX_MESSAGE:
+                    head = self._buffer[:16].hex()
+                    self.close()
+                    raise AcError(f"unexpected bytes from the module: {head}")
+                if len(self._buffer) >= length:
+                    message, self._buffer = self._buffer[:length], self._buffer[length:]
+                    parsed = unpack(message)
+                    if parsed is None:
+                        raise AcError(f"damaged message from the module: {message[:16].hex()}")
+                    return parsed
+            left = deadline - time.monotonic()
+            if left <= 0 or self._sock is None:
+                raise AcNoAnswerError(f"device {self.host} did not respond")
+            self._sock.settimeout(left)
+            try:
+                chunk = self._sock.recv(MAX_MESSAGE)
+            except TimeoutError as err:
+                raise AcNoAnswerError(f"device {self.host} did not respond") from err
+            except OSError as err:
+                self.close()
+                raise AcSessionLost(f"connection to {self.host} lost: {err}") from err
+            if not chunk:
+                self.close()
+                raise AcSessionLost(f"device {self.host} closed the connection")
+            self._buffer += chunk
+
+    def _drain(self) -> None:
+        """Throw away what arrived unasked, so that it is not taken for an answer."""
+        self._buffer = b""
+        if self._sock is None:
+            return
+        self._sock.settimeout(0)
+        try:
+            while self._sock.recv(MAX_MESSAGE):
+                pass
+        except OSError:
+            pass
+        self._sock.settimeout(self.timeout)
+
+    def _passcode(self) -> bytes:
+        """The passcode of the module, the first half of the key a session is opened with."""
+        self._transmit(PASSCODE)
+        deadline = time.monotonic() + min(self.timeout, SESSION_TIMEOUT)
+        while True:
+            kind, _, payload = self._receive(deadline)
+            if kind != REPLY + PASSCODE:
+                _LOGGER.debug("%s: message of type %#06x ignored", self.mac, kind)
+                continue
+            if not payload or not 0 < payload[0] < len(payload):
+                raise AcAuthError(f"passcode reply not understood ({len(payload)} bytes)")
+            _LOGGER.debug("%s: passcode of %s bytes received", self.mac, payload[0])
+            return payload[1 : 1 + payload[0]]
+
+    def authenticate(self) -> None:
+        """Open a session.
+
+        The module does not confirm a session, it just stops answering when the key is
+        wrong, so the session is proven by reading the settings through it. Which byte
+        order of the MAC goes into the key is tried both ways.
+        """
+        self._connect()
+        passcode = self._passcode()
+        wait = min(self.timeout, SESSION_TIMEOUT)
+        for flipped in (self._mac_reversed, not self._mac_reversed):
+            address = self._mac_bytes()[::-1] if flipped else self._mac_bytes()
+            try:
+                if self._sock is None:
+                    self._connect()
+                session_key = os.urandom(16)
+                opener = hashlib.md5(passcode + address).digest()
+                self._transmit(
+                    SESSION, encrypt(opener, session_key) + hashlib.md5(session_key).digest()
+                )
+                self._session_key = session_key
+                answer = self._exchange(SETTINGS_REQUEST, wait)
+            except AcError as err:
+                _LOGGER.debug(
+                    "%s: no session with the MAC %s: %s",
+                    self.mac,
+                    "reversed" if flipped else "as written",
+                    err,
+                )
+                continue
+            self._mac_reversed = flipped
+            self._authenticated = True
+            _LOGGER.debug(
+                "%s: session open, MAC %s, serial numbers %s, the unit answered %s",
+                self.mac,
+                "reversed" if flipped else "as written",
+                "repeated" if self._echoes_serial else "not repeated",
+                answer.hex(),
+            )
+            return
+        self.close()
+        raise AcAuthError(
+            f"device {self.host} gave its passcode but answered no settings request: "
+            "either the session key is built differently on this module or the unit "
+            "speaks a serial protocol this integration does not know"
+        )
+
+    def _exchange(self, frame: bytes, timeout: float) -> bytes:
+        """Send a frame to the unit and return the frame it answers with.
+
+        The module also sends frames of its own accord, to every client, when the state
+        of the unit changes. An answer is told from those by the serial number of the
+        request, as long as the module repeats it.
+        """
+        self._drain()
+        serial = self._transmit(DATA, encrypt(self._session_key, frame))
+        deadline = time.monotonic() + timeout
+        spare: bytes | None = None
+        while True:
+            try:
+                kind, echoed, payload = self._receive(deadline)
+            except AcNoAnswerError:
+                if spare is None:
+                    raise
+                # Frames did come, none carried the serial number: this module does not
+                # repeat it, so from now on the first frame is taken for the answer.
+                self._echoes_serial = False
+                return spare
+            if kind != REPLY + DATA:
+                # Only the type is logged: a message of another kind may carry the passcode.
+                _LOGGER.debug(
+                    "%s: message of type %#06x, %s bytes ignored", self.mac, kind, len(payload)
+                )
+                continue
+            plain = decrypt(self._session_key, payload)
+            if plain is None or plain[:1] != b"\xbb":
+                _LOGGER.debug(
+                    "%s: frame with serial %s is not an answer of the unit: %s %s",
+                    self.mac,
+                    echoed,
+                    "encrypted" if plain is None else "plain",
+                    (payload if plain is None else plain)[:48].hex(),
+                )
+                continue
+            if echoed == serial:
+                if self._echoes_serial is None:
+                    self._echoes_serial = True
+                return plain
+            if self._echoes_serial is False:
+                return plain
+            spare = plain
+
+    def _request(self, payload: bytes) -> bytes:
+        """Carry a request the way the older transport does: length-prefixed in and out.
+
+        A module that dropped an idle connection is routine, so a lost session is opened
+        again at once. Silence is not: the connection is closed to start clean, and the
+        caller decides whether to ask again.
+        """
+        frame = payload[2 : 2 + payload[0]]
+        if self._authenticated:
+            try:
+                return self._answer(frame)
+            except AcSessionLost as err:
+                _LOGGER.debug("%s: %s, opening a new session", self.mac, err)
+        self.authenticate()
+        return self._answer(frame)
+
+    def _answer(self, frame: bytes) -> bytes:
+        try:
+            answer = self._exchange(frame, self.timeout)
+        except AcError:
+            self.close()
+            raise
+        return len(answer).to_bytes(2, "little") + answer
+
+    def read_firmware_version(self) -> int:
+        """Not available: this module has no request that returns its version alone."""
+        raise AcError("the firmware version is not read from this kind of module")
+
+
+def make_device(host: str, mac: str, port: int = DEFAULT_PORT, timeout: float = 5.0) -> AcDevice:
+    """The device of an entry; the port tells which kind of module it has."""
+    kind = AplusAcDevice if port == APLUS_PORT else AcDevice
+    return kind(host, mac, port, timeout)
+
+
+def _hello_replies(target: str, timeout: float, ports: tuple[int, ...]) -> list[dict]:
+    """Send a hello and collect the modules that answered with their MAC."""
+    found: dict[str, dict] = {}
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    try:
+        for port in ports:
+            try:
+                sock.sendto(pack(HELLO, 1), (target, port))
+            except OSError as err:
+                _LOGGER.debug("hello %s:%s: cannot send: %s", target, port, err)
+        deadline = time.monotonic() + timeout
+        while (left := deadline - time.monotonic()) > 0:
+            sock.settimeout(left)
+            try:
+                response, addr = sock.recvfrom(1024)
+            except OSError:
+                break
+            parsed = unpack(response)
+            # Three bytes of a header, four of an identifier, then the MAC and the name
+            # of the module, each preceded by its length.
+            known = parsed is not None and parsed[0] == REPLY + HELLO
+            if not known or len(parsed[2]) < 14 or parsed[2][7] != 6:
+                _LOGGER.debug(
+                    "hello %s: reply from %s ignored: %s", target, addr[0], response.hex()
+                )
+                continue
+            mac = parsed[2][8:14].hex()
+            _LOGGER.debug("hello %s: reply from %s, MAC %s", target, addr[0], mac)
+            found[mac] = {"host": addr[0], "mac": mac, "port": APLUS_PORT}
+            if target != "255.255.255.255":
+                break
+    finally:
+        sock.close()
+    return list(found.values())
+
+
+def _neighbour_mac(host: str, table: str = "/proc/net/arp") -> str | None:
+    """MAC of an address on the local network, as the system itself has learnt it."""
+    try:
+        with open(table, encoding="ascii") as lines:
+            rows = [line.split() for line in lines]
+    except OSError:
+        return None
+    for row in rows:
+        if len(row) >= 4 and row[0] == host and row[2] != "0x0":
+            mac = row[3].replace(":", "").lower()
+            if len(mac) == 12 and mac.strip("0"):
+                return mac
+    return None
+
+
+def discover(
+    timeout: float = DISCOVERY_TIMEOUT, ports: tuple[int, ...] = (APLUS_PORT, SETUP_PORT)
+) -> list[dict]:
+    """Find the newer modules on the network."""
+    return _hello_replies("255.255.255.255", timeout, ports)
+
+
+def probe(
+    host: str,
+    timeout: float = MANUAL_PROBE_TIMEOUT,
+    port: int = APLUS_PORT,
+    hello_ports: tuple[int, ...] = (APLUS_PORT, SETUP_PORT),
+) -> dict | None:
+    """Ask one address whether it is a newer module, and what its MAC is.
+
+    The module is recognised by its TCP port. The MAC is taken from the system, which
+    has just talked to the address, and from the module itself when the system cannot
+    tell. None means nothing listens there; a reply without a MAC means a module is
+    there but could not be identified.
+    """
+    try:
+        socket.create_connection((host, port), timeout).close()
+    except OSError as err:
+        _LOGGER.debug("probe %s: TCP port %s is not open: %s", host, port, err)
+        return None
+    mac = _neighbour_mac(host)
+    if mac is None:
+        answered = _hello_replies(host, min(timeout, DISCOVERY_TIMEOUT), hello_ports)
+        mac = answered[0]["mac"] if answered else None
+    _LOGGER.debug("probe %s: a module listens on TCP port %s, MAC %s", host, port, mac)
+    return {"host": host, "mac": mac, "port": APLUS_PORT}

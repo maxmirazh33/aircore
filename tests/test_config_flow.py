@@ -8,12 +8,14 @@ from homeassistant.data_entry_flow import FlowResultType
 import pytest
 
 from custom_components.aircore.const import (
+    APLUS_PORT,
     CONF_DEBUG_PACKETS,
     CONF_DEVICE,
     CONF_EXTRA_SENSORS,
     CONF_HOST,
     CONF_MAC,
     CONF_NAME,
+    CONF_PORT,
     CONF_SCAN_INTERVAL_SENSOR,
     CONF_SCAN_INTERVAL_STATE,
     DOMAIN,
@@ -35,7 +37,7 @@ async def test_discovery_offers_found_device(hass: HomeAssistant, mock_setup) ->
     """A discovered device is offered in a list; no address typing required."""
     with (
         patch("custom_components.aircore.config_flow.discover", return_value=DISCOVERED),
-        patch("custom_components.aircore.config_flow.AcDevice.authenticate"),
+        patch("custom_components.aircore.device.AcDevice.authenticate"),
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
@@ -74,7 +76,7 @@ async def test_manual_entry_asks_the_device_for_its_mac(hass: HomeAssistant, moc
     with (
         patch("custom_components.aircore.config_flow.discover", return_value=[]),
         patch("custom_components.aircore.config_flow.probe", return_value=DISCOVERED[0]) as probe,
-        patch("custom_components.aircore.config_flow.AcDevice.authenticate"),
+        patch("custom_components.aircore.device.AcDevice.authenticate"),
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
@@ -119,7 +121,7 @@ async def test_foreign_device_named_with_its_type(hass: HomeAssistant) -> None:
     with (
         patch("custom_components.aircore.config_flow.discover", return_value=[]),
         patch("custom_components.aircore.config_flow.probe", return_value=foreign),
-        patch("custom_components.aircore.config_flow.AcDevice.authenticate") as authenticate,
+        patch("custom_components.aircore.device.AcDevice.authenticate") as authenticate,
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
@@ -141,7 +143,7 @@ async def test_unreachable_device_reported(hass: HomeAssistant) -> None:
         patch("custom_components.aircore.config_flow.discover", return_value=[]),
         patch("custom_components.aircore.config_flow.probe", return_value=DISCOVERED[0]),
         patch(
-            "custom_components.aircore.config_flow.AcDevice.authenticate",
+            "custom_components.aircore.device.AcDevice.authenticate",
             side_effect=AcError("no connection"),
         ),
     ):
@@ -166,7 +168,7 @@ async def test_same_device_not_added_twice(
     with (
         patch("custom_components.aircore.config_flow.discover", return_value=[]),
         patch("custom_components.aircore.config_flow.probe", return_value=DISCOVERED[0]),
-        patch("custom_components.aircore.config_flow.AcDevice.authenticate"),
+        patch("custom_components.aircore.device.AcDevice.authenticate"),
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
@@ -194,7 +196,7 @@ async def test_known_unit_at_a_new_address_gets_it_updated(
     with (
         patch("custom_components.aircore.config_flow.discover", return_value=[]),
         patch("custom_components.aircore.config_flow.probe", return_value=moved),
-        patch("custom_components.aircore.config_flow.AcDevice.authenticate"),
+        patch("custom_components.aircore.device.AcDevice.authenticate"),
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
@@ -247,3 +249,88 @@ async def test_manual_entry_chosen_from_the_list(hass: HomeAssistant) -> None:
 
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "manual"
+
+
+NEWER = {"host": HOST, "mac": MAC, "port": APLUS_PORT}
+
+
+async def test_newer_module_is_offered_among_the_found(hass: HomeAssistant, mock_setup) -> None:
+    """A unit with a newer module is found by its own call and added over its own port."""
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.discover_aplus", return_value=[NEWER]),
+        patch("custom_components.aircore.aplus.AplusAcDevice.authenticate"),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        assert result["step_id"] == "user"
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_DEVICE: MAC, CONF_NAME: NAME}
+        )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_PORT] == APLUS_PORT
+    assert result["data"][CONF_MAC] == MAC
+
+
+async def test_manual_address_of_a_newer_module(hass: HomeAssistant, mock_setup) -> None:
+    """An address the older call gets no answer from is asked the newer way."""
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=None),
+        patch("custom_components.aircore.config_flow.probe_aplus", return_value=NEWER),
+        patch("custom_components.aircore.aplus.AplusAcDevice.authenticate"),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME, CONF_HOST: HOST}
+        )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_PORT] == APLUS_PORT
+
+
+async def test_newer_module_without_a_mac(hass: HomeAssistant, mock_setup) -> None:
+    """A module that is there but cannot be identified is named as such."""
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=None),
+        patch(
+            "custom_components.aircore.config_flow.probe_aplus",
+            return_value={**NEWER, "mac": None},
+        ),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME, CONF_HOST: HOST}
+        )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "mac_unknown"}
+
+
+async def test_newer_module_that_does_not_open_a_session(hass: HomeAssistant, mock_setup) -> None:
+    """Silence after the connection was taken asks for a report, not for another address."""
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=None),
+        patch("custom_components.aircore.config_flow.probe_aplus", return_value=NEWER),
+        patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            side_effect=AcError("silent"),
+        ),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME, CONF_HOST: HOST}
+        )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "no_session"}

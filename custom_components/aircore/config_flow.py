@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 import voluptuous as vol
 
+from .aplus import discover as discover_aplus
+from .aplus import make_device
+from .aplus import probe as probe_aplus
 from .const import (
+    APLUS_PORT,
     CONF_DEBUG_PACKETS,
     CONF_DEVICE,
     CONF_EXTRA_SENSORS,
@@ -31,7 +37,7 @@ from .const import (
     MIN_SCAN_INTERVAL,
     MIN_TIMEOUT,
 )
-from .device import AcDevice, AcError, discover, probe
+from .device import AcError, discover, probe
 
 
 class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -54,10 +60,18 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self.async_step_manual()
 
             return await self._create(
-                user_input[CONF_NAME], chosen["host"], chosen["mac"], DEFAULT_PORT
+                user_input[CONF_NAME],
+                chosen["host"],
+                chosen["mac"],
+                chosen.get("port", DEFAULT_PORT),
             )
 
-        self._found = await self.hass.async_add_executor_job(discover)
+        # Two generations of modules answer two different calls.
+        older, newer = await asyncio.gather(
+            self.hass.async_add_executor_job(discover),
+            self.hass.async_add_executor_job(discover_aplus),
+        )
+        self._found = older + newer
         configured = {entry.unique_id for entry in self._async_current_entries()}
         self._found = [d for d in self._found if d["mac"] not in configured]
 
@@ -80,7 +94,8 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
         Only the address is asked for: the MAC is what the device itself replies with,
         and typing it by hand is an extra chance to make a mistake. A Broadlink device
-        of another type is named as such instead of being reported as silent.
+        of another type is named as such instead of being reported as silent. An address
+        that stays silent is then asked the way the newer modules are.
         """
         errors = self._errors
         self._errors = {}
@@ -90,13 +105,21 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             host = user_input[CONF_HOST].strip()
             reply = await self.hass.async_add_executor_job(probe, host)
             if reply is None:
+                reply = await self.hass.async_add_executor_job(probe_aplus, host)
+            if reply is None:
                 errors["base"] = "cannot_connect"
-            elif reply["devtype"] != DEVICE_TYPE:
+            elif reply["mac"] is None:
+                errors["base"] = "mac_unknown"
+            elif reply.get("devtype", DEVICE_TYPE) != DEVICE_TYPE:
                 errors["base"] = "unsupported_device"
                 placeholders["devtype"] = f"{reply['devtype']:#06x}"
             else:
                 return await self._create(
-                    user_input[CONF_NAME], host, reply["mac"], DEFAULT_PORT, errors
+                    user_input[CONF_NAME],
+                    host,
+                    reply["mac"],
+                    reply.get("port", DEFAULT_PORT),
+                    errors,
                 )
 
         schema = vol.Schema(
@@ -124,14 +147,19 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(mac)
         self._abort_if_unique_id_configured(updates={CONF_HOST: host})
 
-        device = AcDevice(host, mac, port)
+        device = make_device(host, mac, port)
         try:
             await self.hass.async_add_executor_job(device.authenticate)
         except AcError:
+            # A newer module that took the connection and then kept silent is a report
+            # worth filing, not a wrong address.
+            reason = "no_session" if port == APLUS_PORT else "cannot_connect"
             if errors is None:
-                return self.async_abort(reason="cannot_connect")
-            self._errors = {"base": "cannot_connect"}
+                return self.async_abort(reason=reason)
+            self._errors = {"base": reason}
             return await self.async_step_manual()
+        finally:
+            device.close()
 
         return self.async_create_entry(
             title=name,

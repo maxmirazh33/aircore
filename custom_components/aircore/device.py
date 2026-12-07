@@ -106,6 +106,8 @@ def checksum16(payload: bytes) -> int:
 class AcDevice:
     """A single device: transport, authentication and state decoding."""
 
+    transport = "broadlink"
+
     def __init__(self, host: str, mac: str, port: int = DEFAULT_PORT, timeout: float = 5.0) -> None:
         self.host = host
         self.port = port
@@ -131,6 +133,9 @@ class AcDevice:
     @property
     def authenticated(self) -> bool:
         return self._authenticated
+
+    def close(self) -> None:
+        """Release what the transport holds; this one keeps nothing between requests."""
 
     def _mac_bytes(self) -> bytes:
         return bytes.fromhex(self.mac)

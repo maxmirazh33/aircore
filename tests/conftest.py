@@ -50,6 +50,15 @@ if HA_TEST_ENV:
         """Allow loading the custom integration in every test."""
         yield
 
+    @pytest.fixture(autouse=True)
+    def no_newer_modules():
+        """The network of the tests has no newer modules unless a test puts one there."""
+        with (
+            patch("custom_components.aircore.config_flow.discover_aplus", return_value=[]),
+            patch("custom_components.aircore.config_flow.probe_aplus", return_value=None),
+        ):
+            yield
+
     @pytest.fixture
     def mock_config_entry() -> MockConfigEntry:
         """An already configured device."""

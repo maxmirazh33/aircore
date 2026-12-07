@@ -26,29 +26,38 @@ electrolux  hvac  smart-home
 ```bash
 ruff check custom_components tests
 ruff format --check custom_components tests
-pytest --cov=custom_components.aircore
+pytest
 ```
 
 GitHub Actions runs the same on every commit, plus `hassfest` and HACS requirements.
+The tests run as a matrix: every supported Python against the oldest and the newest Home
+Assistant that runs on it, and once more against the newest Home Assistant release.
+When the minimum version in `hacs.json` is raised, raise the `lowest` rows of the matrix
+in `.github/workflows/validate.yml` with it.
 
 ## 3. Release
 
-HACS shows the five latest releases. The version in `manifest.json` must match the tag:
+The version in `manifest.json` and `pyproject.toml` must match the tag. Tags carry no
+prefix: `1.0.8`, not `v1.0.8`. A tag alone is not enough — the Marketplace and HACS only
+see a published GitHub release, and show its notes to the user next to the update:
 
 ```bash
-git tag v1.0.0
-git push --tags
+gh release create 1.0.8 --title 1.0.8 --notes-file notes.md
 ```
 
-Tag only after the checks are green.
+Release only after the checks are green. The catalogue picks a release up within a few
+hours.
 
-## 4. Adding to HACS
+## 4. Marketplace and HACS
 
-Until the repository is accepted into the default catalogue it installs as a custom one:
-HACS → three dots → «Custom repositories» → repository URL, category «Integration».
+The repository is in the default catalogue (`hacs/default`), which both the Marketplace
+built into Home Assistant since 2026.11 and HACS on older versions read. What they show
+comes from three places:
 
-To get into the default catalogue, submit a request to `hacs/default`: the repository
-must be public and have a description, topics, `hacs.json` and brand assets.
+- `hacs.json` — the name and the minimum Home Assistant version;
+- `manifest.json` — `categories` and `connectivity`, which the Marketplace filters on;
+- `README.md` — shown on the page of the integration; the part between the
+  `ha-marketplace:exclude` markers is left out there.
 
 ## 5. Brand in Home Assistant
 

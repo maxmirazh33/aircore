@@ -3,7 +3,7 @@
 [English](README.md) · **Русский**
 
 [![Checks](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml/badge.svg)](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml)
-[![HACS default](https://img.shields.io/badge/HACS-default-41BDF5.svg)](https://hacs.xyz)
+[![Marketplace and HACS](https://img.shields.io/badge/Marketplace%20%C2%B7%20HACS-default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maxmirazh33&repository=aircore&category=integration)
 [![Release](https://img.shields.io/github/v/release/maxmirazh33/aircore?display_name=tag&sort=semver)](https://github.com/maxmirazh33/aircore/releases)
 [![Coverage](https://img.shields.io/endpoint?url=https://maxmirazh33.github.io/aircore/coverage.json)](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.12%2B-41BDF5.svg)](https://www.home-assistant.io)
@@ -36,19 +36,28 @@ Broadlink типа `0x4E2A`.
 Режим, уставка, скорость и оба качания вынесены ещё и сенсорами поверх climate, потому
 что для атрибутов климата Home Assistant не рисует историю ничего, кроме температуры.
 
+<!-- ha-marketplace:exclude-start -->
 ## Установка
 
-**Через HACS:** найдите **AirCore** в HACS, установите интеграцию, перезапустите
-Home Assistant.
+**Home Assistant 2026.11 и новее:** откройте Настройки → Marketplace, найдите
+**AirCore** и установите.
 
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maxmirazh33&repository=aircore&category=integration)
+**Более старые версии:** найдите **AirCore** в HACS, установите интеграцию,
+перезапустите Home Assistant.
+
+Кнопка откроет то из двух, что есть в вашей версии:
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maxmirazh33&repository=aircore&category=integration)
 
 **Вручную:** скопируйте `custom_components/aircore` в папку `custom_components`
 своей конфигурации и перезапустите Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Настройка
 
 Настройки → Устройства и службы → Добавить интеграцию → **AirCore**.
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=aircore)
 
 Приборы находятся в сети автоматически — достаточно выбрать нужный из списка и задать
 название. Если прибор не отозвался (другая подсеть, роутер режет широковещательные
@@ -61,6 +70,9 @@ Home Assistant.
   успешный ping этого не доказывает.
 - **«…не поддерживаемый модуль кондиционера»** — ответило устройство Broadlink, но это не
   кондиционер типа `0x4E2A`. Заведите, пожалуйста, issue и укажите показанный тип.
+
+Прибор, которому роутер выдал новый адрес, возвращается тем же путём: добавьте его
+заново по новому адресу. Он узнаётся по MAC, и сохранённый адрес заменяется.
 
 Чтобы увидеть, кто ответил и с каким типом, включите отладочный журнал и повторите
 попытку:
@@ -251,3 +263,7 @@ bb 00 06 80 00 00 | КОД | 00 | СЕЛЕКТОР | 01 | данные
 Ответ начинается с `bb 00 07` при успехе и с `bb 00 01` при отказе. Прибор обслуживает
 один запрос за раз: на параллельное обращение отвечает отказом, поэтому интеграция
 повторяет запрос.
+
+Обмен ключами начинается с ключа, одинакового у всех устройств Broadlink, поэтому
+шифрование никого не удостоверяет: управлять прибором может любой, кто достаёт до него
+по сети, — с этой интеграцией или без неё. Держите приборы в сети, которой доверяете.

@@ -3,7 +3,7 @@
 **English** · [Русский](README.ru.md)
 
 [![Checks](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml/badge.svg)](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml)
-[![HACS default](https://img.shields.io/badge/HACS-default-41BDF5.svg)](https://hacs.xyz)
+[![Marketplace and HACS](https://img.shields.io/badge/Marketplace%20%C2%B7%20HACS-default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maxmirazh33&repository=aircore&category=integration)
 [![Release](https://img.shields.io/github/v/release/maxmirazh33/aircore?display_name=tag&sort=semver)](https://github.com/maxmirazh33/aircore/releases)
 [![Coverage](https://img.shields.io/endpoint?url=https://maxmirazh33.github.io/aircore/coverage.json)](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.12%2B-41BDF5.svg)](https://www.home-assistant.io)
@@ -37,18 +37,28 @@ Mode, setpoint, fan speed and both swings are exposed as sensors on top of the c
 entity as well, because Home Assistant draws no history for climate attributes beyond
 temperature.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
-**Via HACS:** find **AirCore** in HACS, install the integration, restart Home Assistant.
+**Home Assistant 2026.11 and newer:** open Settings → Marketplace, find **AirCore** and
+install it.
 
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maxmirazh33&repository=aircore&category=integration)
+**Older versions:** find **AirCore** in HACS, install the integration, restart Home
+Assistant.
+
+The button opens the right one of the two:
+
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maxmirazh33&repository=aircore&category=integration)
 
 **Manually:** copy `custom_components/aircore` into your configuration's
 `custom_components` folder and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Setup
 
 Settings → Devices & services → Add integration → **AirCore**.
+
+[![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=aircore)
 
 Units are discovered on the network automatically — pick yours from the list and give it
 a name. If a unit stays silent (different subnet, router filtering broadcasts), enter its
@@ -62,6 +72,9 @@ from the device itself.
   directions; a successful ping does not prove that it does.
 - **“…is not a supported air conditioner module”** — a Broadlink device answered, but it
   is not an air conditioner of type `0x4E2A`. Please open an issue with the type shown.
+
+A unit that was handed a new address by the router is brought back the same way: add it
+again by its new address. It is recognised by MAC, and the stored address is replaced.
 
 To see what answered and with which type, enable debug logging and try again:
 
@@ -211,6 +224,10 @@ The selector is closer to a register address than to «what to read»: some of t
 
 Replies start with `bb 00 07` on success and `bb 00 01` on refusal. The unit serves one
 request at a time and refuses concurrent ones, so the integration retries.
+
+The key exchange starts from a key that is the same for every Broadlink device, so the
+encryption does not authenticate anyone: whoever can reach the unit over the network can
+control it, with this integration or without. Keep the units on a network you trust.
 
 ## License
 

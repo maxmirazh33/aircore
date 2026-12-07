@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
+from custom_components.aircore.const import ATTEMPTS
 from custom_components.aircore.device import (
     AcDevice,
     AcError,
@@ -285,3 +286,19 @@ def test_write_survives_a_lost_packet(device):
         device.write_state(AcState(power=True, target_temperature=22.0))
 
     assert send.call_count == 2
+
+
+@pytest.mark.parametrize("call", ["read_state", "write_state"])
+def test_no_pause_after_the_last_attempt(device, call):
+    """The pause separates attempts; once they are spent, the failure is reported at once."""
+    device._authenticated = True
+    args = (AcState(),) if call == "write_state" else ()
+
+    with (
+        patch.object(device, "_send", side_effect=AcError("no answer")),
+        patch("custom_components.aircore.device.time.sleep") as sleep,
+        pytest.raises(AcError),
+    ):
+        getattr(device, call)(*args)
+
+    assert sleep.call_count == ATTEMPTS - 1

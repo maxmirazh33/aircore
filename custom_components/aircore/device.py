@@ -23,7 +23,9 @@ from .const import (
     COIL_TEMP_MAX,
     COIL_TEMP_MIN,
     COMPRESSOR_LOAD_FULL,
+    DEFAULT_PORT,
     DEVICE_TYPE,
+    FAN_SPEEDS,
     INITIAL_IV,
     INITIAL_KEY,
     MANUAL_PROBE_TIMEOUT,
@@ -41,6 +43,10 @@ class AcError(Exception):
 
 class AcAuthError(AcError):
     """The device rejected the request as unauthorised."""
+
+
+class AcNoAnswerError(AcError):
+    """Nothing came back: the device is offline or the network does not reach it."""
 
 
 @dataclass
@@ -69,6 +75,15 @@ class AcState:
     raw_sensor: bytes | None = field(default=None, repr=False)
 
 
+def fan_mode_name(state: AcState) -> str:
+    """Fan speed as a single value: mute and turbo are separate flags on the device."""
+    if state.mute:
+        return "mute"
+    if state.turbo:
+        return "turbo"
+    return FAN_SPEEDS.get(state.fan_speed, "auto")
+
+
 def _aes(key: bytes, iv: bytes, data: bytes, encrypt: bool) -> bytes:
     cipher = Cipher(algorithms.AES(key), modes.CBC(iv))
     worker = cipher.encryptor() if encrypt else cipher.decryptor()
@@ -90,7 +105,7 @@ def checksum16(payload: bytes) -> int:
 class AcDevice:
     """A single device: transport, authentication and state decoding."""
 
-    def __init__(self, host: str, mac: str, port: int = 80, timeout: float = 5.0) -> None:
+    def __init__(self, host: str, mac: str, port: int = DEFAULT_PORT, timeout: float = 5.0) -> None:
         self.host = host
         self.port = port
         self.mac = mac.replace(":", "").replace("-", "").lower()
@@ -156,7 +171,11 @@ class AcDevice:
             sock.sendto(packet, (self.host, self.port))
             response, _ = sock.recvfrom(2048)
         except TimeoutError as err:
-            raise AcError(f"device {self.host} did not respond") from err
+            raise AcNoAnswerError(f"device {self.host} did not respond") from err
+        except OSError as err:
+            # No route, network down, a name that does not resolve: the request never
+            # reached the device, which for the caller is the same as silence.
+            raise AcNoAnswerError(f"device {self.host} cannot be reached: {err}") from err
         finally:
             sock.close()
 
@@ -219,12 +238,13 @@ class AcDevice:
         """
         error: AcError | None = None
         for attempt in range(ATTEMPTS):
+            if attempt:
+                time.sleep(RETRY_PAUSE)
             try:
                 return self._request(payload)
             except AcError as err:
                 error = err
                 _LOGGER.debug("%s: no answer, retry %s (%s)", self.mac, attempt + 1, what)
-                time.sleep(RETRY_PAUSE)
         raise error
 
     def _read(self, selector: int, minimum: int, what: str) -> bytes:
@@ -243,13 +263,14 @@ class AcDevice:
         error: AcError | None = None
         self._retries = 0
         for attempt in range(ATTEMPTS):
+            if attempt:
+                time.sleep(RETRY_PAUSE)
             try:
                 answer = self._request(request)
             except AcError as err:
                 error = err
                 self._retries += 1
                 _LOGGER.debug("%s: no answer, retry %s (%s)", self.mac, attempt + 1, what)
-                time.sleep(RETRY_PAUSE)
                 continue
             if len(answer) >= minimum and answer[0x04] == 0x07:
                 if answer[0x0B] == selector:
@@ -265,7 +286,6 @@ class AcDevice:
             last = answer
             self._retries += 1
             _LOGGER.debug("%s: device busy, retry %s (%s)", self.mac, attempt + 1, what)
-            time.sleep(RETRY_PAUSE)
         if error is not None and not last:
             raise error
         raise AcError(f"device did not return {what}: {last[:8].hex()}")
@@ -304,7 +324,7 @@ class AcDevice:
         payload[0x0D] = (state.fan_speed & 0x07) << 5
         payload[0x0E] = (int(state.mute) << 7) | (int(state.turbo) << 6)
         payload[0x0F] = (
-            ((state.mode & 0x0F) << 5) | (int(state.sleep) << 2) | (int(state.ifeel) << 3)
+            ((state.mode & 0x07) << 5) | (int(state.sleep) << 2) | (int(state.ifeel) << 3)
         )
         payload[0x12] = (int(state.power) << 5) | (int(state.clean) << 2) | (int(state.health) << 1)
         payload[0x14] = (int(state.display) << 4) | (int(state.mildew) << 3)
@@ -316,7 +336,7 @@ class AcDevice:
         """Decode a settings reply."""
         state.target_temperature = 8 + (data[0x0A] >> 3) + (0.5 if data[0x0C] >> 7 else 0)
         state.power = bool(data[0x12] >> 5 & 1)
-        state.mode = data[0x0F] >> 5 & 0x0F
+        state.mode = data[0x0F] >> 5 & 0x07
         state.sleep = bool(data[0x0F] >> 2 & 1)
         state.ifeel = bool(data[0x0F] >> 3 & 1)
         state.fan_speed = data[0x0D] >> 5 & 0x07
@@ -433,7 +453,11 @@ def _probe_packet(address: str) -> bytes:
 
 
 def _scan(
-    target: str, timeout: float, local_ip: str | None = None, first_only: bool = False
+    target: str,
+    timeout: float,
+    local_ip: str | None = None,
+    first_only: bool = False,
+    port: int = DEFAULT_PORT,
 ) -> list[dict]:
     """Send one probe and collect the Broadlink devices that answered, whatever their type.
 
@@ -449,7 +473,7 @@ def _scan(
     sock.settimeout(timeout)
     try:
         try:
-            sock.sendto(packet, (target, 80))
+            sock.sendto(packet, (target, port))
         except OSError as err:
             _LOGGER.debug("probe %s: cannot send: %s", target, err)
             return []
@@ -479,7 +503,7 @@ def _scan(
         sock.close()
 
     if not found:
-        _LOGGER.debug("probe %s: no reply on UDP port 80 within %s s", target, timeout)
+        _LOGGER.debug("probe %s: no reply on UDP port %s within %s s", target, port, timeout)
     return list(found.values())
 
 
@@ -503,12 +527,14 @@ def discover(timeout: float = 6.0, local_ip: str | None = None, attempts: int = 
     return found
 
 
-def probe(host: str, timeout: float = MANUAL_PROBE_TIMEOUT) -> dict | None:
+def probe(
+    host: str, timeout: float = MANUAL_PROBE_TIMEOUT, port: int = DEFAULT_PORT
+) -> dict | None:
     """Ask a single address what it is.
 
     Aimed at one address the probe also works past a router that drops broadcasts. The
     reply is returned whatever the device type, so the caller can tell an address nothing
     answers from apart from a Broadlink device that is not a supported air conditioner.
     """
-    found = _scan(host, timeout, first_only=True)
+    found = _scan(host, timeout, first_only=True, port=port)
     return found[0] if found else None

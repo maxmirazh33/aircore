@@ -115,9 +115,14 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
     async def _create(
         self, name: str, host: str, mac: str, port: int, errors: dict | None = None
     ) -> FlowResult:
-        """Verify the connection and create the entry."""
+        """Verify the connection and create the entry.
+
+        A unit that is already added but answers from another address has been handed a
+        new one by the router: the stored address is replaced, and adding the unit again
+        becomes the way to bring it back.
+        """
         await self.async_set_unique_id(mac)
-        self._abort_if_unique_id_configured()
+        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
 
         device = AcDevice(host, mac, port)
         try:

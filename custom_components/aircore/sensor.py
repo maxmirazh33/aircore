@@ -18,22 +18,13 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
     CONF_NAME,
-    FAN_SPEEDS,
     MODE_NAMES,
     SWING_H_POSITIONS,
     SWING_POSITIONS,
+    SWING_POSITIONS_INVERT,
 )
-from .device import AcState
+from .device import AcState, fan_mode_name
 from .entity import AcEntity
-
-
-def _fan_speed(state: AcState) -> str:
-    """Fan speed as a single value: mute and turbo are separate flags on the device."""
-    if state.mute:
-        return "mute"
-    if state.turbo:
-        return "turbo"
-    return FAN_SPEEDS.get(state.fan_speed, "auto")
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -90,13 +81,13 @@ SENSORS: tuple[AcSensorDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=["auto", "mute", "low", "medium", "high", "turbo"],
         entity_category=EntityCategory.DIAGNOSTIC,
-        value=_fan_speed,
+        value=fan_mode_name,
     ),
     AcSensorDescription(
         key="swing",
         translation_key="swing",
         device_class=SensorDeviceClass.ENUM,
-        options=list(SWING_POSITIONS.values()),
+        options=list(SWING_POSITIONS_INVERT),
         entity_category=EntityCategory.DIAGNOSTIC,
         value=lambda state: SWING_POSITIONS.get(state.fixation_vertical, "auto"),
     ),

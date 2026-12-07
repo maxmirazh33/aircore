@@ -23,7 +23,7 @@
       "unsupported_device": "A Broadlink device answered at this address, but its type {devtype} is not a supported air conditioner module"
     },
     "abort": {
-      "already_configured": "This device is already added",
+      "already_configured": "This device is already added. If its address has changed, the new one is saved",
       "cannot_connect": "Device does not respond"
     }
   },

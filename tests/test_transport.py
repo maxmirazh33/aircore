@@ -10,6 +10,7 @@ from custom_components.aircore.device import (
     AcAuthError,
     AcDevice,
     AcError,
+    AcNoAnswerError,
     _aes,
     discover,
     probe,
@@ -59,6 +60,22 @@ def test_silent_device_is_an_error(udp) -> None:
 
     with pytest.raises(AcError, match=HOST):
         AcDevice(HOST, MAC).authenticate()
+
+
+def test_network_failure_is_reported_as_silence(udp) -> None:
+    """No route to the unit is the unit not answering, not a crash of the poll.
+
+    The operating system refuses to send when the network is down. Left as it was, the
+    error passed every handler up to Home Assistant, which logged a traceback on each
+    poll, and a command failing this way left the new value on screen.
+    """
+    udp.sendto.side_effect = OSError(101, "Network is unreachable")
+    device = AcDevice(HOST, MAC, timeout=0.1)
+
+    with pytest.raises(AcNoAnswerError, match="cannot be reached"):
+        device.authenticate()
+
+    assert udp.close.called
 
 
 def test_truncated_reply_rejected(udp) -> None:

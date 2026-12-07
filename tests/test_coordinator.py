@@ -54,3 +54,39 @@ async def test_failed_command_restores_previous_state(hass) -> None:
         await coordinator.async_write(target_temperature=18.0)
 
     assert coordinator.state.target_temperature == 24.0
+
+
+async def test_silent_device_is_reported_as_unreachable(hass) -> None:
+    """A unit that does not answer is unavailable, not broken.
+
+    Home Assistant 2026.12 logs an unreachable device once at info level instead of as
+    an error; on older versions the two cases are reported the same way.
+    """
+    import pytest
+
+    from custom_components.aircore.coordinator import UpdateFailedUnreachable
+    from custom_components.aircore.device import AcNoAnswerError
+
+    coordinator = _coordinator(hass, 30, 30)
+    coordinator.device.read_state.side_effect = AcNoAnswerError("did not respond")
+
+    with pytest.raises(UpdateFailedUnreachable, match="did not respond"):
+        await coordinator._async_update_data()
+
+
+async def test_nonsense_from_the_device_is_a_failed_update(hass) -> None:
+    """A unit that answers, but not with data, is reported as a failure."""
+    from homeassistant.helpers.update_coordinator import UpdateFailed
+    import pytest
+
+    from custom_components.aircore.coordinator import UpdateFailedUnreachable
+    from custom_components.aircore.device import AcError
+
+    coordinator = _coordinator(hass, 30, 30)
+    coordinator.device.read_state.side_effect = AcError("device did not return settings")
+
+    with pytest.raises(UpdateFailed) as raised:
+        await coordinator._async_update_data()
+
+    if UpdateFailedUnreachable is not UpdateFailed:
+        assert not isinstance(raised.value, UpdateFailedUnreachable)

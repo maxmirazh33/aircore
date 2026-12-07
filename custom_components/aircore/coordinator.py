@@ -10,7 +10,12 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN
-from .device import AcDevice, AcError, AcState
+from .device import AcDevice, AcError, AcNoAnswerError, AcState
+
+try:
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:  # Home Assistant older than 2026.12
+    UpdateFailedUnreachable = UpdateFailed
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -52,6 +57,11 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
     async def _async_update_data(self) -> AcState:
         try:
             return await self.hass.async_add_executor_job(self._poll)
+        except AcNoAnswerError as err:
+            # A unit that is switched off at the breaker is not a fault of the
+            # integration: where Home Assistant can tell the two apart, this is
+            # logged once at info level instead of as an error.
+            raise UpdateFailedUnreachable(str(err)) from err
         except AcError as err:
             raise UpdateFailed(str(err)) from err
 

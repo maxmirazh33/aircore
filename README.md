@@ -55,6 +55,22 @@ a name. If a unit stays silent (different subnet, router filtering broadcasts), 
 address by hand: the probe aimed at a single address gets through, and the MAC is read
 from the device itself.
 
+### If a unit cannot be added
+
+- **“Device does not respond”** — nothing answered the probe. The unit and Home Assistant
+  may sit in different networks, but UDP port 80 has to pass between them in both
+  directions; a successful ping does not prove that it does.
+- **“…is not a supported air conditioner module”** — a Broadlink device answered, but it
+  is not an air conditioner of type `0x4E2A`. Please open an issue with the type shown.
+
+To see what answered and with which type, enable debug logging and try again:
+
+```yaml
+logger:
+  logs:
+    custom_components.aircore: debug
+```
+
 ### Options
 
 The «Configure» button on the integration:

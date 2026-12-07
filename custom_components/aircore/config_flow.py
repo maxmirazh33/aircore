@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from functools import partial
-
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
@@ -26,14 +24,14 @@ from .const import (
     DEFAULT_SCAN_INTERVAL_SENSOR,
     DEFAULT_SCAN_INTERVAL_STATE,
     DEFAULT_TIMEOUT,
+    DEVICE_TYPE,
     DOMAIN,
-    MANUAL_PROBE_TIMEOUT,
     MAX_SCAN_INTERVAL,
     MAX_TIMEOUT,
     MIN_SCAN_INTERVAL,
     MIN_TIMEOUT,
 )
-from .device import AcDevice, AcError, discover
+from .device import AcDevice, AcError, discover, probe
 
 
 class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -81,21 +79,25 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         """Manual entry when a device did not answer the network-wide probe.
 
         Only the address is asked for: the MAC is what the device itself replies with,
-        and typing it by hand is an extra chance to make a mistake.
+        and typing it by hand is an extra chance to make a mistake. A Broadlink device
+        of another type is named as such instead of being reported as silent.
         """
         errors = self._errors
         self._errors = {}
+        placeholders: dict[str, str] = {}
 
         if user_input is not None:
             host = user_input[CONF_HOST].strip()
-            found = await self.hass.async_add_executor_job(
-                partial(discover, MANUAL_PROBE_TIMEOUT, None, 1, host)
-            )
-            if found:
+            reply = await self.hass.async_add_executor_job(probe, host)
+            if reply is None:
+                errors["base"] = "cannot_connect"
+            elif reply["devtype"] != DEVICE_TYPE:
+                errors["base"] = "unsupported_device"
+                placeholders["devtype"] = f"{reply['devtype']:#06x}"
+            else:
                 return await self._create(
-                    user_input[CONF_NAME], host, found[0]["mac"], DEFAULT_PORT, errors
+                    user_input[CONF_NAME], host, reply["mac"], DEFAULT_PORT, errors
                 )
-            errors["base"] = "cannot_connect"
 
         schema = vol.Schema(
             {
@@ -103,7 +105,12 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_HOST): str,
             }
         )
-        return self.async_show_form(step_id="manual", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="manual",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders=placeholders,
+        )
 
     async def _create(
         self, name: str, host: str, mac: str, port: int, errors: dict | None = None

@@ -1,5 +1,6 @@
 """Checks of the network layer: authentication, errors and discovery."""
 
+import logging
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -11,6 +12,7 @@ from custom_components.aircore.device import (
     AcError,
     _aes,
     discover,
+    probe,
 )
 
 from .data import HOST, MAC
@@ -122,3 +124,91 @@ def test_discover_survives_silent_network(udp) -> None:
     udp.recvfrom.side_effect = TimeoutError
 
     assert discover(timeout=0.1, local_ip=HOST, attempts=1) == []
+
+
+def _hello(devtype: int, mac: str = MAC) -> bytes:
+    """A reply to the probe: the device names its type and MAC."""
+    reply = bytearray(0x40)
+    reply[0x34] = devtype & 0xFF
+    reply[0x35] = devtype >> 8
+    reply[0x3A:0x40] = bytes(reversed(bytes.fromhex(mac)))
+    return bytes(reply)
+
+
+def test_discover_asks_again_until_an_air_conditioner_answers(udp) -> None:
+    """A round where only other Broadlink gear answered does not end the search."""
+    udp.recvfrom.side_effect = [
+        (_hello(0x2712, "00005e005301"), ("192.0.2.20", 80)),
+        TimeoutError,
+        (_hello(DEVICE_TYPE), (HOST, 80)),
+        TimeoutError,
+    ]
+
+    found = discover(timeout=0.1, local_ip=HOST)
+
+    assert found == [{"host": HOST, "mac": MAC, "devtype": DEVICE_TYPE}]
+    assert udp.sendto.call_count == 2
+
+
+def test_probe_is_aimed_at_one_address(udp) -> None:
+    """The probe goes straight to the address and stops at the first reply."""
+    udp.recvfrom.side_effect = [(_hello(DEVICE_TYPE), (HOST, 80))]
+
+    with patch("custom_components.aircore.device._local_ip", return_value=HOST):
+        found = probe(HOST, timeout=0.1)
+
+    assert found == {"host": HOST, "mac": MAC, "devtype": DEVICE_TYPE}
+    assert udp.sendto.call_args[0][1] == (HOST, 80)
+    assert udp.recvfrom.call_count == 1
+
+
+def test_probe_returns_a_device_of_any_type(udp, caplog) -> None:
+    """A foreign device is returned and logged with its type, not hidden as silence."""
+    udp.recvfrom.side_effect = [(_hello(0x2712), (HOST, 80))]
+
+    with (
+        patch("custom_components.aircore.device._local_ip", return_value=HOST),
+        caplog.at_level(logging.DEBUG, logger="custom_components.aircore.device"),
+    ):
+        found = probe(HOST, timeout=0.1)
+
+    assert found == {"host": HOST, "mac": MAC, "devtype": 0x2712}
+    assert f"reply from {HOST}, MAC {MAC}, device type 0x2712" in caplog.text
+
+
+def test_probe_reports_silence_in_the_log(udp, caplog) -> None:
+    """No reply leaves a line in the log: it is the only trace of a failed attempt."""
+    udp.recvfrom.side_effect = TimeoutError
+
+    with (
+        patch("custom_components.aircore.device._local_ip", return_value=HOST),
+        caplog.at_level(logging.DEBUG, logger="custom_components.aircore.device"),
+    ):
+        found = probe(HOST, timeout=0.1)
+
+    assert found is None
+    assert f"probe {HOST}: no reply on UDP port 80" in caplog.text
+
+
+def test_probe_ignores_a_truncated_reply(udp) -> None:
+    """A reply too short to carry a type and MAC is skipped, the wait goes on."""
+    udp.recvfrom.side_effect = [
+        (bytes(0x20), (HOST, 80)),
+        (_hello(DEVICE_TYPE), (HOST, 80)),
+    ]
+
+    with patch("custom_components.aircore.device._local_ip", return_value=HOST):
+        found = probe(HOST, timeout=0.1)
+
+    assert found == {"host": HOST, "mac": MAC, "devtype": DEVICE_TYPE}
+
+
+def test_probe_survives_an_address_that_cannot_be_reached(udp) -> None:
+    """A mistyped or unroutable address is a silent one, not a crash of the form."""
+    udp.sendto.side_effect = OSError("No route to host")
+
+    with patch("custom_components.aircore.device._local_ip", return_value=HOST):
+        found = probe("192.0.2.300", timeout=0.1)
+
+    assert found is None
+    assert udp.close.called

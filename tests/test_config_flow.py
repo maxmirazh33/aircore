@@ -72,9 +72,8 @@ async def test_manual_entry_asks_the_device_for_its_mac(hass: HomeAssistant, moc
     which is the very reason manual entry exists.
     """
     with (
-        patch(
-            "custom_components.aircore.config_flow.discover", side_effect=[[], DISCOVERED]
-        ) as probe,
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=DISCOVERED[0]) as probe,
         patch("custom_components.aircore.config_flow.AcDevice.authenticate"),
     ):
         result = await hass.config_entries.flow.async_init(
@@ -82,11 +81,11 @@ async def test_manual_entry_asks_the_device_for_its_mac(hass: HomeAssistant, moc
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            {CONF_NAME: NAME, CONF_HOST: HOST},
+            {CONF_NAME: NAME, CONF_HOST: f" {HOST} "},
         )
         await hass.async_block_till_done()
 
-    assert probe.call_args[0][3] == HOST
+    probe.assert_called_once_with(HOST)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["data"][CONF_MAC] == MAC
     assert result["data"][CONF_HOST] == HOST
@@ -94,7 +93,10 @@ async def test_manual_entry_asks_the_device_for_its_mac(hass: HomeAssistant, moc
 
 async def test_silent_address_reported(hass: HomeAssistant) -> None:
     """An address nothing answers from is reported instead of creating a dead entry."""
-    with patch("custom_components.aircore.config_flow.discover", return_value=[]):
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=None),
+    ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
         )
@@ -107,10 +109,37 @@ async def test_silent_address_reported(hass: HomeAssistant) -> None:
     assert result["errors"]["base"] == "cannot_connect"
 
 
+async def test_foreign_device_named_with_its_type(hass: HomeAssistant) -> None:
+    """A Broadlink device of another type is not passed off as a silent address.
+
+    The type goes into the message: it is what a bug report needs, and the user sees it
+    without digging through the log.
+    """
+    foreign = {"host": HOST, "mac": MAC, "devtype": 0x2712}
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=foreign),
+        patch("custom_components.aircore.config_flow.AcDevice.authenticate") as authenticate,
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {CONF_NAME: NAME, CONF_HOST: HOST},
+        )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"]["base"] == "unsupported_device"
+    assert result["description_placeholders"] == {"devtype": "0x2712"}
+    assert not authenticate.called
+
+
 async def test_unreachable_device_reported(hass: HomeAssistant) -> None:
     """A device that answers the probe but refuses a session reports an error."""
     with (
-        patch("custom_components.aircore.config_flow.discover", side_effect=[[], DISCOVERED]),
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=DISCOVERED[0]),
         patch(
             "custom_components.aircore.config_flow.AcDevice.authenticate",
             side_effect=AcError("no connection"),
@@ -135,7 +164,8 @@ async def test_same_device_not_added_twice(
     mock_config_entry.add_to_hass(hass)
 
     with (
-        patch("custom_components.aircore.config_flow.discover", side_effect=[[], DISCOVERED]),
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=DISCOVERED[0]),
         patch("custom_components.aircore.config_flow.AcDevice.authenticate"),
     ):
         result = await hass.config_entries.flow.async_init(

@@ -26,6 +26,7 @@ from .const import (
     DEVICE_TYPE,
     INITIAL_IV,
     INITIAL_KEY,
+    MANUAL_PROBE_TIMEOUT,
     MAX_TEMP,
     MIN_TEMP,
     RETRY_PAUSE,
@@ -399,21 +400,8 @@ def _local_ip() -> str:
         sock.close()
 
 
-def discover(
-    timeout: float = 6.0,
-    local_ip: str | None = None,
-    attempts: int = 2,
-    target: str = "255.255.255.255",
-) -> list[dict]:
-    """Discover air conditioners on the network.
-
-    Devices answer the probe with their address, MAC and type, so entering them by hand
-    is unnecessary. Only air conditioners are returned; other Broadlink gear is filtered
-    out. Aimed at a single address the probe also works past a router that drops
-    broadcasts.
-    """
-
-    address = local_ip or _local_ip()
+def _probe_packet(address: str) -> bytes:
+    """The hello packet every Broadlink device answers with its address, MAC and type."""
     packet = bytearray(0x30)
     timezone_offset = int(-time.timezone / 3600)
     now = time.localtime()
@@ -441,31 +429,86 @@ def discover(
         checksum = (checksum + byte) & 0xFFFF
     packet[0x20] = checksum & 0xFF
     packet[0x21] = checksum >> 8
+    return bytes(packet)
 
+
+def _scan(
+    target: str, timeout: float, local_ip: str | None = None, first_only: bool = False
+) -> list[dict]:
+    """Send one probe and collect the Broadlink devices that answered, whatever their type.
+
+    Every reply is logged: when a unit cannot be added, the log is the only place that
+    tells a silent network from a device of a type the integration does not speak to.
+    """
+    packet = _probe_packet(local_ip or _local_ip())
     found: dict[str, dict] = {}
-    for _ in range(max(1, attempts)):
-        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-        sock.settimeout(timeout)
+
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    sock.settimeout(timeout)
+    try:
         try:
-            sock.sendto(bytes(packet), (target, 80))
-            deadline = time.time() + timeout
-            while time.time() < deadline:
-                try:
-                    response, addr = sock.recvfrom(1024)
-                except TimeoutError:
-                    break
-                if len(response) < 0x40:
-                    continue
-                devtype = response[0x34] | response[0x35] << 8
-                if devtype != DEVICE_TYPE:
-                    continue
-                mac = bytes(reversed(response[0x3A:0x40])).hex()
-                found[mac] = {"host": addr[0], "mac": mac, "devtype": devtype}
-        finally:
-            sock.close()
+            sock.sendto(packet, (target, 80))
+        except OSError as err:
+            _LOGGER.debug("probe %s: cannot send: %s", target, err)
+            return []
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            try:
+                response, addr = sock.recvfrom(1024)
+            except TimeoutError:
+                break
+            if len(response) < 0x40:
+                _LOGGER.debug(
+                    "probe %s: reply from %s is too short (%s bytes), ignored",
+                    target,
+                    addr[0],
+                    len(response),
+                )
+                continue
+            devtype = response[0x34] | response[0x35] << 8
+            mac = bytes(reversed(response[0x3A:0x40])).hex()
+            _LOGGER.debug(
+                "probe %s: reply from %s, MAC %s, device type %#06x", target, addr[0], mac, devtype
+            )
+            found[mac] = {"host": addr[0], "mac": mac, "devtype": devtype}
+            if first_only:
+                break
+    finally:
+        sock.close()
+
+    if not found:
+        _LOGGER.debug("probe %s: no reply on UDP port 80 within %s s", target, timeout)
+    return list(found.values())
+
+
+def discover(timeout: float = 6.0, local_ip: str | None = None, attempts: int = 2) -> list[dict]:
+    """Discover air conditioners on the network.
+
+    Devices answer the probe with their address, MAC and type, so entering them by hand
+    is unnecessary. Only air conditioners are returned; other Broadlink gear is filtered
+    out.
+    """
+    found: list[dict] = []
+    for _ in range(max(1, attempts)):
+        found = [
+            device
+            for device in _scan("255.255.255.255", timeout, local_ip)
+            if device["devtype"] == DEVICE_TYPE
+        ]
         if found:
             break
 
-    return list(found.values())
+    return found
+
+
+def probe(host: str, timeout: float = MANUAL_PROBE_TIMEOUT) -> dict | None:
+    """Ask a single address what it is.
+
+    Aimed at one address the probe also works past a router that drops broadcasts. The
+    reply is returned whatever the device type, so the caller can tell an address nothing
+    answers from apart from a Broadlink device that is not a supported air conditioner.
+    """
+    found = _scan(host, timeout, first_only=True)
+    return found[0] if found else None

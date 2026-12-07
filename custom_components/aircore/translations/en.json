@@ -19,7 +19,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Device does not respond: check the address and that it is online"
+      "cannot_connect": "Device does not respond: check the address, that it is online and that UDP port 80 is reachable from Home Assistant",
+      "unsupported_device": "A Broadlink device answered at this address, but its type {devtype} is not a supported air conditioner module"
     },
     "abort": {
       "already_configured": "This device is already added",

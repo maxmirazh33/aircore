@@ -5,6 +5,10 @@ on:
   pull_request:
   schedule:
     - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   hassfest:
@@ -30,23 +34,51 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.14"
       - run: pip install ruff
       - run: ruff check custom_components tests
       - run: ruff format --check custom_components tests
 
+  # Every supported Python against the oldest and the newest Home Assistant that runs on
+  # it. The version of Home Assistant is fixed by the test plugin: each plugin release
+  # pins one. The lowest one is the minimum declared in hacs.json; raise both together.
   tests:
-    name: Tests
+    name: Tests, ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Python 3.12 lowest (HA 2024.12)
+            python: "3.12"
+            plugin: "==0.13.195"
+          - name: Python 3.12 (HA 2025.1)
+            python: "3.12"
+            plugin: "==0.13.205"
+          - name: Python 3.13 lowest (HA 2024.12)
+            python: "3.13"
+            plugin: "==0.13.195"
+          - name: Python 3.13 (HA 2026.2)
+            python: "3.13"
+            plugin: "==0.13.316"
+          - name: Python 3.14 lowest (HA 2026.3)
+            python: "3.14"
+            plugin: "==0.13.317"
+          - name: Python 3.14 (newest plugin)
+            python: "3.14"
+            plugin: ""
+            badge: true
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
-      - run: pip install -r requirements-test.txt
+          python-version: ${{ matrix.python }}
+      - run: >-
+          pip install -r requirements-test.txt
+          "pytest-homeassistant-custom-component${{ matrix.plugin }}"
       - run: pytest
       - name: Badge payload
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.badge && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           coverage json -o /tmp/coverage.json
           mkdir -p public
@@ -62,9 +94,23 @@ jobs:
           }), encoding="utf-8")
           PY
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.badge && github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           path: public
+
+  # The test plugin trails the releases of Home Assistant, so the newest release is
+  # checked without it: the protocol, the transport and the definitions of the entities.
+  # Tests that need a running Home Assistant are skipped here.
+  release:
+    name: Tests, newest Home Assistant release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install homeassistant pytest pytest-asyncio pytest-cov
+      - run: pytest --no-cov
 
   badge:
     name: Publish coverage badge

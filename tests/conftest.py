@@ -23,6 +23,25 @@ except ImportError:
     HA_TEST_ENV = False
 
 
+if not HA_TEST_ENV:
+
+    @pytest.fixture
+    def socket_enabled():
+        """Sockets are only locked down by the Home Assistant test plugin."""
+
+    def pytest_collection_modifyitems(items):
+        """Without the plugin there is no running Home Assistant to test against.
+
+        The plugin trails the releases of Home Assistant, so the newest release is
+        checked with what does not need it: the protocol, the transport and the
+        definitions of the entities.
+        """
+        skip = pytest.mark.skip(reason="needs the Home Assistant test plugin")
+        for item in items:
+            if "hass" in getattr(item, "fixturenames", ()):
+                item.add_marker(skip)
+
+
 if HA_TEST_ENV:
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 

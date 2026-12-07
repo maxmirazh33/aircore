@@ -1,10 +1,16 @@
 {
   "domain": "aircore",
   "name": "AirCore",
+  "categories": [
+    "climate.heat_pumps_air_conditioning"
+  ],
   "codeowners": [
     "@maxmirazh33"
   ],
   "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
   "dependencies": [],
   "documentation": "https://github.com/maxmirazh33/aircore",
   "integration_type": "device",

@@ -8,9 +8,9 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_HOST, CONF_MAC
+from .const import CONF_HOST, CONF_MAC, CONF_PASSCODE
 
-TO_REDACT = {CONF_HOST, CONF_MAC, "unique_id"}
+TO_REDACT = {CONF_HOST, CONF_MAC, CONF_PASSCODE, "unique_id"}
 
 
 async def async_get_config_entry_diagnostics(

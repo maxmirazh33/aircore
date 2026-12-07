@@ -5,6 +5,7 @@ import socket
 import pytest
 
 from custom_components.aircore.aplus import (
+    AcPasscodeError,
     AplusAcDevice,
     _neighbour_mac,
     crc16,
@@ -16,7 +17,7 @@ from custom_components.aircore.aplus import (
     probe,
     unpack,
 )
-from custom_components.aircore.const import APLUS_PORT, DEFAULT_PORT
+from custom_components.aircore.const import APLUS_PORT, DEFAULT_PORT, MODE_HEAT
 from custom_components.aircore.device import (
     AcAuthError,
     AcDevice,
@@ -26,7 +27,7 @@ from custom_components.aircore.device import (
 )
 
 from .data import HOST, MAC, SENSOR_WORKING, STATE_SAMPLE
-from .fake_aplus import FakeAplus
+from .fake_aplus import PASSCODE_VALUE, FakeAplus
 
 pytestmark = pytest.mark.usefixtures("socket_enabled")
 
@@ -135,6 +136,7 @@ def test_unit_that_stays_silent_is_reported(module, device) -> None:
     with pytest.raises(AcAuthError, match="answered no settings request"):
         device.authenticate()
     assert not device.authenticated
+    assert device.passcode == PASSCODE_VALUE
 
 
 def test_silence_in_the_middle_of_a_session(module, device) -> None:
@@ -152,6 +154,59 @@ def test_bytes_that_are_not_a_message(module, device) -> None:
     with pytest.raises(AcError):
         device.read_state()
     assert not device.authenticated
+
+
+def test_passcode_is_handed_out_once(module, device) -> None:
+    """Who comes second gets silence; who kept the passcode does not have to ask."""
+    assert device.read_state() == STATE_SAMPLE
+    assert device.passcode == PASSCODE_VALUE
+    device.close()
+
+    late = AplusAcDevice(module.host, MAC, module.port, timeout=0.3)
+    with pytest.raises(AcPasscodeError, match="once after it is powered on"):
+        late.authenticate()
+    late.close()
+
+    asked = module.asked
+    keeper = AplusAcDevice(module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE)
+    assert keeper.read_state() == STATE_SAMPLE
+    assert module.asked == asked
+    keeper.close()
+
+
+def test_power_cycle_makes_the_passcode_available_again(module, device) -> None:
+    device.authenticate()
+    device.close()
+    module.power_cycle()
+    late = AplusAcDevice(module.host, MAC, module.port, timeout=0.3)
+    assert late.read_state() == STATE_SAMPLE
+    late.close()
+
+
+def test_module_paired_again_gets_a_new_passcode(module, device) -> None:
+    """The kept passcode stops working; the module is ready to hand out the new one."""
+    device.authenticate()
+    module.pair_again()
+    assert device.read_state() == STATE_SAMPLE
+    assert device.passcode == module.passcode != PASSCODE_VALUE
+
+
+def test_wrong_passcode_and_nothing_to_replace_it(module, device) -> None:
+    device.authenticate()
+    device.close()
+    stranger = AplusAcDevice(module.host, MAC, module.port, timeout=0.3, passcode=b"0123456789")
+    with pytest.raises(AcAuthError, match="answered no settings request"):
+        stranger.authenticate()
+    assert stranger.passcode == b"0123456789"
+
+
+def test_answer_of_a_real_unit() -> None:
+    """The first frame a unit with a newer module ever sent to this integration."""
+    frame = bytes.fromhex("bb00070000010f0001115b28306000800000200000000081e4")
+    state = AcDevice("192.0.2.1", MAC).parse_state(frame, AcState())
+    assert state.power is True
+    assert state.mode == MODE_HEAT
+    assert state.target_temperature == 19.0
 
 
 def test_nothing_listens(module) -> None:

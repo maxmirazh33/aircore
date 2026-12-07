@@ -11,8 +11,8 @@ from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 import voluptuous as vol
 
+from .aplus import AcPasscodeError, make_device
 from .aplus import discover as discover_aplus
-from .aplus import make_device
 from .aplus import probe as probe_aplus
 from .const import (
     APLUS_PORT,
@@ -22,6 +22,7 @@ from .const import (
     CONF_HOST,
     CONF_MAC,
     CONF_NAME,
+    CONF_PASSCODE,
     CONF_PORT,
     CONF_SCAN_INTERVAL_SENSOR,
     CONF_SCAN_INTERVAL_STATE,
@@ -52,6 +53,9 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         self._errors: dict[str, str] = {}
         self._name = ""
         self._host = ""
+        # A newer module hands its passcode out once: what one attempt received has to
+        # survive until the attempt that succeeds.
+        self._passcode: bytes | None = None
 
     async def async_step_user(self, user_input: dict | None = None) -> FlowResult:
         """Offer the devices found on the network."""
@@ -185,13 +189,18 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(mac)
         self._abort_if_unique_id_configured(updates={CONF_HOST: host})
 
-        device = make_device(host, mac, port)
+        device = make_device(host, mac, port, passcode=self._passcode)
         try:
             await self.hass.async_add_executor_job(device.authenticate)
-        except AcError:
+        except AcError as err:
             # A newer module that took the connection and then kept silent is a report
-            # worth filing, not a wrong address.
-            reason = "no_session" if port == APLUS_PORT else "cannot_connect"
+            # worth filing, not a wrong address; one that keeps its passcode back needs
+            # a power cycle.
+            if isinstance(err, AcPasscodeError):
+                reason = "no_passcode"
+            else:
+                reason = "no_session" if port == APLUS_PORT else "cannot_connect"
+            self._passcode = device.passcode
             if retry is None:
                 return self.async_abort(reason=reason)
             self._errors = {"base": reason}
@@ -199,10 +208,10 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         finally:
             device.close()
 
-        return self.async_create_entry(
-            title=name,
-            data={CONF_HOST: host, CONF_MAC: mac, CONF_PORT: port, CONF_NAME: name},
-        )
+        data = {CONF_HOST: host, CONF_MAC: mac, CONF_PORT: port, CONF_NAME: name}
+        if device.passcode is not None:
+            data[CONF_PASSCODE] = device.passcode.hex()
+        return self.async_create_entry(title=name, data=data)
 
     @staticmethod
     @callback

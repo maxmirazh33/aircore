@@ -8,17 +8,22 @@ everything about decoding its state is inherited.
 
 The vendor documents none of this and its own app talks to these modules through the
 cloud. The message layout and the session handshake were read out of the module
-firmware and checked by running its own routines against the code below; what a real
-unit does with them still has to be confirmed in the field, so every step is logged.
+firmware and checked by running its own routines against the code below, then against
+a real unit; few units have been tried so far, so every step is logged.
 
 A message is `a5 a5`, the total length, a type and a serial number (all little-endian
 16-bit), the payload, and a CRC-16 of everything before it (big-endian). The module
 answers a request of type N with type 0x1000 + N.
 
-A session takes three steps: the module hands out its passcode to whoever asks on the
-local network, the client picks a session key and sends it encrypted with a key made of
-that passcode and the MAC, and from then on frames for the unit travel encrypted with
-the session key.
+A session is opened with a key made of the passcode of the module and its MAC: the
+client picks a session key, sends it encrypted with that key, and from then on frames
+for the unit travel encrypted with the session key.
+
+The passcode is the catch. The module hands it out to whoever asks on the local
+network, but only once after it is powered on (and once after it is paired again, when
+the passcode also changes). Whoever asks a second time gets silence. So the passcode is
+taken when the unit is added and kept with the entry; it is asked for again only when
+there is none or the kept one stopped working.
 """
 
 from __future__ import annotations
@@ -56,6 +61,10 @@ DISCOVERY_TIMEOUT = 3.0
 
 class AcSessionLost(AcAuthError):
     """The module closed the connection: the session has to be opened again."""
+
+
+class AcPasscodeError(AcAuthError):
+    """The module keeps its passcode to itself: it was already handed out since power-up."""
 
 
 def crc16(data: bytes) -> int:
@@ -111,8 +120,16 @@ class AplusAcDevice(AcDevice):
 
     transport = "aplus"
 
-    def __init__(self, host: str, mac: str, port: int = APLUS_PORT, timeout: float = 5.0) -> None:
+    def __init__(
+        self,
+        host: str,
+        mac: str,
+        port: int = APLUS_PORT,
+        timeout: float = 5.0,
+        passcode: bytes | None = None,
+    ) -> None:
         super().__init__(host, mac, port, timeout)
+        self.passcode = passcode
         self._sock: socket.socket | None = None
         self._buffer = b""
         self._serial = 0
@@ -196,12 +213,21 @@ class AplusAcDevice(AcDevice):
             pass
         self._sock.settimeout(self.timeout)
 
-    def _passcode(self) -> bytes:
-        """The passcode of the module, the first half of the key a session is opened with."""
+    def _ask_passcode(self) -> bytes:
+        """Ask the module for its passcode; it answers once after a power-up."""
+        if self._sock is None:
+            self._connect()
         self._transmit(PASSCODE)
         deadline = time.monotonic() + min(self.timeout, SESSION_TIMEOUT)
         while True:
-            kind, _, payload = self._receive(deadline)
+            try:
+                kind, _, payload = self._receive(deadline)
+            except AcNoAnswerError as err:
+                raise AcPasscodeError(
+                    f"device {self.host} did not hand out its passcode: the module gives "
+                    "it once after it is powered on. Switch the unit off at the mains for "
+                    "a minute, switch it back on and try again"
+                ) from err
             if kind != REPLY + PASSCODE:
                 _LOGGER.debug("%s: message of type %#06x ignored", self.mac, kind)
                 continue
@@ -216,9 +242,36 @@ class AplusAcDevice(AcDevice):
         The module does not confirm a session, it just stops answering when the key is
         wrong, so the session is proven by reading the settings through it. Which byte
         order of the MAC goes into the key is tried both ways.
+
+        The passcode is asked for only when there is none. A kept one that no longer
+        opens a session may have been replaced by pairing the module again, and the
+        module is then ready to hand out the new one.
         """
         self._connect()
-        passcode = self._passcode()
+        kept = self.passcode is not None
+        if self.passcode is None:
+            self.passcode = self._ask_passcode()
+        if self._open_session():
+            return
+        if kept:
+            try:
+                renewed = self._ask_passcode()
+            except AcError:
+                renewed = self.passcode
+            if renewed != self.passcode:
+                _LOGGER.debug("%s: the module has a new passcode", self.mac)
+                self.passcode = renewed
+                if self._open_session():
+                    return
+        self.close()
+        raise AcAuthError(
+            f"device {self.host} answered no settings request: the MAC or the passcode "
+            "is not the one the module builds its key from, or the unit speaks a serial "
+            "protocol this integration does not know"
+        )
+
+    def _open_session(self) -> bool:
+        """Try the passcode with the MAC in both byte orders."""
         wait = min(self.timeout, SESSION_TIMEOUT)
         for flipped in (self._mac_reversed, not self._mac_reversed):
             address = self._mac_bytes()[::-1] if flipped else self._mac_bytes()
@@ -226,7 +279,7 @@ class AplusAcDevice(AcDevice):
                 if self._sock is None:
                     self._connect()
                 session_key = os.urandom(16)
-                opener = hashlib.md5(passcode + address).digest()
+                opener = hashlib.md5(self.passcode + address).digest()
                 self._transmit(
                     SESSION, encrypt(opener, session_key) + hashlib.md5(session_key).digest()
                 )
@@ -249,13 +302,8 @@ class AplusAcDevice(AcDevice):
                 "repeated" if self._echoes_serial else "not repeated",
                 answer.hex(),
             )
-            return
-        self.close()
-        raise AcAuthError(
-            f"device {self.host} gave its passcode but answered no settings request: "
-            "either the session key is built differently on this module or the unit "
-            "speaks a serial protocol this integration does not know"
-        )
+            return True
+        return False
 
     def _exchange(self, frame: bytes, timeout: float) -> bytes:
         """Send a frame to the unit and return the frame it answers with.
@@ -331,10 +379,17 @@ class AplusAcDevice(AcDevice):
         raise AcError("the firmware version is not read from this kind of module")
 
 
-def make_device(host: str, mac: str, port: int = DEFAULT_PORT, timeout: float = 5.0) -> AcDevice:
+def make_device(
+    host: str,
+    mac: str,
+    port: int = DEFAULT_PORT,
+    timeout: float = 5.0,
+    passcode: bytes | None = None,
+) -> AcDevice:
     """The device of an entry; the port tells which kind of module it has."""
-    kind = AplusAcDevice if port == APLUS_PORT else AcDevice
-    return kind(host, mac, port, timeout)
+    if port == APLUS_PORT:
+        return AplusAcDevice(host, mac, port, timeout, passcode)
+    return AcDevice(host, mac, port, timeout)
 
 
 def _hello_replies(target: str, timeout: float, ports: tuple[int, ...]) -> list[dict]:

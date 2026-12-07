@@ -107,6 +107,8 @@ class AcDevice:
     """A single device: transport, authentication and state decoding."""
 
     transport = "broadlink"
+    # What a newer module hands out once and has to be kept; the older ones have none.
+    passcode: bytes | None = None
 
     def __init__(self, host: str, mac: str, port: int = DEFAULT_PORT, timeout: float = 5.0) -> None:
         self.host = host

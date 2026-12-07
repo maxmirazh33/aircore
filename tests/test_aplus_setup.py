@@ -1,0 +1,99 @@
+"""An entry of a unit with a newer module: the passcode has to outlive every restart."""
+
+from unittest.mock import patch
+
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.core import HomeAssistant
+
+from custom_components.aircore.const import (
+    APLUS_PORT,
+    CONF_HOST,
+    CONF_MAC,
+    CONF_NAME,
+    CONF_PASSCODE,
+    CONF_PORT,
+    DOMAIN,
+)
+from custom_components.aircore.device import AcError
+from custom_components.aircore.diagnostics import async_get_config_entry_diagnostics
+
+from .data import HOST, MAC, NAME, SENSOR_WORKING, STATE_SAMPLE
+
+PASSCODE = b"0123456789"
+
+
+def _entry(**extra: str):
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    return MockConfigEntry(
+        domain=DOMAIN,
+        title=NAME,
+        unique_id=MAC,
+        data={CONF_HOST: HOST, CONF_MAC: MAC, CONF_PORT: APLUS_PORT, CONF_NAME: NAME, **extra},
+    )
+
+
+def _receives_passcode(then: Exception | None = None):
+    """A first reading during which the module hands its passcode out."""
+
+    def read_state(device) -> bytes:
+        device.passcode = PASSCODE
+        if then is not None:
+            raise then
+        return STATE_SAMPLE
+
+    return read_state
+
+
+async def test_passcode_received_on_start_is_stored(hass: HomeAssistant) -> None:
+    """An entry made before the passcode was kept picks it up after a power cycle."""
+    entry = _entry()
+    entry.add_to_hass(hass)
+    with (
+        patch(
+            "custom_components.aircore.device.AcDevice.read_state",
+            autospec=True,
+            side_effect=_receives_passcode(),
+        ),
+        patch("custom_components.aircore.device.AcDevice.read_sensor", return_value=SENSOR_WORKING),
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        assert entry.state is ConfigEntryState.LOADED
+        assert entry.data[CONF_PASSCODE] == PASSCODE.hex()
+        assert entry.runtime_data.device.transport == "aplus"
+
+        diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+        assert diagnostics["entry"][CONF_PASSCODE] == "**REDACTED**"
+        assert diagnostics["transport"] == "aplus"
+
+
+async def test_passcode_is_stored_even_when_the_start_fails(hass: HomeAssistant) -> None:
+    """The module will not hand it out twice, whatever went wrong after."""
+    entry = _entry()
+    entry.add_to_hass(hass)
+    with patch(
+        "custom_components.aircore.device.AcDevice.read_state",
+        autospec=True,
+        side_effect=_receives_passcode(AcError("no session")),
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.data[CONF_PASSCODE] == PASSCODE.hex()
+
+
+async def test_stored_passcode_is_given_to_the_device(hass: HomeAssistant) -> None:
+    entry = _entry(**{CONF_PASSCODE: PASSCODE.hex()})
+    entry.add_to_hass(hass)
+    with (
+        patch("custom_components.aircore.device.AcDevice.read_state", return_value=STATE_SAMPLE),
+        patch("custom_components.aircore.device.AcDevice.read_sensor", return_value=SENSOR_WORKING),
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        assert entry.runtime_data.device.passcode == PASSCODE
+        assert await hass.config_entries.async_unload(entry.entry_id)

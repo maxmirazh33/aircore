@@ -7,6 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 import pytest
 
+from custom_components.aircore.aplus import AcPasscodeError
 from custom_components.aircore.const import (
     APLUS_PORT,
     CONF_DEBUG_PACKETS,
@@ -15,6 +16,7 @@ from custom_components.aircore.const import (
     CONF_HOST,
     CONF_MAC,
     CONF_NAME,
+    CONF_PASSCODE,
     CONF_PORT,
     CONF_SCAN_INTERVAL_SENSOR,
     CONF_SCAN_INTERVAL_STATE,
@@ -363,3 +365,98 @@ async def test_newer_module_that_does_not_open_a_session(hass: HomeAssistant, mo
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "no_session"}
+
+
+def _hands_out(passcode: bytes, seen: list):
+    """An authentication that receives the passcode, noting what it started with."""
+
+    def authenticate(device) -> None:
+        seen.append(device.passcode)
+        device.passcode = passcode
+
+    return authenticate
+
+
+async def test_passcode_of_a_newer_module_is_kept(hass: HomeAssistant, mock_setup) -> None:
+    """The module hands its passcode out once, so it goes into the entry."""
+    seen: list = []
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=None),
+        patch("custom_components.aircore.config_flow.probe_aplus", return_value=NEWER),
+        patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            autospec=True,
+            side_effect=_hands_out(b"0123456789", seen),
+        ),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME, CONF_HOST: HOST}
+        )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_PASSCODE] == b"0123456789".hex()
+
+
+async def test_passcode_survives_a_failed_attempt(hass: HomeAssistant, mock_setup) -> None:
+    """What one attempt received is used by the next: the module will not repeat it."""
+    seen: list = []
+
+    def fails_after_the_passcode(device) -> None:
+        _hands_out(b"0123456789", seen)(device)
+        raise AcError("no session")
+
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=None),
+        patch("custom_components.aircore.config_flow.probe_aplus", return_value=NEWER),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        with patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            autospec=True,
+            side_effect=fails_after_the_passcode,
+        ):
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], {CONF_NAME: NAME, CONF_HOST: HOST}
+            )
+        assert result["errors"] == {"base": "no_session"}
+
+        with patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            autospec=True,
+            side_effect=_hands_out(b"0123456789", seen),
+        ):
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], {CONF_NAME: NAME, CONF_HOST: HOST}
+            )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert seen == [None, b"0123456789"]
+
+
+async def test_module_that_keeps_its_passcode_back(hass: HomeAssistant, mock_setup) -> None:
+    """Asked before since power-up: the way out is a power cycle, and the form says so."""
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=None),
+        patch("custom_components.aircore.config_flow.probe_aplus", return_value=NEWER),
+        patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            side_effect=AcPasscodeError("silent"),
+        ),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME, CONF_HOST: HOST}
+        )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "no_passcode"}

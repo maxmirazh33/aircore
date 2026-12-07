@@ -73,6 +73,11 @@ and no answer on UDP port 80. Such a module keeps a local TCP server on port 124
 the integration talks to the unit through it, still without the cloud. The unit is found
 on the network or added by its address the same way; nothing has to be chosen.
 
+The module hands out the passcode its connection is keyed with only once after it is
+powered on. The integration takes it when the unit is added and keeps it. If adding
+fails with “…keeps its passcode back”, something has asked before: switch the unit off
+at the mains for a minute, switch it back on and add it again.
+
 When Home Assistant reaches such a unit through a router (another VLAN or subnet), TCP
 port 12416 has to pass, and the MAC address of the unit is asked for: the connection is
 keyed with it, and across a router nothing reveals it.
@@ -254,10 +259,11 @@ encryption does not authenticate anyone: whoever can reach the unit over the net
 control it, with this integration or without. Keep the units on a network you trust.
 
 The newer AUX modules carry the same requests over TCP port 12416. A message is `a5 a5`,
-its length, a type and a serial number, the payload and a CRC-16. The module hands its
-passcode to anyone who asks, the client sends a session key encrypted with a key made of
-that passcode and the MAC, and frames for the unit then travel encrypted with the session
-key (AES-128-CBC). The same warning applies: the handshake keeps nobody out.
+its length, a type and a serial number, the payload and a CRC-16. A session is opened
+with a key made of the passcode of the module and its MAC: the client sends a session key
+encrypted with it, and frames for the unit then travel encrypted with the session key
+(AES-128-CBC). The module hands its passcode to the first one who asks after it is
+powered on, so the same warning applies: this is not much of a lock either.
 
 ## License
 

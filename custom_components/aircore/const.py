@@ -6,6 +6,7 @@ CONF_HOST = "host"
 CONF_MAC = "mac"
 CONF_PORT = "port"
 CONF_NAME = "name"
+CONF_PASSCODE = "passcode"
 CONF_DEVICE = "device"
 
 CONF_SCAN_INTERVAL_STATE = "scan_interval_state"

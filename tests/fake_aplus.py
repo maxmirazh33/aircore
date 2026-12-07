@@ -46,6 +46,10 @@ class FakeAplus:
         self.push = 0
         self.garbage = False
         self.answer_hello = True
+        self.passcode = PASSCODE_VALUE
+        # The module hands its passcode out once after a power-up.
+        self.passcode_ready = True
+        self.asked = 0
         self.sessions = 0
         self.requests: list[bytes] = []
 
@@ -75,6 +79,16 @@ class FakeAplus:
         self.hang_up()
         self._tcp.close()
         self._udp.close()
+
+    def power_cycle(self) -> None:
+        """Switched off and on at the mains: the passcode can be asked for once more."""
+        self.hang_up()
+        self.passcode_ready = True
+
+    def pair_again(self) -> None:
+        """Put through pairing anew: another passcode, handed out once."""
+        self.passcode = b"N3wPa55c0d"
+        self.power_cycle()
 
     def hang_up(self) -> None:
         """Drop the client the way the module drops an idle connection."""
@@ -124,12 +138,15 @@ class FakeAplus:
 
     def _handle(self, client: socket.socket, kind: int, serial: int, payload: bytes) -> None:
         if kind == PASSCODE:
-            client.sendall(
-                pack(REPLY + PASSCODE, serial, bytes([len(PASSCODE_VALUE)]) + PASSCODE_VALUE)
-            )
+            self.asked += 1
+            if self.passcode_ready:
+                self.passcode_ready = False
+                client.sendall(
+                    pack(REPLY + PASSCODE, serial, bytes([len(self.passcode)]) + self.passcode)
+                )
         elif kind == SESSION:
             address = self.mac[::-1] if self.reversed_mac else self.mac
-            key = decrypt(hashlib.md5(PASSCODE_VALUE + address).digest(), payload[:32])
+            key = decrypt(hashlib.md5(self.passcode + address).digest(), payload[:32])
             # A key that does not check out is wiped; the module says nothing either way.
             valid = key is not None and hashlib.md5(key).digest() == payload[32:48]
             self._key = key if valid else None

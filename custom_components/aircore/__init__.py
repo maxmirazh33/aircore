@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 
 from .aplus import make_device
 from .const import (
@@ -13,6 +13,7 @@ from .const import (
     CONF_HOST,
     CONF_MAC,
     CONF_NAME,
+    CONF_PASSCODE,
     CONF_PORT,
     CONF_SCAN_INTERVAL_SENSOR,
     CONF_SCAN_INTERVAL_STATE,
@@ -38,6 +39,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
         entry.data[CONF_MAC],
         entry.data.get(CONF_PORT, DEFAULT_PORT),
         entry.options.get(CONF_TIMEOUT, DEFAULT_TIMEOUT),
+        bytes.fromhex(entry.data[CONF_PASSCODE]) if CONF_PASSCODE in entry.data else None,
     )
 
     coordinator = AcCoordinator(
@@ -48,7 +50,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
         entry.options.get(CONF_SCAN_INTERVAL_SENSOR, DEFAULT_SCAN_INTERVAL_SENSOR),
         entry.options.get(CONF_DEBUG_PACKETS, DEFAULT_DEBUG_PACKETS),
     )
-    await coordinator.async_config_entry_first_refresh()
+
+    @callback
+    def keep_passcode() -> None:
+        """Store the passcode a newer module handed out: it will not do so twice."""
+        passcode = device.passcode
+        if passcode is not None and passcode.hex() != entry.data.get(CONF_PASSCODE):
+            hass.config_entries.async_update_entry(
+                entry, data={**entry.data, CONF_PASSCODE: passcode.hex()}
+            )
+
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    finally:
+        # Even when the first reading failed: the passcode may have come before that.
+        keep_passcode()
+    entry.async_on_unload(coordinator.async_add_listener(keep_passcode))
 
     entry.runtime_data = coordinator
 

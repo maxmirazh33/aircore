@@ -293,8 +293,8 @@ async def test_manual_address_of_a_newer_module(hass: HomeAssistant, mock_setup)
     assert result["data"][CONF_PORT] == APLUS_PORT
 
 
-async def test_newer_module_without_a_mac(hass: HomeAssistant, mock_setup) -> None:
-    """A module that is there but cannot be identified is named as such."""
+async def test_newer_module_behind_a_router(hass: HomeAssistant, mock_setup) -> None:
+    """A module whose MAC nothing reveals is added once the user tells the MAC."""
     with (
         patch("custom_components.aircore.config_flow.discover", return_value=[]),
         patch("custom_components.aircore.config_flow.probe", return_value=None),
@@ -309,9 +309,38 @@ async def test_newer_module_without_a_mac(hass: HomeAssistant, mock_setup) -> No
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], {CONF_NAME: NAME, CONF_HOST: HOST}
         )
+        assert result["type"] is FlowResultType.FORM
+        assert result["step_id"] == "mac"
+        assert result["description_placeholders"] == {"host": HOST}
 
-    assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"base": "mac_unknown"}
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_MAC: "not a mac"}
+        )
+        assert result["errors"] == {"base": "invalid_mac"}
+
+        with patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            side_effect=AcError("wrong key"),
+        ):
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], {CONF_MAC: "00:00:5E:00:53:AE"}
+            )
+        assert result["step_id"] == "mac"
+        assert result["errors"] == {"base": "no_session"}
+
+        with patch("custom_components.aircore.aplus.AplusAcDevice.authenticate"):
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], {CONF_MAC: "00-00-5E-00-53-AF"}
+            )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == NAME
+    assert result["data"] == {
+        CONF_HOST: HOST,
+        CONF_MAC: MAC,
+        CONF_PORT: APLUS_PORT,
+        CONF_NAME: NAME,
+    }
 
 
 async def test_newer_module_that_does_not_open_a_session(hass: HomeAssistant, mock_setup) -> None:

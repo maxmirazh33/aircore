@@ -16,18 +16,25 @@
           "name": "Name",
           "host": "IP address"
         }
+      },
+      "mac": {
+        "title": "MAC address of the unit",
+        "description": "A newer AUX module answers at {host}, but Home Assistant reaches it through a router and cannot learn its MAC address, which the connection needs. Enter it: it is shown in the client list of your router and in the vendor app.",
+        "data": {
+          "mac": "MAC address"
+        }
       }
     },
     "error": {
       "cannot_connect": "Device does not respond: check the address, that it is online and that UDP port 80 is reachable from Home Assistant Newer AUX modules are reached on TCP port 12416 instead.",
       "unsupported_device": "A Broadlink device answered at this address, but its type {devtype} is not a supported air conditioner module",
-      "mac_unknown": "A newer AUX module answers at this address, but its MAC address could not be read. Home Assistant has to be on the same network as the unit.",
-      "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. Support for these modules is experimental: enable debug logging for the integration, try again and report the log."
+      "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log: support for these modules is experimental.",
+      "invalid_mac": "This is not a MAC address: twelve hexadecimal digits are expected, for example 34:8e:89:00:00:00"
     },
     "abort": {
       "already_configured": "This device is already added. If its address has changed, the new one is saved",
       "cannot_connect": "Device does not respond",
-      "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. Support for these modules is experimental: enable debug logging for the integration, try again and report the log."
+      "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log: support for these modules is experimental."
     }
   },
   "options": {

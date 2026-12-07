@@ -73,6 +73,10 @@ and no answer on UDP port 80. Such a module keeps a local TCP server on port 124
 the integration talks to the unit through it, still without the cloud. The unit is found
 on the network or added by its address the same way; nothing has to be chosen.
 
+When Home Assistant reaches such a unit through a router (another VLAN or subnet), TCP
+port 12416 has to pass, and the MAC address of the unit is asked for: the connection is
+keyed with it, and across a router nothing reveals it.
+
 This road was worked out from the module firmware and has not been confirmed on enough
 real units yet. If yours is not added or behaves oddly, please open an issue with the
 debug log (see below) — every step of the connection is written there.
@@ -86,8 +90,6 @@ debug log (see below) — every step of the connection is written there.
   is not an air conditioner of type `0x4E2A`. Please open an issue with the type shown.
 - **“…did not let the integration read the unit”** — a newer AUX module took the
   connection and then answered nothing. Please open an issue with the debug log.
-- **“…its MAC address could not be read”** — a newer AUX module is there, but Home
-  Assistant sits in another network and the module did not introduce itself.
 
 A unit that was handed a new address by the router is brought back the same way: add it
 again by its new address. It is recognised by MAC, and the stored address is replaced.

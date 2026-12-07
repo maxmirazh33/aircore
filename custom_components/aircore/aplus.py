@@ -44,8 +44,9 @@ PASSCODE = 5
 SESSION = 7
 DATA = 11
 
-# The port the module listens on while it is being set up; a probe is sent there too.
-SETUP_PORT = 12414
+# The module takes a hello on this UDP port and answers from another socket of its own,
+# so the answer does not get through a firewall that only lets replies back in.
+HELLO_PORT = 12414
 MAX_MESSAGE = 4096
 # A session is confirmed by reading the settings, the same request the polling sends.
 SETTINGS_REQUEST = bytes.fromhex("bb0006800000020011012b7e")
@@ -389,7 +390,7 @@ def _neighbour_mac(host: str, table: str = "/proc/net/arp") -> str | None:
 
 
 def discover(
-    timeout: float = DISCOVERY_TIMEOUT, ports: tuple[int, ...] = (APLUS_PORT, SETUP_PORT)
+    timeout: float = DISCOVERY_TIMEOUT, ports: tuple[int, ...] = (HELLO_PORT,)
 ) -> list[dict]:
     """Find the newer modules on the network."""
     return _hello_replies("255.255.255.255", timeout, ports)
@@ -399,14 +400,15 @@ def probe(
     host: str,
     timeout: float = MANUAL_PROBE_TIMEOUT,
     port: int = APLUS_PORT,
-    hello_ports: tuple[int, ...] = (APLUS_PORT, SETUP_PORT),
+    hello_ports: tuple[int, ...] = (HELLO_PORT,),
 ) -> dict | None:
     """Ask one address whether it is a newer module, and what its MAC is.
 
     The module is recognised by its TCP port. The MAC is taken from the system, which
     has just talked to the address, and from the module itself when the system cannot
     tell. None means nothing listens there; a reply without a MAC means a module is
-    there but could not be identified.
+    there but sits behind a router, where neither way reaches: the MAC has to be asked
+    from the user then, because the session key is built from it.
     """
     try:
         socket.create_connection((host, port), timeout).close()

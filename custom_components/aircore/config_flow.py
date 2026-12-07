@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
+import re
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.core import callback
@@ -48,6 +50,8 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._found: list[dict] = []
         self._errors: dict[str, str] = {}
+        self._name = ""
+        self._host = ""
 
     async def async_step_user(self, user_input: dict | None = None) -> FlowResult:
         """Offer the devices found on the network."""
@@ -109,7 +113,8 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             if reply is None:
                 errors["base"] = "cannot_connect"
             elif reply["mac"] is None:
-                errors["base"] = "mac_unknown"
+                self._name, self._host = user_input[CONF_NAME], host
+                return await self.async_step_mac()
             elif reply.get("devtype", DEVICE_TYPE) != DEVICE_TYPE:
                 errors["base"] = "unsupported_device"
                 placeholders["devtype"] = f"{reply['devtype']:#06x}"
@@ -119,7 +124,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                     host,
                     reply["mac"],
                     reply.get("port", DEFAULT_PORT),
-                    errors,
+                    self.async_step_manual,
                 )
 
         schema = vol.Schema(
@@ -135,10 +140,43 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders=placeholders,
         )
 
+    async def async_step_mac(self, user_input: dict | None = None) -> FlowResult:
+        """Ask for the MAC of a newer module that sits behind a router.
+
+        The session key of such a module is built from its MAC. On the same network the
+        MAC is learnt without asking; across a router nothing reveals it, and the module
+        answers a hello in a way a firewall does not let through.
+        """
+        errors = self._errors
+        self._errors = {}
+
+        if user_input is not None:
+            mac = re.sub(r"[\s:.-]", "", user_input[CONF_MAC]).lower()
+            if re.fullmatch(r"[0-9a-f]{12}", mac):
+                return await self._create(
+                    self._name, self._host, mac, APLUS_PORT, self.async_step_mac
+                )
+            errors["base"] = "invalid_mac"
+
+        return self.async_show_form(
+            step_id="mac",
+            data_schema=vol.Schema({vol.Required(CONF_MAC): str}),
+            errors=errors,
+            description_placeholders={"host": self._host},
+        )
+
     async def _create(
-        self, name: str, host: str, mac: str, port: int, errors: dict | None = None
+        self,
+        name: str,
+        host: str,
+        mac: str,
+        port: int,
+        retry: Callable[[], Awaitable[FlowResult]] | None = None,
     ) -> FlowResult:
         """Verify the connection and create the entry.
+
+        A failure sends the user back to the form the data came from, to correct it;
+        a unit picked from the list has no form to go back to.
 
         A unit that is already added but answers from another address has been handed a
         new one by the router: the stored address is replaced, and adding the unit again
@@ -154,10 +192,10 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             # A newer module that took the connection and then kept silent is a report
             # worth filing, not a wrong address.
             reason = "no_session" if port == APLUS_PORT else "cannot_connect"
-            if errors is None:
+            if retry is None:
                 return self.async_abort(reason=reason)
             self._errors = {"base": reason}
-            return await self.async_step_manual()
+            return await retry()
         finally:
             device.close()
 

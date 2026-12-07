@@ -5,6 +5,7 @@ import logging
 from unittest.mock import patch
 
 from homeassistant.components.climate import (
+    ATTR_CURRENT_TEMPERATURE,
     ATTR_FAN_MODE,
     ATTR_HVAC_MODE,
     ATTR_SWING_HORIZONTAL_MODE,
@@ -14,6 +15,7 @@ from homeassistant.components.climate import (
     SERVICE_SET_SWING_HORIZONTAL_MODE,
     SERVICE_SET_SWING_MODE,
     SERVICE_SET_TEMPERATURE,
+    ClimateEntity,
     HVACMode,
 )
 from homeassistant.components.climate import (
@@ -35,6 +37,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 import pytest
 
+from custom_components.aircore.climate import AcClimate
 from custom_components.aircore.const import (
     CONF_DEBUG_PACKETS,
     CONF_EXTRA_SENSORS,
@@ -424,3 +427,29 @@ async def test_swing_positions_match_the_device(
         blocking=True,
     )
     assert mock_device.written[-1].fixation_vertical == 7
+
+
+def test_temperature_properties_carry_the_names_of_the_running_version() -> None:
+    """The entity defines the temperature names its Home Assistant expects, and only them.
+
+    2026.11 renamed them with a native_ prefix and warns about every old name it finds
+    on the class; before that the new names mean nothing. Defining both would keep the
+    warning, defining the wrong set would leave the entity without temperatures.
+    """
+    native = hasattr(ClimateEntity, "native_target_temperature")
+    own = vars(AcClimate)
+
+    for name in ("current_temperature", "target_temperature", "_attr_temperature_unit"):
+        new_name = name.replace("temperature_unit", "native_temperature_unit")
+        if not new_name.startswith("_attr_"):
+            new_name = f"native_{name}"
+        assert (new_name in own) is native
+        assert (name in own) is not native
+
+
+async def test_temperatures_reach_the_state(hass: HomeAssistant, setup_integration) -> None:
+    """Whichever names are in use, both temperatures are published in Celsius."""
+    state = hass.states.get(CLIMATE)
+
+    assert state.attributes[ATTR_TEMPERATURE] == 24.0
+    assert state.attributes[ATTR_CURRENT_TEMPERATURE] is not None

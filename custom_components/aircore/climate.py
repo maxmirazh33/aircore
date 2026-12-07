@@ -15,7 +15,6 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
     CONF_NAME,
-    FAN_SPEEDS,
     FAN_SPEEDS_INVERT,
     MAX_TEMP,
     MIN_TEMP,
@@ -29,6 +28,7 @@ from .const import (
     SWING_POSITIONS,
     SWING_POSITIONS_INVERT,
 )
+from .device import fan_mode_name
 from .entity import AcEntity
 
 HVAC_TO_MODE = {
@@ -39,6 +39,11 @@ HVAC_TO_MODE = {
     HVACMode.FAN_ONLY: MODE_FAN,
 }
 MODE_TO_HVAC = {v: k for k, v in HVAC_TO_MODE.items()}
+
+# Home Assistant 2026.11 renamed the temperature properties with a native_ prefix and
+# warns about the old names, which stop working in 2027.11. Older versions know the old
+# names only, so the entity defines whichever set the running version expects.
+NATIVE_TEMPERATURE_NAMES = hasattr(ClimateEntity, "native_target_temperature")
 
 FAN_MODES = dict(FAN_SPEEDS_INVERT)
 FAN_MODES["mute"] = FAN_SPEEDS_INVERT["low"]
@@ -57,7 +62,6 @@ class AcClimate(AcEntity, ClimateEntity):
     """Control of mode, target temperature, fan and louvres."""
 
     _attr_name = None
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = MIN_TEMP
     _attr_max_temp = MAX_TEMP
     _attr_target_temperature_step = 0.5
@@ -86,13 +90,20 @@ class AcClimate(AcEntity, ClimateEntity):
     def unique_id(self) -> str:
         return f"{self.coordinator.device.mac}_climate"
 
-    @property
-    def current_temperature(self) -> float | None:
+    def _current_temperature(self) -> float | None:
         return self.coordinator.state.ambient_temperature
 
-    @property
-    def target_temperature(self) -> float:
+    def _target_temperature(self) -> float:
         return self.coordinator.state.target_temperature
+
+    if NATIVE_TEMPERATURE_NAMES:
+        _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+        native_current_temperature = property(_current_temperature)
+        native_target_temperature = property(_target_temperature)
+    else:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
+        current_temperature = property(_current_temperature)
+        target_temperature = property(_target_temperature)
 
     @property
     def hvac_mode(self) -> HVACMode:
@@ -102,12 +113,7 @@ class AcClimate(AcEntity, ClimateEntity):
 
     @property
     def fan_mode(self) -> str:
-        state = self.coordinator.state
-        if state.mute:
-            return "mute"
-        if state.turbo:
-            return "turbo"
-        return FAN_SPEEDS.get(state.fan_speed, "auto")
+        return fan_mode_name(self.coordinator.state)
 
     @property
     def swing_mode(self) -> str:

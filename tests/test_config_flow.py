@@ -180,6 +180,36 @@ async def test_same_device_not_added_twice(
     assert result["reason"] == "already_configured"
 
 
+async def test_known_unit_at_a_new_address_gets_it_updated(
+    hass: HomeAssistant, mock_setup, mock_config_entry
+) -> None:
+    """A unit the router moved to another address is brought back by adding it again.
+
+    The entry is found by MAC and refused as a duplicate, but the address it answered
+    from replaces the stored one, which no longer leads anywhere.
+    """
+    mock_config_entry.add_to_hass(hass)
+    moved = {"host": "192.0.2.77", "mac": MAC, "devtype": 0x4E2A}
+
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=moved),
+        patch("custom_components.aircore.config_flow.AcDevice.authenticate"),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {CONF_NAME: NAME, CONF_HOST: "192.0.2.77"},
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert mock_config_entry.data[CONF_HOST] == "192.0.2.77"
+
+
 async def test_options_change_intervals(hass: HomeAssistant, mock_setup, mock_config_entry) -> None:
     """Polling intervals and toggles are changed through the options flow."""
     mock_config_entry.add_to_hass(hass)

@@ -68,6 +68,9 @@ def mock_device():
         patch("custom_components.aircore.device.AcDevice.read_state", return_value=STATE_SAMPLE),
         patch("custom_components.aircore.device.AcDevice.read_sensor", return_value=SENSOR_WORKING),
         patch(
+            "custom_components.aircore.device.AcDevice.read_firmware_version", return_value=10012
+        ),
+        patch(
             "custom_components.aircore.device.AcDevice.write_state", side_effect=remember
         ) as write,
     ):
@@ -274,6 +277,17 @@ async def test_extra_sensors_can_be_disabled(
     assert hass.states.get("switch.air_conditioner_display") is None
 
 
+async def test_device_page_shows_the_firmware_version(
+    hass: HomeAssistant, setup_integration
+) -> None:
+    """The version read from the module ends up where Home Assistant shows firmware."""
+    from homeassistant.helpers import device_registry as dr
+
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), setup_integration.entry_id)
+
+    assert device.sw_version == "10012"
+
+
 async def test_unload(hass: HomeAssistant, setup_integration) -> None:
     """The integration unloads without leaving entities behind."""
     assert await hass.config_entries.async_unload(setup_integration.entry_id)
@@ -306,6 +320,7 @@ async def test_diagnostics_hide_addresses(hass: HomeAssistant, setup_integration
     report = await async_get_config_entry_diagnostics(hass, setup_integration)
 
     assert report["raw"]["state"] is not None
+    assert report["firmware_version"] == "10012"
     assert report["state"]["target_temperature"] == 24
     assert report["entry"]["host"] == "**REDACTED**"
     assert report["entry"]["mac"] == "**REDACTED**"

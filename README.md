@@ -108,6 +108,9 @@ One device per air conditioner:
 - **switches** — display, sleep mode, ionizer, self-clean, dry after shutdown, remote
   thermometer (iFeel).
 
+The device page also shows the firmware version of the WiFi module, when the module
+reports one.
+
 ## Examples
 
 Entity names below are placeholders: Home Assistant builds them from the name you gave

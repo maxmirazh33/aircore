@@ -12,17 +12,18 @@ from unittest.mock import patch
 
 import pytest
 
-from custom_components.aircore.const import DEVICE_TYPE, MODE_COOL, MODE_HEAT
+from custom_components.aircore.const import DEVICE_TYPE, INITIAL_IV, MODE_COOL, MODE_HEAT
 from custom_components.aircore.device import (
     AcDevice,
     AcError,
     AcNoAnswerError,
     AcState,
+    _aes,
     probe,
 )
 
 from .data import MAC
-from .fake_device import COMMAND_AUTH, COMMAND_DATA, FakeAc
+from .fake_device import COMMAND_AUTH, COMMAND_DATA, SESSION_KEY, FakeAc, _header
 
 pytestmark = pytest.mark.usefixtures("socket_enabled")
 
@@ -166,6 +167,33 @@ def test_unit_answering_nonsense_is_not_reported_as_silent(unit, device) -> None
         device.read_state()
 
     assert not isinstance(raised.value, AcNoAnswerError)
+
+
+def test_reads_firmware_version_of_the_module(unit, device) -> None:
+    """The number is the one captured from real units: 68 00 00 00 1c 27 is 10012."""
+    assert device.read_firmware_version() == 10012
+    assert unit.commands == [COMMAND_AUTH, COMMAND_DATA]
+
+
+def test_firmware_version_is_asked_once(unit, device) -> None:
+    """A module that ignores the request costs one short wait, not a series of retries."""
+    unit.firmware = None
+    device.authenticate()
+    unit.commands.clear()
+
+    with pytest.raises(AcNoAnswerError):
+        device.read_firmware_version()
+
+    assert unit.commands == [COMMAND_DATA]
+
+
+def test_reply_that_is_not_a_firmware_version_is_rejected(unit, device) -> None:
+    """A reply that does not echo the request is not read as a version."""
+    device.authenticate()
+    unit.canned = [_header() + _aes(SESSION_KEY, INITIAL_IV, bytes(16), True)]
+
+    with pytest.raises(AcError, match="firmware version"):
+        device.read_firmware_version()
 
 
 def test_probe_finds_the_unit_by_address(unit) -> None:

@@ -41,6 +41,7 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
         self.state = AcState()
         self.sensor_interval = sensor_interval
         self.debug_packets = debug_packets
+        self.firmware_version: str | None = None
         self._ticks = 0
 
         base = min(state_interval, sensor_interval)
@@ -81,7 +82,21 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
             if self.debug_packets:
                 _LOGGER.debug("%s: sensor %s", self.device.mac, raw_sensor.hex())
 
+        if first_run:
+            self._read_firmware_version()
+
         return self.state
+
+    def _read_firmware_version(self) -> None:
+        """Ask for the firmware version once the unit has proved to be reachable.
+
+        It is asked after the readings, so a unit that is off costs no extra wait, and
+        failing to get it changes nothing: the device page just shows no version.
+        """
+        try:
+            self.firmware_version = str(self.device.read_firmware_version())
+        except AcError as err:
+            _LOGGER.debug("%s: firmware version not available: %s", self.device.mac, err)
 
     async def async_write(self, **changes) -> None:
         """Change device settings.

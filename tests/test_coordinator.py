@@ -90,3 +90,29 @@ async def test_nonsense_from_the_device_is_a_failed_update(hass) -> None:
 
     if UpdateFailedUnreachable is not UpdateFailed:
         assert not isinstance(raised.value, UpdateFailedUnreachable)
+
+
+async def test_firmware_version_is_read_on_the_first_poll_only(hass) -> None:
+    """The version does not change while the integration runs, so it is asked once."""
+    device = MagicMock()
+    device.read_firmware_version.return_value = 10012
+    coordinator = AcCoordinator(hass, device, "Device", 30, 30, False)
+
+    coordinator._poll()
+    coordinator.state.raw_state = b"\x00"
+    coordinator._poll()
+
+    assert coordinator.firmware_version == "10012"
+    device.read_firmware_version.assert_called_once()
+
+
+async def test_poll_succeeds_without_a_firmware_version(hass) -> None:
+    """A module that does not tell its version is still a working air conditioner."""
+    from custom_components.aircore.device import AcNoAnswerError
+
+    device = MagicMock()
+    device.read_firmware_version.side_effect = AcNoAnswerError("silent")
+    coordinator = AcCoordinator(hass, device, "Device", 30, 30, False)
+
+    assert coordinator._poll() is coordinator.state
+    assert coordinator.firmware_version is None

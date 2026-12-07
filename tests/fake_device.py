@@ -25,6 +25,8 @@ COMMAND_AUTH = 0x65
 COMMAND_DATA = 0x6A
 ERROR_NO_SESSION = 0xFFF9
 READ = 0x02
+REQUEST_FIRMWARE = 0x68
+FIRMWARE_VERSION = 10012
 SELECTOR_SETTINGS = 0x11
 SELECTOR_SENSOR = 0x21
 
@@ -44,6 +46,7 @@ class FakeAc:
         self.devtype = devtype
         self.settings = bytes(STATE_SAMPLE)
         self.sensor = bytes(SENSOR_WORKING)
+        self.firmware: int | None = FIRMWARE_VERSION
         self.has_session = False
         self.drop = 0
         self.busy = 0
@@ -102,6 +105,16 @@ class FakeAc:
             return _header(ERROR_NO_SESSION)
 
         body = _aes(SESSION_KEY, INITIAL_IV, packet[0x38:], False)
+        if body[0] == REQUEST_FIRMWARE:
+            # The module answers this one itself; a module that does not know the
+            # request stays silent.
+            if self.firmware is None:
+                return None
+            answer = bytearray(16)
+            answer[0] = REQUEST_FIRMWARE
+            answer[4] = self.firmware & 0xFF
+            answer[5] = self.firmware >> 8
+            return _header() + _aes(SESSION_KEY, INITIAL_IV, bytes(answer), True)
         request = body[2 : body[0]]
         return _header() + _aes(SESSION_KEY, INITIAL_IV, self._answer(request), True)
 

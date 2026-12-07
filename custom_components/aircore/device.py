@@ -26,6 +26,7 @@ from .const import (
     DEFAULT_PORT,
     DEVICE_TYPE,
     FAN_SPEEDS,
+    FIRMWARE_TIMEOUT,
     INITIAL_IV,
     INITIAL_KEY,
     MANUAL_PROBE_TIMEOUT,
@@ -163,10 +164,10 @@ class AcDevice:
         packet[0x21] = total >> 8
         return bytes(packet)
 
-    def _send(self, command: int, payload: bytes) -> bytes:
+    def _send(self, command: int, payload: bytes, timeout: float | None = None) -> bytes:
         packet = self._build_packet(command, payload)
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.settimeout(self.timeout)
+        sock.settimeout(self.timeout if timeout is None else timeout)
         try:
             sock.sendto(packet, (self.host, self.port))
             response, _ = sock.recvfrom(2048)
@@ -289,6 +290,24 @@ class AcDevice:
         if error is not None and not last:
             raise error
         raise AcError(f"device did not return {what}: {last[:8].hex()}")
+
+    def read_firmware_version(self) -> int:
+        """Firmware version of the WiFi module, the number the vendor app shows.
+
+        The question goes to the module itself, not to the air conditioner behind it, so
+        it travels bare, without the frame the unit's own commands are wrapped in. It is
+        asked once and not repeated: the answer is a line on the device page, and a
+        module that does not know the request must not hold up everything else.
+        """
+        with self._busy:
+            if not self._authenticated:
+                self.authenticate()
+            answer = self._send(
+                0x6A, bytes([0x68]) + bytes(15), min(self.timeout, FIRMWARE_TIMEOUT)
+            )
+        if len(answer) < 6 or answer[0] != 0x68:
+            raise AcError(f"device did not return the firmware version: {answer[:8].hex()}")
+        return answer[4] | (answer[5] << 8)
 
     def read_state(self) -> bytes:
         """Device settings: mode, target temperature, fan."""

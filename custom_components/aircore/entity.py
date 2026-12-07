@@ -21,12 +21,17 @@ class AcEntity(CoordinatorEntity[AcCoordinator]):
 
     @property
     def device_info(self) -> DeviceInfo:
+        # Passed only when known: a version that was read on an earlier start then stays
+        # on the device page instead of being wiped.
+        version = self.coordinator.firmware_version
+        known = {"sw_version": version} if version is not None else {}
         return DeviceInfo(
             identifiers={(DOMAIN, self.coordinator.device.mac)},
             name=self._device_name,
             manufacturer="Broadlink",
             model="Air conditioner",
             connections={("mac", self.coordinator.device.mac)},
+            **known,
         )
 
     @property

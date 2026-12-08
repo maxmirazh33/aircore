@@ -59,6 +59,15 @@ if HA_TEST_ENV:
         ):
             yield
 
+    @pytest.fixture(autouse=True)
+    def no_search_on_setup():
+        """Setting a unit up searches the network for others: the tests have none."""
+        with (
+            patch("custom_components.aircore.discover", return_value=[]),
+            patch("custom_components.aircore.discover_aplus", return_value=[]),
+        ):
+            yield
+
     @pytest.fixture
     def mock_config_entry() -> MockConfigEntry:
         """An already configured device."""

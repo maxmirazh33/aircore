@@ -53,6 +53,8 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         self._errors: dict[str, str] = {}
         self._name = ""
         self._host = ""
+        self._mac = ""
+        self._port = DEFAULT_PORT
         # A newer module hands its passcode out once: what one attempt received has to
         # survive until the attempt that succeeds.
         self._passcode: bytes | None = None
@@ -96,6 +98,60 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema)
+
+    async def async_step_integration_discovery(self, discovery_info: dict) -> FlowResult:
+        """A unit the integration found on the network by itself."""
+        return await self._offer(
+            discovery_info[CONF_HOST],
+            discovery_info[CONF_MAC],
+            discovery_info.get(CONF_PORT, DEFAULT_PORT),
+        )
+
+    async def async_step_dhcp(self, discovery_info) -> FlowResult:
+        """A device with a Broadlink address asked the router for an address.
+
+        Broadlink puts the same range of addresses on plugs and remotes, so the device
+        is asked what it is before it is offered. The MAC is the one the router saw: a
+        newer module does not tell it to a single address.
+        """
+        host = discovery_info.ip
+        mac = discovery_info.macaddress.replace(":", "").lower()
+        await self.async_set_unique_id(mac)
+        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+
+        reply = await self.hass.async_add_executor_job(probe, host)
+        if reply is not None:
+            if reply.get("devtype", DEVICE_TYPE) != DEVICE_TYPE:
+                return self.async_abort(reason="not_supported")
+            return await self._offer(host, mac, DEFAULT_PORT)
+        if await self.hass.async_add_executor_job(probe_aplus, host) is None:
+            return self.async_abort(reason="cannot_connect")
+        return await self._offer(host, mac, APLUS_PORT)
+
+    async def _offer(self, host: str, mac: str, port: int) -> FlowResult:
+        """Put a found unit under «Discovered»; one that is added only gets its address."""
+        await self.async_set_unique_id(mac)
+        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        self._host, self._mac, self._port = host, mac, port
+        self.context["title_placeholders"] = {"name": host}
+        return await self.async_step_confirm()
+
+    async def async_step_confirm(self, user_input: dict | None = None) -> FlowResult:
+        """Name a found unit: everything else about it is known."""
+        errors = self._errors
+        self._errors = {}
+
+        if user_input is not None:
+            return await self._create(
+                user_input[CONF_NAME], self._host, self._mac, self._port, self.async_step_confirm
+            )
+
+        return self.async_show_form(
+            step_id="confirm",
+            data_schema=vol.Schema({vol.Required(CONF_NAME): str}),
+            errors=errors,
+            description_placeholders={"host": self._host, "mac": self._mac},
+        )
 
     async def async_step_manual(self, user_input: dict | None = None) -> FlowResult:
         """Manual entry when a device did not answer the network-wide probe.

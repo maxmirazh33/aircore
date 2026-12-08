@@ -12,6 +12,44 @@
     "network"
   ],
   "dependencies": [],
+  "dhcp": [
+    {
+      "registered_devices": true
+    },
+    {
+      "hostname": "ac_smt-*"
+    },
+    {
+      "macaddress": "34EA34*"
+    },
+    {
+      "macaddress": "24DFA7*"
+    },
+    {
+      "macaddress": "348E89*"
+    },
+    {
+      "macaddress": "780F77*"
+    },
+    {
+      "macaddress": "A043B0*"
+    },
+    {
+      "macaddress": "B4430D*"
+    },
+    {
+      "macaddress": "C8F742*"
+    },
+    {
+      "macaddress": "E81656*"
+    },
+    {
+      "macaddress": "E87072*"
+    },
+    {
+      "macaddress": "EC0BAE*"
+    }
+  ],
   "documentation": "https://github.com/maxmirazh33/aircore",
   "integration_type": "device",
   "iot_class": "local_polling",

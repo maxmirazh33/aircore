@@ -109,6 +109,11 @@ a name. If a unit stays silent (different subnet, router filtering broadcasts), 
 address by hand: the probe aimed at a single address gets through, and the MAC is read
 from the device itself.
 
+Once one unit is added, the rest do not need the dialog. Every time it starts, the
+integration searches the network and puts the units it finds under **Discovered** on the
+Devices & services page, where each only needs a name. A unit that has just joined the
+WiFi network shows up there as well.
+
 ### Newer AUX modules (experimental)
 
 Units of the last few years — AUX and the brands built on its hardware — carry a newer
@@ -147,8 +152,10 @@ an issue with the debug log (see below) — every step of the connection is writ
 - **“…did not let the integration read the unit”** — a newer AUX module took the
   connection and then answered nothing. Please open an issue with the debug log.
 
-A unit that was handed a new address by the router is brought back the same way: add it
-again by its new address. It is recognised by MAC, and the stored address is replaced.
+A unit that was handed a new address by the router is found again by itself: it is
+recognised by MAC, and the new address is stored when Home Assistant starts or when the
+unit asks the router for an address. Adding the unit again by its new address does the
+same at once.
 
 To see what answered and with which type, enable debug logging and try again:
 

@@ -1,11 +1,19 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Broadlink air conditioner",
         "description": "Devices found on the network. Choose manual entry if yours is missing.",
         "data": {
           "device": "Device",
+          "name": "Name"
+        }
+      },
+      "confirm": {
+        "title": "Air conditioner found",
+        "description": "An air conditioner answers at {host} (MAC {mac}). Give it a name to add it.",
+        "data": {
           "name": "Name"
         }
       },
@@ -36,7 +44,8 @@
       "already_configured": "This device is already added. If its address has changed, the new one is saved",
       "cannot_connect": "Device does not respond",
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log: support for these modules is experimental.",
-      "no_passcode": "A newer AUX module answers at this address, but it keeps its passcode back: it hands it out once after it is powered on. Switch the air conditioner off at the mains for a minute, switch it back on and try again."
+      "no_passcode": "A newer AUX module answers at this address, but it keeps its passcode back: it hands it out once after it is powered on. Switch the air conditioner off at the mains for a minute, switch it back on and try again.",
+      "not_supported": "This Broadlink device is not an air conditioner module"
     }
   },
   "options": {

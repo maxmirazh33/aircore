@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
+import asyncio
+import logging
+
+from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import discovery_flow
 
+from .aplus import discover as discover_aplus
 from .aplus import make_device
 from .const import (
     CONF_DEBUG_PACKETS,
@@ -24,8 +29,14 @@ from .const import (
     DEFAULT_SCAN_INTERVAL_SENSOR,
     DEFAULT_SCAN_INTERVAL_STATE,
     DEFAULT_TIMEOUT,
+    DOMAIN,
 )
 from .coordinator import AcCoordinator
+from .device import discover
+
+_LOGGER = logging.getLogger(__name__)
+
+SEARCH = f"{DOMAIN}_search"
 
 type AcConfigEntry = ConfigEntry[AcCoordinator]
 
@@ -71,7 +82,48 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
 
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
     entry.async_on_unload(entry.add_update_listener(_async_reload))
+    _look_for_others(hass, entry)
     return True
+
+
+@callback
+def _look_for_others(hass: HomeAssistant, entry: AcConfigEntry) -> None:
+    """Search the network once a unit is set up.
+
+    A home with one air conditioner often has more. They are offered under
+    «Discovered» instead of being added one walk through the dialog each, and a unit
+    the router gave a new address gets it stored. Several units start together, so one
+    search serves them all.
+    """
+    if SEARCH not in hass.data:
+        hass.data[SEARCH] = True
+        entry.async_create_background_task(hass, _search(hass), f"{DOMAIN} search")
+
+
+async def _search(hass: HomeAssistant) -> None:
+    """Hand every unit that answers to the configuration flow."""
+    try:
+        older, newer = await asyncio.gather(
+            hass.async_add_executor_job(discover),
+            hass.async_add_executor_job(discover_aplus),
+        )
+    except OSError as err:
+        _LOGGER.debug("search for other units failed: %s", err)
+        return
+    finally:
+        hass.data.pop(SEARCH, None)
+
+    for found in older + newer:
+        discovery_flow.async_create_flow(
+            hass,
+            DOMAIN,
+            context={"source": SOURCE_INTEGRATION_DISCOVERY},
+            data={
+                CONF_HOST: found["host"],
+                CONF_MAC: found["mac"],
+                CONF_PORT: found.get("port", DEFAULT_PORT),
+            },
+        )
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:

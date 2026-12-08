@@ -26,6 +26,13 @@ from custom_components.aircore.device import AcError
 
 from .data import HOST, MAC, NAME
 
+try:
+    from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
+except ImportError:  # Home Assistant before 2025.2
+    from homeassistant.components.dhcp import DhcpServiceInfo
+
+OTHER_HOST = "192.0.2.11"
+
 DISCOVERED = [{"host": HOST, "mac": MAC, "devtype": 0x4E2A}]
 
 
@@ -460,3 +467,153 @@ async def test_module_that_keeps_its_passcode_back(hass: HomeAssistant, mock_set
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "no_passcode"}
+
+
+async def _found(hass: HomeAssistant, host: str = HOST, port: int = 80):
+    return await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_INTEGRATION_DISCOVERY},
+        data={CONF_HOST: host, CONF_MAC: MAC, CONF_PORT: port},
+    )
+
+
+async def _asked_for_address(hass: HomeAssistant, host: str = HOST):
+    return await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_DHCP},
+        data=DhcpServiceInfo(ip=host, hostname="ac_smt-00-53-af", macaddress=MAC),
+    )
+
+
+async def test_found_unit_only_needs_a_name(hass: HomeAssistant, mock_setup) -> None:
+    """A unit the integration found by itself waits under «Discovered» for a name."""
+    with patch("custom_components.aircore.device.AcDevice.authenticate"):
+        result = await _found(hass)
+        assert result["type"] is FlowResultType.FORM
+        assert result["step_id"] == "confirm"
+        assert result["description_placeholders"] == {"host": HOST, "mac": MAC}
+
+        flow = hass.config_entries.flow.async_progress_by_handler(DOMAIN)[0]
+        assert flow["context"]["title_placeholders"] == {"name": HOST}
+
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME}
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == NAME
+    assert result["data"] == {CONF_HOST: HOST, CONF_MAC: MAC, CONF_PORT: 80, CONF_NAME: NAME}
+
+
+async def test_found_unit_that_is_added_gets_its_new_address(
+    hass: HomeAssistant, mock_config_entry, mock_setup
+) -> None:
+    """The router handed the unit another address: it is stored without a question."""
+    mock_config_entry.add_to_hass(hass)
+
+    result = await _found(hass, OTHER_HOST)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+    assert mock_config_entry.data[CONF_HOST] == OTHER_HOST
+
+
+async def test_found_unit_that_stays_silent_can_be_tried_again(
+    hass: HomeAssistant, mock_setup
+) -> None:
+    """A failure keeps the unit under «Discovered» instead of throwing it away."""
+    result = await _found(hass)
+    with patch(
+        "custom_components.aircore.device.AcDevice.authenticate", side_effect=AcError("silent")
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME}
+        )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "confirm"
+    assert result["errors"] == {"base": "cannot_connect"}
+
+    with patch("custom_components.aircore.device.AcDevice.authenticate"):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME}
+        )
+        await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_unit_that_joins_the_network_is_offered(hass: HomeAssistant, mock_setup) -> None:
+    """An air conditioner asking the router for an address shows up by itself."""
+    with patch(
+        "custom_components.aircore.config_flow.probe",
+        return_value={"host": HOST, "mac": MAC, "devtype": 0x4E2A},
+    ):
+        result = await _asked_for_address(hass)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "confirm"
+
+    with patch("custom_components.aircore.device.AcDevice.authenticate"):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME}
+        )
+        await hass.async_block_till_done()
+    assert result["data"] == {CONF_HOST: HOST, CONF_MAC: MAC, CONF_PORT: 80, CONF_NAME: NAME}
+
+
+async def test_other_broadlink_device_that_joins_is_left_alone(hass: HomeAssistant) -> None:
+    """Plugs and remotes carry the same range of addresses: they are not offered."""
+    with patch(
+        "custom_components.aircore.config_flow.probe",
+        return_value={"host": HOST, "mac": MAC, "devtype": 0x2737},
+    ):
+        result = await _asked_for_address(hass)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "not_supported"
+
+
+async def test_newer_module_that_joins_is_offered_with_the_mac_the_router_saw(
+    hass: HomeAssistant, mock_setup
+) -> None:
+    """A newer module keeps its MAC to itself; the request for an address reveals it."""
+    with (
+        patch("custom_components.aircore.config_flow.probe", return_value=None),
+        patch(
+            "custom_components.aircore.config_flow.probe_aplus",
+            return_value={"host": HOST, "mac": None, "port": APLUS_PORT},
+        ),
+    ):
+        result = await _asked_for_address(hass)
+    assert result["step_id"] == "confirm"
+
+    with patch("custom_components.aircore.aplus.AplusAcDevice.authenticate"):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME}
+        )
+        await hass.async_block_till_done()
+    assert result["data"][CONF_MAC] == MAC
+    assert result["data"][CONF_PORT] == APLUS_PORT
+
+
+async def test_silent_device_that_joins_is_left_alone(hass: HomeAssistant) -> None:
+    """Nothing answers at the address: there is nothing to offer."""
+    with patch("custom_components.aircore.config_flow.probe", return_value=None):
+        result = await _asked_for_address(hass)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "cannot_connect"
+
+
+async def test_unit_that_is_added_and_joins_again_gets_its_new_address(
+    hass: HomeAssistant, mock_config_entry, mock_setup
+) -> None:
+    """A unit that is added is not asked anything: only its address is refreshed."""
+    mock_config_entry.add_to_hass(hass)
+
+    with patch("custom_components.aircore.config_flow.probe") as asked:
+        result = await _asked_for_address(hass, OTHER_HOST)
+
+    assert result["reason"] == "already_configured"
+    assert mock_config_entry.data[CONF_HOST] == OTHER_HOST
+    asked.assert_not_called()

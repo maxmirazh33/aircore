@@ -1,9 +1,12 @@
 # AirCore
 
-Broadlink air conditioners in Home Assistant directly — no cloud, no MQTT, no bridge.
+Broadlink air conditioners with the AC Freedom app in Home Assistant directly — no cloud,
+no MQTT, no bridge.
 
-Works with units built on the Broadlink module of type `0x4E2A`: AUX and its brands —
-Zanussi, Ballu, Rovex, Tornado, Electrolux, Dunham, Rcool, Akai, Kenwood.
+Works with units that are controlled through AC Freedom and carry the Broadlink module
+of type `0x4E2A` or the newer module of AUX: AUX and the brands built on its hardware —
+Akai, Ballu, Centek, Dunham Bush, Electrolux, Hyundai, Kenwood, Rcool, Rinnai, Roda,
+Rovex, Royal Clima, Tornado, Zanussi and others.
 
 ## Features
 

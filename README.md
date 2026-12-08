@@ -11,15 +11,48 @@
 
 # AirCore
 
-**Broadlink air conditioners in Home Assistant**
+**Broadlink air conditioners with the AC Freedom app in Home Assistant**
 
-Direct control of air conditioners with a built-in Broadlink WiFi module: no cloud, no
-MQTT broker, no intermediate bridge. Home Assistant talks to the unit over its own UDP
-protocol.
+Direct control of air conditioners that are operated through the **AC Freedom** app: AUX
+and the many brands built on its hardware, with a built-in Broadlink WiFi module or the
+newer module of AUX itself. Home Assistant talks to the module over the local network —
+no cloud, no MQTT broker, no intermediate bridge.
 
-**Supported brands:** AUX, Zanussi, Ballu, Rovex, Tornado, Electrolux, Dunham, Rcool,
-Akai, Kenwood, Hyundai, Centek, Roda, Shivaki — any unit built on the Broadlink module
-of type `0x4E2A`.
+## Will my unit work?
+
+**If the unit is controlled through the AC Freedom app, it most likely will.** The name
+on the front panel matters little: many brands sell units made by AUX, with the same
+electronics and the same WiFi module. The integration needs neither the app nor its
+account, and a unit that stays paired with the app keeps working in both.
+
+**Reported working over the local network:** AUX, Akai, Ballu, Dunham Bush, Rcool,
+Rinnai, Tornado, Zanussi.
+
+**Built on the same electronics** — such a unit fits when it comes with the factory WiFi
+module and AC Freedom: ANDE, Argo, Arielli, Baxi, Baymak, Centek, Costway, Dimstal,
+Electrolux, Elgin, Energolux, Family Line, Fujico, Hyundai, iClima, Idea, IGC, IKON,
+Ishimatsu, Kenwood, Loriot, Mirage, Osaka, Quadro, Roda, Rovex, Royal Clima, RVX,
+Samurai, Scarlett, Sevra, Shivaki, Smart Air, Snow Leopard, Subtropic, Tesla, Toyotomi,
+Vertex, Vortex, VOX, Xigma, Zephir, Biryusa.
+
+The models known to share the protocol are listed in the
+[table of the `aux_ac` project](https://github.com/GrKoR/esphome_aux_ac_component/blob/master/docs/AC_TESTED.md).
+
+**Two kinds of WiFi module** are found in these units:
+
+- **the Broadlink module** of type `0x4E2A` — the usual one;
+- **the newer module** — it shows up on the router as `AC_SMT-xx-xx-xx`, and AC Freedom
+  reports its firmware as 5xxxx. Owners have met it in AUX, Centek, Rcool, Rinnai and
+  Tornado units. Support for it is [experimental](#newer-aux-modules-experimental).
+
+**What does not fit:**
+
+- **Units set up in another app**, such as AUX Home: they have not been tried.
+- **Kentatsu KSGMA26HFAN1 and Royal Clima RCI-PF40HN**: they speak a different protocol.
+
+Is your brand missing, or did a listed one fail? Please
+[open an issue](https://github.com/maxmirazh33/aircore/issues) with the brand and the
+model: the list is kept from such reports.
 
 ## What it reads beyond the settings
 
@@ -67,8 +100,8 @@ from the device itself.
 
 ### Newer AUX modules (experimental)
 
-AUX units of the last few years carry a module that no longer speaks the Broadlink
-protocol: firmware 52xxx or 62xxx in the vendor app, a host name like `acsmt-xx-xx-xx`,
+Units of the last few years — AUX and the brands built on its hardware — carry a module
+that no longer speaks the Broadlink protocol: firmware 52xxx or 62xxx in the vendor app, a host name like `acsmt-xx-xx-xx`,
 and no answer on UDP port 80. Such a module keeps a local TCP server on port 12416, and
 the integration talks to the unit through it, still without the cloud. The unit is found
 on the network or added by its address the same way; nothing has to be chosen.
@@ -82,8 +115,8 @@ When Home Assistant reaches such a unit through a router (another VLAN or subnet
 port 12416 has to pass, and the MAC address of the unit is asked for: the connection is
 keyed with it, and across a router nothing reveals it.
 
-This road was worked out from the module firmware and has not been confirmed on enough
-real units yet. If yours is not added or behaves oddly, please open an issue with the
+This road was worked out from the module firmware and has been confirmed on one real
+unit so far (AUX, firmware 52020). If yours is not added or behaves oddly, please open an issue with the
 debug log (see below) — every step of the connection is written there.
 
 ### If a unit cannot be added

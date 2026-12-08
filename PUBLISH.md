@@ -8,8 +8,9 @@ relies on the description and the topics below, so keep both filled in.
 **Repository description** (HACS searches it):
 
 ```
-AirCore — Broadlink air conditioners in Home Assistant, directly, without cloud or MQTT.
-AUX, Zanussi, Ballu, Rovex, Tornado, Electrolux, Dunham, Rcool, Akai, Kenwood.
+AirCore — Broadlink air conditioners with the AC Freedom app in Home Assistant, directly,
+without cloud or MQTT. AUX, Zanussi, Ballu, Rovex, Tornado, Electrolux, Centek, Rcool,
+Akai, Rinnai.
 Compressor state, output and coil temperature.
 ```
 
@@ -17,7 +18,7 @@ Compressor state, output and coil temperature.
 
 ```
 home-assistant  homeassistant  hacs  hacs-integration  custom-component
-broadlink  air-conditioner  climate  aux  zanussi  ballu  rovex  tornado
+broadlink  ac-freedom  air-conditioner  climate  aux  zanussi  ballu  rovex  tornado
 electrolux  hvac  smart-home
 ```
 

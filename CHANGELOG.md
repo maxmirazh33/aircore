@@ -31,7 +31,9 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 - **Coil temperature** was read on the wrong scale: a unit at rest showed a coil several
   degrees warmer than the room, and a freezing coil never went below zero. The sensor
   now shows whole degrees, and its old history and any thresholds in your automations
-  are on the old scale: new = old × 2 − 32.
+  are on the old scale: new = old × 2 − 32. It is now called **Indoor coil
+  temperature**, since the outdoor coil has a sensor of its own; the entity of an
+  installed unit keeps its id.
 - A command from Home Assistant no longer switches off economy mode and auxiliary heat
   that were switched on in the app or with the remote. The same now goes for the
   functions that have no control here, such as child lock and comfortable wind.
@@ -43,7 +45,8 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 - A newer module that keeps its passcode back is reported after about four seconds
   instead of eleven: it is no longer asked three times in a row.
 - The README tells by the AC Freedom app whether a unit fits, lists the brands and
-  explains the two kinds of WiFi module.
+  explains the two kinds of WiFi module. It also describes what a switch or a sensor
+  does on a unit that lacks the function.
 - A release is installed from the archive attached to it, `aircore.zip`.
 
 ## 1.0.10 — 2026-12-07

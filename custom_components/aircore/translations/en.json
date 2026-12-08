@@ -76,7 +76,7 @@
         "name": "Compressor output"
       },
       "coil_temperature": {
-        "name": "Coil temperature"
+        "name": "Indoor coil temperature"
       },
       "ambient_temperature": {
         "name": "Air temperature"

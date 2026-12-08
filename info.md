@@ -12,7 +12,7 @@ Hyundai, Kenwood, Rcool, Rinnai, Roda, Rovex, Royal Clima, Tornado, Zanussi and 
 
 - climate: modes, target temperature in 0.5° steps, fan speeds, louvres
 - **compressor state** — whether it actually runs and at what output
-- air, coil, outdoor and compressor temperature, defrost
+- air, outdoor and compressor temperature, both coils, defrost
 - switches: display, sleep mode, economy mode, ionizer, self-clean, dry after
   shutdown, iFeel, auxiliary heat, power limit
 

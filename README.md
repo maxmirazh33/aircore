@@ -188,7 +188,7 @@ One device per air conditioner:
 - **climate** — modes (cool, heat, dry, fan, auto), target temperature in 0.5° steps, fan
   speeds (auto, low, medium, high, mute, turbo), vertical louvres (7 positions) and
   horizontal swing (on/off);
-- **sensors** — air temperature, coil temperature, compressor output, outdoor
+- **sensors** — air temperature, indoor coil temperature, compressor output, outdoor
   temperature, outdoor coil temperature, compressor temperature;
 - **binary sensors** — compressor running, defrost;
 - **switches** — display, sleep mode, economy mode, ionizer, self-clean, dry after
@@ -214,15 +214,32 @@ the setpoint in hard frost or heat. This control follows the public description 
 protocol and has not been confirmed on a real unit yet: the units it was tried on do
 not accept the limit and turn the switch back off.
 
-Every unit gets every switch: the protocol does not tell which of these features a unit
-has. A switch your unit has no use for can be disabled on the device page.
-
 **Functions without a control of their own** — child lock, comfortable wind, degrees
 Fahrenheit on the display — stay the way the remote or the app set them: a command from
 Home Assistant sends the bits it has no name for back unchanged.
 
 The device page also shows the firmware version of the WiFi module, when the module
 reports one.
+
+### When a unit lacks a function
+
+Units differ: one has no ionizer, another no electric heater, an on-off unit has no
+thermometers in its outdoor part. The protocol does not tell which functions a unit has,
+so every unit gets the full set of entities, and a missing function shows itself like
+this:
+
+- **A switch** takes the command and goes back to off within seconds, at the latest
+  with the next settings poll: the unit drops what it cannot do, and the integration
+  shows what the unit reports. **Power limit level** then reads “unknown”. No error is
+  raised, because the unit did answer, and nothing else about it changes.
+- **A function that does not fit the current mode** looks the same: economy mode in
+  heating, auxiliary heat outside heating, sleep mode in fan or dry mode. Try it in its
+  own mode before deciding that the unit lacks it.
+- **A sensor with no thermometer behind it** stays empty or shows a value that never
+  changes. **Defrost** stays off on a unit that never defrosts.
+
+An entity your unit has no use for can be disabled on the device page. Left as it is,
+it does no harm.
 
 ## Examples
 
@@ -257,7 +274,7 @@ automation:
   - alias: Air conditioner is freezing up
     triggers:
       - trigger: numeric_state
-        entity_id: sensor.<your_unit>_coil_temperature
+        entity_id: sensor.<your_unit>_indoor_coil_temperature
         below: 0
         for: "00:15:00"
     actions:

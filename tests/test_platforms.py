@@ -103,14 +103,14 @@ async def test_entities_created(hass: HomeAssistant, setup_integration) -> None:
     assert climate.state == HVACMode.COOL
     assert climate.attributes[ATTR_TEMPERATURE] == 24
 
-    assert hass.states.get("sensor.air_conditioner_coil_temperature") is not None
+    assert hass.states.get("sensor.air_conditioner_indoor_coil_temperature") is not None
     assert hass.states.get("binary_sensor.air_conditioner_compressor") is not None
     assert hass.states.get("switch.air_conditioner_display") is not None
 
 
 async def test_circuit_readings_are_shown(hass: HomeAssistant, setup_integration) -> None:
     """The thermometers of the outdoor unit and its defrosting have entities of their own."""
-    assert hass.states.get("sensor.air_conditioner_coil_temperature").state == "17.0"
+    assert hass.states.get("sensor.air_conditioner_indoor_coil_temperature").state == "17.0"
     assert hass.states.get("sensor.air_conditioner_outdoor_temperature").state == "21.0"
     assert hass.states.get("sensor.air_conditioner_outdoor_coil_temperature").state == "21.0"
     assert hass.states.get("sensor.air_conditioner_compressor_temperature").state == "24.0"
@@ -346,7 +346,7 @@ async def test_extra_sensors_can_be_disabled(
     await hass.async_block_till_done()
 
     assert hass.states.get(CLIMATE) is not None
-    assert hass.states.get("sensor.air_conditioner_coil_temperature") is None
+    assert hass.states.get("sensor.air_conditioner_indoor_coil_temperature") is None
     assert hass.states.get("switch.air_conditioner_display") is None
     assert hass.states.get("number.air_conditioner_power_limit_level") is None
     assert hass.states.get("binary_sensor.air_conditioner_defrost") is None

@@ -31,29 +31,35 @@ MQTT-брокера и без промежуточного моста.
 **Работа по локальной сети подтверждена:** AUX, Akai, Ballu, Dunham Bush, Rcool, Rinnai,
 Tornado, Zanussi.
 
-**Названы приборами для AC Freedom в инструкциях самих производителей:** AUX, Rinnai,
-York.
+**Продаются с AC Freedom** — по инструкциям производителей или сообщениям владельцев:
+ANDE, Argo, TECO, York.
 
 **На той же электронике** — такой прибор подходит, если в нём стоит заводской
-WiFi-модуль и он работает с AC Freedom: ANDE, Argo, Arielli, Baxi, Baymak, Centek,
-Costway, Dimstal, Electrolux, Elgin, Energolux, Family Line, Fujico, Hyundai, iClima,
-Idea, IGC, IKON, Ishimatsu, Kenwood, Loriot, Mirage, Osaka, Quadro, Roda, Rovex, Royal
-Clima, RVX, Samurai, Scarlett, Sevra, Shivaki, Smart Air, Snow Leopard, Subtropic,
-Tesla, Toyotomi, Vertex, Vortex, VOX, Xigma, Zephir, Бирюса.
+WiFi-модуль и он работает с AC Freedom: Arielli, Baxi, Baymak, Centek, Costway, Dimstal,
+Electrolux, Elgin, Energolux, Family Line, Fujico, Hyundai, iClima, Idea, IGC, IKON,
+Ishimatsu, Kenwood, Loriot, Mirage, Osaka, Quadro, Roda, Rovex, Royal Clima, RVX,
+Samurai, Scarlett, Sevra, Shivaki, Smart Air, Snow Leopard, Subtropic, Tesla, Toyotomi,
+Vertex, Vortex, VOX, Xigma, Zephir, Бирюса.
 
 **WiFi-модуль в этих приборах бывает двух видов.** Оба делает Broadlink, и интеграция
 различает их сама:
 
-- **старый** говорит по классическому протоколу Broadlink (тип устройства `0x4E2A`);
+- **старый** говорит по классическому протоколу Broadlink (тип устройства `0x4E2A`).
+  AC Freedom показывает у него прошивку 10xxx;
 - **новый** работает на собственной прошивке AUX, на чипе Realtek RTL8710B или RTL8720C.
   AC Freedom показывает у него прошивку 52xxx или 62xxx, а на роутере прибор виден как
-  `AC_SMT-xx-xx-xx`. Владельцы встречали его в приборах AUX, Centek, Rcool, Rinnai и
-  Tornado, выпущенных примерно с 2020 года. Его поддержка
+  `AC_SMT-xx-xx-xx`. Владельцы встречали его в приборах ANDE, Argo, AUX, Centek, Rcool,
+  Rinnai и Tornado, выпущенных примерно с 2020 года. Его поддержка
   [экспериментальная](#новые-модули-aux-экспериментально).
+
+Ни марка, ни модель не говорят, какой модуль стоит в приборе: одну и ту же модель
+продавали с обоими. Это видно по номеру прошивки в AC Freedom.
 
 **Что не подходит:**
 
 - **Приборы, настроенные в другом приложении**, например AUX Home: их никто не пробовал.
+- **Тепловые насосы**, греющие воду: AC Freedom управляет и ими, но это устройства
+  другого рода.
 - **Kentatsu KSGMA26HFAN1 и Royal Clima RCI-PF40HN**: у них другой протокол.
 
 Вашей марки нет в списке или указанная не заработала?

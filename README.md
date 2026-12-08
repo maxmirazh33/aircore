@@ -30,28 +30,35 @@ network — see [If a unit cannot be added](#if-a-unit-cannot-be-added).
 **Reported working over the local network:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
 
-**Named as AC Freedom units in the makers' own manuals:** AUX, Rinnai, York.
+**Sold with AC Freedom**, by the makers' manuals or owners' reports: ANDE, Argo, TECO,
+York.
 
 **Built on the same electronics** — such a unit fits when it comes with the factory WiFi
-module and AC Freedom: ANDE, Argo, Arielli, Baxi, Baymak, Centek, Costway, Dimstal,
-Electrolux, Elgin, Energolux, Family Line, Fujico, Hyundai, iClima, Idea, IGC, IKON,
-Ishimatsu, Kenwood, Loriot, Mirage, Osaka, Quadro, Roda, Rovex, Royal Clima, RVX,
-Samurai, Scarlett, Sevra, Shivaki, Smart Air, Snow Leopard, Subtropic, Tesla, Toyotomi,
-Vertex, Vortex, VOX, Xigma, Zephir, Biryusa.
+module and AC Freedom: Arielli, Baxi, Baymak, Centek, Costway, Dimstal, Electrolux,
+Elgin, Energolux, Family Line, Fujico, Hyundai, iClima, Idea, IGC, IKON, Ishimatsu,
+Kenwood, Loriot, Mirage, Osaka, Quadro, Roda, Rovex, Royal Clima, RVX, Samurai,
+Scarlett, Sevra, Shivaki, Smart Air, Snow Leopard, Subtropic, Tesla, Toyotomi, Vertex,
+Vortex, VOX, Xigma, Zephir, Biryusa.
 
 **Two kinds of WiFi module** are found in these units. Both are made by Broadlink, and
 the integration tells them apart on its own:
 
-- **the older one** speaks the classic Broadlink protocol (device type `0x4E2A`);
+- **the older one** speaks the classic Broadlink protocol (device type `0x4E2A`). AC
+  Freedom shows its firmware as 10xxx;
 - **the newer one** runs AUX's own firmware on a Realtek RTL8710B or RTL8720C chip. AC
   Freedom shows its firmware as 52xxx or 62xxx, and the router lists the unit as
-  `AC_SMT-xx-xx-xx`. Owners have met it in AUX, Centek, Rcool, Rinnai and Tornado units
-  made since about 2020. Support for it is
+  `AC_SMT-xx-xx-xx`. Owners have met it in ANDE, Argo, AUX, Centek, Rcool, Rinnai and
+  Tornado units made since about 2020. Support for it is
   [experimental](#newer-aux-modules-experimental).
+
+Neither the brand nor the model tells which module a unit has: the same model has been
+sold with both. The firmware number in AC Freedom does.
 
 **What does not fit:**
 
 - **Units set up in another app**, such as AUX Home: they have not been tried.
+- **Heat pumps** that heat water: AC Freedom controls them too, but they are a different
+  kind of device.
 - **Kentatsu KSGMA26HFAN1 and Royal Clima RCI-PF40HN**: they speak a different protocol.
 
 Is your brand missing, or did a listed one fail? Please

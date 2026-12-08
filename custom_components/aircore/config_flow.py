@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
+from functools import partial
 import re
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
@@ -39,6 +40,7 @@ from .const import (
     MAX_TIMEOUT,
     MIN_SCAN_INTERVAL,
     MIN_TIMEOUT,
+    SEARCH_QUIET,
 )
 from .device import AcError, discover, probe
 
@@ -78,7 +80,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
         # Two generations of modules answer two different calls.
         older, newer = await asyncio.gather(
-            self.hass.async_add_executor_job(discover),
+            self.hass.async_add_executor_job(partial(discover, quiet=SEARCH_QUIET)),
             self.hass.async_add_executor_job(discover_aplus),
         )
         self._found = older + newer

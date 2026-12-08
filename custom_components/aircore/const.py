@@ -23,6 +23,8 @@ DEFAULT_SCAN_INTERVAL_SENSOR = 30
 DEFAULT_DEBUG_PACKETS = False
 DEFAULT_TIMEOUT = 5
 MANUAL_PROBE_TIMEOUT = 4.0
+# How long the setup form keeps listening after the latest unit has answered the search.
+SEARCH_QUIET = 1.0
 ATTEMPTS = 3
 FIRMWARE_TIMEOUT = 2.0
 RETRY_PAUSE = 1.0

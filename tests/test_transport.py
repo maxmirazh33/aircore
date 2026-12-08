@@ -136,6 +136,30 @@ def test_discover_returns_only_air_conditioners(udp) -> None:
     assert found == [{"host": HOST, "mac": MAC, "devtype": DEVICE_TYPE}]
 
 
+def test_search_with_a_quiet_limit_stops_soon_after_the_last_reply(udp) -> None:
+    """Somebody is waiting for the form: the full timeout is not sat out after a reply."""
+    waits: list[float] = []
+    udp.settimeout.side_effect = waits.append
+    udp.recvfrom.side_effect = [(_hello(DEVICE_TYPE), (HOST, 80)), TimeoutError]
+
+    found = discover(timeout=6.0, local_ip=HOST, quiet=1.0)
+
+    assert found == [{"host": HOST, "mac": MAC, "devtype": DEVICE_TYPE}]
+    assert 5.0 < waits[0] <= 6.0
+    assert waits[1] <= 1.0
+
+
+def test_search_without_a_quiet_limit_listens_to_the_end(udp) -> None:
+    """The background search has nobody waiting and gives slow units their full time."""
+    waits: list[float] = []
+    udp.settimeout.side_effect = waits.append
+    udp.recvfrom.side_effect = [(_hello(DEVICE_TYPE), (HOST, 80)), TimeoutError]
+
+    discover(timeout=6.0, local_ip=HOST)
+
+    assert waits[1] > 5.0
+
+
 def test_discover_survives_silent_network(udp) -> None:
     """When nobody answers, discovery returns an empty list rather than failing."""
     udp.recvfrom.side_effect = TimeoutError

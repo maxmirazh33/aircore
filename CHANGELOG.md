@@ -25,6 +25,8 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ### Changed
 
+- The setup form opens in about three seconds instead of six: the search for units no
+  longer waits out its whole time once the units have answered.
 - The README tells by the AC Freedom app whether a unit fits, lists the brands and
   explains the two kinds of WiFi module.
 - A release is installed from the archive attached to it, `aircore.zip`.

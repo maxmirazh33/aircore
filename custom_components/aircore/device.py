@@ -497,11 +497,16 @@ def _scan(
     local_ip: str | None = None,
     first_only: bool = False,
     port: int = DEFAULT_PORT,
+    quiet: float | None = None,
 ) -> list[dict]:
     """Send one probe and collect the Broadlink devices that answered, whatever their type.
 
     Every reply is logged: when a unit cannot be added, the log is the only place that
     tells a silent network from a device of a type the integration does not speak to.
+
+    Devices answer a probe within a fraction of a second, so once one has answered, the
+    rest of the timeout is spent waiting for nobody. With `quiet` the search ends when
+    that many seconds have passed since the latest reply.
     """
     packet = _probe_packet(local_ip or _local_ip())
     found: dict[str, dict] = {}
@@ -509,15 +514,15 @@ def _scan(
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-    sock.settimeout(timeout)
     try:
         try:
             sock.sendto(packet, (target, port))
         except OSError as err:
             _LOGGER.debug("probe %s: cannot send: %s", target, err)
             return []
-        deadline = time.time() + timeout
-        while time.time() < deadline:
+        deadline = time.monotonic() + timeout
+        while (left := deadline - time.monotonic()) > 0:
+            sock.settimeout(left)
             try:
                 response, addr = sock.recvfrom(1024)
             except TimeoutError:
@@ -538,6 +543,8 @@ def _scan(
             found[mac] = {"host": addr[0], "mac": mac, "devtype": devtype}
             if first_only:
                 break
+            if quiet is not None:
+                deadline = min(deadline, time.monotonic() + quiet)
     finally:
         sock.close()
 
@@ -546,18 +553,23 @@ def _scan(
     return list(found.values())
 
 
-def discover(timeout: float = 6.0, local_ip: str | None = None, attempts: int = 2) -> list[dict]:
+def discover(
+    timeout: float = 6.0,
+    local_ip: str | None = None,
+    attempts: int = 2,
+    quiet: float | None = None,
+) -> list[dict]:
     """Discover air conditioners on the network.
 
     Devices answer the probe with their address, MAC and type, so entering them by hand
     is unnecessary. Only air conditioners are returned; other Broadlink gear is filtered
-    out.
+    out. `quiet` is for a search somebody is waiting for, see `_scan`.
     """
     found: list[dict] = []
     for _ in range(max(1, attempts)):
         found = [
             device
-            for device in _scan("255.255.255.255", timeout, local_ip)
+            for device in _scan("255.255.255.255", timeout, local_ip, quiet=quiet)
             if device["devtype"] == DEVICE_TYPE
         ]
         if found:

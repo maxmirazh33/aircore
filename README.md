@@ -125,9 +125,11 @@ cloud. The unit is found on the network or added by its address the same way; no
 has to be chosen.
 
 The module hands out the passcode its connection is keyed with only once after it is
-powered on. The integration takes it when the unit is added and keeps it. If adding
-fails with “…keeps its passcode back”, something has asked before: switch the unit off
-at the mains for a minute, switch it back on and add it again.
+powered on. The integration takes it when the unit is added and keeps it. A unit set up
+in AC Freedom is added right away: by an owner's report the app reaches the unit through
+the cloud and leaves the passcode alone. If adding fails with “…keeps its passcode
+back”, something has asked before: switch the unit off at the mains for a minute, switch
+it back on and add it again.
 
 When Home Assistant reaches such a unit through a router (another VLAN or subnet), TCP
 port 12416 has to pass, and the MAC address of the unit is asked for: the connection is

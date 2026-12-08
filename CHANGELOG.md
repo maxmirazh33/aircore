@@ -10,7 +10,7 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 - Experimental support for the newer WiFi modules: firmware 52xxx or 62xxx in AC Freedom,
   network name like `AC_SMT-xx-xx-xx`. They are found on the network and added the same
   way as the older ones; behind a router the form asks for the MAC as well. Confirmed on
-  one unit so far (AUX, firmware 52020).
+  one unit so far (AUX, firmware 52020, set up in AC Freedom).
 - Units found on the network are offered under **Discovered**: the remaining ones after
   the first unit is added, and a unit that has just joined WiFi.
 - A unit that the router moved to another address is found again by itself.

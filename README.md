@@ -39,9 +39,6 @@ Ishimatsu, Kenwood, Loriot, Mirage, Osaka, Quadro, Roda, Rovex, Royal Clima, RVX
 Samurai, Scarlett, Sevra, Shivaki, Smart Air, Snow Leopard, Subtropic, Tesla, Toyotomi,
 Vertex, Vortex, VOX, Xigma, Zephir, Biryusa.
 
-The models known to share the protocol are listed in the
-[table of the `aux_ac` project](https://github.com/GrKoR/esphome_aux_ac_component/blob/master/docs/AC_TESTED.md).
-
 **Two kinds of WiFi module** are found in these units. Both are made by Broadlink, and
 the integration tells them apart on its own:
 

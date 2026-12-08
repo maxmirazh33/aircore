@@ -41,9 +41,6 @@ Idea, IGC, IKON, Ishimatsu, Kenwood, Loriot, Mirage, Osaka, Quadro, Roda, Rovex,
 Clima, RVX, Samurai, Scarlett, Sevra, Shivaki, Smart Air, Snow Leopard, Subtropic,
 Tesla, Toyotomi, Vertex, Vortex, VOX, Xigma, Zephir, Бирюса.
 
-Модели, у которых протокол точно тот же, перечислены в
-[таблице проекта `aux_ac`](https://github.com/GrKoR/esphome_aux_ac_component/blob/master/docs/AC_TESTED.md).
-
 **WiFi-модуль в этих приборах бывает двух видов.** Оба делает Broadlink, и интеграция
 различает их сама:
 

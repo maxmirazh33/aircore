@@ -37,6 +37,12 @@ SWITCHES: tuple[AcSwitchDescription, ...] = (
         value=lambda state: state.sleep,
     ),
     AcSwitchDescription(
+        key="eco",
+        translation_key="eco",
+        field="eco",
+        value=lambda state: state.eco,
+    ),
+    AcSwitchDescription(
         key="health",
         translation_key="health",
         field="health",

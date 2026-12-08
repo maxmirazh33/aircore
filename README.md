@@ -186,8 +186,11 @@ One device per air conditioner:
   horizontal swing (on/off);
 - **sensors** — air temperature, coil temperature, compressor output;
 - **binary sensor** — compressor running;
-- **switches** — display, sleep mode, ionizer, self-clean, dry after shutdown, remote
-  thermometer (iFeel), auxiliary heat.
+- **switches** — display, sleep mode, economy mode, ionizer, self-clean, dry after
+  shutdown, remote thermometer (iFeel), auxiliary heat.
+
+**Economy mode** is the ECO button of the remote. The unit accepts it in cooling; in
+heating and fan mode it turns the switch back off by itself.
 
 **Auxiliary heat** is the electric heater some units carry next to the heat pump. Its
 switch is disabled until you enable it on the device page, because most units have no

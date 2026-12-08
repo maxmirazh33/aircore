@@ -78,6 +78,9 @@
       "display": {
         "default": "mdi:television-ambient-light"
       },
+      "eco": {
+        "default": "mdi:leaf"
+      },
       "health": {
         "default": "mdi:air-purifier"
       },

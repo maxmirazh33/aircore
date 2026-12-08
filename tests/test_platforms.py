@@ -209,6 +209,14 @@ async def test_switch_toggles_feature(hass: HomeAssistant, setup_integration, mo
     )
     assert mock_device.written[-1].sleep is True
 
+    await hass.services.async_call(
+        SWITCH_DOMAIN,
+        SERVICE_TURN_ON,
+        {ATTR_ENTITY_ID: "switch.air_conditioner_economy_mode"},
+        blocking=True,
+    )
+    assert mock_device.written[-1].eco is True
+
 
 async def test_auxiliary_heat_waits_to_be_enabled(
     hass: HomeAssistant, setup_integration, mock_config_entry

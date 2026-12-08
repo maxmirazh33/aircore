@@ -130,6 +130,9 @@
       "sleep": {
         "name": "Sleep mode"
       },
+      "eco": {
+        "name": "Economy mode"
+      },
       "health": {
         "name": "Ionizer"
       },

@@ -335,9 +335,8 @@ class AcDevice:
         it is busy, so a command landing in the middle of a poll would wait out a retry
         pause. Requests of our own are lined up instead of racing.
 
-        The frame is built from scratch, so every bit left out of it is switched off by
-        the write. That is why economy mode is carried over as it was read, although
-        there is no switch for it: it stays the way the app or the remote left it.
+        The frame is built from scratch, so a bit left out of it is switched off by
+        every write: whatever the app or the remote switched on has to be carried over.
         """
         target = min(max(state.target_temperature, MIN_TEMP), MAX_TEMP)
         temperature = int(target)

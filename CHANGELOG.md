@@ -23,8 +23,8 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 - Binary sensor **Defrost** — the outdoor unit is melting its ice and the room is not
   heated meanwhile.
 - Switch **Power limit** and number **Power limit level** — the cap on the compressor
-  output of an inverter unit, 30 to 100 %. Made by the public description of the
-  protocol; not confirmed on a real unit yet.
+  output of an inverter unit, 30 to 100 %. Not every unit has it; one that does not
+  turns the switch back off.
 
 ### Fixed
 

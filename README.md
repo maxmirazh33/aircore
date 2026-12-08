@@ -211,9 +211,9 @@ switch back off by itself.
 **Power limit** keeps the compressor of an inverter unit from going above the chosen
 share of its full output, from 30 to 100 %. Picking a level switches the limit on; the
 unit forgets the level once the limit is switched off. A limited unit may fail to reach
-the setpoint in hard frost or heat. This control follows the public description of the
-protocol and has not been confirmed on a real unit yet: the units it was tried on do
-not accept the limit and turn the switch back off.
+the setpoint in hard frost or heat. Not every inverter unit has it: of the units it was
+tried on, an AUX one keeps the limit, and Zanussi ones drop it and turn the switch back
+off.
 
 **Functions without a control of their own** — child lock, comfortable wind, degrees
 Fahrenheit on the display — stay the way the remote or the app set them: a command from

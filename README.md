@@ -14,19 +14,23 @@
 **Broadlink air conditioners with the AC Freedom app in Home Assistant**
 
 Direct control of air conditioners that are operated through the **AC Freedom** app: AUX
-and the many brands built on its hardware, with a built-in Broadlink WiFi module or the
-newer module of AUX itself. Home Assistant talks to the module over the local network —
-no cloud, no MQTT broker, no intermediate bridge.
+and the many brands built on its hardware. They carry a built-in Broadlink WiFi module,
+and Home Assistant talks to it over the local network — no cloud, no MQTT broker, no
+intermediate bridge.
 
 ## Will my unit work?
 
 **If the unit is controlled through the AC Freedom app, it most likely will.** The name
 on the front panel matters little: many brands sell units made by AUX, with the same
 electronics and the same WiFi module. The integration needs neither the app nor its
-account, and a unit that stays paired with the app keeps working in both.
+account. The units it was written on stay added to AC Freedom and work in both; with
+some firmware a unit added to the app is reported to stop answering on the local
+network — see [If a unit cannot be added](#if-a-unit-cannot-be-added).
 
 **Reported working over the local network:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
+
+**Named as AC Freedom units in the makers' own manuals:** AUX, Rinnai, York.
 
 **Built on the same electronics** — such a unit fits when it comes with the factory WiFi
 module and AC Freedom: ANDE, Argo, Arielli, Baxi, Baymak, Centek, Costway, Dimstal,
@@ -38,12 +42,15 @@ Vertex, Vortex, VOX, Xigma, Zephir, Biryusa.
 The models known to share the protocol are listed in the
 [table of the `aux_ac` project](https://github.com/GrKoR/esphome_aux_ac_component/blob/master/docs/AC_TESTED.md).
 
-**Two kinds of WiFi module** are found in these units:
+**Two kinds of WiFi module** are found in these units. Both are made by Broadlink, and
+the integration tells them apart on its own:
 
-- **the Broadlink module** of type `0x4E2A` — the usual one;
-- **the newer module** — it shows up on the router as `AC_SMT-xx-xx-xx`, and AC Freedom
-  reports its firmware as 5xxxx. Owners have met it in AUX, Centek, Rcool, Rinnai and
-  Tornado units. Support for it is [experimental](#newer-aux-modules-experimental).
+- **the older one** speaks the classic Broadlink protocol (device type `0x4E2A`);
+- **the newer one** runs AUX's own firmware on a Realtek RTL8710B or RTL8720C chip. AC
+  Freedom shows its firmware as 52xxx or 62xxx, and the router lists the unit as
+  `AC_SMT-xx-xx-xx`. Owners have met it in AUX, Centek, Rcool, Rinnai and Tornado units
+  made since about 2020. Support for it is
+  [experimental](#newer-aux-modules-experimental).
 
 **What does not fit:**
 
@@ -100,11 +107,13 @@ from the device itself.
 
 ### Newer AUX modules (experimental)
 
-Units of the last few years — AUX and the brands built on its hardware — carry a module
-that no longer speaks the Broadlink protocol: firmware 52xxx or 62xxx in the vendor app, a host name like `acsmt-xx-xx-xx`,
-and no answer on UDP port 80. Such a module keeps a local TCP server on port 12416, and
-the integration talks to the unit through it, still without the cloud. The unit is found
-on the network or added by its address the same way; nothing has to be chosen.
+Units of the last few years — AUX and the brands built on its hardware — carry a newer
+Broadlink module with AUX's own firmware. It no longer speaks the classic Broadlink
+protocol: firmware 52xxx or 62xxx in the vendor app, a network name like
+`AC_SMT-xx-xx-xx`, and no answer on UDP port 80. Such a module keeps a local TCP server
+on port 12416, and the integration talks to the unit through it, still without the
+cloud. The unit is found on the network or added by its address the same way; nothing
+has to be chosen.
 
 The module hands out the passcode its connection is keyed with only once after it is
 powered on. The integration takes it when the unit is added and keeps it. If adding
@@ -116,14 +125,19 @@ port 12416 has to pass, and the MAC address of the unit is asked for: the connec
 keyed with it, and across a router nothing reveals it.
 
 This road was worked out from the module firmware and has been confirmed on one real
-unit so far (AUX, firmware 52020). If yours is not added or behaves oddly, please open an issue with the
-debug log (see below) — every step of the connection is written there.
+unit so far (AUX, firmware 52020). If yours is not added or behaves oddly, please open
+an issue with the debug log (see below) — every step of the connection is written there.
 
 ### If a unit cannot be added
 
 - **“Device does not respond”** — nothing answered the probe. The unit and Home Assistant
   may sit in different networks, but UDP port 80 has to pass between them in both
   directions; a successful ping does not prove that it does.
+- **The unit is added to AC Freedom and stays silent.** With some firmware the module
+  stops answering on the local network once the unit is added to the app. Owners report
+  that this helps: delete the unit in the app, reset its WiFi module, and go through
+  the app's pairing only until the unit joins the WiFi network, without finishing the
+  “add device” step. The unit is then controlled from Home Assistant only.
 - **“…is not a supported air conditioner module”** — a Broadlink device answered, but it
   is not an air conditioner of type `0x4E2A`. Please open an issue with the type shown.
 - **“…did not let the integration read the unit”** — a newer AUX module took the

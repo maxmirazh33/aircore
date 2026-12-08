@@ -66,14 +66,11 @@ SWITCHES: tuple[AcSwitchDescription, ...] = (
         field="ifeel",
         value=lambda state: state.ifeel,
     ),
-    # Only units with an electric heater have a use for it, and the unit keeps it on in
-    # heating mode alone, so it stays out of the way until the owner enables it.
     AcSwitchDescription(
         key="aux_heat",
         translation_key="aux_heat",
         field="aux_heat",
         value=lambda state: state.aux_heat,
-        entity_registry_enabled_default=False,
     ),
 )
 

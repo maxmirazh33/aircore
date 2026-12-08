@@ -192,10 +192,12 @@ One device per air conditioner:
 **Economy mode** is the ECO button of the remote. The unit accepts it in cooling; in
 heating and fan mode it turns the switch back off by itself.
 
-**Auxiliary heat** is the electric heater some units carry next to the heat pump. Its
-switch is disabled until you enable it on the device page, because most units have no
-such heater. The unit keeps it on in heating mode only: in any other mode, or switched
-off, it turns the switch back off by itself.
+**Auxiliary heat** is the electric heater some units carry next to the heat pump. The
+unit keeps it on in heating mode only: in any other mode, or switched off, it turns the
+switch back off by itself.
+
+Every unit gets every switch: the protocol does not tell which of these features a unit
+has. A switch your unit has no use for can be disabled on the device page.
 
 The device page also shows the firmware version of the WiFi module, when the module
 reports one.

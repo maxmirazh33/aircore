@@ -15,8 +15,8 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   the first unit is added, and a unit that has just joined WiFi.
 - A unit that the router moved to another address is found again by itself.
 - Switch **Economy mode** — the ECO button of the remote. The unit accepts it in cooling.
-- Switch **Auxiliary heat** — the electric heater some units carry. It is disabled until
-  enabled on the device page, and the unit keeps it on in heating mode only.
+- Switch **Auxiliary heat** — the electric heater some units carry. The unit keeps it on
+  in heating mode only.
 
 ### Fixed
 

@@ -35,7 +35,6 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
 import pytest
 
 from custom_components.aircore.climate import AcClimate
@@ -218,32 +217,11 @@ async def test_switch_toggles_feature(hass: HomeAssistant, setup_integration, mo
     assert mock_device.written[-1].eco is True
 
 
-async def test_auxiliary_heat_waits_to_be_enabled(
-    hass: HomeAssistant, setup_integration, mock_config_entry
-) -> None:
-    """Most units have no electric heater, so its switch is off until the owner asks."""
-    registry = er.async_get(hass)
-    entry = registry.async_get("switch.air_conditioner_auxiliary_heat")
-
-    assert entry is not None
-    assert entry.disabled_by is er.RegistryEntryDisabler.INTEGRATION
-    assert hass.states.get("switch.air_conditioner_auxiliary_heat") is None
-
-    registry.async_update_entity(entry.entity_id, disabled_by=None)
-    await hass.config_entries.async_reload(mock_config_entry.entry_id)
-    await hass.async_block_till_done()
-
-    assert hass.states.get("switch.air_conditioner_auxiliary_heat").state == "off"
-
-
 async def test_auxiliary_heat_is_written(
-    hass: HomeAssistant, setup_integration, mock_config_entry, mock_device
+    hass: HomeAssistant, setup_integration, mock_device
 ) -> None:
-    """The enabled switch changes its own field of the state."""
-    registry = er.async_get(hass)
-    registry.async_update_entity("switch.air_conditioner_auxiliary_heat", disabled_by=None)
-    await hass.config_entries.async_reload(mock_config_entry.entry_id)
-    await hass.async_block_till_done()
+    """The switch is there for every unit and changes its own field of the state."""
+    assert hass.states.get("switch.air_conditioner_auxiliary_heat").state == STATE_OFF
 
     await hass.services.async_call(
         SWITCH_DOMAIN,

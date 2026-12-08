@@ -1,4 +1,4 @@
-"""Compressor running indicator."""
+"""What the refrigeration circuit is doing right now."""
 
 from __future__ import annotations
 
@@ -19,7 +19,12 @@ async def async_setup_entry(
 ) -> None:
     coordinator = entry.runtime_data
     name = entry.data.get(CONF_NAME, entry.title)
-    async_add_entities([AcCompressor(coordinator, entry.entry_id, name)])
+    async_add_entities(
+        [
+            AcCompressor(coordinator, entry.entry_id, name),
+            AcDefrost(coordinator, entry.entry_id, name),
+        ]
+    )
 
 
 class AcCompressor(AcEntity, BinarySensorEntity):
@@ -40,3 +45,22 @@ class AcCompressor(AcEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool:
         return self.coordinator.state.compressor
+
+
+class AcDefrost(AcEntity, BinarySensorEntity):
+    """Whether the outdoor unit is defrosting.
+
+    In heating the outdoor coil ices over, and from time to time the unit stops heating
+    the room to melt the ice. Without this flag such a pause looks like a fault: the
+    unit is on, yet the air from it is cold.
+    """
+
+    _attr_translation_key = "defrost"
+
+    @property
+    def unique_id(self) -> str:
+        return f"{self.coordinator.device.mac}_defrost"
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.state.defrost

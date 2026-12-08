@@ -40,7 +40,13 @@ SEARCH = f"{DOMAIN}_search"
 
 type AcConfigEntry = ConfigEntry[AcCoordinator]
 
-PLATFORMS = [Platform.CLIMATE, Platform.BINARY_SENSOR, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS = [
+    Platform.CLIMATE,
+    Platform.BINARY_SENSOR,
+    Platform.NUMBER,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:

@@ -2,9 +2,10 @@
 
 Communication runs over UDP; the payload is encrypted with AES-128-CBC using a key
 issued by the device during authentication. State decoding matches public
-implementations; on top of that it reads fields absent from them: compressor activity,
-its output and coil temperature. Those were derived from day-long packet dumps and
-verified against the actual state of the units.
+implementations; on top of that it reads the state of the refrigeration circuit:
+compressor activity and output, the thermometers of both units and defrosting. Those
+were derived from day-long packet dumps, checked against the public description of the
+AUX serial protocol and verified against the actual state of the units.
 """
 
 from __future__ import annotations
@@ -21,9 +22,10 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from .const import (
     ATTEMPTS,
     COIL_TEMP_MAX,
-    COIL_TEMP_MIN,
     COMPRESSOR_LOAD_FULL,
+    COMPRESSOR_TEMP_MAX,
     DEFAULT_PORT,
+    DEFROST_BITS,
     DEVICE_TYPE,
     FAN_SPEEDS,
     FIRMWARE_TIMEOUT,
@@ -32,7 +34,12 @@ from .const import (
     MANUAL_PROBE_TIMEOUT,
     MAX_TEMP,
     MIN_TEMP,
+    OUTDOOR_TEMP_MAX,
+    POWER_LIMIT_MAX,
+    POWER_LIMIT_MIN,
     RETRY_PAUSE,
+    THERMOMETER_OFFSET,
+    UNNAMED_SETTINGS,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -71,12 +78,18 @@ class AcState:
     aux_heat: bool = False
     display: bool = True
     mildew: bool = False
+    power_limit: bool = False
+    power_limit_value: int = 0
     fixation_vertical: int = 0
     fixation_horizontal: int = 0
     ambient_temperature: float | None = None
     compressor: bool = False
     compressor_load: int | None = None
     coil_temperature: float | None = None
+    outdoor_temperature: float | None = None
+    outdoor_coil_temperature: float | None = None
+    compressor_temperature: float | None = None
+    defrost: bool = False
     raw_state: bytes | None = field(default=None, repr=False)
     raw_sensor: bytes | None = field(default=None, repr=False)
 
@@ -344,6 +357,8 @@ class AcDevice:
 
         The frame is built from scratch, so a bit left out of it is switched off by
         every write: whatever the app or the remote switched on has to be carried over.
+        That goes for the bits nobody has named yet too — a function of another model
+        lives there, so they are sent back the way the unit last reported them.
         """
         target = min(max(state.target_temperature, MIN_TEMP), MAX_TEMP)
         temperature = int(target)
@@ -372,6 +387,14 @@ class AcDevice:
             | (int(state.health) << 1)
         )
         payload[0x14] = (int(state.display) << 4) | (int(state.mildew) << 3)
+        if state.power_limit:
+            limit = min(max(state.power_limit_value, POWER_LIMIT_MIN), POWER_LIMIT_MAX)
+            payload[0x15] = 0x80 | limit
+
+        reported = state.raw_state
+        if reported is not None and len(reported) >= len(payload):
+            for index, mask in UNNAMED_SETTINGS.items():
+                payload[index] |= reported[index] & mask
 
         with self._busy:
             self._attempt(self._wrap(bytes(payload)), "settings write")
@@ -392,6 +415,10 @@ class AcDevice:
         state.clean = bool(data[0x12] >> 2 & 1)
         state.eco = bool(data[0x12] >> 3 & 1)
         state.aux_heat = bool(data[0x12] >> 4 & 1)
+        # The shortest reply that is still taken ends one byte before the limit.
+        limit = data[0x15] if len(data) > 0x15 else 0
+        state.power_limit = bool(limit >> 7 & 1)
+        state.power_limit_value = limit & 0x7F
         state.fixation_vertical = data[0x0A] & 0x07
         state.fixation_horizontal = data[0x0B] >> 5 & 0x07
         state.raw_state = data
@@ -400,9 +427,11 @@ class AcDevice:
     def parse_sensor(self, data: bytes, state: AcState) -> AcState:
         """Decode a sensor reply.
 
-        Room temperature sits in the low five bits of byte 15; the high bit adds 32
-        degrees, tenths live in byte 31. Bytes 24/25/28 are active only while the
-        compressor runs, and bytes 16-18 repeat the coil temperature.
+        Every thermometer of the unit takes one byte that reads 32 above the degrees
+        Celsius. Room air is byte 15 with tenths in byte 31, the indoor coil is repeated
+        in bytes 16-18, outdoor air is byte 20, the outdoor coil byte 21 and the
+        compressor byte 22. Bytes 24/25/28 are active only while the compressor runs,
+        and byte 12 tells that the outdoor unit is defrosting.
         """
         if len(data) < 34:
             raise AcError("sensor reply too short")
@@ -426,28 +455,48 @@ class AcDevice:
                 raw_load,
             )
 
-        coil = data[0x10] / 2
+        state.defrost = bool(data[0x0C] & DEFROST_BITS)
+
         if not self.answered_first_time:
             _LOGGER.debug(
-                "%s: the reply took %s retries, so the coil temperature %s is not "
-                "trusted — the previous reading is kept",
+                "%s: the reply took %s retries, so the thermometers of the circuit are "
+                "not trusted — the previous readings are kept",
                 self.mac,
                 self._retries,
-                coil,
             )
-        elif COIL_TEMP_MIN <= coil <= COIL_TEMP_MAX:
-            state.coil_temperature = coil
         else:
-            state.coil_temperature = None
-            _LOGGER.debug(
-                "%s: coil temperature %s outside the physically possible range — "
-                "corrupted packet, reading discarded",
-                self.mac,
-                coil,
+            state.coil_temperature = self._thermometer(data[0x10], COIL_TEMP_MAX, "coil")
+            state.outdoor_temperature = self._thermometer(data[0x14], OUTDOOR_TEMP_MAX, "outdoor")
+            state.outdoor_coil_temperature = self._thermometer(
+                data[0x15], COIL_TEMP_MAX, "outdoor coil"
+            )
+            state.compressor_temperature = self._thermometer(
+                data[0x16] & 0x7F, COMPRESSOR_TEMP_MAX, "compressor"
             )
 
         state.raw_sensor = data
         return state
+
+    def _thermometer(self, raw: int, highest: float, what: str) -> float | None:
+        """One thermometer of the circuit, or nothing when it cannot be believed.
+
+        A unit that has no such thermometer sends zero. A reading above what the part
+        can reach comes from a corrupted packet: the values jump at once and return a
+        second later, and such a jump must not reach the history.
+        """
+        if raw == 0:
+            return None
+        value = float(raw - THERMOMETER_OFFSET)
+        if value > highest:
+            _LOGGER.debug(
+                "%s: %s temperature %s is beyond what is physically possible — "
+                "corrupted packet, reading discarded",
+                self.mac,
+                what,
+                value,
+            )
+            return None
+        return value
 
 
 def _local_ip() -> str:

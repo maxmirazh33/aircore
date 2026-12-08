@@ -72,7 +72,9 @@ refrigeration circuit:
 
 - **whether the compressor is actually running** — not «is the unit switched on»;
 - **compressor output** as a percentage;
-- **coil temperature**.
+- **temperature of the indoor coil, of the outdoor coil and of the compressor**;
+- **temperature outside**, from the thermometer of the outdoor unit;
+- **defrosting** — the pause in heating while the outdoor unit melts its ice.
 
 That makes real compressor starts visible. Starts are what wears the unit down and drives
 electricity consumption, yet from air temperature alone you can only guess about them.
@@ -186,10 +188,17 @@ One device per air conditioner:
 - **climate** — modes (cool, heat, dry, fan, auto), target temperature in 0.5° steps, fan
   speeds (auto, low, medium, high, mute, turbo), vertical louvres (7 positions) and
   horizontal swing (on/off);
-- **sensors** — air temperature, coil temperature, compressor output;
-- **binary sensor** — compressor running;
+- **sensors** — air temperature, coil temperature, compressor output, outdoor
+  temperature, outdoor coil temperature, compressor temperature;
+- **binary sensors** — compressor running, defrost;
 - **switches** — display, sleep mode, economy mode, ionizer, self-clean, dry after
-  shutdown, remote thermometer (iFeel), auxiliary heat.
+  shutdown, remote thermometer (iFeel), auxiliary heat, power limit;
+- **number** — power limit level.
+
+**The thermometers of the outdoor unit** exist on inverter units. A unit that has none
+sends nothing in their place, and the sensor stays empty. While the unit is switched
+off it refreshes the outdoor temperature only once in a few hours; the outdoor coil
+follows the weather closer.
 
 **Economy mode** is the ECO button of the remote. The unit accepts it in cooling; in
 heating and fan mode it turns the switch back off by itself.
@@ -198,8 +207,19 @@ heating and fan mode it turns the switch back off by itself.
 unit keeps it on in heating mode only: in any other mode, or switched off, it turns the
 switch back off by itself.
 
+**Power limit** keeps the compressor of an inverter unit from going above the chosen
+share of its full output, from 30 to 100 %. Picking a level switches the limit on; the
+unit forgets the level once the limit is switched off. A limited unit may fail to reach
+the setpoint in hard frost or heat. This control follows the public description of the
+protocol and has not been confirmed on a real unit yet: the units it was tried on do
+not accept the limit and turn the switch back off.
+
 Every unit gets every switch: the protocol does not tell which of these features a unit
 has. A switch your unit has no use for can be disabled on the device page.
+
+**Functions without a control of their own** — child lock, comfortable wind, degrees
+Fahrenheit on the display — stay the way the remote or the app set them: a command from
+Home Assistant sends the bits it has no name for back unchanged.
 
 The device page also shows the firmware version of the WiFi module, when the module
 reports one.

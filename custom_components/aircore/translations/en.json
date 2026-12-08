@@ -66,6 +66,9 @@
     "binary_sensor": {
       "compressor": {
         "name": "Compressor"
+      },
+      "defrost": {
+        "name": "Defrost"
       }
     },
     "sensor": {
@@ -121,6 +124,15 @@
           "off": "Off",
           "swing": "Swing"
         }
+      },
+      "outdoor_temperature": {
+        "name": "Outdoor temperature"
+      },
+      "outdoor_coil_temperature": {
+        "name": "Outdoor coil temperature"
+      },
+      "compressor_temperature": {
+        "name": "Compressor temperature"
       }
     },
     "switch": {
@@ -147,6 +159,9 @@
       },
       "aux_heat": {
         "name": "Auxiliary heat"
+      },
+      "power_limit": {
+        "name": "Power limit"
       }
     },
     "climate": {
@@ -183,6 +198,11 @@
             }
           }
         }
+      }
+    },
+    "number": {
+      "power_limit": {
+        "name": "Power limit level"
       }
     }
   }

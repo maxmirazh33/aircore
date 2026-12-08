@@ -6,6 +6,12 @@
         "state": {
           "off": "mdi:hvac-off"
         }
+      },
+      "defrost": {
+        "default": "mdi:snowflake-melt",
+        "state": {
+          "off": "mdi:snowflake-off"
+        }
       }
     },
     "climate": {
@@ -42,6 +48,11 @@
         }
       }
     },
+    "number": {
+      "power_limit": {
+        "default": "mdi:speedometer-slow"
+      }
+    },
     "sensor": {
       "ambient_temperature": {
         "default": "mdi:home-thermometer"
@@ -52,11 +63,20 @@
       "compressor_load": {
         "default": "mdi:gauge"
       },
+      "compressor_temperature": {
+        "default": "mdi:thermometer-high"
+      },
       "fan_speed": {
         "default": "mdi:fan"
       },
       "mode": {
         "default": "mdi:air-conditioner"
+      },
+      "outdoor_coil_temperature": {
+        "default": "mdi:coolant-temperature"
+      },
+      "outdoor_temperature": {
+        "default": "mdi:sun-thermometer-outline"
       },
       "swing": {
         "default": "mdi:arrow-up-down"
@@ -89,6 +109,9 @@
       },
       "mildew": {
         "default": "mdi:weather-windy"
+      },
+      "power_limit": {
+        "default": "mdi:speedometer-slow"
       },
       "sleep": {
         "default": "mdi:sleep"

@@ -21,6 +21,13 @@ from homeassistant.components.climate import (
 from homeassistant.components.climate import (
     DOMAIN as CLIMATE_DOMAIN,
 )
+from homeassistant.components.number import (
+    ATTR_VALUE,
+    SERVICE_SET_VALUE,
+)
+from homeassistant.components.number import (
+    DOMAIN as NUMBER_DOMAIN,
+)
 from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import (
@@ -99,6 +106,15 @@ async def test_entities_created(hass: HomeAssistant, setup_integration) -> None:
     assert hass.states.get("sensor.air_conditioner_coil_temperature") is not None
     assert hass.states.get("binary_sensor.air_conditioner_compressor") is not None
     assert hass.states.get("switch.air_conditioner_display") is not None
+
+
+async def test_circuit_readings_are_shown(hass: HomeAssistant, setup_integration) -> None:
+    """The thermometers of the outdoor unit and its defrosting have entities of their own."""
+    assert hass.states.get("sensor.air_conditioner_coil_temperature").state == "17.0"
+    assert hass.states.get("sensor.air_conditioner_outdoor_temperature").state == "21.0"
+    assert hass.states.get("sensor.air_conditioner_outdoor_coil_temperature").state == "21.0"
+    assert hass.states.get("sensor.air_conditioner_compressor_temperature").state == "24.0"
+    assert hass.states.get("binary_sensor.air_conditioner_defrost").state == STATE_OFF
 
 
 async def test_climate_reports_readings(hass: HomeAssistant, setup_integration) -> None:
@@ -233,6 +249,39 @@ async def test_auxiliary_heat_is_written(
     assert mock_device.written[-1].aux_heat is True
 
 
+async def test_power_limit_is_switched_on_at_full_output(
+    hass: HomeAssistant, setup_integration, mock_device
+) -> None:
+    """The unit forgets the number while the limit is off, so the switch starts at 100."""
+    assert hass.states.get("switch.air_conditioner_power_limit").state == STATE_OFF
+    assert hass.states.get("number.air_conditioner_power_limit_level").state == STATE_UNKNOWN
+
+    await hass.services.async_call(
+        SWITCH_DOMAIN,
+        SERVICE_TURN_ON,
+        {ATTR_ENTITY_ID: "switch.air_conditioner_power_limit"},
+        blocking=True,
+    )
+
+    assert mock_device.written[-1].power_limit is True
+    assert mock_device.written[-1].power_limit_value == 100
+
+
+async def test_power_limit_level_switches_the_limit_on(
+    hass: HomeAssistant, setup_integration, mock_device
+) -> None:
+    """Picking a number is a request to limit the output to it."""
+    await hass.services.async_call(
+        NUMBER_DOMAIN,
+        SERVICE_SET_VALUE,
+        {ATTR_ENTITY_ID: "number.air_conditioner_power_limit_level", ATTR_VALUE: 45},
+        blocking=True,
+    )
+
+    assert mock_device.written[-1].power_limit is True
+    assert mock_device.written[-1].power_limit_value == 45
+
+
 async def test_rejected_command_restores_previous_value(
     hass: HomeAssistant, setup_integration, mock_device
 ) -> None:
@@ -299,6 +348,8 @@ async def test_extra_sensors_can_be_disabled(
     assert hass.states.get(CLIMATE) is not None
     assert hass.states.get("sensor.air_conditioner_coil_temperature") is None
     assert hass.states.get("switch.air_conditioner_display") is None
+    assert hass.states.get("number.air_conditioner_power_limit_level") is None
+    assert hass.states.get("binary_sensor.air_conditioner_defrost") is None
 
 
 async def test_device_page_shows_the_firmware_version(

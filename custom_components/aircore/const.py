@@ -53,10 +53,34 @@ MODE_FAN = 6
 MIN_TEMP = 16
 MAX_TEMP = 32
 
+# A thermometer of the unit reads this much above the temperature in degrees Celsius.
+THERMOMETER_OFFSET = 32
+
 COIL_TEMP_MIN = -40.0
 COIL_TEMP_MAX = 80.0
+OUTDOOR_TEMP_MAX = 70.0
+COMPRESSOR_TEMP_MAX = 95.0
+
+# Bits of byte 12 of the sensor frame that are raised while the outdoor unit defrosts:
+# bit 5 on most units, bit 3 on some.
+DEFROST_BITS = 0b00101000
 
 COMPRESSOR_LOAD_FULL = 70
+
+# The vendor app offers a limit of the compressor output from 30 to 100 percent.
+POWER_LIMIT_MIN = 30
+POWER_LIMIT_MAX = 100
+
+# Bits of the settings frame that have no name here, by byte. A write sends them back
+# the way the unit reported them. The timer is left out on purpose: bytes 0x0B to 0x0E
+# hold its hours and minutes and bit 6 of byte 0x12 arms it.
+UNNAMED_SETTINGS = {
+    0x0F: 0b00010011,
+    0x10: 0xFF,
+    0x11: 0xFF,
+    0x13: 0xFF,
+    0x14: 0b11100111,
+}
 
 SWING_POSITIONS = {
     0: "swing",

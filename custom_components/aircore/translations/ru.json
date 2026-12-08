@@ -66,6 +66,9 @@
     "binary_sensor": {
       "compressor": {
         "name": "Компрессор"
+      },
+      "defrost": {
+        "name": "Разморозка"
       }
     },
     "sensor": {
@@ -121,6 +124,15 @@
           "off": "Выключено",
           "swing": "Качание"
         }
+      },
+      "outdoor_temperature": {
+        "name": "Температура на улице"
+      },
+      "outdoor_coil_temperature": {
+        "name": "Температура наружного теплообменника"
+      },
+      "compressor_temperature": {
+        "name": "Температура компрессора"
       }
     },
     "switch": {
@@ -147,6 +159,9 @@
       },
       "aux_heat": {
         "name": "Дополнительный нагрев"
+      },
+      "power_limit": {
+        "name": "Ограничение мощности"
       }
     },
     "climate": {
@@ -183,6 +198,11 @@
             }
           }
         }
+      }
+    },
+    "number": {
+      "power_limit": {
+        "name": "Уровень ограничения мощности"
       }
     }
   }

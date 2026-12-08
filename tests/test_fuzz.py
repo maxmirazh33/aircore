@@ -103,6 +103,12 @@ def test_no_block_takes_an_entity_outside_its_declared_values(device) -> None:
         assert state.coil_temperature is None or (
             COIL_TEMP_MIN <= state.coil_temperature <= COIL_TEMP_MAX
         )
+        assert state.outdoor_temperature is None or -32 < state.outdoor_temperature <= 70
+        assert state.outdoor_coil_temperature is None or (
+            COIL_TEMP_MIN <= state.outdoor_coil_temperature <= COIL_TEMP_MAX
+        )
+        assert state.compressor_temperature is None or -32 < state.compressor_temperature <= 95
+        assert state.power_limit_value <= 127
 
 
 def test_no_state_makes_a_packet_that_cannot_be_built(device) -> None:

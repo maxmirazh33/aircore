@@ -63,6 +63,66 @@ def test_parse_sensor_reads_compressor(device):
     assert 0 <= state.compressor_load <= 100
 
 
+def test_circuit_thermometers_are_read(device):
+    """Each thermometer is one byte that reads 32 above the degrees Celsius.
+
+    The packet was captured from a unit resting in cooling mode: the indoor coil is
+    still colder than the room, the compressor is warmer than the air outside.
+    """
+    state = device.parse_sensor(SENSOR_WORKING, AcState())
+
+    assert state.ambient_temperature == 25.0
+    assert state.coil_temperature == 17.0
+    assert state.outdoor_temperature == 21.0
+    assert state.outdoor_coil_temperature == 21.0
+    assert state.compressor_temperature == 24.0
+
+
+def test_missing_thermometer_reads_nothing(device):
+    """A unit without a thermometer sends zero in its place, not minus thirty-two."""
+    packet = bytearray(SENSOR_WORKING)
+    packet[0x10] = packet[0x14] = packet[0x15] = packet[0x16] = 0
+    state = device.parse_sensor(bytes(packet), AcState())
+
+    assert state.coil_temperature is None
+    assert state.outdoor_temperature is None
+    assert state.outdoor_coil_temperature is None
+    assert state.compressor_temperature is None
+
+
+def test_compressor_temperature_ignores_the_high_bit(device):
+    """Bit 7 of the compressor byte is a flag of some units, not part of the reading."""
+    packet = bytearray(SENSOR_WORKING)
+    packet[0x16] = 0x80 | 74
+    state = device.parse_sensor(bytes(packet), AcState())
+
+    assert state.compressor_temperature == 42.0
+
+
+def test_outdoor_reading_beyond_the_possible_is_discarded(device):
+    """A corrupted packet must not draw a spike on the outdoor chart either."""
+    packet = bytearray(SENSOR_WORKING)
+    packet[0x14] = 250
+    state = device.parse_sensor(bytes(packet), AcState())
+
+    assert state.outdoor_temperature is None
+    assert state.outdoor_coil_temperature == 21.0
+
+
+def test_defrost_is_read(device):
+    """Byte 12 tells that the outdoor unit is melting its ice: bit 5, on some units bit 3."""
+    assert device.parse_sensor(SENSOR_WORKING, AcState()).defrost is False
+
+    for bit in (5, 3):
+        packet = bytearray(SENSOR_WORKING)
+        packet[0x0C] |= 1 << bit
+        assert device.parse_sensor(bytes(packet), AcState()).defrost is True
+
+    packet = bytearray(SENSOR_WORKING)
+    packet[0x0C] |= 0b10000000
+    assert device.parse_sensor(bytes(packet), AcState()).defrost is False
+
+
 def test_coil_temperature_out_of_range_discarded(device):
     """An impossible coil temperature is discarded.
 
@@ -83,16 +143,16 @@ def test_coil_below_zero_is_kept(device):
     so they must not be discarded.
     """
     packet = bytearray(SENSOR_WORKING)
-    packet[0x10] = 0
+    packet[0x10] = 25
     state = device.parse_sensor(bytes(packet), AcState())
 
-    assert state.coil_temperature == 0.0
+    assert state.coil_temperature == -7.0
 
 
 def test_coil_heating_range_is_kept(device):
     """In heating mode the coil is hot, and those readings are legitimate."""
     packet = bytearray(SENSOR_WORKING)
-    packet[0x10] = 110
+    packet[0x10] = 87
     state = device.parse_sensor(bytes(packet), AcState())
 
     assert state.coil_temperature == 55.0
@@ -126,7 +186,7 @@ def test_coil_on_first_answer_is_taken(device):
     packet[0x10] = 40
     device.parse_sensor(bytes(packet), state)
 
-    assert state.coil_temperature == 20.0
+    assert state.coil_temperature == 8.0
 
 
 def test_parse_sensor_rejects_short_packet(device):
@@ -184,6 +244,81 @@ def test_write_keeps_auxiliary_heat_and_economy(device):
 
     assert kept[0x12] == 0b00111010
     assert plain[0x12] == 0b00100000
+
+
+def test_power_limit_is_read(device):
+    """Byte 0x15 holds the limit of the compressor output: bit 7 arms it, the rest is percent."""
+    data = bytearray(STATE_SAMPLE)
+    data[0x15] = 0x80 | 47
+
+    state = device.parse_state(bytes(data), AcState())
+
+    assert state.power_limit is True
+    assert state.power_limit_value == 47
+    assert device.parse_state(STATE_SAMPLE, AcState()).power_limit is False
+
+
+def test_power_limit_is_written_within_what_the_unit_takes(device):
+    """The vendor app goes from 30 to 100 percent, and so does the frame."""
+    device._authenticated = True
+
+    with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
+        device.write_state(AcState(power=True, power_limit=True, power_limit_value=51))
+        set_to_51 = send.call_args[0][1][2:25]
+        device.write_state(AcState(power=True, power_limit=True, power_limit_value=5))
+        too_low = send.call_args[0][1][2:25]
+        device.write_state(AcState(power=True, power_limit=True, power_limit_value=120))
+        too_high = send.call_args[0][1][2:25]
+        device.write_state(AcState(power=True, power_limit=False, power_limit_value=51))
+        off = send.call_args[0][1][2:25]
+
+    assert set_to_51[0x15] == 0b10110011
+    assert too_low[0x15] == 0x80 | 30
+    assert too_high[0x15] == 0xE4
+    assert off[0x15] == 0
+
+
+def test_write_sends_back_the_bits_it_has_no_name_for(device):
+    """A function of another model lives in the unnamed bits; a write must not clear it."""
+    device._authenticated = True
+    reported = bytearray(STATE_SAMPLE)
+    reported[0x0F] |= 0b00000010
+    reported[0x10] = 0x41
+    reported[0x11] = 0x05
+    reported[0x13] = 0x80
+    reported[0x14] |= 0b01000001
+    state = device.parse_state(bytes(reported), AcState())
+    state.display = False
+
+    with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
+        device.write_state(state)
+        sent = send.call_args[0][1][2:25]
+
+    assert sent[0x0F] == (STATE_SAMPLE[0x0F] & 0b11101100) | 0b00000010
+    assert sent[0x10] == 0x41
+    assert sent[0x11] == 0x05
+    assert sent[0x13] == 0x80
+    assert sent[0x14] == 0b01000001 | (STATE_SAMPLE[0x14] & 0b00001000)
+
+
+def test_write_does_not_send_back_the_timer(device):
+    """Echoing the timer of the remote would arm it again with every command."""
+    device._authenticated = True
+    reported = bytearray(STATE_SAMPLE)
+    reported[0x0B] |= 0b00000011
+    reported[0x0D] |= 0b00000101
+    reported[0x0E] |= 0b00011110
+    reported[0x12] |= 0b01000000
+    state = device.parse_state(bytes(reported), AcState())
+
+    with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
+        device.write_state(state)
+        sent = send.call_args[0][1][2:25]
+
+    assert sent[0x0B] & 0b00011111 == 0
+    assert sent[0x0D] & 0b00011111 == 0
+    assert sent[0x0E] & 0b00111111 == 0
+    assert sent[0x12] & 0b01000000 == 0
 
 
 def test_read_state_retries_when_busy(device):

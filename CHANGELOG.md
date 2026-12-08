@@ -17,11 +17,24 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 - Switch **Economy mode** — the ECO button of the remote. The unit accepts it in cooling.
 - Switch **Auxiliary heat** — the electric heater some units carry. The unit keeps it on
   in heating mode only.
+- Sensors **Outdoor temperature**, **Outdoor coil temperature** and **Compressor
+  temperature** — the thermometers of the outdoor unit. A unit without them leaves the
+  sensors empty.
+- Binary sensor **Defrost** — the outdoor unit is melting its ice and the room is not
+  heated meanwhile.
+- Switch **Power limit** and number **Power limit level** — the cap on the compressor
+  output of an inverter unit, 30 to 100 %. Made by the public description of the
+  protocol; not confirmed on a real unit yet.
 
 ### Fixed
 
+- **Coil temperature** was read on the wrong scale: a unit at rest showed a coil several
+  degrees warmer than the room, and a freezing coil never went below zero. The sensor
+  now shows whole degrees, and its old history and any thresholds in your automations
+  are on the old scale: new = old × 2 − 32.
 - A command from Home Assistant no longer switches off economy mode and auxiliary heat
-  that were switched on in the app or with the remote.
+  that were switched on in the app or with the remote. The same now goes for the
+  functions that have no control here, such as child lock and comfortable wind.
 
 ### Changed
 

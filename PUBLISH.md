@@ -49,6 +49,20 @@ gh release create 1.0.8 --title 1.0.8 --notes-file notes.md
 Release only after the checks are green. The catalogue picks a release up within a few
 hours.
 
+A release is installed from the archive attached to it (`zip_release` in `hacs.json`):
+`aircore.zip`, the contents of `custom_components/aircore`. The workflow
+`.github/workflows/release.yml` builds and attaches it when the release is published;
+a release without the archive cannot be installed, so check that it is there. An attached
+file is also what GitHub counts downloads of, per release:
+
+```bash
+gh api repos/maxmirazh33/aircore/releases --jq '.[] | "\(.tag_name) \([.assets[].download_count] | add)"'
+```
+
+How many installations report the integration, by version, is in the analytics of Home
+Assistant: `https://analytics.home-assistant.io/custom_integrations.json`, key `aircore`.
+Only installations that share analytics are counted.
+
 ## 4. Marketplace and HACS
 
 The repository is in the default catalogue (`hacs/default`), which both the Marketplace

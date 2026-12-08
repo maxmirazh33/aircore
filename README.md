@@ -196,9 +196,10 @@ One device per air conditioner:
 - **number** — power limit level.
 
 **The thermometers of the outdoor unit** exist on inverter units. A unit that has none
-sends nothing in their place, and the sensor stays empty. While the unit is switched
-off it refreshes the outdoor temperature only once in a few hours; the outdoor coil
-follows the weather closer.
+sends nothing in their place, and the sensor stays empty. A few minutes after the unit
+is switched off its outdoor part goes quiet, and all three readings stay as they were
+until it reports again: once in a few hours, or when the unit is switched on. A
+compressor that shows thirty degrees an hour after a stop is such a leftover.
 
 **Economy mode** is the ECO button of the remote. The unit accepts it in cooling; in
 heating and fan mode it turns the switch back off by itself.

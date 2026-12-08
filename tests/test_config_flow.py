@@ -1,5 +1,6 @@
 """Configuration flow checks."""
 
+from dataclasses import dataclass
 from unittest.mock import patch
 
 from homeassistant import config_entries
@@ -26,14 +27,23 @@ from custom_components.aircore.device import AcError
 
 from .data import HOST, MAC, NAME
 
-try:
-    from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
-except ImportError:  # Home Assistant before 2025.2
-    from homeassistant.components.dhcp import DhcpServiceInfo
-
 OTHER_HOST = "192.0.2.11"
 
 DISCOVERED = [{"host": HOST, "mac": MAC, "devtype": 0x4E2A}]
+
+
+@dataclass
+class AddressRequest:
+    """What Home Assistant hands over when a device asks the router for an address.
+
+    The class of Home Assistant itself has moved between releases and, in the older
+    ones, cannot be imported without the packet sniffer installed. The flow reads these
+    three fields and nothing else.
+    """
+
+    ip: str
+    hostname: str
+    macaddress: str
 
 
 @pytest.fixture
@@ -481,7 +491,7 @@ async def _asked_for_address(hass: HomeAssistant, host: str = HOST):
     return await hass.config_entries.flow.async_init(
         DOMAIN,
         context={"source": config_entries.SOURCE_DHCP},
-        data=DhcpServiceInfo(ip=host, hostname="ac_smt-00-53-af", macaddress=MAC),
+        data=AddressRequest(ip=host, hostname="ac_smt-00-53-af", macaddress=MAC),
     )
 
 

@@ -174,6 +174,26 @@ def test_passcode_is_handed_out_once(module, device) -> None:
     keeper.close()
 
 
+def test_withheld_passcode_is_not_asked_for_again_at_once(module, device) -> None:
+    """The module will not change its mind in a second: one request, no retries."""
+    module.passcode_ready = False
+
+    with pytest.raises(AcPasscodeError):
+        device.read_state()
+
+    assert module.asked == 1
+
+
+def test_withheld_passcode_does_not_retry_a_command(module, device) -> None:
+    """A command meets the same silence and gives up as fast."""
+    module.passcode_ready = False
+
+    with pytest.raises(AcPasscodeError):
+        device.write_state(AcState())
+
+    assert module.asked == 1
+
+
 def test_power_cycle_makes_the_passcode_available_again(module, device) -> None:
     device.authenticate()
     device.close()

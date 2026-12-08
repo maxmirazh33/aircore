@@ -41,6 +41,9 @@ _LOGGER = logging.getLogger(__name__)
 class AcError(Exception):
     """Communication with the air conditioner failed."""
 
+    # A failure that asking again right away cannot change is not worth a retry.
+    final = False
+
 
 class AcAuthError(AcError):
     """The device rejected the request as unauthorised."""
@@ -253,6 +256,8 @@ class AcDevice:
             try:
                 return self._request(payload)
             except AcError as err:
+                if err.final:
+                    raise
                 error = err
                 _LOGGER.debug("%s: no answer, retry %s (%s)", self.mac, attempt + 1, what)
         raise error
@@ -278,6 +283,8 @@ class AcDevice:
             try:
                 answer = self._request(request)
             except AcError as err:
+                if err.final:
+                    raise
                 error = err
                 self._retries += 1
                 _LOGGER.debug("%s: no answer, retry %s (%s)", self.mac, attempt + 1, what)

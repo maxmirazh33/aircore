@@ -66,6 +66,8 @@ class AcSessionLost(AcAuthError):
 class AcPasscodeError(AcAuthError):
     """The module keeps its passcode to itself: it was already handed out since power-up."""
 
+    final = True
+
 
 def crc16(data: bytes) -> int:
     """CRC-16/CCITT-FALSE, the checksum that closes every message."""

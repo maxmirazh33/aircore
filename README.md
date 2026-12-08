@@ -187,7 +187,12 @@ One device per air conditioner:
 - **sensors** — air temperature, coil temperature, compressor output;
 - **binary sensor** — compressor running;
 - **switches** — display, sleep mode, ionizer, self-clean, dry after shutdown, remote
-  thermometer (iFeel).
+  thermometer (iFeel), auxiliary heat.
+
+**Auxiliary heat** is the electric heater some units carry next to the heat pump. Its
+switch is disabled until you enable it on the device page, because most units have no
+such heater. The unit keeps it on in heating mode only: in any other mode, or switched
+off, it turns the switch back off by itself.
 
 The device page also shows the firmware version of the WiFi module, when the module
 reports one.

@@ -141,6 +141,9 @@
       },
       "ifeel": {
         "name": "Remote thermometer"
+      },
+      "aux_heat": {
+        "name": "Auxiliary heat"
       }
     },
     "climate": {

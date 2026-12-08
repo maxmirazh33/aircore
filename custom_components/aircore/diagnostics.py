@@ -42,6 +42,8 @@ async def async_get_config_entry_diagnostics(
             "mildew": state.mildew,
             "health": state.health,
             "clean": state.clean,
+            "eco": state.eco,
+            "aux_heat": state.aux_heat,
             "fixation_vertical": state.fixation_vertical,
             "fixation_horizontal": state.fixation_horizontal,
             "ambient_temperature": state.ambient_temperature,

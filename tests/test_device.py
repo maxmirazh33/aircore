@@ -159,6 +159,33 @@ def test_write_state_builds_expected_payload(device):
     assert body[0x12] >> 5 & 1 == 1
 
 
+def test_auxiliary_heat_and_economy_are_read(device):
+    """Bits 4 and 3 of byte 0x12 are the electric heater and economy mode."""
+    data = bytearray(STATE_SAMPLE)
+    data[0x12] |= 0b00011000
+
+    state = device.parse_state(bytes(data), AcState())
+
+    assert state.aux_heat is True
+    assert state.eco is True
+    assert device.parse_state(STATE_SAMPLE, AcState()).aux_heat is False
+    assert device.parse_state(STATE_SAMPLE, AcState()).eco is False
+
+
+def test_write_keeps_auxiliary_heat_and_economy(device):
+    """A write does not switch off what the app or the remote switched on."""
+    device._authenticated = True
+
+    with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
+        device.write_state(AcState(power=True, mode=4, aux_heat=True, eco=True, health=True))
+        kept = send.call_args[0][1][2:25]
+        device.write_state(AcState(power=True, mode=4))
+        plain = send.call_args[0][1][2:25]
+
+    assert kept[0x12] == 0b00111010
+    assert plain[0x12] == 0b00100000
+
+
 def test_read_state_retries_when_busy(device):
     """The device serves one request at a time, so busy replies are retried."""
     device._authenticated = True

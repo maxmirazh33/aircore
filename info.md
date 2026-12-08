@@ -13,6 +13,7 @@ Hyundai, Kenwood, Rcool, Rinnai, Roda, Rovex, Royal Clima, Tornado, Zanussi and 
 - climate: modes, target temperature in 0.5° steps, fan speeds, louvres
 - **compressor state** — whether it actually runs and at what output
 - coil and air temperature
-- switches: display, sleep mode, ionizer, self-clean, dry after shutdown, iFeel
+- switches: display, sleep mode, ionizer, self-clean, dry after shutdown, iFeel,
+  auxiliary heat
 
 Devices are discovered on the network automatically: just pick yours from the list.

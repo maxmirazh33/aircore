@@ -69,6 +69,9 @@
       }
     },
     "switch": {
+      "aux_heat": {
+        "default": "mdi:radiator"
+      },
       "clean": {
         "default": "mdi:spray-bottle"
       },

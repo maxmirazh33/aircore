@@ -64,6 +64,8 @@ class AcState:
     ifeel: bool = False
     health: bool = False
     clean: bool = False
+    eco: bool = False
+    aux_heat: bool = False
     display: bool = True
     mildew: bool = False
     fixation_vertical: int = 0
@@ -332,6 +334,10 @@ class AcDevice:
         The device serves one request at a time and refuses anything that arrives while
         it is busy, so a command landing in the middle of a poll would wait out a retry
         pause. Requests of our own are lined up instead of racing.
+
+        The frame is built from scratch, so every bit left out of it is switched off by
+        the write. That is why economy mode is carried over as it was read, although
+        there is no switch for it: it stays the way the app or the remote left it.
         """
         target = min(max(state.target_temperature, MIN_TEMP), MAX_TEMP)
         temperature = int(target)
@@ -352,7 +358,13 @@ class AcDevice:
         payload[0x0F] = (
             ((state.mode & 0x07) << 5) | (int(state.sleep) << 2) | (int(state.ifeel) << 3)
         )
-        payload[0x12] = (int(state.power) << 5) | (int(state.clean) << 2) | (int(state.health) << 1)
+        payload[0x12] = (
+            (int(state.power) << 5)
+            | (int(state.aux_heat) << 4)
+            | (int(state.eco) << 3)
+            | (int(state.clean) << 2)
+            | (int(state.health) << 1)
+        )
         payload[0x14] = (int(state.display) << 4) | (int(state.mildew) << 3)
 
         with self._busy:
@@ -372,6 +384,8 @@ class AcDevice:
         state.mildew = bool(data[0x14] >> 3 & 1)
         state.health = bool(data[0x12] >> 1 & 1)
         state.clean = bool(data[0x12] >> 2 & 1)
+        state.eco = bool(data[0x12] >> 3 & 1)
+        state.aux_heat = bool(data[0x12] >> 4 & 1)
         state.fixation_vertical = data[0x0A] & 0x07
         state.fixation_horizontal = data[0x0B] >> 5 & 0x07
         state.raw_state = data

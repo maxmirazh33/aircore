@@ -43,8 +43,16 @@ prefix: `1.0.8`, not `v1.0.8`. A tag alone is not enough — the Marketplace and
 see a published GitHub release, and show its notes to the user next to the update:
 
 ```bash
+python3 scripts/release_notes.py 1.0.8 > notes.md
 gh release create 1.0.8 --title 1.0.8 --notes-file notes.md
 ```
+
+The notes come from `CHANGELOG.md`. Every change a user can notice gets a line under
+`## Unreleased` in the same commit as the change. For a release, that heading becomes the
+version and the date (`## 1.0.8 — 2026-12-07`) in the commit that raises the version; the
+tests fail while the version in `manifest.json` has no section. A release published
+without a description gets it from the changelog by the workflow
+`.github/workflows/release.yml`.
 
 Release only after the checks are green. The catalogue picks a release up within a few
 hours.

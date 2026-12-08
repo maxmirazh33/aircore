@@ -1,0 +1,172 @@
+# Changelog
+
+What changed in each release, newest first. The section of a version is also the
+description of its GitHub release, which the Marketplace and HACS show next to the update.
+
+## Unreleased
+
+### Added
+
+- Experimental support for the newer WiFi modules: firmware 52xxx or 62xxx in AC Freedom,
+  network name like `AC_SMT-xx-xx-xx`. They are found on the network and added the same
+  way as the older ones; behind a router the form asks for the MAC as well. Confirmed on
+  one unit so far (AUX, firmware 52020).
+- Units found on the network are offered under **Discovered**: the remaining ones after
+  the first unit is added, and a unit that has just joined WiFi.
+- A unit that the router moved to another address is found again by itself.
+- Switch **Economy mode** — the ECO button of the remote. The unit accepts it in cooling.
+- Switch **Auxiliary heat** — the electric heater some units carry. It is disabled until
+  enabled on the device page, and the unit keeps it on in heating mode only.
+
+### Fixed
+
+- A command from Home Assistant no longer switches off economy mode and auxiliary heat
+  that were switched on in the app or with the remote.
+
+### Changed
+
+- The README tells by the AC Freedom app whether a unit fits, lists the brands and
+  explains the two kinds of WiFi module.
+- A release is installed from the archive attached to it, `aircore.zip`.
+
+## 1.0.10 — 2026-12-07
+
+### Added
+
+- The device page now shows the firmware version of the WiFi module — the number the
+  vendor app shows. It is also included in the diagnostics. The module is asked once on
+  start; a module that does not answer delays the start by two seconds and changes
+  nothing else.
+
+## 1.0.9 — 2026-12-07
+
+### Fixed
+
+- Home Assistant 2026.11 and newer no longer logs deprecation warnings about the climate
+  entity. The temperature properties were renamed there, and the old names stop working
+  in 2027.11. Older versions of Home Assistant keep working as before.
+- A network failure on the Home Assistant side (no route, network down) no longer puts a
+  traceback into the log on every poll, and a command that fails this way no longer
+  leaves the new value on screen.
+- On Home Assistant 2026.12 and newer, a unit that is offline is logged once at info
+  level instead of as an error.
+
+### Added
+
+- A unit that the router moved to another address can be brought back by adding it again
+  by the new address: it is recognised by MAC, and the stored address is replaced.
+  Before, it had to be deleted first.
+
+## 1.0.8 — 2026-12-07
+
+### Fixed
+
+- Adding a unit by address no longer hides why it failed. "Device does not respond"
+  covered two different cases: nothing answered, or a Broadlink device answered but was
+  not a supported air conditioner. The second case is now reported separately, with the
+  device type shown in the form.
+- A failed attempt to add a unit now leaves a trace in the debug log: every reply to the
+  probe is logged with its address, MAC and device type, and so is the absence of a
+  reply. Before, the log stayed empty.
+- A mistyped or unroutable address is reported as not responding instead of an unknown
+  error.
+
+## 1.0.7 — 2026-10-19
+
+### Breaking changes
+
+- **Home Assistant 2024.12 or newer is now required** (was 2024.8). Horizontal swing uses
+  `ClimateEntityFeature.SWING_HORIZONTAL_MODE`, added in 2024.12, and the options flow
+  relies on the config entry that Home Assistant attaches to it since 2024.11, so on
+  older versions the integration failed to set up. HACS now refuses to install it there
+  instead.
+
+## 1.0.6 — 2026-08-25
+
+### Fixed
+
+- The compressor sensors no longer go empty while the air conditioner is off. The load
+  byte keeps a residual value for a while after the unit stops, and a non-zero value on a
+  powered-off device was treated as a foreign byte layout, so both compressor entities
+  were left unknown several times a day. A device without power cannot run its
+  compressor, whatever the byte means, so it is now reported as idle with a zero load.
+
+## 1.0.5 — 2026-08-13
+
+### Fixed
+
+- A reply that answers another request is no longer decoded. The transport is UDP and two
+  blocks are polled in turn, settings and sensors. A late sensor reply landing in the
+  middle of a settings read passed the length and type checks and was decoded as
+  settings, producing a plausible but wrong state: turbo, ionizer, display and a target
+  of 36 degrees appearing at once and going away on the next poll. The device echoes the
+  selector, so the block is now identified before it is decoded.
+
+## 1.0.4 — 2026-08-11
+
+### Fixed
+
+- The coil temperature is no longer taken from a reply that needed retries. On an
+  unstable link the device answers late with a packet whose sensor block still holds
+  stale bytes: the coil jumped to forty-odd degrees for two or three polls and returned
+  on its own. Both jumps in a day of history fell exactly into the windows where the
+  compressor state went unknown, so a reading that did not arrive on the first try now
+  leaves the previous value in place.
+
+## 1.0.3 — 2026-08-10
+
+### Fixed
+
+- Louvre position maps were wrong in both directions. Vertically, swing sits at 0 while
+  the map placed it at 6 and knew nothing about 0, so a swinging louvre was reported as
+  auto and a request to swing came back as auto again. Horizontally the two values were
+  inverted: 0 swings, 1 holds the louvre still. Both maps were verified against a device.
+- A sent change now shows up in the interface at once. The coordinator only requested a
+  refresh after a successful write, and that request is debounced by ten seconds — until
+  it fired the card kept the previous value and the command looked ignored.
+
+## 1.0.2 — 2026-08-10
+
+### Fixed
+
+- A mode arriving together with a target temperature is now applied. Home Assistant
+  allows a single `set_temperature` call to carry `hvac_mode`, and leaves it to the
+  integration to act on — this one dropped it. An automation switching a unit on that way
+  only moved the setpoint: the unit beeped, having accepted the packet, and stayed off.
+  Both values now travel in one packet, and an off mode in such a call switches the unit
+  off instead of merely retargeting it.
+
+## 1.0.1 — 2026-08-10
+
+### Fixed
+
+- A request the device did not answer is now repeated, on reads as well as on commands.
+  Communication is UDP over WiFi and single packets go missing — over one night three
+  units lost 51 polls between them. Previously only a device answering "busy" was
+  retried, so a lost packet took the entities to unavailable until the next poll, and a
+  lost command was reported as refused although the unit had never heard it.
+
+### Changed
+
+- Fan speeds are ordered by airflow — auto, mute, low, medium, high, turbo — instead of
+  listing the ordinary speeds first and the special ones after them.
+
+## 1.0.0 — 2026-08-09
+
+First release: Broadlink air conditioners in Home Assistant over the device's own UDP
+protocol — no cloud, no MQTT broker, no bridge.
+
+### Added
+
+- Climate entity: modes, target temperature in 0.5° steps, six fan speeds including mute
+  and turbo, seven louvre positions and horizontal swing.
+- The refrigeration circuit: whether the compressor is actually running, its output as a
+  percentage and the coil temperature. A reading that contradicts the unit's state is
+  dropped rather than shown.
+- Switches for display, sleep mode, ionizer, self-clean, dry after shutdown and the
+  remote thermometer (iFeel).
+- Mode, setpoint, fan speed and both swings as diagnostic sensors, because Home Assistant
+  keeps no history for climate attributes beyond temperature.
+- Devices are discovered on the network by the config flow; manual entry asks for the
+  address only and reads the MAC from the device. Polling rates, response timeout, extra
+  sensors and packet logging are options.

@@ -2,7 +2,9 @@
 
 import asyncio
 import base64
+import json
 
+import aiohttp
 from cryptography.hazmat.primitives import padding, serialization
 from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -78,59 +80,84 @@ def test_countries_are_named_by_three_letters() -> None:
     assert len(COUNTRIES) == 249
 
 
-@pytest.fixture
-async def session(aioclient_mock):
-    """A session that answers from the mock and is closed after the test.
+class FakeResponse:
+    def __init__(self, status: int, text: str) -> None:
+        self.status = status
+        self._text = text
 
-    No running Home Assistant is needed: the older test plugins take the shutdown thread
-    of its executor for a thread the test left behind.
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc) -> None:
+        return None
+
+    async def text(self) -> str:
+        return self._text
+
+
+class FakeCloud:
+    """Stands in for the HTTP session: answers by path and notes every request.
+
+    Plain asyncio.run is used instead of the test plugin: its older releases take the
+    thread that shuts down an event loop for a thread the test left behind.
     """
-    client_session = aioclient_mock.create_session(asyncio.get_running_loop())
-    yield client_session
-    await client_session.close()
+
+    def __init__(self, replies: dict[str, object]) -> None:
+        self.replies = replies
+        self.calls: list[tuple[str, str, dict]] = []
+
+    def request(self, method: str, url: str, **kwargs) -> FakeResponse:
+        path = url.removeprefix(HOST)
+        self.calls.append((method, path, kwargs))
+        reply = self.replies[path]
+        if isinstance(reply, Exception):
+            raise reply
+        status, body = reply if isinstance(reply, tuple) else (200, reply)
+        return FakeResponse(status, body if isinstance(body, str) else json.dumps(body))
 
 
-def _cloud(aioclient_mock, login: dict, devices: dict | None = None) -> None:
-    aioclient_mock.get(HOST + PUBLIC_KEY_PATH, json={"code": 200, "data": PUBLIC})
-    aioclient_mock.post(HOST + LOGIN_PATH, **login)
+def _cloud(login, devices=None) -> FakeCloud:
+    replies = {PUBLIC_KEY_PATH: {"code": 200, "data": PUBLIC}, LOGIN_PATH: login}
     if devices is not None:
-        aioclient_mock.get(HOST + DEVICES_PATH, json=devices)
+        replies[DEVICES_PATH] = devices
+    return FakeCloud(replies)
 
 
-async def test_passcode_is_read_for_the_unit(aioclient_mock, session) -> None:
-    _cloud(
-        aioclient_mock,
-        {"json": {"code": 200, "data": {"token": {"token": "t0ken"}}}},
+def _passcode(cloud: FakeCloud) -> bytes:
+    client = AuxHomeClient(cloud, "PER")
+    return asyncio.run(client.passcode("owner@example.com", "secret", MAC))
+
+
+def test_passcode_is_read_for_the_unit() -> None:
+    cloud = _cloud(
+        {"code": 200, "data": {"token": {"token": "t0ken"}}},
         {"code": 200, "data": [{"deviceId": "d0", "mac": "aa"}, UNIT]},
     )
-    client = AuxHomeClient(session, "PER")
 
-    assert await client.passcode("owner@example.com", "secret", MAC) == b"Zx9Qw7Er5T"
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
 
-    sign_in, devices = aioclient_mock.mock_calls[1], aioclient_mock.mock_calls[2]
-    assert sign_in[2]["publicKeyBase64"] == PUBLIC
-    assert "secret" not in str(sign_in[2])
-    assert devices[3]["Authorization"] == "bearer t0ken"
-    assert devices[3]["country"] == "PER"
+    (_, _, sign_in), (_, _, devices) = cloud.calls[1], cloud.calls[2]
+    assert sign_in["json"]["publicKeyBase64"] == PUBLIC
+    assert "secret" not in str(sign_in["json"])
+    assert devices["headers"]["Authorization"] == "bearer t0ken"
+    assert devices["headers"]["country"] == "PER"
 
 
 @pytest.mark.parametrize(
     ("login", "failure"),
     [
-        ({"json": {"code": 60009, "message": "wrong password"}}, AuxHomeAuthError),
-        ({"status": 401, "json": {"code": 401}}, AuxHomeAuthError),
-        ({"json": {"code": 9021, "message": "locked"}}, AuxHomeLockedError),
-        ({"status": 429, "json": {"code": 429}}, AuxHomeLockedError),
-        ({"status": 502, "text": "<html>bad gateway</html>"}, AuxHomeError),
-        ({"json": {"code": 200, "data": {}}}, AuxHomeError),
+        ({"code": 60009, "message": "wrong password"}, AuxHomeAuthError),
+        ((401, {"code": 401}), AuxHomeAuthError),
+        ({"code": 9021, "message": "locked"}, AuxHomeLockedError),
+        ((429, {"code": 429}), AuxHomeLockedError),
+        ((502, "<html>bad gateway</html>"), AuxHomeError),
+        ({"code": 200, "data": {}}, AuxHomeError),
+        (aiohttp.ClientError("offline"), AuxHomeError),
     ],
 )
-async def test_sign_in_that_fails(aioclient_mock, session, login, failure) -> None:
-    _cloud(aioclient_mock, login)
-    client = AuxHomeClient(session, "PER")
-
+def test_sign_in_that_fails(login, failure) -> None:
     with pytest.raises(failure):
-        await client.passcode("owner@example.com", "secret", MAC)
+        _passcode(_cloud(login))
 
 
 @pytest.mark.parametrize(
@@ -141,17 +168,15 @@ async def test_sign_in_that_fails(aioclient_mock, session, login, failure) -> No
         ({"code": 500, "message": "busy"}, AuxHomeError),
     ],
 )
-async def test_unit_without_a_passcode(aioclient_mock, session, devices, failure) -> None:
-    _cloud(aioclient_mock, {"json": {"code": 200, "data": {"token": {"token": "t"}}}}, devices)
-    client = AuxHomeClient(session, "PER")
+def test_unit_without_a_passcode(devices, failure) -> None:
+    cloud = _cloud({"code": 200, "data": {"token": {"token": "t"}}}, devices)
 
     with pytest.raises(failure):
-        await client.passcode("owner@example.com", "secret", MAC)
+        _passcode(cloud)
 
 
-async def test_cloud_that_sends_no_key(aioclient_mock, session) -> None:
-    aioclient_mock.get(HOST + PUBLIC_KEY_PATH, json={"code": 200, "data": None})
-    client = AuxHomeClient(session, "PER")
+def test_cloud_that_sends_no_key() -> None:
+    cloud = FakeCloud({PUBLIC_KEY_PATH: {"code": 200, "data": None}})
 
     with pytest.raises(AuxHomeError, match="no sign-in key"):
-        await client.sign_in("owner@example.com", "secret")
+        asyncio.run(AuxHomeClient(cloud, "PER").sign_in("owner@example.com", "secret"))

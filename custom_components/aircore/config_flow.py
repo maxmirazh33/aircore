@@ -334,7 +334,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         host = discovery_info.ip
         mac = discovery_info.macaddress.replace(":", "").lower()
         await self.async_set_unique_id(mac)
-        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        self._abort_if_known(host)
 
         reply = await probe(host)
         if reply is not None:
@@ -345,10 +345,35 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="cannot_connect")
         return await self._offer(host, mac, APLUS_PORT)
 
+    @callback
+    def _move(self, entry: ConfigEntry, host: str) -> None:
+        """Store a new address of a unit that is added.
+
+        A loaded unit is reloaded by the update listener of its entry. A unit that was
+        not reached at its old address has no listener while it waits for the next try,
+        so it is set up again at once.
+        """
+        if (
+            self.hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_HOST: host})
+            and not entry.update_listeners
+        ):
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
+
+    @callback
+    def _abort_if_known(self, host: str) -> None:
+        """Refuse a unit that is added already; it only gets the address it answered from."""
+        if self.unique_id is not None and (
+            entry := self.hass.config_entries.async_entry_for_domain_unique_id(
+                DOMAIN, self.unique_id
+            )
+        ):
+            self._move(entry, host)
+        self._abort_if_unique_id_configured()
+
     async def _offer(self, host: str, mac: str, port: int) -> ConfigFlowResult:
         """Put a found unit under «Discovered»; one that is added only gets its address."""
         await self.async_set_unique_id(mac)
-        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        self._abort_if_known(host)
         self._host, self._mac, self._port = host, mac, port
         self.context["title_placeholders"] = {"name": host}
         return await self.async_step_confirm()
@@ -462,7 +487,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         becomes the way to bring it back.
         """
         await self.async_set_unique_id(mac)
-        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        self._abort_if_known(host)
 
         device = make_device(host, mac, port, passcode=self._passcode)
         try:
@@ -637,7 +662,8 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                     _LOGGER.debug("%s: address not changed: %s", host, err)
                     errors["base"] = "no_session" if port == APLUS_PORT else "cannot_connect"
                 else:
-                    return self.async_update_reload_and_abort(entry, data_updates={CONF_HOST: host})
+                    self._move(entry, host)
+                    return self.async_abort(reason="reconfigure_successful")
                 finally:
                     device.close()
 

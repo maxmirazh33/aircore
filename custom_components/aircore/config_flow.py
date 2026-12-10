@@ -68,6 +68,7 @@ from .const import (
     MIN_SCAN_INTERVAL,
     MIN_TIMEOUT,
     SEARCH_QUIET,
+    SEARCH_TIMEOUT,
 )
 from .device import AcError, Found, discover, probe
 
@@ -143,7 +144,9 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             )
 
         # Two generations of modules answer two different calls.
-        older, newer = await asyncio.gather(discover(quiet=SEARCH_QUIET), discover_aplus())
+        older, newer = await asyncio.gather(
+            discover(timeout=SEARCH_TIMEOUT, quiet=SEARCH_QUIET), discover_aplus()
+        )
         self._found = older + newer
         configured = {entry.unique_id for entry in self._async_current_entries()}
         self._found = [d for d in self._found if d["mac"] not in configured]

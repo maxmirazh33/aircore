@@ -146,4 +146,4 @@ def _platforms(entry: AcConfigEntry) -> list[Platform]:
 
 async def _async_reload(hass: HomeAssistant, entry: AcConfigEntry) -> None:
     """Reload after options were changed."""
-    await hass.config_entries.async_reload(entry.entry_id)
+    hass.config_entries.async_schedule_reload(entry.entry_id)

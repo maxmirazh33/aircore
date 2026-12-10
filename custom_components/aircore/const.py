@@ -25,6 +25,9 @@ DEFAULT_TIMEOUT = 5
 MANUAL_PROBE_TIMEOUT = 4.0
 # How long the setup form keeps listening after the latest unit has answered the search.
 SEARCH_QUIET = 1.0
+# How long the form waits for the older modules to answer, per attempt. They answer within
+# a fraction of a second; the full wait is only spent on a network where nobody answers.
+SEARCH_TIMEOUT = 2.0
 ATTEMPTS = 3
 FIRMWARE_TIMEOUT = 2.0
 RETRY_PAUSE = 1.0

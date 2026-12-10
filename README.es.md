@@ -267,7 +267,9 @@ no los tiene no envía nada en su lugar, y el sensor queda vacío. Unos minutos 
 apagar el equipo, su parte exterior se queda en silencio, y las tres lecturas se quedan
 como estaban hasta que vuelva a reportar: una vez cada pocas horas, o cuando se enciende
 el equipo. Un compresor que muestra treinta grados una hora después de detenerse es uno
-de esos restos.
+de esos restos. Con frío, la parte exterior además se despierta cada pocas horas mientras
+el equipo está apagado, y la temperatura del compresor sube sola; dos habitaciones pueden
+diferir en diez grados, porque cada sensor conserva la última lectura de su propio equipo.
 
 **Modo económico** es el botón ECO del control remoto. El equipo lo acepta en
 enfriamiento; en calefacción y en modo ventilador apaga el interruptor por sí mismo.

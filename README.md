@@ -258,7 +258,10 @@ One device per air conditioner:
 sends nothing in their place, and the sensor stays empty. A few minutes after the unit
 is switched off its outdoor part goes quiet, and all three readings stay as they were
 until it reports again: once in a few hours, or when the unit is switched on. A
-compressor that shows thirty degrees an hour after a stop is such a leftover.
+compressor that shows thirty degrees an hour after a stop is such a leftover. In the cold
+the outdoor part also wakes up every few hours while the unit is off, and the compressor
+temperature climbs on its own; two rooms can differ by ten degrees because each sensor
+holds the last reading of its own unit.
 
 **Economy mode** is the ECO button of the remote. The unit accepts it in cooling; in
 heating and fan mode it turns the switch back off by itself.

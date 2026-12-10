@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Awaitable, Callable
 from functools import partial
+import logging
 import re
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
@@ -43,6 +44,8 @@ from .const import (
     SEARCH_QUIET,
 )
 from .device import AcError, discover, probe
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -251,6 +254,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         try:
             await self.hass.async_add_executor_job(device.authenticate)
         except AcError as err:
+            _LOGGER.debug("%s: not added: %s", host, err)
             # A newer module that took the connection and then kept silent is a report
             # worth filing, not a wrong address; one that keeps its passcode back needs
             # a power cycle.

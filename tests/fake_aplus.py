@@ -14,6 +14,7 @@ import threading
 
 from custom_components.aircore.aplus import (
     DATA,
+    DETAILS,
     HELLO,
     PASSCODE,
     REPLY,
@@ -49,6 +50,11 @@ class FakeAplus:
         self.passcode = PASSCODE_VALUE
         # The module hands its passcode out once after a power-up.
         self.passcode_ready = True
+        # What the module tells about itself, if anything; and whether it holds the
+        # answer to a passcode request back until the next message comes.
+        self.details: bytes | None = None
+        self.slow_passcode = False
+        self._passcode_owed = 0
         self.asked = 0
         self.sessions = 0
         self.requests: list[bytes] = []
@@ -137,13 +143,19 @@ class FakeAplus:
             client.close()
 
     def _handle(self, client: socket.socket, kind: int, serial: int, payload: bytes) -> None:
+        if self._passcode_owed:
+            self._hand_out_passcode(client, self._passcode_owed)
+            self._passcode_owed = 0
         if kind == PASSCODE:
             self.asked += 1
             if self.passcode_ready:
                 self.passcode_ready = False
-                client.sendall(
-                    pack(REPLY + PASSCODE, serial, bytes([len(self.passcode)]) + self.passcode)
-                )
+                if self.slow_passcode:
+                    self._passcode_owed = serial
+                else:
+                    self._hand_out_passcode(client, serial)
+        elif kind == DETAILS and self.details is not None:
+            client.sendall(pack(REPLY + DETAILS, serial, self.details))
         elif kind == SESSION:
             address = self.mac[::-1] if self.reversed_mac else self.mac
             key = decrypt(hashlib.md5(self.passcode + address).digest(), payload[:32])
@@ -170,6 +182,9 @@ class FakeAplus:
                 client.sendall(pack(REPLY + DATA, 0, encrypt(self._key, self.sensor)))
             answer = encrypt(self._key, self._answer(frame))
             client.sendall(pack(REPLY + DATA, serial if self.echo else 0, answer))
+
+    def _hand_out_passcode(self, client: socket.socket, serial: int) -> None:
+        client.sendall(pack(REPLY + PASSCODE, serial, bytes([len(self.passcode)]) + self.passcode))
 
     @staticmethod
     def _acceptable(frame: bytes) -> bool:

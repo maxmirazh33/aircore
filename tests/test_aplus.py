@@ -194,6 +194,43 @@ def test_withheld_passcode_does_not_retry_a_command(module, device) -> None:
     assert module.asked == 1
 
 
+def test_withheld_passcode_leaves_a_trace_for_a_report(module, device, caplog) -> None:
+    """The silence and what the module says about itself end up in the debug log."""
+    module.passcode_ready = False
+    module.details = bytes.fromhex("0102030405")
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+
+    with pytest.raises(AcPasscodeError):
+        device.authenticate()
+
+    assert "asking for the passcode" in caplog.text
+    assert "no answer to the passcode request" in caplog.text
+    assert "message of type 0x1008: 0102030405" in caplog.text
+
+
+def test_silent_module_without_details(module, device, caplog) -> None:
+    module.passcode_ready = False
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+
+    with pytest.raises(AcPasscodeError):
+        device.authenticate()
+
+    assert "no answer to the details request either" in caplog.text
+
+
+def test_late_passcode_is_taken_and_not_logged(module, device, caplog) -> None:
+    """A passcode that comes after the wait is used; its value stays out of the log."""
+    module.slow_passcode = True
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+
+    assert device.read_state() == STATE_SAMPLE
+
+    assert device.passcode == PASSCODE_VALUE
+    assert "the passcode came late" in caplog.text
+    assert PASSCODE_VALUE.hex() not in caplog.text
+    assert PASSCODE_VALUE.decode() not in caplog.text
+
+
 def test_power_cycle_makes_the_passcode_available_again(module, device) -> None:
     device.authenticate()
     device.close()

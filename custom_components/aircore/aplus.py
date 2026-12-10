@@ -47,6 +47,7 @@ REPLY = 0x1000
 HELLO = 2
 PASSCODE = 5
 SESSION = 7
+DETAILS = 8
 DATA = 11
 
 # The module takes a hello on this UDP port and answers from another socket of its own,
@@ -219,12 +220,18 @@ class AplusAcDevice(AcDevice):
         """Ask the module for its passcode; it answers once after a power-up."""
         if self._sock is None:
             self._connect()
+        _LOGGER.debug("%s: asking for the passcode", self.mac)
         self._transmit(PASSCODE)
-        deadline = time.monotonic() + min(self.timeout, SESSION_TIMEOUT)
+        wait = min(self.timeout, SESSION_TIMEOUT)
+        deadline = time.monotonic() + wait
         while True:
             try:
                 kind, _, payload = self._receive(deadline)
             except AcNoAnswerError as err:
+                _LOGGER.debug("%s: no answer to the passcode request in %.1f s", self.mac, wait)
+                late = self._ask_details(wait)
+                if late is not None:
+                    return late
                 raise AcPasscodeError(
                     f"device {self.host} did not hand out its passcode: the module gives "
                     "it once after it is powered on. Switch the unit off at the mains for "
@@ -233,10 +240,34 @@ class AplusAcDevice(AcDevice):
             if kind != REPLY + PASSCODE:
                 _LOGGER.debug("%s: message of type %#06x ignored", self.mac, kind)
                 continue
-            if not payload or not 0 < payload[0] < len(payload):
-                raise AcAuthError(f"passcode reply not understood ({len(payload)} bytes)")
-            _LOGGER.debug("%s: passcode of %s bytes received", self.mac, payload[0])
-            return payload[1 : 1 + payload[0]]
+            return self._passcode_from(payload)
+
+    def _passcode_from(self, payload: bytes) -> bytes:
+        if not payload or not 0 < payload[0] < len(payload):
+            raise AcAuthError(f"passcode reply not understood ({len(payload)} bytes)")
+        _LOGGER.debug("%s: passcode of %s bytes received", self.mac, payload[0])
+        return payload[1 : 1 + payload[0]]
+
+    def _ask_details(self, wait: float) -> bytes | None:
+        """Log what a module that keeps its passcode back says about itself.
+
+        Only for a report: the details of a module that is not known yet show what it
+        is. A passcode that arrives late is taken, not logged.
+        """
+        try:
+            self._transmit(DETAILS)
+            deadline = time.monotonic() + wait
+            while True:
+                kind, _, payload = self._receive(deadline)
+                if kind == REPLY + PASSCODE:
+                    _LOGGER.debug("%s: the passcode came late", self.mac)
+                    return self._passcode_from(payload)
+                _LOGGER.debug("%s: message of type %#06x: %s", self.mac, kind, payload.hex())
+        except AcNoAnswerError:
+            _LOGGER.debug("%s: no answer to the details request either", self.mac)
+        except AcError as err:
+            _LOGGER.debug("%s: details request failed: %s", self.mac, err)
+        return None
 
     def authenticate(self) -> None:
         """Open a session.
@@ -422,7 +453,9 @@ def _hello_replies(target: str, timeout: float, ports: tuple[int, ...]) -> list[
                 )
                 continue
             mac = parsed[2][8:14].hex()
-            _LOGGER.debug("hello %s: reply from %s, MAC %s", target, addr[0], mac)
+            _LOGGER.debug(
+                "hello %s: reply from %s, MAC %s: %s", target, addr[0], mac, parsed[2].hex()
+            )
             found[mac] = {"host": addr[0], "mac": mac, "port": APLUS_PORT}
             if target != "255.255.255.255":
                 break

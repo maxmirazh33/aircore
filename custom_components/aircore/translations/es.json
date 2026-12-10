@@ -1,0 +1,209 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Aire acondicionado Broadlink",
+        "description": "Dispositivos encontrados en la red. Elige la introducción manual si el tuyo no aparece.",
+        "data": {
+          "device": "Dispositivo",
+          "name": "Nombre"
+        }
+      },
+      "confirm": {
+        "title": "Aire acondicionado encontrado",
+        "description": "Un aire acondicionado responde en {host} (MAC {mac}). Ponle un nombre para añadirlo.",
+        "data": {
+          "name": "Nombre"
+        }
+      },
+      "manual": {
+        "title": "Introducir la dirección manualmente",
+        "description": "Introduce la dirección del aire acondicionado; la MAC se lee del propio dispositivo. La dirección aparece en la lista de clientes de tu router.",
+        "data": {
+          "name": "Nombre",
+          "host": "Dirección IP"
+        }
+      },
+      "mac": {
+        "title": "Dirección MAC del equipo",
+        "description": "En {host} responde un módulo AUX más nuevo, pero Home Assistant llega a él a través de un router y no puede averiguar su dirección MAC, que la conexión necesita. Introdúcela: aparece en la lista de clientes de tu router y en la aplicación del fabricante.",
+        "data": {
+          "mac": "Dirección MAC"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "El dispositivo no responde: comprueba la dirección, que esté conectado y que el puerto UDP 80 sea accesible desde Home Assistant. A los módulos AUX más nuevos se llega por el puerto TCP 12416.",
+      "unsupported_device": "En esta dirección respondió un dispositivo Broadlink, pero su tipo {devtype} no es un módulo de aire acondicionado compatible",
+      "no_session": "En esta dirección responde un módulo AUX más nuevo, pero no dejó que la integración leyera el equipo. Si escribiste la dirección MAC a mano, revísala. Si no, activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro: la compatibilidad con estos módulos es experimental.",
+      "invalid_mac": "Esto no es una dirección MAC: se esperan doce dígitos hexadecimales, por ejemplo 34:8e:89:00:00:00",
+      "no_passcode": "En esta dirección responde un módulo AUX más nuevo, pero no entrega su contraseña: la da una sola vez después de encenderse. Desconecta el aire acondicionado de la corriente durante un minuto, vuelve a conectarlo e inténtalo de nuevo."
+    },
+    "abort": {
+      "already_configured": "Este dispositivo ya está añadido. Si su dirección cambió, se guarda la nueva",
+      "cannot_connect": "El dispositivo no responde",
+      "no_session": "En esta dirección responde un módulo AUX más nuevo, pero no dejó que la integración leyera el equipo. Si escribiste la dirección MAC a mano, revísala. Si no, activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro: la compatibilidad con estos módulos es experimental.",
+      "no_passcode": "En esta dirección responde un módulo AUX más nuevo, pero no entrega su contraseña: la da una sola vez después de encenderse. Desconecta el aire acondicionado de la corriente durante un minuto, vuelve a conectarlo e inténtalo de nuevo.",
+      "not_supported": "Este dispositivo Broadlink no es un módulo de aire acondicionado"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ajustes de consulta",
+        "data": {
+          "scan_interval_state": "Consulta de ajustes, segundos",
+          "scan_interval_sensor": "Consulta de sensores, segundos",
+          "extra_sensors": "Sensores del compresor y de los serpentines",
+          "debug_packets": "Modo de depuración (registrar los paquetes en bruto)",
+          "timeout": "Tiempo de espera de respuesta, segundos"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "compressor": {
+        "name": "Compresor"
+      },
+      "defrost": {
+        "name": "Descongelación"
+      }
+    },
+    "sensor": {
+      "compressor_load": {
+        "name": "Potencia del compresor"
+      },
+      "coil_temperature": {
+        "name": "Temperatura del serpentín interior"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura del aire"
+      },
+      "target_temperature": {
+        "name": "Temperatura objetivo"
+      },
+      "mode": {
+        "name": "Modo",
+        "state": {
+          "off": "Apagado",
+          "auto": "Automático",
+          "cool": "Refrigeración",
+          "dry": "Deshumidificación",
+          "heat": "Calefacción",
+          "fan_only": "Ventilación"
+        }
+      },
+      "fan_speed": {
+        "name": "Velocidad del ventilador",
+        "state": {
+          "auto": "Automática",
+          "mute": "Silencioso",
+          "low": "Baja",
+          "medium": "Media",
+          "high": "Alta",
+          "turbo": "Turbo"
+        }
+      },
+      "swing": {
+        "name": "Oscilación vertical",
+        "state": {
+          "top": "Arriba",
+          "middle1": "Medio alto",
+          "middle2": "Medio",
+          "middle3": "Medio bajo",
+          "bottom": "Abajo",
+          "swing": "Oscilación",
+          "auto": "Automática"
+        }
+      },
+      "swing_horizontal": {
+        "name": "Oscilación horizontal",
+        "state": {
+          "off": "Apagada",
+          "swing": "Oscilación"
+        }
+      },
+      "outdoor_temperature": {
+        "name": "Temperatura exterior"
+      },
+      "outdoor_coil_temperature": {
+        "name": "Temperatura del serpentín exterior"
+      },
+      "compressor_temperature": {
+        "name": "Temperatura del compresor"
+      }
+    },
+    "switch": {
+      "display": {
+        "name": "Pantalla"
+      },
+      "sleep": {
+        "name": "Modo nocturno"
+      },
+      "eco": {
+        "name": "Modo económico"
+      },
+      "health": {
+        "name": "Ionizador"
+      },
+      "clean": {
+        "name": "Autolimpieza"
+      },
+      "mildew": {
+        "name": "Secado tras apagar"
+      },
+      "ifeel": {
+        "name": "Termómetro del control remoto"
+      },
+      "aux_heat": {
+        "name": "Calefacción auxiliar"
+      },
+      "power_limit": {
+        "name": "Límite de potencia"
+      }
+    },
+    "climate": {
+      "ac": {
+        "state_attributes": {
+          "fan_mode": {
+            "name": "Velocidad del ventilador",
+            "state": {
+              "auto": "Automática",
+              "mute": "Silencioso",
+              "low": "Baja",
+              "medium": "Media",
+              "high": "Alta",
+              "turbo": "Turbo"
+            }
+          },
+          "swing_mode": {
+            "name": "Oscilación vertical",
+            "state": {
+              "top": "Arriba",
+              "middle1": "Medio alto",
+              "middle2": "Medio",
+              "middle3": "Medio bajo",
+              "bottom": "Abajo",
+              "swing": "Oscilación",
+              "auto": "Automática"
+            }
+          },
+          "swing_horizontal_mode": {
+            "name": "Oscilación horizontal",
+            "state": {
+              "off": "Apagada",
+              "swing": "Oscilación"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "power_limit": {
+        "name": "Nivel del límite de potencia"
+      }
+    }
+  }
+}

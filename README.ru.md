@@ -1,6 +1,6 @@
 <img src="custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
 
-[English](README.md) · **Русский**
+[English](README.md) · **Русский** · [Español](README.es.md)
 
 [![Checks](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml/badge.svg)](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml)
 [![Marketplace and HACS](https://img.shields.io/badge/Marketplace%20%C2%B7%20HACS-default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maxmirazh33&repository=aircore&category=integration)

@@ -34,7 +34,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Device does not respond: check the address, that it is online and that UDP port 80 is reachable from Home Assistant Newer AUX modules are reached on TCP port 12416 instead.",
+      "cannot_connect": "Device does not respond: check the address, that it is online and that UDP port 80 is reachable from Home Assistant. Newer AUX modules are reached on TCP port 12416 instead.",
       "unsupported_device": "A Broadlink device answered at this address, but its type {devtype} is not a supported air conditioner module",
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log: support for these modules is experimental.",
       "invalid_mac": "This is not a MAC address: twelve hexadecimal digits are expected, for example 34:8e:89:00:00:00",

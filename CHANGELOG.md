@@ -3,6 +3,12 @@
 What changed in each release, newest first. The section of a version is also the
 description of its GitHub release, which the Marketplace and HACS show next to the update.
 
+## Unreleased
+
+### Added
+
+- Spanish translation of the interface and of the README.
+
 ## 1.1.0 — 2026-12-08
 
 ### Added

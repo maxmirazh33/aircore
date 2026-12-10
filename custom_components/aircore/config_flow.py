@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from functools import partial
 import logging
 import re
+from typing import TYPE_CHECKING, Any
 
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.core import callback
-from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     CountrySelector,
@@ -18,9 +22,8 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
-import voluptuous as vol
 
-from .aplus import AcPasscodeError, make_device
+from .aplus import AcPasscodeError, Probed, make_device
 from .aplus import discover as discover_aplus
 from .aplus import probe as probe_aplus
 from .auxhome import (
@@ -66,7 +69,17 @@ from .const import (
     MIN_TIMEOUT,
     SEARCH_QUIET,
 )
-from .device import AcError, discover, probe
+from .device import AcError, Found, discover, probe
+
+if TYPE_CHECKING:
+    from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
+    from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
+
+    # Home Assistant puts probatio in place of voluptuous since 2026, and types its
+    # forms with it; older releases run the real voluptuous, which has the same API.
+    import probatio as vol
+else:
+    import voluptuous as vol
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -90,7 +103,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     def __init__(self) -> None:
-        self._found: list[dict] = []
+        self._found: list[Found] = []
         self._errors: dict[str, str] = {}
         self._name = ""
         self._host = ""
@@ -102,11 +115,11 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         self._passcode_from: str | None = None
         # A module that is not on WiFi yet: its Bluetooth address and the search for it on
         # the network once it has been told which one to join.
-        self._ble_found: dict[str, object] = {}
+        self._ble_found: dict[str, BluetoothServiceInfoBleak] = {}
         self._ble_address = ""
-        self._join_task: asyncio.Task | None = None
+        self._join_task: asyncio.Task[str | None] | None = None
 
-    async def async_step_user(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Offer the devices found on the network."""
         if user_input is not None:
             if user_input[CONF_DEVICE] == "manual":
@@ -130,10 +143,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             )
 
         # Two generations of modules answer two different calls.
-        older, newer = await asyncio.gather(
-            self.hass.async_add_executor_job(partial(discover, quiet=SEARCH_QUIET)),
-            self.hass.async_add_executor_job(discover_aplus),
-        )
+        older, newer = await asyncio.gather(discover(quiet=SEARCH_QUIET), discover_aplus())
         self._found = older + newer
         configured = {entry.unique_id for entry in self._async_current_entries()}
         self._found = [d for d in self._found if d["mac"] not in configured]
@@ -157,7 +167,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         )
         return self.async_show_form(step_id="user", data_schema=schema)
 
-    def _bluetooth_units(self) -> dict[str, object]:
+    def _bluetooth_units(self) -> dict[str, BluetoothServiceInfoBleak]:
         """Newer modules in setup mode that Home Assistant hears over Bluetooth.
 
         A module bound to a vendor account advertises too, to be controlled from close
@@ -167,14 +177,16 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             return {}
         from homeassistant.components.bluetooth import async_discovered_service_info
 
-        units = {}
+        units: dict[str, BluetoothServiceInfoBleak] = {}
         for info in async_discovered_service_info(self.hass, connectable=True):
             advert = read_advert(info.service_data.get(ADVERT_UUID, b""))
             if advert is not None and not advert[1]:
                 units[advert[0]] = info
         return units
 
-    async def async_step_bluetooth(self, discovery_info) -> FlowResult:
+    async def async_step_bluetooth(
+        self, discovery_info: BluetoothServiceInfoBleak
+    ) -> ConfigFlowResult:
         """A newer module in setup mode, heard over Bluetooth: it waits for a network."""
         advert = read_advert(discovery_info.service_data.get(ADVERT_UUID, b""))
         if advert is None:
@@ -188,7 +200,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         self.context["title_placeholders"] = {"name": discovery_info.name or mac}
         return await self.async_step_wifi()
 
-    async def async_step_wifi(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_wifi(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """The network a module in setup mode is to join, sent to it over Bluetooth.
 
         The module answers with its passcode, which is all the local connection needs
@@ -238,7 +250,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"mac": self._mac},
         )
 
-    async def async_step_join(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_join(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Wait for the module to come up on the network it was given."""
         if self._join_task is None:
             self._join_task = self.hass.async_create_task(self._wait_on_network())
@@ -262,18 +274,20 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         loop = asyncio.get_running_loop()
         deadline = loop.time() + JOIN_TIMEOUT
         while loop.time() < deadline:
-            for unit in await self.hass.async_add_executor_job(discover_aplus):
+            for unit in await discover_aplus():
                 if unit["mac"] == self._mac:
                     return unit["host"]
             await asyncio.sleep(JOIN_PAUSE)
         return None
 
-    async def async_step_joined(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_joined(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return await self._create(
             self._name, self._host, self._mac, APLUS_PORT, self.async_step_module_address
         )
 
-    async def async_step_module_address(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_module_address(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """The address of a module set up over Bluetooth that was not heard on the network.
 
         Home Assistant moves on from the search by itself and the page then asks for the
@@ -297,7 +311,9 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"mac": self._mac},
         )
 
-    async def async_step_integration_discovery(self, discovery_info: dict) -> FlowResult:
+    async def async_step_integration_discovery(
+        self, discovery_info: dict[str, Any]
+    ) -> ConfigFlowResult:
         """A unit the integration found on the network by itself."""
         return await self._offer(
             discovery_info[CONF_HOST],
@@ -305,7 +321,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             discovery_info.get(CONF_PORT, DEFAULT_PORT),
         )
 
-    async def async_step_dhcp(self, discovery_info) -> FlowResult:
+    async def async_step_dhcp(self, discovery_info: DhcpServiceInfo) -> ConfigFlowResult:
         """A device with a Broadlink address asked the router for an address.
 
         Broadlink puts the same range of addresses on plugs and remotes, so the device
@@ -317,16 +333,16 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(mac)
         self._abort_if_unique_id_configured(updates={CONF_HOST: host})
 
-        reply = await self.hass.async_add_executor_job(probe, host)
+        reply = await probe(host)
         if reply is not None:
             if reply.get("devtype", DEVICE_TYPE) != DEVICE_TYPE:
                 return self.async_abort(reason="not_supported")
             return await self._offer(host, mac, DEFAULT_PORT)
-        if await self.hass.async_add_executor_job(probe_aplus, host) is None:
+        if await probe_aplus(host) is None:
             return self.async_abort(reason="cannot_connect")
         return await self._offer(host, mac, APLUS_PORT)
 
-    async def _offer(self, host: str, mac: str, port: int) -> FlowResult:
+    async def _offer(self, host: str, mac: str, port: int) -> ConfigFlowResult:
         """Put a found unit under «Discovered»; one that is added only gets its address."""
         await self.async_set_unique_id(mac)
         self._abort_if_unique_id_configured(updates={CONF_HOST: host})
@@ -334,7 +350,9 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         self.context["title_placeholders"] = {"name": host}
         return await self.async_step_confirm()
 
-    async def async_step_confirm(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Name a found unit: everything else about it is known."""
         errors = self._errors
         self._errors = {}
@@ -351,7 +369,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"host": self._host, "mac": self._mac},
         )
 
-    async def async_step_manual(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_manual(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Manual entry when a device did not answer the network-wide probe.
 
         Only the address is asked for: the MAC is what the device itself replies with,
@@ -365,17 +383,17 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             host = user_input[CONF_HOST].strip()
-            reply = await self.hass.async_add_executor_job(probe, host)
+            reply: Found | Probed | None = await probe(host)
             if reply is None:
-                reply = await self.hass.async_add_executor_job(probe_aplus, host)
+                reply = await probe_aplus(host)
             if reply is None:
                 errors["base"] = "cannot_connect"
             elif reply["mac"] is None:
                 self._name, self._host = user_input[CONF_NAME], host
                 return await self.async_step_mac()
-            elif reply.get("devtype", DEVICE_TYPE) != DEVICE_TYPE:
+            elif (devtype := reply.get("devtype", DEVICE_TYPE)) != DEVICE_TYPE:
                 errors["base"] = "unsupported_device"
-                placeholders["devtype"] = f"{reply['devtype']:#06x}"
+                placeholders["devtype"] = f"{devtype:#06x}"
             else:
                 return await self._create(
                     user_input[CONF_NAME],
@@ -398,7 +416,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders=placeholders,
         )
 
-    async def async_step_mac(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_mac(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for the MAC of a newer module that sits behind a router.
 
         The session key of such a module is built from its MAC. On the same network the
@@ -429,8 +447,8 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         host: str,
         mac: str,
         port: int,
-        retry: Callable[[], Awaitable[FlowResult]] | None = None,
-    ) -> FlowResult:
+        retry: Callable[[], Awaitable[ConfigFlowResult]] | None = None,
+    ) -> ConfigFlowResult:
         """Verify the connection and create the entry.
 
         A failure sends the user back to the form the data came from, to correct it;
@@ -445,7 +463,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
         device = make_device(host, mac, port, passcode=self._passcode)
         try:
-            await self.hass.async_add_executor_job(device.authenticate)
+            await device.authenticate()
         except AcError as err:
             _LOGGER.debug("%s: not added: %s", host, err)
             self._passcode = device.passcode
@@ -475,7 +493,9 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             data[CONF_PASSCODE] = device.passcode.hex()
         return self.async_create_entry(title=name, data=data)
 
-    async def async_step_passcode(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_passcode(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """The module keeps its passcode back: typed in, or read from the AUX Home cloud."""
         return self.async_show_menu(
             step_id="passcode",
@@ -483,7 +503,9 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"host": self._host, "mac": self._mac},
         )
 
-    async def async_step_passcode_typed(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_passcode_typed(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """A passcode the user has: ten characters, or twenty hex digits of its bytes."""
         errors = self._errors
         self._errors = {}
@@ -510,7 +532,9 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"mac": self._mac},
         )
 
-    async def async_step_aux_home(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_aux_home(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Sign in to AUX Home once and take the passcode the cloud lists for the unit.
 
         The email and the password are used for this one request and are not kept.
@@ -566,7 +590,9 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"mac": self._mac},
         )
 
-    async def async_step_reconfigure(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Change the address of a unit that is added.
 
         A unit the router moved is normally found again on its own; this form is for a
@@ -580,9 +606,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             host = user_input[CONF_HOST].strip()
             mac = entry.data[CONF_MAC]
             port = entry.data.get(CONF_PORT, DEFAULT_PORT)
-            reply = await self.hass.async_add_executor_job(
-                probe_aplus if port == APLUS_PORT else probe, host
-            )
+            reply = await probe_aplus(host) if port == APLUS_PORT else await probe(host)
             if reply is None:
                 errors["base"] = "cannot_connect"
             elif reply["mac"] is not None and reply["mac"] != mac:
@@ -593,7 +617,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                     host, mac, port, passcode=bytes.fromhex(passcode) if passcode else None
                 )
                 try:
-                    await self.hass.async_add_executor_job(device.authenticate)
+                    await device.authenticate()
                 except AcError as err:
                     _LOGGER.debug("%s: address not changed: %s", host, err)
                     errors["base"] = "no_session" if port == APLUS_PORT else "cannot_connect"
@@ -621,7 +645,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 class BroadlinkAcOptionsFlow(OptionsFlow):
     """Runtime options: polling rates, debugging, extra sensors."""
 
-    async def async_step_init(self, user_input: dict | None = None) -> FlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 

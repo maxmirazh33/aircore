@@ -1,21 +1,23 @@
 """Protocol of air conditioners with a Broadlink WiFi module.
 
-Communication runs over UDP; the payload is encrypted with AES-128-CBC using a key
-issued by the device during authentication. State decoding matches public
-implementations; on top of that it reads the state of the refrigeration circuit:
-compressor activity and output, the thermometers of both units and defrosting. Those
-were derived from day-long packet dumps, checked against the public description of the
-AUX serial protocol and verified against the actual state of the units.
+Communication runs over UDP, on the event loop of Home Assistant; the payload is
+encrypted with AES-128-CBC using a key issued by the device during authentication.
+State decoding matches public implementations; on top of that it reads the state of the
+refrigeration circuit: compressor activity and output, the thermometers of both units and
+defrosting. Those were derived from day-long packet dumps, checked against the public
+description of the AUX serial protocol and verified against the actual state of the units.
 """
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass, field
+import ipaddress
 import logging
 import random
 import socket
-import threading
 import time
+from typing import NotRequired, TypedDict
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
@@ -58,6 +60,17 @@ class AcAuthError(AcError):
 
 class AcNoAnswerError(AcError):
     """Nothing came back: the device is offline or the network does not reach it."""
+
+
+class Found(TypedDict):
+    """A unit that answered on the network: where it is and what it is."""
+
+    host: str
+    mac: str
+    # The Broadlink device type, told by the older modules.
+    devtype: NotRequired[int]
+    # The port of the local channel, told for the newer modules.
+    port: NotRequired[int]
 
 
 @dataclass
@@ -138,7 +151,7 @@ class AcDevice:
         self._id = bytes(4)
         self._counter = random.randint(0, 0xFFFF)
         self._authenticated = False
-        self._busy = threading.Lock()
+        self._busy = asyncio.Lock()
         self._retries = 0
 
     @property
@@ -179,31 +192,35 @@ class AcDevice:
         header[0x35] = checksum >> 8
 
         encrypted = _aes(self._key, self._iv, payload, True)
-        packet = bytes(header) + encrypted
+        packet = bytearray(header + encrypted)
 
         total = 0xBEAF
         for byte in packet:
             total = (total + byte) & 0xFFFF
-        packet = bytearray(packet)
         packet[0x20] = total & 0xFF
         packet[0x21] = total >> 8
         return bytes(packet)
 
-    def _send(self, command: int, payload: bytes, timeout: float | None = None) -> bytes:
+    async def _send(self, command: int, payload: bytes, timeout: float | None = None) -> bytes:
         packet = self._build_packet(command, payload)
-        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        sock.settimeout(self.timeout if timeout is None else timeout)
         try:
-            sock.sendto(packet, (self.host, self.port))
-            response, _ = sock.recvfrom(2048)
+            address = await _resolve(self.host, self.port)
+        except OSError as err:
+            raise AcNoAnswerError(f"device {self.host} cannot be reached: {err}") from err
+        transport, datagrams = await _udp_endpoint()
+        try:
+            transport.sendto(packet, address)
+            async with asyncio.timeout(self.timeout if timeout is None else timeout):
+                received = await datagrams.received.get()
         except TimeoutError as err:
             raise AcNoAnswerError(f"device {self.host} did not respond") from err
-        except OSError as err:
-            # No route, network down, a name that does not resolve: the request never
-            # reached the device, which for the caller is the same as silence.
-            raise AcNoAnswerError(f"device {self.host} cannot be reached: {err}") from err
         finally:
-            sock.close()
+            transport.close()
+        if isinstance(received, Exception):
+            # No route, network down: the request never reached the device, which for
+            # the caller is the same as silence.
+            raise AcNoAnswerError(f"device {self.host} cannot be reached: {received}") from received
+        response = received[0]
 
         if len(response) < 0x38:
             raise AcError("reply too short")
@@ -214,7 +231,7 @@ class AcDevice:
 
         return _aes(self._key, self._iv, response[0x38:], False)
 
-    def authenticate(self) -> None:
+    async def authenticate(self) -> None:
         """Obtain a session key. Without it the device answers nothing."""
         payload = bytearray(0x50)
         payload[0x04:0x13] = b"1" * 15
@@ -226,7 +243,7 @@ class AcDevice:
         self._iv = INITIAL_IV
         self._id = bytes(4)
 
-        decrypted = self._send(0x65, bytes(payload))
+        decrypted = await self._send(0x65, bytes(payload))
         if len(decrypted) < 0x14:
             raise AcAuthError("authentication reply too short")
 
@@ -235,15 +252,15 @@ class AcDevice:
         self._authenticated = True
         _LOGGER.debug("%s: authenticated", self.mac)
 
-    def _request(self, payload: bytes) -> bytes:
+    async def _request(self, payload: bytes) -> bytes:
         if not self._authenticated:
-            self.authenticate()
+            await self.authenticate()
         try:
-            return self._send(0x6A, payload)
+            return await self._send(0x6A, payload)
         except AcAuthError:
             self._authenticated = False
-            self.authenticate()
-            return self._send(0x6A, payload)
+            await self.authenticate()
+            return await self._send(0x6A, payload)
 
     @staticmethod
     def _wrap(payload: bytes) -> bytes:
@@ -255,7 +272,7 @@ class AcDevice:
         body[len(payload) + 3] = crc & 0xFF
         return bytes(body)
 
-    def _attempt(self, payload: bytes, what: str) -> bytes:
+    async def _attempt(self, payload: bytes, what: str) -> bytes:
         """Send a request, retrying while the device stays silent.
 
         Communication is UDP over WiFi, so single packets go missing now and then. One
@@ -265,17 +282,19 @@ class AcDevice:
         error: AcError | None = None
         for attempt in range(ATTEMPTS):
             if attempt:
-                time.sleep(RETRY_PAUSE)
+                await asyncio.sleep(RETRY_PAUSE)
             try:
-                return self._request(payload)
+                return await self._request(payload)
             except AcError as err:
                 if err.final:
                     raise
                 error = err
                 _LOGGER.debug("%s: no answer, retry %s (%s)", self.mac, attempt + 1, what)
+        # The loop runs at least once, so an error is always at hand here.
+        assert error is not None
         raise error
 
-    def _read(self, selector: int, minimum: int, what: str) -> bytes:
+    async def _read(self, selector: int, minimum: int, what: str) -> bytes:
         """Read a data block.
 
         Three things get in the way of an answer and all pass on their own: a lost packet,
@@ -292,9 +311,9 @@ class AcDevice:
         self._retries = 0
         for attempt in range(ATTEMPTS):
             if attempt:
-                time.sleep(RETRY_PAUSE)
+                await asyncio.sleep(RETRY_PAUSE)
             try:
-                answer = self._request(request)
+                answer = await self._request(request)
             except AcError as err:
                 if err.final:
                     raise
@@ -320,7 +339,7 @@ class AcDevice:
             raise error
         raise AcError(f"device did not return {what}: {last[:8].hex()}")
 
-    def read_firmware_version(self) -> int:
+    async def read_firmware_version(self) -> int:
         """Firmware version of the WiFi module, the number the vendor app shows.
 
         The question goes to the module itself, not to the air conditioner behind it, so
@@ -328,27 +347,27 @@ class AcDevice:
         asked once and not repeated: the answer is a line on the device page, and a
         module that does not know the request must not hold up everything else.
         """
-        with self._busy:
+        async with self._busy:
             if not self._authenticated:
-                self.authenticate()
-            answer = self._send(
+                await self.authenticate()
+            answer = await self._send(
                 0x6A, bytes([0x68]) + bytes(15), min(self.timeout, FIRMWARE_TIMEOUT)
             )
         if len(answer) < 6 or answer[0] != 0x68:
             raise AcError(f"device did not return the firmware version: {answer[:8].hex()}")
         return answer[4] | (answer[5] << 8)
 
-    def read_state(self) -> bytes:
+    async def read_state(self) -> bytes:
         """Device settings: mode, target temperature, fan."""
-        with self._busy:
-            return self._read(0x11, 0x17, "settings")
+        async with self._busy:
+            return await self._read(0x11, 0x17, "settings")
 
-    def read_sensor(self) -> bytes:
+    async def read_sensor(self) -> bytes:
         """Sensor block: room temperature and compressor data."""
-        with self._busy:
-            return self._read(0x21, 0x24, "sensor data")
+        async with self._busy:
+            return await self._read(0x21, 0x24, "sensor data")
 
-    def write_state(self, state: AcState) -> None:
+    async def write_state(self, state: AcState) -> None:
         """Send settings to the device.
 
         The device serves one request at a time and refuses anything that arrives while
@@ -396,8 +415,8 @@ class AcDevice:
             for index, mask in UNNAMED_SETTINGS.items():
                 payload[index] |= reported[index] & mask
 
-        with self._busy:
-            self._attempt(self._wrap(bytes(payload)), "settings write")
+        async with self._busy:
+            await self._attempt(self._wrap(bytes(payload)), "settings write")
 
     def parse_state(self, data: bytes, state: AcState) -> AcState:
         """Decode a settings reply."""
@@ -499,6 +518,60 @@ class AcDevice:
         return value
 
 
+class _Datagrams(asyncio.DatagramProtocol):
+    """Lines up what a UDP socket receives, and the errors it reports, in arrival order."""
+
+    def __init__(self) -> None:
+        self.received: asyncio.Queue[tuple[bytes, tuple[str, int]] | Exception] = asyncio.Queue()
+
+    def datagram_received(self, data: bytes, addr: tuple[str, int]) -> None:
+        self.received.put_nowait((data, addr))
+
+    def error_received(self, exc: Exception) -> None:
+        self.received.put_nowait(exc)
+
+    def send_errors(self) -> list[Exception]:
+        """Take out the errors reported so far; what was received stays lined up.
+
+        A send that fails is reported at once, so right after a send this is its error.
+        """
+        errors: list[Exception] = []
+        kept: list[tuple[bytes, tuple[str, int]]] = []
+        while not self.received.empty():
+            item = self.received.get_nowait()
+            if isinstance(item, Exception):
+                errors.append(item)
+            else:
+                kept.append(item)
+        for item in kept:
+            self.received.put_nowait(item)
+        return errors
+
+
+async def _udp_endpoint(*options: int) -> tuple[asyncio.DatagramTransport, _Datagrams]:
+    """A UDP socket on the event loop, with these socket options switched on."""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        for option in options:
+            sock.setsockopt(socket.SOL_SOCKET, option, 1)
+        return await asyncio.get_running_loop().create_datagram_endpoint(_Datagrams, sock=sock)
+    except BaseException:
+        sock.close()
+        raise
+
+
+async def _resolve(host: str, port: int) -> tuple[str, int]:
+    """The address a datagram goes to; a name is looked up without holding the event loop."""
+    try:
+        ipaddress.IPv4Address(host)
+    except ValueError:
+        found = await asyncio.get_running_loop().getaddrinfo(
+            host, port, family=socket.AF_INET, type=socket.SOCK_DGRAM
+        )
+        return str(found[0][4][0]), port
+    return host, port
+
+
 def _local_ip() -> str:
     """Address the host is reachable at on the local network.
 
@@ -508,7 +581,7 @@ def _local_ip() -> str:
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         sock.connect(("8.8.8.8", 80))
-        return sock.getsockname()[0]
+        return str(sock.getsockname()[0])
     except OSError:
         return "0.0.0.0"
     finally:
@@ -547,14 +620,14 @@ def _probe_packet(address: str) -> bytes:
     return bytes(packet)
 
 
-def _scan(
+async def _scan(
     target: str,
     timeout: float,
     local_ip: str | None = None,
     first_only: bool = False,
     port: int = DEFAULT_PORT,
     quiet: float | None = None,
-) -> list[dict]:
+) -> list[Found]:
     """Send one probe and collect the Broadlink devices that answered, whatever their type.
 
     Every reply is logged: when a unit cannot be added, the log is the only place that
@@ -565,24 +638,30 @@ def _scan(
     that many seconds have passed since the latest reply.
     """
     packet = _probe_packet(local_ip or _local_ip())
-    found: dict[str, dict] = {}
+    found: dict[str, Found] = {}
 
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
     try:
-        try:
-            sock.sendto(packet, (target, port))
-        except OSError as err:
-            _LOGGER.debug("probe %s: cannot send: %s", target, err)
+        address = await _resolve(target, port)
+    except OSError as err:
+        _LOGGER.debug("probe %s: cannot send: %s", target, err)
+        return []
+    loop = asyncio.get_running_loop()
+    transport, datagrams = await _udp_endpoint(socket.SO_REUSEADDR, socket.SO_BROADCAST)
+    try:
+        transport.sendto(packet, address)
+        if errors := datagrams.send_errors():
+            _LOGGER.debug("probe %s: cannot send: %s", target, errors[0])
             return []
-        deadline = time.monotonic() + timeout
-        while (left := deadline - time.monotonic()) > 0:
-            sock.settimeout(left)
+        deadline = loop.time() + timeout
+        while (left := deadline - loop.time()) > 0:
             try:
-                response, addr = sock.recvfrom(1024)
+                async with asyncio.timeout(left):
+                    received = await datagrams.received.get()
             except TimeoutError:
                 break
+            if isinstance(received, Exception):
+                raise received
+            response, addr = received
             if len(response) < 0x40:
                 _LOGGER.debug(
                     "probe %s: reply from %s is too short (%s bytes), ignored",
@@ -600,33 +679,33 @@ def _scan(
             if first_only:
                 break
             if quiet is not None:
-                deadline = min(deadline, time.monotonic() + quiet)
+                deadline = min(deadline, loop.time() + quiet)
     finally:
-        sock.close()
+        transport.close()
 
     if not found:
         _LOGGER.debug("probe %s: no reply on UDP port %s within %s s", target, port, timeout)
     return list(found.values())
 
 
-def discover(
+async def discover(
     timeout: float = 6.0,
     local_ip: str | None = None,
     attempts: int = 2,
     quiet: float | None = None,
-) -> list[dict]:
+) -> list[Found]:
     """Discover air conditioners on the network.
 
     Devices answer the probe with their address, MAC and type, so entering them by hand
     is unnecessary. Only air conditioners are returned; other Broadlink gear is filtered
     out. `quiet` is for a search somebody is waiting for, see `_scan`.
     """
-    found: list[dict] = []
+    found: list[Found] = []
     for _ in range(max(1, attempts)):
         found = [
             device
-            for device in _scan("255.255.255.255", timeout, local_ip, quiet=quiet)
-            if device["devtype"] == DEVICE_TYPE
+            for device in await _scan("255.255.255.255", timeout, local_ip, quiet=quiet)
+            if device.get("devtype") == DEVICE_TYPE
         ]
         if found:
             break
@@ -634,14 +713,14 @@ def discover(
     return found
 
 
-def probe(
+async def probe(
     host: str, timeout: float = MANUAL_PROBE_TIMEOUT, port: int = DEFAULT_PORT
-) -> dict | None:
+) -> Found | None:
     """Ask a single address what it is.
 
     Aimed at one address the probe also works past a router that drops broadcasts. The
     reply is returned whatever the device type, so the caller can tell an address nothing
     answers from apart from a Broadlink device that is not a supported air conditioner.
     """
-    found = _scan(host, timeout, first_only=True, port=port)
+    found = await _scan(host, timeout, first_only=True, port=port)
     return found[0] if found else None

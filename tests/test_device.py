@@ -1,6 +1,7 @@
 """Protocol decoding checks against packets captured from live devices."""
 
-from unittest.mock import patch
+import asyncio
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -207,7 +208,7 @@ def test_write_state_builds_expected_payload(device):
     device._authenticated = True
 
     with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
-        device.write_state(state)
+        asyncio.run(device.write_state(state))
 
     payload = send.call_args[0][1]
     body = payload[2:25]
@@ -237,9 +238,11 @@ def test_write_keeps_auxiliary_heat_and_economy(device):
     device._authenticated = True
 
     with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
-        device.write_state(AcState(power=True, mode=4, aux_heat=True, eco=True, health=True))
+        asyncio.run(
+            device.write_state(AcState(power=True, mode=4, aux_heat=True, eco=True, health=True))
+        )
         kept = send.call_args[0][1][2:25]
-        device.write_state(AcState(power=True, mode=4))
+        asyncio.run(device.write_state(AcState(power=True, mode=4)))
         plain = send.call_args[0][1][2:25]
 
     assert kept[0x12] == 0b00111010
@@ -263,13 +266,17 @@ def test_power_limit_is_written_within_what_the_unit_takes(device):
     device._authenticated = True
 
     with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
-        device.write_state(AcState(power=True, power_limit=True, power_limit_value=51))
+        asyncio.run(device.write_state(AcState(power=True, power_limit=True, power_limit_value=51)))
         set_to_51 = send.call_args[0][1][2:25]
-        device.write_state(AcState(power=True, power_limit=True, power_limit_value=5))
+        asyncio.run(device.write_state(AcState(power=True, power_limit=True, power_limit_value=5)))
         too_low = send.call_args[0][1][2:25]
-        device.write_state(AcState(power=True, power_limit=True, power_limit_value=120))
+        asyncio.run(
+            device.write_state(AcState(power=True, power_limit=True, power_limit_value=120))
+        )
         too_high = send.call_args[0][1][2:25]
-        device.write_state(AcState(power=True, power_limit=False, power_limit_value=51))
+        asyncio.run(
+            device.write_state(AcState(power=True, power_limit=False, power_limit_value=51))
+        )
         off = send.call_args[0][1][2:25]
 
     assert set_to_51[0x15] == 0b10110011
@@ -291,7 +298,7 @@ def test_write_sends_back_the_bits_it_has_no_name_for(device):
     state.display = False
 
     with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
-        device.write_state(state)
+        asyncio.run(device.write_state(state))
         sent = send.call_args[0][1][2:25]
 
     assert sent[0x0F] == (STATE_SAMPLE[0x0F] & 0b11101100) | 0b00000010
@@ -312,7 +319,7 @@ def test_write_does_not_send_back_the_timer(device):
     state = device.parse_state(bytes(reported), AcState())
 
     with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
-        device.write_state(state)
+        asyncio.run(device.write_state(state))
         sent = send.call_args[0][1][2:25]
 
     assert sent[0x0B] & 0b00011111 == 0
@@ -329,9 +336,9 @@ def test_read_state_retries_when_busy(device):
 
     with (
         patch.object(device, "_send", side_effect=[busy, good]),
-        patch("custom_components.aircore.device.time.sleep"),
+        patch("custom_components.aircore.device.RETRY_PAUSE", 0),
     ):
-        answer = device.read_state()
+        answer = asyncio.run(device.read_state())
 
     assert answer[0x00] == 0xBB
     assert answer[0x02] == 0x07
@@ -350,9 +357,9 @@ def test_read_state_ignores_a_reply_to_another_request(device):
 
     with (
         patch.object(device, "_send", side_effect=[stray, good]),
-        patch("custom_components.aircore.device.time.sleep"),
+        patch("custom_components.aircore.device.RETRY_PAUSE", 0),
     ):
-        answer = device.read_state()
+        answer = asyncio.run(device.read_state())
 
     assert answer[0x09] == 0x11
 
@@ -395,13 +402,13 @@ def test_target_temperature_is_clamped(device):
     device._authenticated = True
 
     with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
-        device.write_state(AcState(power=True, target_temperature=40.0))
+        asyncio.run(device.write_state(AcState(power=True, target_temperature=40.0)))
 
     body = send.call_args[0][1][2:25]
     assert body[0x0A] >> 3 == 32 - 8
 
     with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
-        device.write_state(AcState(power=True, target_temperature=5.0))
+        asyncio.run(device.write_state(AcState(power=True, target_temperature=5.0)))
 
     body = send.call_args[0][1][2:25]
     assert body[0x0A] >> 3 == 16 - 8
@@ -418,9 +425,9 @@ def test_lost_packet_does_not_fail_the_poll(device):
 
     with (
         patch.object(device, "_send", side_effect=[AcError("no answer"), good]),
-        patch("custom_components.aircore.device.time.sleep"),
+        patch("custom_components.aircore.device.RETRY_PAUSE", 0),
     ):
-        answer = device.read_state()
+        answer = asyncio.run(device.read_state())
 
     assert answer[0x00] == 0xBB
 
@@ -431,10 +438,10 @@ def test_silent_device_still_reports_after_the_retries(device):
 
     with (
         patch.object(device, "_send", side_effect=AcError("no answer")),
-        patch("custom_components.aircore.device.time.sleep"),
+        patch("custom_components.aircore.device.RETRY_PAUSE", 0),
         pytest.raises(AcError, match="no answer"),
     ):
-        device.read_state()
+        asyncio.run(device.read_state())
 
 
 def test_write_survives_a_lost_packet(device):
@@ -443,9 +450,9 @@ def test_write_survives_a_lost_packet(device):
 
     with (
         patch.object(device, "_send", side_effect=[AcError("no answer"), b"\x00" * 40]) as send,
-        patch("custom_components.aircore.device.time.sleep"),
+        patch("custom_components.aircore.device.RETRY_PAUSE", 0),
     ):
-        device.write_state(AcState(power=True, target_temperature=22.0))
+        asyncio.run(device.write_state(AcState(power=True, target_temperature=22.0)))
 
     assert send.call_count == 2
 
@@ -458,9 +465,9 @@ def test_no_pause_after_the_last_attempt(device, call):
 
     with (
         patch.object(device, "_send", side_effect=AcError("no answer")),
-        patch("custom_components.aircore.device.time.sleep") as sleep,
+        patch("custom_components.aircore.device.asyncio.sleep", new_callable=AsyncMock) as sleep,
         pytest.raises(AcError),
     ):
-        getattr(device, call)(*args)
+        asyncio.run(getattr(device, call)(*args))
 
-    assert sleep.call_count == ATTEMPTS - 1
+    assert sleep.await_count == ATTEMPTS - 1

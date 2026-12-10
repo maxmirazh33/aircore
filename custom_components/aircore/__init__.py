@@ -109,10 +109,7 @@ def _look_for_others(hass: HomeAssistant, entry: AcConfigEntry) -> None:
 async def _search(hass: HomeAssistant) -> None:
     """Hand every unit that answers to the configuration flow."""
     try:
-        older, newer = await asyncio.gather(
-            hass.async_add_executor_job(discover),
-            hass.async_add_executor_job(discover_aplus),
-        )
+        older, newer = await asyncio.gather(discover(), discover_aplus())
     except OSError as err:
         _LOGGER.debug("search for other units failed: %s", err)
         return

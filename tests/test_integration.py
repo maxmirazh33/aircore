@@ -6,6 +6,7 @@ a real UDP socket, answered by the fake unit and decoded back.
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import fields
 import random
 from unittest.mock import patch
@@ -64,8 +65,8 @@ def _settings(state: AcState) -> dict:
 
 def test_reads_settings_and_sensors(unit, device) -> None:
     """One session is opened and both blocks are read and decoded."""
-    state = device.parse_state(device.read_state(), AcState())
-    state = device.parse_sensor(device.read_sensor(), state)
+    state = device.parse_state(asyncio.run(device.read_state()), AcState())
+    state = device.parse_sensor(asyncio.run(device.read_sensor()), state)
 
     assert unit.commands == [COMMAND_AUTH, COMMAND_DATA, COMMAND_DATA]
     assert state.target_temperature == 24.0
@@ -87,8 +88,8 @@ def test_written_settings_are_read_back(unit, device) -> None:
         fixation_horizontal=1,
     )
 
-    device.write_state(wanted)
-    got = device.parse_state(device.read_state(), AcState())
+    asyncio.run(device.write_state(wanted))
+    got = device.parse_state(asyncio.run(device.read_state()), AcState())
 
     assert _settings(got) == _settings(wanted)
 
@@ -107,18 +108,18 @@ def test_every_combination_of_settings_survives_the_round_trip(unit, device) -> 
             fixation_horizontal=rng.randrange(8),
             **{name: rng.random() < 0.5 for name in flags},
         )
-        device.write_state(wanted)
-        got = device.parse_state(device.read_state(), AcState())
+        asyncio.run(device.write_state(wanted))
+        got = device.parse_state(asyncio.run(device.read_state()), AcState())
 
         assert _settings(got) == _settings(wanted)
 
 
 def test_lost_packet_is_retried(unit, device) -> None:
     """A request that vanished on the way is sent again, and the retry is remembered."""
-    device.authenticate()
+    asyncio.run(device.authenticate())
     unit.drop = 1
 
-    answer = device.read_state()
+    answer = asyncio.run(device.read_state())
 
     assert answer[0x00] == 0xBB
     assert not device.answered_first_time
@@ -128,23 +129,23 @@ def test_busy_unit_is_asked_again(unit, device) -> None:
     """A unit busy with another request answers with an empty block; the read waits."""
     unit.busy = 2
 
-    assert device.read_sensor()[0x09] == 0x21
+    assert asyncio.run(device.read_sensor())[0x09] == 0x21
 
 
 def test_late_reply_is_not_taken_for_the_requested_block(unit, device) -> None:
     """A sensor block arriving in answer to a settings read is not decoded as settings."""
     unit.late = 1
 
-    assert device.read_state()[0x09] == 0x11
+    assert asyncio.run(device.read_state())[0x09] == 0x11
 
 
 def test_session_lost_by_the_unit_is_reopened(unit, device) -> None:
     """After a power cut the unit refuses the old key; a new session is opened unasked."""
-    device.read_state()
+    asyncio.run(device.read_state())
     unit.forget_session()
 
-    device.write_state(AcState(power=True, mode=MODE_COOL, target_temperature=20.0))
-    got = device.parse_state(device.read_state(), AcState())
+    asyncio.run(device.write_state(AcState(power=True, mode=MODE_COOL, target_temperature=20.0)))
+    got = device.parse_state(asyncio.run(device.read_state()), AcState())
 
     assert unit.commands.count(COMMAND_AUTH) == 2
     assert got.target_temperature == 20.0
@@ -152,11 +153,11 @@ def test_session_lost_by_the_unit_is_reopened(unit, device) -> None:
 
 def test_unit_that_went_offline_is_reported_as_silent(unit, device) -> None:
     """A unit that stopped answering is told apart from one that answers nonsense."""
-    device.authenticate()
+    asyncio.run(device.authenticate())
     unit.close()
 
     with pytest.raises(AcNoAnswerError):
-        device.read_state()
+        asyncio.run(device.read_state())
 
 
 def test_unit_answering_nonsense_is_not_reported_as_silent(unit, device) -> None:
@@ -164,42 +165,42 @@ def test_unit_answering_nonsense_is_not_reported_as_silent(unit, device) -> None
     unit.busy = 10
 
     with pytest.raises(AcError) as raised:
-        device.read_state()
+        asyncio.run(device.read_state())
 
     assert not isinstance(raised.value, AcNoAnswerError)
 
 
 def test_reads_firmware_version_of_the_module(unit, device) -> None:
     """The number is the one captured from real units: 68 00 00 00 1c 27 is 10012."""
-    assert device.read_firmware_version() == 10012
+    assert asyncio.run(device.read_firmware_version()) == 10012
     assert unit.commands == [COMMAND_AUTH, COMMAND_DATA]
 
 
 def test_firmware_version_is_asked_once(unit, device) -> None:
     """A module that ignores the request costs one short wait, not a series of retries."""
     unit.firmware = None
-    device.authenticate()
+    asyncio.run(device.authenticate())
     unit.commands.clear()
 
     with pytest.raises(AcNoAnswerError):
-        device.read_firmware_version()
+        asyncio.run(device.read_firmware_version())
 
     assert unit.commands == [COMMAND_DATA]
 
 
 def test_reply_that_is_not_a_firmware_version_is_rejected(unit, device) -> None:
     """A reply that does not echo the request is not read as a version."""
-    device.authenticate()
+    asyncio.run(device.authenticate())
     unit.canned = [_header() + _aes(SESSION_KEY, INITIAL_IV, bytes(16), True)]
 
     with pytest.raises(AcError, match="firmware version"):
-        device.read_firmware_version()
+        asyncio.run(device.read_firmware_version())
 
 
 def test_probe_finds_the_unit_by_address(unit) -> None:
     """The probe aimed at one address returns the MAC and type the unit reports."""
     with patch("custom_components.aircore.device._local_ip", return_value="127.0.0.1"):
-        found = probe(unit.host, timeout=0.5, port=unit.port)
+        found = asyncio.run(probe(unit.host, timeout=0.5, port=unit.port))
 
     assert found == {"host": unit.host, "mac": MAC, "devtype": DEVICE_TYPE}
 
@@ -209,7 +210,7 @@ def test_probe_names_a_device_of_another_type() -> None:
     foreign = FakeAc(devtype=0x2712)
     try:
         with patch("custom_components.aircore.device._local_ip", return_value="127.0.0.1"):
-            found = probe(foreign.host, timeout=0.5, port=foreign.port)
+            found = asyncio.run(probe(foreign.host, timeout=0.5, port=foreign.port))
     finally:
         foreign.close()
 

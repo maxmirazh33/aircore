@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.components.climate import (
     ATTR_HVAC_MODE,
     ClimateEntity,
@@ -128,7 +130,7 @@ class AcClimate(AcEntity, ClimateEntity):
         return SWING_H_POSITIONS.get(self.coordinator.state.fixation_horizontal, "off")
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
         state = self.coordinator.state
         return {
             "compressor": state.compressor,
@@ -137,7 +139,7 @@ class AcClimate(AcEntity, ClimateEntity):
             "ifeel": state.ifeel,
         }
 
-    async def async_set_temperature(self, **kwargs) -> None:
+    async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the target temperature, and the mode when it comes along.
 
         Home Assistant lets a single call carry the mode as well, and leaves it to the

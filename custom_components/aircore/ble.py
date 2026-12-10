@@ -20,9 +20,13 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+from typing import TYPE_CHECKING
 
 from .aplus import REPLY, pack, unpack
 from .device import AcError
+
+if TYPE_CHECKING:
+    from bleak.backends.device import BLEDevice
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -104,7 +108,7 @@ def read_setup_reply(payload: bytes) -> tuple[str, bytes | None]:
     return mac, payload[10 : 10 + size]
 
 
-async def set_up(device, ssid: str, password: str) -> tuple[str, bytes]:
+async def set_up(device: BLEDevice, ssid: str, password: str) -> tuple[str, bytes]:
     """Send the network to the module over Bluetooth and return its MAC and passcode.
 
     ``device`` is the BLEDevice Home Assistant knows the module by. The module joins the

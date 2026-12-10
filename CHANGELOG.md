@@ -27,6 +27,9 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 - A newer module that keeps its passcode back leaves more in the debug log: the request,
   the silence, what the module says about itself, and why the unit was not added. A
   passcode that comes a few seconds late is now taken instead of being lost.
+- The integration talks to the units on the event loop of Home Assistant instead of
+  holding one of its worker threads for every request, so a unit that is slow to answer
+  or switched off no longer ties up threads the rest of Home Assistant needs.
 
 ## 1.1.0 — 2026-12-08
 

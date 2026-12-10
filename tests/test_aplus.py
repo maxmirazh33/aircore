@@ -1,12 +1,29 @@
-"""The transport of the newer AUX modules, end to end against a module on loopback."""
+"""The transport of the newer AUX modules, end to end against a module on loopback.
 
+A session lives on the connection, and the connection on the event loop that opened it,
+so every test runs its whole story in one loop and closes its devices before the loop
+ends.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Coroutine
 import socket
+import time
+from typing import Any
+from unittest.mock import patch
 
 import pytest
 
 from custom_components.aircore.aplus import (
+    DATA,
+    HELLO_PORT,
+    REPLY,
+    SETTINGS_REQUEST,
     AcPasscodeError,
     AplusAcDevice,
+    _hello_replies,
     _neighbour_mac,
     crc16,
     decrypt,
@@ -46,9 +63,20 @@ def module():
 
 @pytest.fixture
 def device(module):
-    unit = AplusAcDevice(module.host, MAC, module.port, timeout=0.3)
-    yield unit
-    unit.close()
+    return AplusAcDevice(module.host, MAC, module.port, timeout=0.3)
+
+
+def _run(story: Coroutine[Any, Any, Any], *devices: AcDevice) -> Any:
+    """Run a story in an event loop of its own; the connections close inside it."""
+
+    async def closing() -> Any:
+        try:
+            return await story
+        finally:
+            for device in devices:
+                device.close()
+
+    return asyncio.run(closing())
 
 
 def test_message_layout_matches_the_module() -> None:
@@ -83,104 +111,189 @@ def test_wrong_key_is_told_from_the_right_one() -> None:
 
 def test_state_is_read_through_a_session(module, device) -> None:
     """The unit behind the module is read with the requests the older transport sends."""
-    assert device.read_state() == STATE_SAMPLE
-    assert device.read_sensor() == SENSOR_WORKING
-    assert module.sessions == 1
-    assert module.requests[-1] == bytes.fromhex("bb0006800000020021011b7e")
-    assert device.authenticated
-    assert device.transport == "aplus"
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert await device.read_sensor() == SENSOR_WORKING
+        assert module.sessions == 1
+        assert module.requests[-1] == bytes.fromhex("bb0006800000020021011b7e")
+        assert device.authenticated
+        assert device.transport == "aplus"
+
+    _run(story(), device)
 
 
 def test_mac_in_the_other_byte_order(module, device) -> None:
     """Which way round the module keeps its MAC is found out, then remembered."""
     module.reversed_mac = True
-    assert device.read_state() == STATE_SAMPLE
-    device.close()
-    assert device.read_state() == STATE_SAMPLE
-    assert module.sessions == 2
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        device.close()
+        assert await device.read_state() == STATE_SAMPLE
+        assert module.sessions == 2
+
+    _run(story(), device)
 
 
 def test_settings_reach_the_unit(module, device) -> None:
-    state = device.parse_state(device.read_state(), AcState())
-    state.power = True
-    state.target_temperature = 22.0
-    device.write_state(state)
-    after = device.parse_state(device.read_state(), AcState())
-    assert after.power is True
-    assert after.target_temperature == 22.0
+    async def story() -> None:
+        state = device.parse_state(await device.read_state(), AcState())
+        state.power = True
+        state.target_temperature = 22.0
+        await device.write_state(state)
+        after = device.parse_state(await device.read_state(), AcState())
+        assert after.power is True
+        assert after.target_temperature == 22.0
+
+    _run(story(), device)
 
 
 def test_session_is_reopened_after_the_module_hangs_up(module, device) -> None:
-    assert device.read_state() == STATE_SAMPLE
-    module.hang_up()
-    assert device.read_state() == STATE_SAMPLE
-    assert module.sessions == 2
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        module.hang_up()
+        assert await device.read_state() == STATE_SAMPLE
+        assert module.sessions == 2
+
+    _run(story(), device)
 
 
 def test_module_that_does_not_repeat_serial_numbers(module, device) -> None:
     module.echo = False
-    assert device.read_state() == STATE_SAMPLE
-    assert device.read_sensor() == SENSOR_WORKING
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert await device.read_sensor() == SENSOR_WORKING
+
+    _run(story(), device)
 
 
 def test_frame_sent_unasked_is_not_taken_for_the_answer(module, device) -> None:
     """A status frame the module pushes to every client arrives ahead of the answer."""
-    device.authenticate()
-    module.push = 1
-    assert device.read_state() == STATE_SAMPLE
+
+    async def story() -> None:
+        await device.authenticate()
+        module.push = 1
+        assert await device.read_state() == STATE_SAMPLE
+
+    _run(story(), device)
+
+
+def test_frame_that_came_unasked_before_the_request_is_thrown_away(module, device) -> None:
+    """What the module pushed while nobody asked is not read as the next answer.
+
+    The stale frame even carries the serial number the request is about to get.
+    """
+
+    async def story() -> None:
+        await device.authenticate()
+        assert device._link is not None
+        stale = encrypt(device._session_key, SENSOR_WORKING)
+        device._link.data_received(pack(REPLY + DATA, device._serial % 0xFFFF + 1, stale))
+        assert await device._exchange(SETTINGS_REQUEST, 0.3) == STATE_SAMPLE
+
+    _run(story(), device)
+
+
+def test_frame_the_loop_has_not_read_yet_is_thrown_away_too(module, device) -> None:
+    """A frame waiting in the system unread is no answer either, even without serials."""
+    module.echo = False
+
+    async def story() -> None:
+        await device.authenticate()
+        assert device._echoes_serial is False
+        assert module._client is not None
+        assert module._key is not None
+        module._client.sendall(pack(REPLY + DATA, 0, encrypt(module._key, SENSOR_WORKING)))
+        # The loop is held while the frame arrives, so nothing has read it in yet.
+        time.sleep(0.1)  # noqa: ASYNC251
+        assert await device._exchange(SETTINGS_REQUEST, 0.3) == STATE_SAMPLE
+
+    _run(story(), device)
 
 
 def test_unit_that_stays_silent_is_reported(module, device) -> None:
     """The passcode comes, the settings do not: the session or the unit is of another kind."""
     module.mute = True
-    with pytest.raises(AcAuthError, match="answered no settings request"):
-        device.authenticate()
-    assert not device.authenticated
-    assert device.passcode == PASSCODE_VALUE
+
+    async def story() -> None:
+        with pytest.raises(AcAuthError, match="answered no settings request"):
+            await device.authenticate()
+        assert not device.authenticated
+        assert device.passcode == PASSCODE_VALUE
+
+    _run(story(), device)
 
 
 def test_silence_in_the_middle_of_a_session(module, device) -> None:
-    device.authenticate()
-    module.mute = True
-    with pytest.raises(AcError):
-        device.read_state()
-    module.mute = False
-    assert device.read_state() == STATE_SAMPLE
+    async def story() -> None:
+        await device.authenticate()
+        module.mute = True
+        with pytest.raises(AcError):
+            await device.read_state()
+        module.mute = False
+        assert await device.read_state() == STATE_SAMPLE
+
+    _run(story(), device)
 
 
 def test_bytes_that_are_not_a_message(module, device) -> None:
-    device.authenticate()
-    module.garbage = True
-    with pytest.raises(AcError):
-        device.read_state()
-    assert not device.authenticated
+    async def story() -> None:
+        await device.authenticate()
+        module.garbage = True
+        with pytest.raises(AcError):
+            await device.read_state()
+        assert not device.authenticated
+
+    _run(story(), device)
+
+
+def test_connection_broken_by_the_module(module, device) -> None:
+    """A connection the module resets is a lost session, opened again on the next request."""
+
+    async def story() -> None:
+        await device.authenticate()
+        assert device._link is not None
+        device._link.connection_lost(ConnectionResetError("reset by peer"))
+        with pytest.raises(AcAuthError, match="lost: reset by peer"):
+            await device._exchange(b"\xbb", 0.3)
+        assert not device.authenticated
+        assert await device.read_state() == STATE_SAMPLE
+
+    _run(story(), device)
 
 
 def test_passcode_is_handed_out_once(module, device) -> None:
     """Who comes second gets silence; who kept the passcode does not have to ask."""
-    assert device.read_state() == STATE_SAMPLE
-    assert device.passcode == PASSCODE_VALUE
-    device.close()
-
     late = AplusAcDevice(module.host, MAC, module.port, timeout=0.3)
-    with pytest.raises(AcPasscodeError, match="did not hand out its passcode"):
-        late.authenticate()
-    late.close()
-
-    asked = module.asked
     keeper = AplusAcDevice(module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE)
-    assert keeper.read_state() == STATE_SAMPLE
-    assert module.asked == asked
-    keeper.close()
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert device.passcode == PASSCODE_VALUE
+        device.close()
+
+        with pytest.raises(AcPasscodeError, match="did not hand out its passcode"):
+            await late.authenticate()
+        late.close()
+
+        asked = module.asked
+        assert await keeper.read_state() == STATE_SAMPLE
+        assert module.asked == asked
+
+    _run(story(), device, late, keeper)
 
 
 def test_withheld_passcode_is_not_asked_for_again_at_once(module, device) -> None:
     """The module will not change its mind in a second: one request, no retries."""
     module.passcode_ready = False
 
-    with pytest.raises(AcPasscodeError):
-        device.read_state()
+    async def story() -> None:
+        with pytest.raises(AcPasscodeError):
+            await device.read_state()
 
+    _run(story(), device)
     assert module.asked == 1
 
 
@@ -188,9 +301,11 @@ def test_withheld_passcode_does_not_retry_a_command(module, device) -> None:
     """A command meets the same silence and gives up as fast."""
     module.passcode_ready = False
 
-    with pytest.raises(AcPasscodeError):
-        device.write_state(AcState())
+    async def story() -> None:
+        with pytest.raises(AcPasscodeError):
+            await device.write_state(AcState())
 
+    _run(story(), device)
     assert module.asked == 1
 
 
@@ -200,8 +315,11 @@ def test_withheld_passcode_leaves_a_trace_for_a_report(module, device, caplog) -
     module.details = bytes.fromhex("0102030405")
     caplog.set_level("DEBUG", logger="custom_components.aircore")
 
-    with pytest.raises(AcPasscodeError):
-        device.authenticate()
+    async def story() -> None:
+        with pytest.raises(AcPasscodeError):
+            await device.authenticate()
+
+    _run(story(), device)
 
     assert "asking for the passcode" in caplog.text
     assert "no answer to the passcode request" in caplog.text
@@ -212,8 +330,11 @@ def test_silent_module_without_details(module, device, caplog) -> None:
     module.passcode_ready = False
     caplog.set_level("DEBUG", logger="custom_components.aircore")
 
-    with pytest.raises(AcPasscodeError):
-        device.authenticate()
+    async def story() -> None:
+        with pytest.raises(AcPasscodeError):
+            await device.authenticate()
+
+    _run(story(), device)
 
     assert "no answer to the details request either" in caplog.text
 
@@ -223,7 +344,10 @@ def test_late_passcode_is_taken_and_not_logged(module, device, caplog) -> None:
     module.slow_passcode = True
     caplog.set_level("DEBUG", logger="custom_components.aircore")
 
-    assert device.read_state() == STATE_SAMPLE
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+
+    _run(story(), device)
 
     assert device.passcode == PASSCODE_VALUE
     assert "the passcode came late" in caplog.text
@@ -232,29 +356,40 @@ def test_late_passcode_is_taken_and_not_logged(module, device, caplog) -> None:
 
 
 def test_power_cycle_makes_the_passcode_available_again(module, device) -> None:
-    device.authenticate()
-    device.close()
-    module.power_cycle()
     late = AplusAcDevice(module.host, MAC, module.port, timeout=0.3)
-    assert late.read_state() == STATE_SAMPLE
-    late.close()
+
+    async def story() -> None:
+        await device.authenticate()
+        device.close()
+        module.power_cycle()
+        assert await late.read_state() == STATE_SAMPLE
+
+    _run(story(), device, late)
 
 
 def test_module_paired_again_gets_a_new_passcode(module, device) -> None:
     """The kept passcode stops working; the module is ready to hand out the new one."""
-    device.authenticate()
-    module.pair_again()
-    assert device.read_state() == STATE_SAMPLE
-    assert device.passcode == module.passcode != PASSCODE_VALUE
+
+    async def story() -> None:
+        await device.authenticate()
+        module.pair_again()
+        assert await device.read_state() == STATE_SAMPLE
+        assert device.passcode == module.passcode != PASSCODE_VALUE
+
+    _run(story(), device)
 
 
 def test_wrong_passcode_and_nothing_to_replace_it(module, device) -> None:
-    device.authenticate()
-    device.close()
     stranger = AplusAcDevice(module.host, MAC, module.port, timeout=0.3, passcode=b"0123456789")
-    with pytest.raises(AcAuthError, match="answered no settings request"):
-        stranger.authenticate()
-    assert stranger.passcode == b"0123456789"
+
+    async def story() -> None:
+        await device.authenticate()
+        device.close()
+        with pytest.raises(AcAuthError, match="answered no settings request"):
+            await stranger.authenticate()
+        assert stranger.passcode == b"0123456789"
+
+    _run(story(), device, stranger)
 
 
 def test_answer_of_a_real_unit() -> None:
@@ -271,28 +406,44 @@ def test_nothing_listens(module) -> None:
     module.close()
     unit = AplusAcDevice("127.0.0.1", MAC, port, timeout=0.3)
     with pytest.raises(AcNoAnswerError, match="TCP port"):
-        unit.authenticate()
+        _run(unit.authenticate(), unit)
+
+
+def test_connection_that_is_not_taken_in_time() -> None:
+    """A port that neither takes nor refuses the connection is silence, worded as such."""
+
+    async def never_connects(*args: Any, **kwargs: Any) -> None:
+        await asyncio.sleep(10)
+
+    unit = AplusAcDevice(HOST, MAC, APLUS_PORT, timeout=0.05)
+    with (
+        patch("asyncio.BaseEventLoop.create_connection", never_connects),
+        pytest.raises(AcNoAnswerError, match=f"TCP port {APLUS_PORT}: timed out"),
+    ):
+        _run(unit.authenticate(), unit)
 
 
 def test_firmware_version_is_not_asked(device) -> None:
     with pytest.raises(AcError):
-        device.read_firmware_version()
+        _run(device.read_firmware_version(), device)
 
 
 def test_module_tells_its_mac(module) -> None:
-    found = probe(module.host, 0.3, module.port, (module.udp_port,))
+    found = asyncio.run(probe(module.host, 0.3, module.port, (module.udp_port,)))
     assert found == {"host": module.host, "mac": MAC, "port": APLUS_PORT}
 
 
 def test_module_that_keeps_its_mac_to_itself(module) -> None:
     module.answer_hello = False
-    assert probe(module.host, 0.2, module.port, (module.udp_port,))["mac"] is None
+    found = asyncio.run(probe(module.host, 0.2, module.port, (module.udp_port,)))
+    assert found is not None
+    assert found["mac"] is None
 
 
 def test_address_without_a_module(module) -> None:
     port = module.port
     module.close()
-    assert probe("127.0.0.1", 0.2, port, ()) is None
+    assert asyncio.run(probe("127.0.0.1", 0.2, port, ())) is None
 
 
 def test_reply_of_another_kind_is_not_a_module() -> None:
@@ -300,9 +451,20 @@ def test_reply_of_another_kind_is_not_a_module() -> None:
     other = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     other.bind(("127.0.0.1", 0))
     try:
-        assert discover(0.1, (other.getsockname()[1],)) == []
+        assert asyncio.run(discover(0.1, (other.getsockname()[1],))) == []
     finally:
         other.close()
+
+
+def test_hello_that_cannot_be_sent(caplog) -> None:
+    """A hello that does not go out is logged, and the wait for answers still runs."""
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+    failure = socket.gaierror(8, "nodename nor servname provided, or not known")
+
+    with patch("socket.getaddrinfo", side_effect=failure):
+        assert asyncio.run(_hello_replies("unit.invalid", 0.05, (HELLO_PORT,))) == []
+
+    assert f"hello unit.invalid:{HELLO_PORT}: cannot send:" in caplog.text
 
 
 def test_mac_from_the_neighbour_table(tmp_path) -> None:

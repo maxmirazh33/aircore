@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
 from homeassistant.config_entries import ConfigEntry
@@ -11,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import CONF_NAME, POWER_LIMIT_MAX, POWER_LIMIT_MIN
+from .coordinator import AcCoordinator
 from .device import AcState
 from .entity import AcEntity
 
@@ -99,7 +101,13 @@ class AcSwitch(AcEntity, SwitchEntity):
 
     entity_description: AcSwitchDescription
 
-    def __init__(self, coordinator, entry_id, name, description: AcSwitchDescription) -> None:
+    def __init__(
+        self,
+        coordinator: AcCoordinator,
+        entry_id: str,
+        name: str,
+        description: AcSwitchDescription,
+    ) -> None:
         super().__init__(coordinator, entry_id, name)
         self.entity_description = description
 
@@ -111,7 +119,7 @@ class AcSwitch(AcEntity, SwitchEntity):
     def is_on(self) -> bool:
         return self.entity_description.value(self.coordinator.state)
 
-    async def async_turn_on(self, **kwargs) -> None:
+    async def async_turn_on(self, **kwargs: Any) -> None:
         changes: dict[str, bool | int] = {self.entity_description.field: True}
         if self.entity_description.key == "power_limit":
             # The unit forgets the number while the limit is off. Switching on at full
@@ -121,5 +129,5 @@ class AcSwitch(AcEntity, SwitchEntity):
                 changes["power_limit_value"] = POWER_LIMIT_MAX
         await self.coordinator.async_write(**changes)
 
-    async def async_turn_off(self, **kwargs) -> None:
+    async def async_turn_off(self, **kwargs: Any) -> None:
         await self.coordinator.async_write(**{self.entity_description.field: False})

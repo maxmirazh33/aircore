@@ -13,6 +13,7 @@ from custom_components.aircore.const import (
 )
 
 from .data import HOST, MAC, NAME, PORT
+from .fake_udp import FakeUdp
 
 try:
     import pytest_homeassistant_custom_component  # noqa: F401
@@ -89,3 +90,11 @@ def mock_send():
     """Replaces device I/O while keeping packet decoding real."""
     with patch("custom_components.aircore.device.AcDevice._send") as send:
         yield send
+
+
+@pytest.fixture
+def udp():
+    """The UDP network the device and the search talk to, scripted by the test."""
+    network = FakeUdp()
+    with patch("custom_components.aircore.device._udp_endpoint", network.open):
+        yield network

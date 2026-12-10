@@ -77,6 +77,10 @@ jobs:
           pip install -r requirements-test.txt
           "pytest-homeassistant-custom-component${{ matrix.plugin }}"
       - run: pytest
+      # The types of Home Assistant change between releases: checked against the newest.
+      - name: Types
+        if: matrix.badge
+        run: mypy
       - name: Badge payload
         if: matrix.badge && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

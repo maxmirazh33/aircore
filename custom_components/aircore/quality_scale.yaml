@@ -78,7 +78,11 @@ rules:
 
   # Platinum
   async-dependency:
-    status: todo
-    comment: The transports use blocking sockets in the executor.
+    status: done
+    comment: >-
+      Both transports run on the event loop: UDP through datagram endpoints, TCP through
+      a protocol of its own, waits through asyncio timeouts.
   inject-websession: done
-  strict-typing: todo
+  strict-typing:
+    status: done
+    comment: mypy --strict passes on the integration and runs in CI.

@@ -4,18 +4,20 @@ from __future__ import annotations
 
 from datetime import timedelta
 import logging
+from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import update_coordinator
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN
 from .device import AcDevice, AcError, AcNoAnswerError, AcState
 
-try:
-    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
-except ImportError:  # Home Assistant older than 2026.12
-    UpdateFailedUnreachable = UpdateFailed
+# Home Assistant older than 2026.12 has no class of its own for an unreachable device.
+UpdateFailedUnreachable: type[UpdateFailed] = getattr(
+    update_coordinator, "UpdateFailedUnreachable", UpdateFailed
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -57,7 +59,7 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
 
     async def _async_update_data(self) -> AcState:
         try:
-            return await self.hass.async_add_executor_job(self._poll)
+            return await self._poll()
         except AcNoAnswerError as err:
             # A unit that is switched off at the breaker is not a fault of the
             # integration: where Home Assistant can tell the two apart, this is
@@ -74,39 +76,39 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
                 translation_placeholders={"error": str(err)},
             ) from err
 
-    def _poll(self) -> AcState:
+    async def _poll(self) -> AcState:
         self._ticks += 1
         first_run = self.state.raw_state is None
 
         if first_run or self._ticks % self._state_every == 0:
-            raw_state = self.device.read_state()
+            raw_state = await self.device.read_state()
             self.device.parse_state(raw_state, self.state)
             if self.debug_packets:
                 _LOGGER.debug("%s: settings %s", self.device.mac, raw_state.hex())
 
         if self._ticks % self._sensor_every == 0 or self.state.ambient_temperature is None:
-            raw_sensor = self.device.read_sensor()
+            raw_sensor = await self.device.read_sensor()
             self.device.parse_sensor(raw_sensor, self.state)
             if self.debug_packets:
                 _LOGGER.debug("%s: sensor %s", self.device.mac, raw_sensor.hex())
 
         if first_run:
-            self._read_firmware_version()
+            await self._read_firmware_version()
 
         return self.state
 
-    def _read_firmware_version(self) -> None:
+    async def _read_firmware_version(self) -> None:
         """Ask for the firmware version once the unit has proved to be reachable.
 
         It is asked after the readings, so a unit that is off costs no extra wait, and
         failing to get it changes nothing: the device page just shows no version.
         """
         try:
-            self.firmware_version = str(self.device.read_firmware_version())
+            self.firmware_version = str(await self.device.read_firmware_version())
         except AcError as err:
             _LOGGER.debug("%s: firmware version not available: %s", self.device.mac, err)
 
-    async def async_write(self, **changes) -> None:
+    async def async_write(self, **changes: Any) -> None:
         """Change device settings.
 
         Edits are applied to the state before sending so the interface responds at once.
@@ -118,7 +120,7 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
             setattr(self.state, key, value)
 
         try:
-            await self.hass.async_add_executor_job(self.device.write_state, self.state)
+            await self.device.write_state(self.state)
         except AcError as err:
             for key, value in previous.items():
                 setattr(self.state, key, value)

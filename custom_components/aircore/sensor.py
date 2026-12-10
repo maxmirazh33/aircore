@@ -23,6 +23,7 @@ from .const import (
     SWING_POSITIONS,
     SWING_POSITIONS_INVERT,
 )
+from .coordinator import AcCoordinator
 from .device import AcState, fan_mode_name
 from .entity import AcEntity
 
@@ -149,7 +150,13 @@ class AcSensor(AcEntity, SensorEntity):
 
     entity_description: AcSensorDescription
 
-    def __init__(self, coordinator, entry_id, name, description: AcSensorDescription) -> None:
+    def __init__(
+        self,
+        coordinator: AcCoordinator,
+        entry_id: str,
+        name: str,
+        description: AcSensorDescription,
+    ) -> None:
         super().__init__(coordinator, entry_id, name)
         self.entity_description = description
 

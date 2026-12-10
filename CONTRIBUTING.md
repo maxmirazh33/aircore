@@ -43,12 +43,17 @@ Before every commit:
 ```bash
 .venv/bin/ruff check custom_components tests
 .venv/bin/ruff format --check custom_components tests
+.venv/bin/mypy
 .venv/bin/pytest
 ```
 
+`mypy` takes its settings from `pyproject.toml` and checks the integration with
+`--strict`; it has to pass with no errors.
+
 Coverage must stay at 95 % or more; the run fails below that.
 
-GitHub Actions runs the same on every push, plus `hassfest` and the HACS checks. The tests
+GitHub Actions runs the same on every push, plus `hassfest` and the HACS checks; the type
+check runs once, against the newest Home Assistant. The tests
 run as a matrix: every supported Python against the oldest and the newest Home Assistant
 that runs on it, and once more against the newest Home Assistant release without the test
 plugin. When the minimum version in `hacs.json` is raised, raise the `lowest` rows of the
@@ -62,6 +67,11 @@ Things the older test plugins are strict about:
 - **`homeassistant.components.bluetooth` cannot be imported** in the test environment;
   the flow imports it inside the steps that need it, and the tests replace it with a
   stub module.
+- **Transport tests run their own event loop** with `asyncio.run`, not the plugin's
+  loop. The device methods are coroutines; a TCP session of a newer module belongs to
+  the loop that opened it, so a test runs its whole story in one `asyncio.run` and
+  closes the device inside it. In flow and platform tests, patching a device method
+  gives an `AsyncMock` by itself.
 
 ## How the code is laid out
 

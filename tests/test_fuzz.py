@@ -7,9 +7,10 @@ declare. The generator is seeded, so a failure is reproducible.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import random
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
@@ -38,19 +39,8 @@ FAN_MODES = {"auto", "mute", "low", "medium", "high", "turbo"}
 
 
 @pytest.fixture
-def udp():
-    with patch("custom_components.aircore.device.socket.socket") as factory:
-        sock = MagicMock()
-        factory.return_value = sock
-        yield sock
-
-
-@pytest.fixture
 def device():
-    with (
-        patch("custom_components.aircore.device.RETRY_PAUSE", 0),
-        patch("custom_components.aircore.device.time.sleep"),
-    ):
+    with patch("custom_components.aircore.device.RETRY_PAUSE", 0):
         yield AcDevice(HOST, MAC)
 
 
@@ -75,12 +65,16 @@ def _packets(rng: random.Random):
 @pytest.mark.parametrize("call", ["authenticate", "read_state", "read_sensor"])
 def test_no_reply_escapes_as_a_foreign_error(udp, device, call) -> None:
     """A reply of any shape ends in a result or in the transport's own error."""
-    for packet in _packets(random.Random(call)):
-        device._authenticated = call != "authenticate"
-        device._key = INITIAL_KEY
-        udp.recvfrom.return_value = (packet, (HOST, 80))
-        with contextlib.suppress(AcError):
-            getattr(device, call)()
+
+    async def every_packet() -> None:
+        for packet in _packets(random.Random(call)):
+            device._authenticated = call != "authenticate"
+            device._key = INITIAL_KEY
+            udp.always = (packet, (HOST, 80))
+            with contextlib.suppress(AcError):
+                await getattr(device, call)()
+
+    asyncio.run(every_packet())
 
 
 def test_no_block_takes_an_entity_outside_its_declared_values(device) -> None:
@@ -115,29 +109,31 @@ def test_no_state_makes_a_packet_that_cannot_be_built(device) -> None:
     """Fields far outside their range are clamped or masked, never an exception."""
     rng = random.Random(20261207)
 
-    with patch.object(device, "_send", return_value=bytes(40)) as send:
-        device._authenticated = True
-        for _ in range(ROUNDS):
-            device.write_state(
-                AcState(
-                    power=rng.random() < 0.5,
-                    mode=rng.randrange(-300, 300),
-                    target_temperature=rng.uniform(-500, 500),
-                    fan_speed=rng.randrange(-300, 300),
-                    fixation_vertical=rng.randrange(-300, 300),
-                    fixation_horizontal=rng.randrange(-300, 300),
+    async def every_state() -> None:
+        with patch.object(device, "_send", return_value=bytes(40)) as send:
+            device._authenticated = True
+            for _ in range(ROUNDS):
+                await device.write_state(
+                    AcState(
+                        power=rng.random() < 0.5,
+                        mode=rng.randrange(-300, 300),
+                        target_temperature=rng.uniform(-500, 500),
+                        fan_speed=rng.randrange(-300, 300),
+                        fixation_vertical=rng.randrange(-300, 300),
+                        fixation_horizontal=rng.randrange(-300, 300),
+                    )
                 )
-            )
-            body = send.call_args[0][1]
-            assert 16 <= 8 + (body[2 + 0x0A] >> 3) <= 32
+                body = send.call_args[0][1]
+                assert 16 <= 8 + (body[2 + 0x0A] >> 3) <= 32
+
+    asyncio.run(every_state())
 
 
 def test_no_probe_reply_breaks_the_search(udp) -> None:
     """Noise in answer to the probe is skipped or listed, the search goes on."""
     rng = random.Random(20261207)
-    replies = [(rng.randbytes(rng.randrange(0, 0x90)), (HOST, 80)) for _ in range(ROUNDS)]
-    udp.recvfrom.side_effect = [*replies, TimeoutError]
+    udp.replies = [(rng.randbytes(rng.randrange(0, 0x90)), (HOST, 80)) for _ in range(ROUNDS)]
 
-    found = _scan("255.255.255.255", timeout=60, local_ip=HOST)
+    found = asyncio.run(_scan("255.255.255.255", timeout=0.2, local_ip=HOST))
 
     assert all(len(device["mac"]) == 12 for device in found)

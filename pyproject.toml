@@ -24,12 +24,26 @@ ignore = [
     "RUF002",
     "RUF003",
     "RUF012",
+    # A search listens for its time and returns what answered: the wait is part of what
+    # it does, not a limit a caller could put around it, as Home Assistant itself holds.
+    "ASYNC109",
 ]
 
 
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
 known-first-party = ["custom_components"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["custom_components/aircore"]
+strict = true
+
+# Home Assistant imports its public names into the package of a platform without
+# listing them for re-export; the integration imports them from where it documents them.
+[[tool.mypy.overrides]]
+module = "homeassistant.*"
+implicit_reexport = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

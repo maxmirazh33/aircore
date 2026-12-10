@@ -14,6 +14,7 @@ of the account picks the server-side region.
 from __future__ import annotations
 
 import base64
+from collections.abc import Iterable
 import json
 import logging
 import time
@@ -341,7 +342,7 @@ def encrypt_password(public_key: str, password: str) -> str:
     return base64.b64encode(b"".join(blocks)).decode()
 
 
-def find_unit(data: Any, mac: str) -> dict | None:
+def find_unit(data: Any, mac: str) -> dict[str, Any] | None:
     """The device with this MAC, wherever the reply puts it.
 
     Units of the account come as a plain list; shared ones may come grouped inside
@@ -349,13 +350,13 @@ def find_unit(data: Any, mac: str) -> dict | None:
     """
     wanted = mac.replace(":", "").lower()
 
-    def walk(node: Any, depth: int) -> dict | None:
+    def walk(node: Any, depth: int) -> dict[str, Any] | None:
         if depth > 6:
             return None
         if isinstance(node, dict):
             if str(node.get("mac", "")).replace(":", "").lower() == wanted:
                 return node
-            nodes = node.values()
+            nodes: Iterable[Any] = node.values()
         elif isinstance(node, list):
             nodes = node
         else:
@@ -423,9 +424,10 @@ class AuxHomeClient:
             },
         )
         try:
-            return data["token"]["token"]
+            token: str = data["token"]["token"]
         except (KeyError, TypeError) as err:
             raise AuxHomeError("the sign-in reply carries no token") from err
+        return token
 
     async def passcode(self, email: str, password: str, mac: str) -> bytes:
         """The passcode the cloud lists for the unit with this MAC."""

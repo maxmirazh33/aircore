@@ -29,17 +29,26 @@ there is none or the kept one stopped working.
 
 from __future__ import annotations
 
-import contextlib
+import asyncio
+from collections.abc import Callable
 import hashlib
 import logging
 import os
 import socket
-import time
+from typing import TypedDict, cast
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 from .const import APLUS_PORT, DEFAULT_PORT, MANUAL_PROBE_TIMEOUT
-from .device import AcAuthError, AcDevice, AcError, AcNoAnswerError
+from .device import (
+    AcAuthError,
+    AcDevice,
+    AcError,
+    AcNoAnswerError,
+    Found,
+    _resolve,
+    _udp_endpoint,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -69,6 +78,95 @@ class AcPasscodeError(AcAuthError):
     """The module keeps its passcode to itself: it was already handed out."""
 
     final = True
+
+
+class Probed(TypedDict):
+    """An address where a newer module listens; the MAC is None when nothing tells it."""
+
+    host: str
+    mac: str | None
+    port: int
+
+
+class _Link(asyncio.Protocol):
+    """The TCP connection to a module: what it sent and whether it is still open.
+
+    What has arrived is kept here until it is read, so that it can also be thrown away
+    unread when it came unasked.
+    """
+
+    def __init__(self) -> None:
+        self.transport: asyncio.Transport | None = None
+        self.received = bytearray()
+        self.closed = False
+        self.error: Exception | None = None
+        self._waiter: asyncio.Future[None] | None = None
+
+    def connection_made(self, transport: asyncio.BaseTransport) -> None:
+        self.transport = cast(asyncio.Transport, transport)
+
+    def data_received(self, data: bytes) -> None:
+        self.received += data
+        self._wake()
+
+    def eof_received(self) -> bool | None:
+        self.closed = True
+        self._wake()
+        return None
+
+    def connection_lost(self, exc: Exception | None) -> None:
+        self.closed = True
+        if self.error is None:
+            self.error = exc
+        self._wake()
+
+    def _wake(self) -> None:
+        if self._waiter is not None and not self._waiter.done():
+            self._waiter.set_result(None)
+
+    async def read(self) -> bytes:
+        """The next bytes, up to the longest message, once there are any.
+
+        Empty when the module closed the connection; the error when it broke.
+        """
+        while not self.received and not self.closed:
+            self._waiter = asyncio.get_running_loop().create_future()
+            try:
+                await self._waiter
+            finally:
+                self._waiter = None
+        if self.received:
+            chunk = bytes(self.received[:MAX_MESSAGE])
+            del self.received[:MAX_MESSAGE]
+            return chunk
+        if self.error is not None:
+            raise self.error
+        return b""
+
+    def write(self, data: bytes) -> None:
+        # Once the module has closed the connection nothing more goes out; the next
+        # read tells the caller so.
+        if self.transport is not None and not self.closed:
+            self.transport.write(data)
+
+    def close(self) -> None:
+        if self.transport is not None:
+            self.transport.close()
+
+
+async def _open_link[P: asyncio.Protocol](
+    host: str, port: int, timeout: float, factory: Callable[[], P]
+) -> P:
+    """Connect to a TCP port; a connection that is not taken in time is an OSError."""
+    try:
+        async with asyncio.timeout(timeout):
+            _, protocol = await asyncio.get_running_loop().create_connection(factory, host, port)
+    except TimeoutError as err:
+        if err.args:
+            raise
+        # Worded the way the socket library words a connection that timed out.
+        raise TimeoutError("timed out") from err
+    return protocol
 
 
 def crc16(data: bytes) -> int:
@@ -134,7 +232,7 @@ class AplusAcDevice(AcDevice):
     ) -> None:
         super().__init__(host, mac, port, timeout)
         self.passcode = passcode
-        self._sock: socket.socket | None = None
+        self._link: _Link | None = None
         self._buffer = b""
         self._serial = 0
         self._session_key = b""
@@ -146,34 +244,29 @@ class AplusAcDevice(AcDevice):
 
     def close(self) -> None:
         """Drop the connection; the next request opens a new session."""
-        if self._sock is not None:
-            with contextlib.suppress(OSError):
-                self._sock.close()
-        self._sock = None
+        if self._link is not None:
+            self._link.close()
+        self._link = None
         self._buffer = b""
         self._authenticated = False
 
-    def _connect(self) -> None:
+    async def _connect(self) -> None:
         self.close()
         try:
-            self._sock = socket.create_connection((self.host, self.port), self.timeout)
+            self._link = await _open_link(self.host, self.port, self.timeout, _Link)
         except OSError as err:
             raise AcNoAnswerError(
                 f"device {self.host} does not accept connections on TCP port {self.port}: {err}"
             ) from err
 
     def _transmit(self, kind: int, payload: bytes = b"") -> int:
-        if self._sock is None:
+        if self._link is None:
             raise AcSessionLost("no connection to the module")
         self._serial = self._serial % 0xFFFF + 1
-        try:
-            self._sock.sendall(pack(kind, self._serial, payload))
-        except OSError as err:
-            self.close()
-            raise AcSessionLost(f"connection to {self.host} lost: {err}") from err
+        self._link.write(pack(kind, self._serial, payload))
         return self._serial
 
-    def _receive(self, deadline: float) -> tuple[int, int, bytes]:
+    async def _receive(self, deadline: float) -> tuple[int, int, bytes]:
         """The next message from the module."""
         while True:
             if len(self._buffer) >= 4:
@@ -188,12 +281,12 @@ class AplusAcDevice(AcDevice):
                     if parsed is None:
                         raise AcError(f"damaged message from the module: {message[:16].hex()}")
                     return parsed
-            left = deadline - time.monotonic()
-            if left <= 0 or self._sock is None:
+            left = deadline - asyncio.get_running_loop().time()
+            if left <= 0 or self._link is None:
                 raise AcNoAnswerError(f"device {self.host} did not respond")
-            self._sock.settimeout(left)
             try:
-                chunk = self._sock.recv(MAX_MESSAGE)
+                async with asyncio.timeout(left):
+                    chunk = await self._link.read()
             except TimeoutError as err:
                 raise AcNoAnswerError(f"device {self.host} did not respond") from err
             except OSError as err:
@@ -204,33 +297,36 @@ class AplusAcDevice(AcDevice):
                 raise AcSessionLost(f"device {self.host} closed the connection")
             self._buffer += chunk
 
-    def _drain(self) -> None:
-        """Throw away what arrived unasked, so that it is not taken for an answer."""
-        self._buffer = b""
-        if self._sock is None:
-            return
-        self._sock.settimeout(0)
-        try:
-            while self._sock.recv(MAX_MESSAGE):
-                pass
-        except OSError:
-            pass
-        self._sock.settimeout(self.timeout)
+    async def _drain(self) -> None:
+        """Throw away what arrived unasked, so that it is not taken for an answer.
 
-    def _ask_passcode(self) -> bytes:
+        That includes what the system already holds for the connection and the event
+        loop has not read in yet: it is let through until a turn brings nothing more.
+        """
+        self._buffer = b""
+        while self._link is not None:
+            self._link.received.clear()
+            # One turn of the loop learns that the connection has something to read,
+            # the next one reads it.
+            await asyncio.sleep(0)
+            await asyncio.sleep(0)
+            if self._link is None or not self._link.received:
+                break
+
+    async def _ask_passcode(self) -> bytes:
         """Ask the module for its passcode; it answers once."""
-        if self._sock is None:
-            self._connect()
+        if self._link is None:
+            await self._connect()
         _LOGGER.debug("%s: asking for the passcode", self.mac)
         self._transmit(PASSCODE)
         wait = min(self.timeout, SESSION_TIMEOUT)
-        deadline = time.monotonic() + wait
+        deadline = asyncio.get_running_loop().time() + wait
         while True:
             try:
-                kind, _, payload = self._receive(deadline)
+                kind, _, payload = await self._receive(deadline)
             except AcNoAnswerError as err:
                 _LOGGER.debug("%s: no answer to the passcode request in %.1f s", self.mac, wait)
-                late = self._ask_details(wait)
+                late = await self._ask_details(wait)
                 if late is not None:
                     return late
                 raise AcPasscodeError(
@@ -249,7 +345,7 @@ class AplusAcDevice(AcDevice):
         _LOGGER.debug("%s: passcode of %s bytes received", self.mac, payload[0])
         return payload[1 : 1 + payload[0]]
 
-    def _ask_details(self, wait: float) -> bytes | None:
+    async def _ask_details(self, wait: float) -> bytes | None:
         """Log what a module that keeps its passcode back says about itself.
 
         Only for a report: the details of a module that is not known yet show what it
@@ -257,9 +353,9 @@ class AplusAcDevice(AcDevice):
         """
         try:
             self._transmit(DETAILS)
-            deadline = time.monotonic() + wait
+            deadline = asyncio.get_running_loop().time() + wait
             while True:
-                kind, _, payload = self._receive(deadline)
+                kind, _, payload = await self._receive(deadline)
                 if kind == REPLY + PASSCODE:
                     _LOGGER.debug("%s: the passcode came late", self.mac)
                     return self._passcode_from(payload)
@@ -270,7 +366,7 @@ class AplusAcDevice(AcDevice):
             _LOGGER.debug("%s: details request failed: %s", self.mac, err)
         return None
 
-    def authenticate(self) -> None:
+    async def authenticate(self) -> None:
         """Open a session.
 
         The module does not confirm a session, it just stops answering when the key is
@@ -281,21 +377,21 @@ class AplusAcDevice(AcDevice):
         opens a session may have been replaced by pairing the module again, and the
         module is then ready to hand out the new one.
         """
-        self._connect()
+        await self._connect()
         kept = self.passcode is not None
         if self.passcode is None:
-            self.passcode = self._ask_passcode()
-        if self._open_session():
+            self.passcode = await self._ask_passcode()
+        if await self._open_session(self.passcode):
             return
         if kept:
             try:
-                renewed = self._ask_passcode()
+                renewed = await self._ask_passcode()
             except AcError:
                 renewed = self.passcode
             if renewed != self.passcode:
                 _LOGGER.debug("%s: the module has a new passcode", self.mac)
                 self.passcode = renewed
-                if self._open_session():
+                if await self._open_session(renewed):
                     return
         self.close()
         raise AcAuthError(
@@ -304,21 +400,21 @@ class AplusAcDevice(AcDevice):
             "protocol this integration does not know"
         )
 
-    def _open_session(self) -> bool:
+    async def _open_session(self, passcode: bytes) -> bool:
         """Try the passcode with the MAC in both byte orders."""
         wait = min(self.timeout, SESSION_TIMEOUT)
         for flipped in (self._mac_reversed, not self._mac_reversed):
             address = self._mac_bytes()[::-1] if flipped else self._mac_bytes()
             try:
-                if self._sock is None:
-                    self._connect()
+                if self._link is None:
+                    await self._connect()
                 session_key = os.urandom(16)
-                opener = hashlib.md5(self.passcode + address).digest()
+                opener = hashlib.md5(passcode + address).digest()
                 self._transmit(
                     SESSION, encrypt(opener, session_key) + hashlib.md5(session_key).digest()
                 )
                 self._session_key = session_key
-                answer = self._exchange(SETTINGS_REQUEST, wait)
+                answer = await self._exchange(SETTINGS_REQUEST, wait)
             except AcError as err:
                 _LOGGER.debug(
                     "%s: no session with the MAC %s: %s",
@@ -339,20 +435,20 @@ class AplusAcDevice(AcDevice):
             return True
         return False
 
-    def _exchange(self, frame: bytes, timeout: float) -> bytes:
+    async def _exchange(self, frame: bytes, timeout: float) -> bytes:
         """Send a frame to the unit and return the frame it answers with.
 
         The module also sends frames of its own accord, to every client, when the state
         of the unit changes. An answer is told from those by the serial number of the
         request, as long as the module repeats it.
         """
-        self._drain()
+        await self._drain()
         serial = self._transmit(DATA, encrypt(self._session_key, frame))
-        deadline = time.monotonic() + timeout
+        deadline = asyncio.get_running_loop().time() + timeout
         spare: bytes | None = None
         while True:
             try:
-                kind, echoed, payload = self._receive(deadline)
+                kind, echoed, payload = await self._receive(deadline)
             except AcNoAnswerError:
                 if spare is None:
                     raise
@@ -384,7 +480,7 @@ class AplusAcDevice(AcDevice):
                 return plain
             spare = plain
 
-    def _request(self, payload: bytes) -> bytes:
+    async def _request(self, payload: bytes) -> bytes:
         """Carry a request the way the older transport does: length-prefixed in and out.
 
         A module that dropped an idle connection is routine, so a lost session is opened
@@ -394,21 +490,21 @@ class AplusAcDevice(AcDevice):
         frame = payload[2 : 2 + payload[0]]
         if self._authenticated:
             try:
-                return self._answer(frame)
+                return await self._answer(frame)
             except AcSessionLost as err:
                 _LOGGER.debug("%s: %s, opening a new session", self.mac, err)
-        self.authenticate()
-        return self._answer(frame)
+        await self.authenticate()
+        return await self._answer(frame)
 
-    def _answer(self, frame: bytes) -> bytes:
+    async def _answer(self, frame: bytes) -> bytes:
         try:
-            answer = self._exchange(frame, self.timeout)
+            answer = await self._exchange(frame, self.timeout)
         except AcError:
             self.close()
             raise
         return len(answer).to_bytes(2, "little") + answer
 
-    def read_firmware_version(self) -> int:
+    async def read_firmware_version(self) -> int:
         """Not available: this module has no request that returns its version alone."""
         raise AcError("the firmware version is not read from this kind of module")
 
@@ -426,29 +522,40 @@ def make_device(
     return AcDevice(host, mac, port, timeout)
 
 
-def _hello_replies(target: str, timeout: float, ports: tuple[int, ...]) -> list[dict]:
+async def _hello_replies(target: str, timeout: float, ports: tuple[int, ...]) -> list[Found]:
     """Send a hello and collect the modules that answered with their MAC."""
-    found: dict[str, dict] = {}
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    found: dict[str, Found] = {}
+    loop = asyncio.get_running_loop()
+    transport, datagrams = await _udp_endpoint(socket.SO_BROADCAST)
     try:
         for port in ports:
             try:
-                sock.sendto(pack(HELLO, 1), (target, port))
+                address = await _resolve(target, port)
             except OSError as err:
                 _LOGGER.debug("hello %s:%s: cannot send: %s", target, port, err)
-        deadline = time.monotonic() + timeout
-        while (left := deadline - time.monotonic()) > 0:
-            sock.settimeout(left)
+                continue
+            transport.sendto(pack(HELLO, 1), address)
+            for failure in datagrams.send_errors():
+                _LOGGER.debug("hello %s:%s: cannot send: %s", target, port, failure)
+        deadline = loop.time() + timeout
+        while (left := deadline - loop.time()) > 0:
             try:
-                response, addr = sock.recvfrom(1024)
-            except OSError:
+                async with asyncio.timeout(left):
+                    received = await datagrams.received.get()
+            except TimeoutError:
                 break
+            if isinstance(received, Exception):
+                break
+            response, addr = received
             parsed = unpack(response)
             # Three bytes of a header, four of an identifier, then the MAC and the name
             # of the module, each preceded by its length.
-            known = parsed is not None and parsed[0] == REPLY + HELLO
-            if not known or len(parsed[2]) < 14 or parsed[2][7] != 6:
+            if (
+                parsed is None
+                or parsed[0] != REPLY + HELLO
+                or len(parsed[2]) < 14
+                or parsed[2][7] != 6
+            ):
                 _LOGGER.debug(
                     "hello %s: reply from %s ignored: %s", target, addr[0], response.hex()
                 )
@@ -461,7 +568,7 @@ def _hello_replies(target: str, timeout: float, ports: tuple[int, ...]) -> list[
             if target != "255.255.255.255":
                 break
     finally:
-        sock.close()
+        transport.close()
     return list(found.values())
 
 
@@ -480,19 +587,19 @@ def _neighbour_mac(host: str, table: str = "/proc/net/arp") -> str | None:
     return None
 
 
-def discover(
+async def discover(
     timeout: float = DISCOVERY_TIMEOUT, ports: tuple[int, ...] = (HELLO_PORT,)
-) -> list[dict]:
+) -> list[Found]:
     """Find the newer modules on the network."""
-    return _hello_replies("255.255.255.255", timeout, ports)
+    return await _hello_replies("255.255.255.255", timeout, ports)
 
 
-def probe(
+async def probe(
     host: str,
     timeout: float = MANUAL_PROBE_TIMEOUT,
     port: int = APLUS_PORT,
     hello_ports: tuple[int, ...] = (HELLO_PORT,),
-) -> dict | None:
+) -> Probed | None:
     """Ask one address whether it is a newer module, and what its MAC is.
 
     The module is recognised by its TCP port. The MAC is taken from the system, which
@@ -502,13 +609,15 @@ def probe(
     from the user then, because the session key is built from it.
     """
     try:
-        socket.create_connection((host, port), timeout).close()
+        link = await _open_link(host, port, timeout, _Link)
     except OSError as err:
         _LOGGER.debug("probe %s: TCP port %s is not open: %s", host, port, err)
         return None
-    mac = _neighbour_mac(host)
+    link.close()
+    # The table is a file: it is read off the event loop.
+    mac = await asyncio.get_running_loop().run_in_executor(None, _neighbour_mac, host)
     if mac is None:
-        answered = _hello_replies(host, min(timeout, DISCOVERY_TIMEOUT), hello_ports)
+        answered = await _hello_replies(host, min(timeout, DISCOVERY_TIMEOUT), hello_ports)
         mac = answered[0]["mac"] if answered else None
     _LOGGER.debug("probe %s: a module listens on TCP port %s, MAC %s", host, port, mac)
     return {"host": host, "mac": mac, "port": APLUS_PORT}

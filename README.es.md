@@ -28,6 +28,8 @@ fabricante, sin cuenta, sin broker MQTT, sin puentes, sin nada que flashear ni s
 
 Sirve para equipos AUX y las muchas marcas construidas sobre hardware de AUX.
 
+![Un equipo calentando un dormitorio: lecturas reales de una tarde de invierno, con el compresor arrancando, funcionando a plena potencia y estabilizándose.](docs/images/dashboard-es.png)
+
 - [¿Funcionará mi equipo?](#funcionará-mi-equipo)
 - [Qué lee además de los ajustes](#qué-lee-además-de-los-ajustes)
 - [Instalación](#instalación)
@@ -109,7 +111,8 @@ aire únicamente se pueden adivinar.
 
 El modo, la temperatura objetivo, la velocidad del ventilador y ambas oscilaciones también
 se exponen como sensores adicionales a la entidad climate, porque Home Assistant no dibuja
-historial para los atributos de climate más allá de la temperatura.
+historial para los atributos de climate más allá de la temperatura. Vienen desactivados:
+activa en la página del dispositivo aquellos cuyo historial quieras ver.
 
 <!-- ha-marketplace:exclude-start -->
 ## Instalación
@@ -195,6 +198,10 @@ TCP 12416 para el más nuevo. Para un módulo más nuevo también se solicita la
 la conexión se cifra con ella, y a través de un router nada la revela. La lista de
 clientes del router la muestra.
 
+Si la dirección de un equipo así cambia, nada lo encuentra. Abre los tres puntos junto a él
+en la página de la integración, elige **Reconfigurar** e introduce la nueva dirección: el
+formulario comprueba que responde el mismo equipo.
+
 ## Si no se puede añadir un equipo
 
 | Lo que dice el formulario | Qué significa y qué hacer |
@@ -253,6 +260,8 @@ Un dispositivo por cada aire acondicionado:
   secado tras apagar, termómetro del control remoto (iFeel), calefacción auxiliar, límite
   de potencia;
 - **número**: nivel del límite de potencia.
+
+![La página del dispositivo de un equipo.](docs/images/device-es.png)
 
 **Los termómetros de la unidad exterior** existen en los equipos inverter. Un equipo que
 no los tiene no envía nada en su lugar, y el sensor queda vacío. Unos minutos después de

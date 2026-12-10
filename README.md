@@ -28,6 +28,8 @@ account, no MQTT broker, no bridge, nothing to flash or solder.
 
 It covers AUX units and the many brands built on AUX hardware.
 
+![A unit heating a bedroom: real readings of one winter afternoon, with the compressor starting, running at full output and settling.](docs/images/dashboard-en.png)
+
 - [Will my unit work?](#will-my-unit-work)
 - [What it reads beyond the settings](#what-it-reads-beyond-the-settings)
 - [Installation](#installation)
@@ -107,7 +109,8 @@ electricity consumption, yet from air temperature alone you can only guess about
 
 Mode, setpoint, fan speed and both swings are exposed as sensors on top of the climate
 entity as well, because Home Assistant draws no history for climate attributes beyond
-temperature.
+temperature. They start disabled: turn on the ones whose history you want on the device
+page.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -191,6 +194,10 @@ of its module has to pass in both directions: UDP 80 for the older module, TCP 1
 the newer one. For a newer module the MAC address is asked for as well: the connection is
 keyed with it, and across a router nothing reveals it. The router's client list shows it.
 
+Nothing finds such a unit when its address changes. Open the three dots next to it on the
+integration page, choose **Reconfigure** and enter the new address: the form checks that
+the same unit answers there.
+
 ## If a unit cannot be added
 
 | What the form says | What it means and what to do |
@@ -245,6 +252,8 @@ One device per air conditioner:
 - **switches** — display, sleep mode, economy mode, ionizer, self-clean, dry after
   shutdown, remote thermometer (iFeel), auxiliary heat, power limit;
 - **number** — power limit level.
+
+![The device page of a unit.](docs/images/device-en.png)
 
 **The thermometers of the outdoor unit** exist on inverter units. A unit that has none
 sends nothing in their place, and the sensor stays empty. A few minutes after the unit

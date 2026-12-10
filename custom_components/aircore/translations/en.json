@@ -3,7 +3,7 @@
     "flow_title": "{name}",
     "step": {
       "user": {
-        "title": "Broadlink air conditioner",
+        "title": "Add an air conditioner",
         "description": "Devices found on the network. Choose manual entry if yours is missing.",
         "data": {
           "device": "Device",

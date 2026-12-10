@@ -3,7 +3,7 @@
     "flow_title": "{name}",
     "step": {
       "user": {
-        "title": "Aire acondicionado Broadlink",
+        "title": "Añadir un aire acondicionado",
         "description": "Dispositivos encontrados en la red. Elige la introducción manual si el tuyo no aparece.",
         "data": {
           "device": "Dispositivo",

@@ -1,4 +1,4 @@
-"""Constants for the Broadlink air conditioner integration."""
+"""Constants of AirCore."""
 
 DOMAIN = "aircore"
 

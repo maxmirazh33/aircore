@@ -1,0 +1,29 @@
+name: My unit works
+description: Tell which unit works, so it can be listed.
+labels: [unit report]
+body:
+  - type: input
+    id: unit
+    attributes:
+      label: Brand and model of the unit
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: The app the unit is set up in
+      options:
+        - AC Freedom
+        - AUX Home
+        - None, set up by Home Assistant over Bluetooth
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware of the WiFi module, as the app shows it
+  - type: textarea
+    id: notes
+    attributes:
+      label: What works and what does not
+      description: Functions the unit lacks, sensors that stay empty, anything worth knowing for other owners.

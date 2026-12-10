@@ -76,11 +76,11 @@
     "error": {
       "cannot_connect": "Device does not respond: check the address, that it is online and that UDP port 80 is reachable from Home Assistant. Newer AUX modules are reached on TCP port 12416 instead.",
       "unsupported_device": "A Broadlink device answered at this address, but its type {devtype} is not a supported air conditioner module",
-      "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log: support for these modules is experimental.",
+      "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log in an issue.",
       "invalid_mac": "This is not a MAC address: twelve hexadecimal digits are expected, for example 34:8e:89:00:00:00",
       "invalid_passcode": "This is not a passcode: ten characters or twenty hex digits are expected",
       "typed_passcode_refused": "The module did not accept this passcode. Check it and try again.",
-      "cloud_passcode_refused": "The module did not accept the passcode from the AUX Home cloud. Enable debug logging for the integration, try again and report the log: support for these modules is experimental.",
+      "cloud_passcode_refused": "The module did not accept the passcode from the AUX Home cloud. Enable debug logging for the integration, try again and report the log in an issue.",
       "invalid_auth": "AUX Home refused the email or the password. Check that the country is the one the account was created in.",
       "account_locked": "AUX Home locked the account after too many attempts. Wait a while and try again.",
       "unit_not_on_account": "This account has no air conditioner with this MAC address. Sign in with the account the unit is added to.",
@@ -90,12 +90,12 @@
       "bluetooth_unreachable": "Home Assistant no longer hears the unit over Bluetooth. Bring the Bluetooth adapter or proxy closer, put the unit into setup mode again and retry.",
       "bluetooth_failed": "The unit did not take the network over Bluetooth. Put it into setup mode again and retry; enable debug logging for the integration if it keeps failing.",
       "bluetooth_no_passcode": "The unit took the network but kept its passcode: it was not in setup mode. Reset its WiFi with the remote, the way the AUX Home app asks to when adding a unit, and try again.",
-      "bluetooth_passcode_refused": "The unit did not accept the passcode it handed out over Bluetooth. Enable debug logging for the integration, try again and report the log: support for these modules is experimental."
+      "bluetooth_passcode_refused": "The unit did not accept the passcode it handed out over Bluetooth. Enable debug logging for the integration, try again and report the log in an issue."
     },
     "abort": {
       "already_configured": "This device is already added. If its address has changed, the new one is saved",
       "cannot_connect": "Device does not respond",
-      "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log: support for these modules is experimental.",
+      "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log in an issue.",
       "not_supported": "This Broadlink device is not an air conditioner module",
       "bound_to_app": "This unit is set up in the AUX Home app and is found on the network instead"
     },

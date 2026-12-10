@@ -1,5 +1,5 @@
 {
-  "name": "AirCore (Broadlink / AC Freedom air conditioners: AUX, Zanussi, Ballu, Rovex, Tornado, Electrolux)",
+  "name": "AirCore (local control of Broadlink air conditioners with AC Freedom or AUX Home: AUX, Zanussi, Ballu, Rovex, Tornado, Electrolux)",
   "content_in_root": false,
   "render_readme": true,
   "homeassistant": "2024.12.0",

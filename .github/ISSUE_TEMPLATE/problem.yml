@@ -1,0 +1,80 @@
+name: A unit cannot be added or misbehaves
+description: Something does not work with your air conditioner.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the report. The debug log and the diagnostics are what make it
+        possible to find the cause; please attach them. The passcode of the module is
+        never written to either; the MAC is, mask it if you like.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what happened instead. The text of an error, if one was shown.
+    validations:
+      required: true
+  - type: input
+    id: unit
+    attributes:
+      label: Brand and model of the unit
+      placeholder: AUX ASW-H12B4/JIR1DI
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: The app the unit is set up in
+      options:
+        - AC Freedom
+        - AUX Home
+        - None, set up by Home Assistant over Bluetooth
+        - None or not sure
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware of the WiFi module, as the app shows it
+      placeholder: "52020"
+  - type: input
+    id: name
+    attributes:
+      label: Name of the unit in the router's client list
+      placeholder: AC_SMT-xx-xx-xx
+  - type: dropdown
+    id: network
+    attributes:
+      label: How Home Assistant reaches the unit
+      options:
+        - Same network
+        - Through a router (another VLAN or subnet)
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of Home Assistant and AirCore
+      placeholder: Home Assistant 2026.12.1, AirCore 1.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Debug log
+      description: |
+        Add to `configuration.yaml`, restart, try again, then copy the lines with `aircore`
+        from Settings → System → Logs → full log:
+        ```yaml
+        logger:
+          logs:
+            custom_components.aircore: debug
+        ```
+      render: text
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: For a unit that is added — device page → three dots → Download diagnostics. Attach the file.

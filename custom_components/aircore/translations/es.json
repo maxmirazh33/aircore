@@ -76,11 +76,11 @@
     "error": {
       "cannot_connect": "El dispositivo no responde: comprueba la dirección, que esté conectado y que el puerto UDP 80 sea accesible desde Home Assistant. A los módulos AUX más nuevos se llega por el puerto TCP 12416.",
       "unsupported_device": "En esta dirección respondió un dispositivo Broadlink, pero su tipo {devtype} no es un módulo de aire acondicionado compatible",
-      "no_session": "En esta dirección responde un módulo AUX más nuevo, pero no dejó que la integración leyera el equipo. Si escribiste la dirección MAC a mano, revísala. Si no, activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro: la compatibilidad con estos módulos es experimental.",
+      "no_session": "En esta dirección responde un módulo AUX más nuevo, pero no dejó que la integración leyera el equipo. Si escribiste la dirección MAC a mano, revísala. Si no, activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro en un issue de GitHub.",
       "invalid_mac": "Esto no es una dirección MAC: se esperan doce dígitos hexadecimales, por ejemplo 34:8e:89:00:00:00",
       "invalid_passcode": "Esto no es una contraseña: se esperan diez caracteres o veinte dígitos hexadecimales",
       "typed_passcode_refused": "El módulo no aceptó esta contraseña. Revísala e inténtalo de nuevo.",
-      "cloud_passcode_refused": "El módulo no aceptó la contraseña de la nube de AUX Home. Activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro: la compatibilidad con estos módulos es experimental.",
+      "cloud_passcode_refused": "El módulo no aceptó la contraseña de la nube de AUX Home. Activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro en un issue de GitHub.",
       "invalid_auth": "AUX Home rechazó el correo o la contraseña. Comprueba que el país sea aquel en el que se creó la cuenta.",
       "account_locked": "AUX Home bloqueó la cuenta tras demasiados intentos. Espera un rato e inténtalo de nuevo.",
       "unit_not_on_account": "Esta cuenta no tiene ningún aire acondicionado con esta dirección MAC. Inicia sesión con la cuenta a la que está añadido el equipo.",
@@ -90,12 +90,12 @@
       "bluetooth_unreachable": "Home Assistant ya no detecta el equipo por Bluetooth. Acerca el adaptador o el proxy Bluetooth, vuelve a poner el equipo en modo de configuración e inténtalo de nuevo.",
       "bluetooth_failed": "El equipo no aceptó la red por Bluetooth. Vuelve a ponerlo en modo de configuración e inténtalo de nuevo; si sigue fallando, activa el registro de depuración de la integración.",
       "bluetooth_no_passcode": "El equipo aceptó la red pero no entregó su contraseña: no estaba en modo de configuración. Restablece su WiFi con el control remoto, como lo pide la app AUX Home al añadir un equipo, e inténtalo de nuevo.",
-      "bluetooth_passcode_refused": "El equipo no aceptó la contraseña que él mismo entregó por Bluetooth. Activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro: la compatibilidad con estos módulos es experimental."
+      "bluetooth_passcode_refused": "El equipo no aceptó la contraseña que él mismo entregó por Bluetooth. Activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro en un issue de GitHub."
     },
     "abort": {
       "already_configured": "Este dispositivo ya está añadido. Si su dirección cambió, se guarda la nueva",
       "cannot_connect": "El dispositivo no responde",
-      "no_session": "En esta dirección responde un módulo AUX más nuevo, pero no dejó que la integración leyera el equipo. Si escribiste la dirección MAC a mano, revísala. Si no, activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro: la compatibilidad con estos módulos es experimental.",
+      "no_session": "En esta dirección responde un módulo AUX más nuevo, pero no dejó que la integración leyera el equipo. Si escribiste la dirección MAC a mano, revísala. Si no, activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro en un issue de GitHub.",
       "not_supported": "Este dispositivo Broadlink no es un módulo de aire acondicionado",
       "bound_to_app": "Este equipo está configurado en la app AUX Home y se encuentra por la red"
     },

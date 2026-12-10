@@ -8,17 +8,20 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 ### Added
 
 - Spanish translation of the interface and of the README.
-- Units set up in the AUX Home app (experimental): when the module keeps its passcode
+- Units set up in the AUX Home app: when the module keeps its passcode
   back, the form offers to type it in or to take it from the AUX Home cloud with one
   sign-in. The account is not stored; the unit is then reached locally. Network names
   like `AUX_SMT-xx-xx-xx` are found when the unit joins WiFi.
-- Setting up a unit over Bluetooth (experimental): a newer module in setup mode is heard
+- Setting up a unit over Bluetooth: a newer module in setup mode is heard
   through the Bluetooth of Home Assistant and offered under **Discovered**. The form sends
   it the WiFi network, takes its passcode from the answer and adds the unit once it is on
   the network, without any vendor app.
 
 ### Changed
 
+- The README is rewritten in all three languages around local control, with examples
+  taken from automations in daily use. The protocols are described in `docs/PROTOCOL.md`;
+  a contributing guide, a code of conduct and issue forms are added.
 - The advice to cut the power when a module keeps its passcode back is given for firmware
   52xxx only: later modules hand the passcode out only when they are set up.
 - A newer module that keeps its passcode back leaves more in the debug log: the request,

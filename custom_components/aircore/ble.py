@@ -4,8 +4,7 @@ A newer module in setup mode (the remote's WiFi reset, the same step the vendor 
 for) advertises over Bluetooth as ``AC-XXXX``. It takes the network to join in a plain
 message on its write characteristic and answers on the notify one with its MAC and its
 passcode: setup mode is the one moment the module hands the passcode out. The module
-stays unbound from any vendor account, so the vendor app can still add it later; the
-passcode does not change when it does.
+stays unbound from any vendor account, so the vendor app can still add it later.
 
 The messages are the frames of the local channel, ``a5 a5 | length | type | serial |
 payload | CRC-16``, one frame per write without response and one per notification.

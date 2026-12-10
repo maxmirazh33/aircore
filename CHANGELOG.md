@@ -35,6 +35,8 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ### Changed
 
+- The list of units in the form is translated, like the rest of it.
+- «Debug mode» writes the raw frames to the log without debug logging turned on.
 - The READMEs describe the experimental support and how to report a device AirCore cannot
   decode yet, and list 23 more brands built on AUX boards; `docs/PROTOCOL.md` lists the
   device types.

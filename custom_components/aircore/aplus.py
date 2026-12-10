@@ -22,9 +22,10 @@ for the unit travel encrypted with the session key.
 The passcode is the catch. The module hands it out to whoever asks on the local
 network, but only once: after it is powered on (firmware 52xxx) or only after it is set
 up (firmware 62xxx and the modules of the AUX Home app, which keeps it in its cloud).
-Pairing again also changes it. Whoever asks a second time gets silence. So the passcode
-is taken when the unit is added and kept with the entry; it is asked for again only when
-there is none or the kept one stopped working.
+Some firmware also makes a new one when the module is set up again. Whoever asks a
+second time gets silence. So the passcode is taken when the unit is added and kept with
+the entry; it is asked for again only when there is none or the kept one stopped
+working.
 """
 
 from __future__ import annotations

@@ -103,7 +103,9 @@ sent the way the real firmware does; a change to a transport is tested against t
 ## Releasing
 
 Only what has been confirmed on a real unit is released. Work in progress stays in a
-branch that owners of such units install from its archive until then.
+branch that owners of such units install from its archive until then. The one exception
+is a device type marked experimental in the README and on its device page: it is decoded
+the way a confirmed type is, and is released so that its owners can report on it.
 
 The version in `manifest.json` and `pyproject.toml` must match the tag. Tags carry no
 prefix: `1.1.1`, not `v1.1.1`. For a release, `## Unreleased` becomes the version and the

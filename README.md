@@ -211,7 +211,9 @@ by Home Assistant itself, without any vendor app:
 The module answers with its passcode, joins the network, and the integration adds it as
 soon as it shows up there — or asks for its address when Home Assistant does not hear it
 behind a router. The module stays free of any vendor account and can still be added to
-the AUX Home app later; the passcode does not change when it is.
+the AUX Home app later. Some firmware gives the module a new passcode when the app sets
+it up; AirCore then asks the module for it, and if the app has taken it first, the unit
+is added again with **Sign in to AUX Home and take it from there**.
 
 ### Behind a router
 
@@ -263,7 +265,7 @@ The «Configure» button on the integration:
 | Sensor poll, seconds | 30 | temperature and compressor come in a separate request |
 | Sensors, switches and power limit | on | off leaves only the climate entity |
 | Response timeout, seconds | 5 | raise it if the unit sits far from the access point |
-| Debug mode (log raw packets) | off | adds the raw frames of every poll to the debug log |
+| Debug mode (log raw packets) | off | writes the raw frames of every poll to the log, no debug logging needed |
 
 ## Entities
 

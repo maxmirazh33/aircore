@@ -210,13 +210,15 @@ configurado por el propio Home Assistant, sin ninguna app del fabricante:
    app del fabricante al añadir un equipo.
 2. Home Assistant lo detecta con su adaptador Bluetooth o con un proxy Bluetooth y lo
    ofrece en **Descubierto**, o elígelo en la lista del formulario, marcado como
-   «Bluetooth: not on WiFi yet».
+   «Bluetooth: todavía sin WiFi».
 3. Introduce un nombre, la red de 2,4 GHz y su contraseña.
 
 El módulo responde con su contraseña, se une a la red, y la integración lo añade en cuanto
 aparece en ella, o pide su dirección cuando Home Assistant no lo detecta detrás de un
 router. El módulo queda libre de cualquier cuenta del fabricante y más adelante todavía se
-puede añadir a la app AUX Home; la contraseña no cambia al hacerlo.
+puede añadir a la app AUX Home. Algunos firmwares le dan al módulo una contraseña nueva
+cuando la app lo configura; AirCore se la pide entonces al módulo y, si la app la tomó
+primero, el equipo se vuelve a añadir con **Iniciar sesión en AUX Home y tomarla de ahí**.
 
 ### Detrás de un router
 
@@ -271,7 +273,7 @@ El botón «Configurar» de la integración:
 | Consulta de sensores, segundos | 30 | la temperatura y el compresor llegan en una solicitud aparte |
 | Sensores, interruptores y límite de potencia | activado | si lo desactivas, solo queda la entidad climate |
 | Tiempo de espera de respuesta, segundos | 5 | auméntalo si el equipo está lejos del punto de acceso |
-| Modo de depuración (registrar los paquetes en bruto) | desactivado | añade las tramas en bruto de cada consulta al registro de depuración |
+| Modo de depuración (registrar los paquetes en bruto) | desactivado | escribe las tramas en bruto de cada consulta en el registro, sin activar la depuración |
 
 ## Entidades
 

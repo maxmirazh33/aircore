@@ -1,0 +1,292 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Klima ekle",
+        "description": "Ağda bulunan cihazlar. Sizinki listede yoksa elle girişi seçin.",
+        "data": {
+          "device": "Cihaz",
+          "name": "Ad"
+        }
+      },
+      "confirm": {
+        "title": "Klima bulundu",
+        "description": "{host} adresinde bir klima yanıt veriyor (MAC {mac}). Eklemek için ona bir ad verin.",
+        "data": {
+          "name": "Ad"
+        }
+      },
+      "manual": {
+        "title": "Adresi elle gir",
+        "description": "Klimanın adresini girin; MAC adresi cihazın kendisinden okunur. Adresi yönlendiricinizin istemci listesinde bulabilirsiniz.",
+        "data": {
+          "name": "Ad",
+          "host": "IP adresi"
+        }
+      },
+      "mac": {
+        "title": "Cihazın MAC adresi",
+        "description": "{host} adresinde daha yeni bir AUX modülü yanıt veriyor, ancak Home Assistant ona bir yönlendirici üzerinden ulaşıyor ve bağlantı için gereken MAC adresini öğrenemiyor. MAC adresini girin: yönlendiricinizin istemci listesinde ve üreticinin uygulamasında gösterilir.",
+        "data": {
+          "mac": "MAC adresi"
+        }
+      },
+      "passcode": {
+        "title": "Modülün erişim kodu",
+        "description": "{host} adresindeki (MAC {mac}) daha yeni AUX modülü erişim kodunu vermiyor: kodu yalnızca bir kez, kurulum sırasında verir ve AUX Home uygulamasına eklenmiş bir cihaz bunu zaten uygulamaya vermiştir. Uygulama kodu AUX Home bulutunda saklar, bu yüzden oradan alınabilir.",
+        "menu_options": {
+          "passcode_typed": "Erişim kodunu gir",
+          "aux_home": "AUX Home'da oturum aç ve kodu oradan al"
+        }
+      },
+      "passcode_typed": {
+        "title": "Modülün erişim kodu",
+        "description": "MAC adresi {mac} olan modülün erişim kodu: AUX Home bulutunda göründüğü gibi on karakter veya yirmi onaltılık rakam. Başka bir yol seçmek için formu alanı boş bırakarak gönderin.",
+        "data": {
+          "passcode": "Erişim kodu"
+        }
+      },
+      "aux_home": {
+        "title": "AUX Home'da oturum aç",
+        "description": "MAC adresi {mac} olan cihazın eklendiği hesap. Yalnızca bir kez, modülün erişim kodunu okumak için kullanılır ve saklanmaz: bundan sonra cihaza yerel olarak ulaşılır. Burada oturum açmak, telefondaki uygulamada hesabın oturumunu kapatır; ardından orada yeniden oturum açın. Başka bir yol seçmek için formu e-posta ve parolayı boş bırakarak gönderin.",
+        "data": {
+          "email": "E-posta",
+          "password": "Parola",
+          "country": "Hesabın ülkesi"
+        }
+      },
+      "wifi": {
+        "title": "Cihazın Wi-Fi ayarını yap",
+        "description": "MAC adresi {mac} olan cihaz kurulum modunda ve bir ağ bekliyor. Home Assistant ağ bilgilerini ona Bluetooth üzerinden gönderir ve erişim kodunu alır; ardından cihaz ağa katılır ve ona yerel olarak ulaşılır. Cihaz daha sonra AUX Home uygulamasına da eklenebilir. Ağ 2,4 GHz olmalıdır.",
+        "data": {
+          "name": "Ad",
+          "ssid": "Ağ adı (SSID)",
+          "wifi_password": "Ağ parolası"
+        }
+      },
+      "module_address": {
+        "title": "Cihazın adresi",
+        "description": "MAC adresi {mac} olan cihaz ağ bilgilerini ve erişim kodunu aldı, ancak Home Assistant onu ağda duymadı: bir yönlendiricinin arkasında olabilir. Yönlendiricinin ona verdiği adresi girin; yönlendiricinin istemci listesi bunu gösterir.",
+        "data": {
+          "host": "IP adresi"
+        }
+      },
+      "reconfigure": {
+        "title": "Adresi değiştir",
+        "description": "“{name}” için yeni adres. Aynı klimaya ulaşmalıdır: MAC adresi kontrol edilir.",
+        "data": {
+          "host": "IP adresi"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cihaz yanıt vermiyor: adresi, cihazın çevrimiçi olduğunu ve UDP 80 numaralı bağlantı noktasına Home Assistant'tan ulaşılabildiğini kontrol edin. Daha yeni AUX modüllerine bunun yerine TCP 12416 numaralı bağlantı noktasından ulaşılır.",
+      "unsupported_device": "Bu adreste bir Broadlink cihazı yanıt verdi, ancak {devtype} türü henüz desteklenmiyor. Verdiği yanıt Home Assistant günlüğüne, “AirCore: device type” ile başlayan bir satıra yazıldı. GitHub'da bu satır ve cihazın modeliyle bir “Another device” issue'su açın: destek bu tür raporlardan oluşturulur.",
+      "no_session": "Bu adreste daha yeni bir AUX modülü yanıt veriyor, ancak entegrasyonun cihazı okumasına izin vermedi. MAC adresini elle girdiyseniz kontrol edin. Aksi halde entegrasyon için hata ayıklama günlüğünü etkinleştirin, yeniden deneyin ve günlüğü bir issue ile bildirin.",
+      "invalid_mac": "Bu bir MAC adresi değil: on iki onaltılık rakam bekleniyor, örneğin 34:8e:89:00:00:00",
+      "invalid_passcode": "Bu bir erişim kodu değil: on karakter veya yirmi onaltılık rakam bekleniyor",
+      "typed_passcode_refused": "Modül bu erişim kodunu kabul etmedi. Kontrol edip yeniden deneyin.",
+      "cloud_passcode_refused": "Modül, AUX Home bulutundan gelen erişim kodunu kabul etmedi. Entegrasyon için hata ayıklama günlüğünü etkinleştirin, yeniden deneyin ve günlüğü bir issue ile bildirin.",
+      "invalid_auth": "AUX Home e-postayı veya parolayı reddetti. Seçili ülkenin, hesabın oluşturulduğu ülke olduğunu kontrol edin.",
+      "account_locked": "AUX Home çok fazla denemeden sonra hesabı kilitledi. Bir süre bekleyip yeniden deneyin.",
+      "unit_not_on_account": "Bu hesapta bu MAC adresine sahip bir klima yok. Cihazın eklendiği hesapla oturum açın.",
+      "no_cloud_passcode": "Cihaz hesapta var, ancak AUX Home bulutu onun için bir erişim kodu göstermiyor. Lütfen bunu hata ayıklama günlüğüyle birlikte bildirin.",
+      "cloud_unreachable": "AUX Home bulutuna ulaşılamıyor. Home Assistant'ın internet bağlantısını kontrol edip yeniden deneyin.",
+      "invalid_wifi": "Ağ adı 1 ile 32 karakter, parola ise en fazla 64 karakter olmalıdır",
+      "bluetooth_unreachable": "Home Assistant cihazı artık Bluetooth üzerinden duymuyor. Bluetooth adaptörünü veya proxy'sini yaklaştırın, cihazı yeniden kurulum moduna alın ve tekrar deneyin.",
+      "bluetooth_failed": "Cihaz ağ bilgilerini Bluetooth üzerinden almadı. Cihazı yeniden kurulum moduna alıp tekrar deneyin; başarısız olmaya devam ederse entegrasyon için hata ayıklama günlüğünü etkinleştirin.",
+      "bluetooth_no_passcode": "Cihaz ağ bilgilerini aldı ancak erişim kodunu vermedi: kurulum modunda değildi. AUX Home uygulamasının cihaz eklerken istediği gibi Wi-Fi ayarını kumandayla sıfırlayın ve yeniden deneyin.",
+      "bluetooth_passcode_refused": "Cihaz, Bluetooth üzerinden kendi verdiği erişim kodunu kabul etmedi. Entegrasyon için hata ayıklama günlüğünü etkinleştirin, yeniden deneyin ve günlüğü bir issue ile bildirin.",
+      "another_unit": "Bu adreste başka bir klima yanıt veriyor. Bu klimanın adresini girin."
+    },
+    "abort": {
+      "already_configured": "Bu cihaz zaten eklenmiş. Adresi değiştiyse yeni adres kaydedilir",
+      "cannot_connect": "Cihaz yanıt vermiyor",
+      "no_session": "Bu adreste daha yeni bir AUX modülü yanıt veriyor, ancak entegrasyonun cihazı okumasına izin vermedi. MAC adresini elle girdiyseniz kontrol edin. Aksi halde entegrasyon için hata ayıklama günlüğünü etkinleştirin, yeniden deneyin ve günlüğü bir issue ile bildirin.",
+      "not_supported": "Bu Broadlink cihazı bir klima modülü değil",
+      "bound_to_app": "Bu cihaz AUX Home uygulamasında kurulmuş; bunun yerine ağda bulunur",
+      "reconfigure_successful": "Adres değiştirildi."
+    },
+    "progress": {
+      "join": "MAC adresi {mac} olan cihaz ağa katılıyor. Bu işlem iki dakikaya kadar sürer."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sorgulama ayarları",
+        "data": {
+          "scan_interval_state": "Ayarların sorgulanması, saniye",
+          "scan_interval_sensor": "Sensörlerin sorgulanması, saniye",
+          "extra_sensors": "Sensörler, anahtarlar ve güç sınırı",
+          "debug_packets": "Hata ayıklama modu (ham paketleri günlüğe yaz)",
+          "timeout": "Yanıt zaman aşımı, saniye"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "compressor": {
+        "name": "Kompresör"
+      },
+      "defrost": {
+        "name": "Buz çözme"
+      }
+    },
+    "sensor": {
+      "compressor_load": {
+        "name": "Kompresör gücü"
+      },
+      "coil_temperature": {
+        "name": "İç ünite eşanjör sıcaklığı"
+      },
+      "ambient_temperature": {
+        "name": "Hava sıcaklığı"
+      },
+      "target_temperature": {
+        "name": "Hedef sıcaklık"
+      },
+      "mode": {
+        "name": "Mod",
+        "state": {
+          "off": "Kapalı",
+          "auto": "Otomatik",
+          "cool": "Soğutma",
+          "dry": "Nem alma",
+          "heat": "Isıtma",
+          "fan_only": "Fan"
+        }
+      },
+      "fan_speed": {
+        "name": "Fan hızı",
+        "state": {
+          "auto": "Otomatik",
+          "mute": "Sessiz",
+          "low": "Düşük",
+          "medium": "Orta",
+          "high": "Yüksek",
+          "turbo": "Turbo"
+        }
+      },
+      "swing": {
+        "name": "Dikey salınım",
+        "state": {
+          "top": "Üst",
+          "middle1": "Üst orta",
+          "middle2": "Orta",
+          "middle3": "Alt orta",
+          "bottom": "Alt",
+          "swing": "Salınım",
+          "auto": "Otomatik"
+        }
+      },
+      "swing_horizontal": {
+        "name": "Yatay salınım",
+        "state": {
+          "off": "Kapalı",
+          "swing": "Salınım"
+        }
+      },
+      "outdoor_temperature": {
+        "name": "Dış sıcaklık"
+      },
+      "outdoor_coil_temperature": {
+        "name": "Dış ünite eşanjör sıcaklığı"
+      },
+      "compressor_temperature": {
+        "name": "Kompresör sıcaklığı"
+      }
+    },
+    "switch": {
+      "display": {
+        "name": "Ekran"
+      },
+      "sleep": {
+        "name": "Uyku modu"
+      },
+      "eco": {
+        "name": "Ekonomi modu"
+      },
+      "health": {
+        "name": "İyonizer"
+      },
+      "clean": {
+        "name": "Kendi kendini temizleme"
+      },
+      "mildew": {
+        "name": "Kapandıktan sonra kurutma"
+      },
+      "ifeel": {
+        "name": "Kumandadaki termometre"
+      },
+      "aux_heat": {
+        "name": "Yardımcı ısıtma"
+      },
+      "power_limit": {
+        "name": "Güç sınırı"
+      }
+    },
+    "climate": {
+      "ac": {
+        "state_attributes": {
+          "fan_mode": {
+            "name": "Fan hızı",
+            "state": {
+              "auto": "Otomatik",
+              "mute": "Sessiz",
+              "low": "Düşük",
+              "medium": "Orta",
+              "high": "Yüksek",
+              "turbo": "Turbo"
+            }
+          },
+          "swing_mode": {
+            "name": "Dikey salınım",
+            "state": {
+              "top": "Üst",
+              "middle1": "Üst orta",
+              "middle2": "Orta",
+              "middle3": "Alt orta",
+              "bottom": "Alt",
+              "swing": "Salınım",
+              "auto": "Otomatik"
+            }
+          },
+          "swing_horizontal_mode": {
+            "name": "Yatay salınım",
+            "state": {
+              "off": "Kapalı",
+              "swing": "Salınım"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "power_limit": {
+        "name": "Güç sınırı seviyesi"
+      }
+    }
+  },
+  "exceptions": {
+    "command_rejected": {
+      "message": "Klima komutu kabul etmedi: {error}"
+    },
+    "unreachable": {
+      "message": "{host} adresindeki klima yanıt vermiyor"
+    },
+    "read_failed": {
+      "message": "Klima okunamadı: {error}"
+    }
+  },
+  "selector": {
+    "unit_list": {
+      "options": {
+        "manual": "Adresi elle gir",
+        "not_on_wifi": "Bluetooth: henüz Wi-Fi'da değil"
+      }
+    }
+  }
+}

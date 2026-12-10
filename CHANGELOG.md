@@ -8,6 +8,9 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 ### Added
 
 - Spanish translation of the interface and of the README.
+- The interface in German, French, Dutch, Italian, Polish, Portuguese (Brazil), Turkish, Czech and Chinese (Simplified).
+- The README in nine more languages, the same as the interface; the translations moved to
+  `docs/`.
 - Units set up in the AUX Home app: when the module keeps its passcode
   back, the form offers to type it in or to take it from the AUX Home cloud with one
   sign-in. The account is not stored; the unit is then reached locally. Network names

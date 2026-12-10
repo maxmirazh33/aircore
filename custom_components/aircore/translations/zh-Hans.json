@@ -1,0 +1,292 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "添加空调",
+        "description": "在网络中找到的设备。如果没有您的设备，请选择手动输入。",
+        "data": {
+          "device": "设备",
+          "name": "名称"
+        }
+      },
+      "confirm": {
+        "title": "已找到空调",
+        "description": "地址 {host} 上有一台空调响应（MAC {mac}）。为它命名即可添加。",
+        "data": {
+          "name": "名称"
+        }
+      },
+      "manual": {
+        "title": "手动输入地址",
+        "description": "请输入空调的地址；MAC 地址将从设备本身读取。地址可在路由器的客户端列表中找到。",
+        "data": {
+          "name": "名称",
+          "host": "IP 地址"
+        }
+      },
+      "mac": {
+        "title": "设备的 MAC 地址",
+        "description": "地址 {host} 上有一个较新的 AUX 模块响应，但 Home Assistant 通过路由器访问它，无法获知连接所需的 MAC 地址。请输入该地址：路由器的客户端列表和厂商应用中都会显示。",
+        "data": {
+          "mac": "MAC 地址"
+        }
+      },
+      "passcode": {
+        "title": "模块访问码",
+        "description": "位于 {host}（MAC {mac}）的较新 AUX 模块不会透露其访问码：它只在配置时提供一次，而已添加到 AUX Home 应用的设备已经把访问码交给了该应用。应用将其保存在 AUX Home 云端，因此可以从那里获取。",
+        "menu_options": {
+          "passcode_typed": "输入访问码",
+          "aux_home": "登录 AUX Home 并从中获取"
+        }
+      },
+      "passcode_typed": {
+        "title": "模块访问码",
+        "description": "MAC 为 {mac} 的模块的访问码：与 AUX Home 云端显示一致的十个字符，或二十位十六进制数字。如需选择其他方式，请将此字段留空并提交表单。",
+        "data": {
+          "passcode": "访问码"
+        }
+      },
+      "aux_home": {
+        "title": "登录 AUX Home",
+        "description": "添加了 MAC 为 {mac} 的设备的账户。它只使用一次，用于读取模块的访问码，不会被保存：此后设备通过本地网络访问。在此登录会使手机上的应用退出该账户，之后请在应用中重新登录。如需选择其他方式，请将电子邮件和密码留空并提交表单。",
+        "data": {
+          "email": "电子邮件",
+          "password": "密码",
+          "country": "账户所在国家/地区"
+        }
+      },
+      "wifi": {
+        "title": "设置设备的 Wi-Fi",
+        "description": "MAC 为 {mac} 的设备处于配置模式，正在等待网络。Home Assistant 通过 Bluetooth 将网络发送给它并获取其访问码；随后设备加入网络，通过本地网络访问。之后仍可将其添加到 AUX Home 应用。网络必须为 2.4 GHz。",
+        "data": {
+          "name": "名称",
+          "ssid": "网络名称（SSID）",
+          "wifi_password": "网络密码"
+        }
+      },
+      "module_address": {
+        "title": "设备地址",
+        "description": "MAC 为 {mac} 的设备已获得网络和访问码，但 Home Assistant 未在网络中发现它：它可能位于路由器之后。请输入路由器分配给它的地址，可在路由器的客户端列表中查看。",
+        "data": {
+          "host": "IP 地址"
+        }
+      },
+      "reconfigure": {
+        "title": "更改地址",
+        "description": "“{name}”的新地址。它必须指向同一台空调：将校验其 MAC 地址。",
+        "data": {
+          "host": "IP 地址"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "设备无响应：请检查地址、设备是否在线，以及 Home Assistant 能否访问 UDP 端口 80。较新的 AUX 模块则通过 TCP 端口 12416 访问。",
+      "unsupported_device": "此地址上有一台 Broadlink 设备响应，但其类型 {devtype} 尚不受支持。其响应已写入 Home Assistant 日志中以“AirCore: device type”开头的一行。请在 GitHub 上提交“Another device” issue，附上该行和设备型号：支持正是基于此类报告开发的。",
+      "no_session": "此地址上有一个较新的 AUX 模块响应，但它不允许集成读取设备。如果 MAC 地址是手动输入的，请检查。否则请为该集成启用调试日志，重试并在 issue 中提交日志。",
+      "invalid_mac": "这不是 MAC 地址：需要十二位十六进制数字，例如 34:8e:89:00:00:00",
+      "invalid_passcode": "这不是访问码：需要十个字符或二十位十六进制数字",
+      "typed_passcode_refused": "模块未接受此访问码。请检查后重试。",
+      "cloud_passcode_refused": "模块未接受来自 AUX Home 云端的访问码。请为该集成启用调试日志，重试并在 issue 中提交日志。",
+      "invalid_auth": "AUX Home 拒绝了电子邮件或密码。请确认所选国家/地区与创建账户时的一致。",
+      "account_locked": "尝试次数过多，AUX Home 已锁定该账户。请稍后再试。",
+      "unit_not_on_account": "此账户中没有该 MAC 地址的空调。请使用添加了该设备的账户登录。",
+      "no_cloud_passcode": "设备在此账户中，但 AUX Home 云端没有列出它的访问码。请附上调试日志报告此问题。",
+      "cloud_unreachable": "无法访问 AUX Home 云端。请检查 Home Assistant 的互联网连接后重试。",
+      "invalid_wifi": "网络名称须为 1 到 32 个字符，密码最多 64 个字符",
+      "bluetooth_unreachable": "Home Assistant 已无法通过 Bluetooth 检测到该设备。请将 Bluetooth 适配器或代理移近，重新让设备进入配置模式后重试。",
+      "bluetooth_failed": "设备未通过 Bluetooth 接收网络。请重新让设备进入配置模式后重试；如果仍然失败，请为该集成启用调试日志。",
+      "bluetooth_no_passcode": "设备已接收网络，但未提供访问码：它当时不在配置模式。请按照 AUX Home 应用添加设备时的要求，用遥控器重置其 Wi-Fi，然后重试。",
+      "bluetooth_passcode_refused": "设备未接受它自己通过 Bluetooth 提供的访问码。请为该集成启用调试日志，重试并在 issue 中提交日志。",
+      "another_unit": "此地址上响应的是另一台空调。请输入这台空调的地址。"
+    },
+    "abort": {
+      "already_configured": "此设备已添加。如果其地址已更改，将保存新地址",
+      "cannot_connect": "设备无响应",
+      "no_session": "此地址上有一个较新的 AUX 模块响应，但它不允许集成读取设备。如果 MAC 地址是手动输入的，请检查。否则请为该集成启用调试日志，重试并在 issue 中提交日志。",
+      "not_supported": "此 Broadlink 设备不是空调模块",
+      "bound_to_app": "此设备已在 AUX Home 应用中设置，将改为在网络中被发现",
+      "reconfigure_successful": "地址已更改。"
+    },
+    "progress": {
+      "join": "MAC 为 {mac} 的设备正在加入网络，最多需要两分钟。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "轮询设置",
+        "data": {
+          "scan_interval_state": "设置轮询间隔（秒）",
+          "scan_interval_sensor": "传感器轮询间隔（秒）",
+          "extra_sensors": "传感器、开关和功率限制",
+          "debug_packets": "调试模式（记录原始数据包）",
+          "timeout": "响应超时（秒）"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "compressor": {
+        "name": "压缩机"
+      },
+      "defrost": {
+        "name": "除霜"
+      }
+    },
+    "sensor": {
+      "compressor_load": {
+        "name": "压缩机输出"
+      },
+      "coil_temperature": {
+        "name": "室内盘管温度"
+      },
+      "ambient_temperature": {
+        "name": "空气温度"
+      },
+      "target_temperature": {
+        "name": "目标温度"
+      },
+      "mode": {
+        "name": "模式",
+        "state": {
+          "off": "关闭",
+          "auto": "自动",
+          "cool": "制冷",
+          "dry": "除湿",
+          "heat": "制热",
+          "fan_only": "送风"
+        }
+      },
+      "fan_speed": {
+        "name": "风速",
+        "state": {
+          "auto": "自动",
+          "mute": "静音",
+          "low": "低",
+          "medium": "中",
+          "high": "高",
+          "turbo": "强劲"
+        }
+      },
+      "swing": {
+        "name": "上下摆风",
+        "state": {
+          "top": "最上",
+          "middle1": "中上",
+          "middle2": "居中",
+          "middle3": "中下",
+          "bottom": "最下",
+          "swing": "摆动",
+          "auto": "自动"
+        }
+      },
+      "swing_horizontal": {
+        "name": "左右摆风",
+        "state": {
+          "off": "关闭",
+          "swing": "摆动"
+        }
+      },
+      "outdoor_temperature": {
+        "name": "室外温度"
+      },
+      "outdoor_coil_temperature": {
+        "name": "室外盘管温度"
+      },
+      "compressor_temperature": {
+        "name": "压缩机温度"
+      }
+    },
+    "switch": {
+      "display": {
+        "name": "显示屏"
+      },
+      "sleep": {
+        "name": "睡眠模式"
+      },
+      "eco": {
+        "name": "节能模式"
+      },
+      "health": {
+        "name": "负离子"
+      },
+      "clean": {
+        "name": "自清洁"
+      },
+      "mildew": {
+        "name": "关机后干燥"
+      },
+      "ifeel": {
+        "name": "遥控器温度计"
+      },
+      "aux_heat": {
+        "name": "电辅热"
+      },
+      "power_limit": {
+        "name": "功率限制"
+      }
+    },
+    "climate": {
+      "ac": {
+        "state_attributes": {
+          "fan_mode": {
+            "name": "风速",
+            "state": {
+              "auto": "自动",
+              "mute": "静音",
+              "low": "低",
+              "medium": "中",
+              "high": "高",
+              "turbo": "强劲"
+            }
+          },
+          "swing_mode": {
+            "name": "上下摆风",
+            "state": {
+              "top": "最上",
+              "middle1": "中上",
+              "middle2": "居中",
+              "middle3": "中下",
+              "bottom": "最下",
+              "swing": "摆动",
+              "auto": "自动"
+            }
+          },
+          "swing_horizontal_mode": {
+            "name": "左右摆风",
+            "state": {
+              "off": "关闭",
+              "swing": "摆动"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "power_limit": {
+        "name": "功率限制等级"
+      }
+    }
+  },
+  "exceptions": {
+    "command_rejected": {
+      "message": "空调未接受命令：{error}"
+    },
+    "unreachable": {
+      "message": "位于 {host} 的空调无响应"
+    },
+    "read_failed": {
+      "message": "无法读取空调：{error}"
+    }
+  },
+  "selector": {
+    "unit_list": {
+      "options": {
+        "manual": "手动输入地址",
+        "not_on_wifi": "Bluetooth：尚未连接 Wi-Fi"
+      }
+    }
+  }
+}

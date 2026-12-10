@@ -1,0 +1,292 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Adicionar um ar-condicionado",
+        "description": "Dispositivos encontrados na rede. Escolha a inserção manual se o seu não aparecer.",
+        "data": {
+          "device": "Dispositivo",
+          "name": "Nome"
+        }
+      },
+      "confirm": {
+        "title": "Ar-condicionado encontrado",
+        "description": "Um ar-condicionado responde em {host} (MAC {mac}). Dê um nome a ele para adicioná-lo.",
+        "data": {
+          "name": "Nome"
+        }
+      },
+      "manual": {
+        "title": "Inserir o endereço manualmente",
+        "description": "Insira o endereço do ar-condicionado; o MAC é lido do próprio dispositivo. O endereço aparece na lista de clientes do seu roteador.",
+        "data": {
+          "name": "Nome",
+          "host": "Endereço IP"
+        }
+      },
+      "mac": {
+        "title": "Endereço MAC do aparelho",
+        "description": "Um módulo AUX mais novo responde em {host}, mas o Home Assistant o alcança através de um roteador e não consegue descobrir o endereço MAC dele, de que a conexão precisa. Insira-o: ele aparece na lista de clientes do seu roteador e no app do fabricante.",
+        "data": {
+          "mac": "Endereço MAC"
+        }
+      },
+      "passcode": {
+        "title": "Código de acesso do módulo",
+        "description": "O módulo AUX mais novo em {host} (MAC {mac}) não revela seu código de acesso: ele o entrega uma única vez, na configuração, e um aparelho adicionado ao app AUX Home já o entregou ao app. O app o guarda na nuvem AUX Home, de onde ele pode ser obtido.",
+        "menu_options": {
+          "passcode_typed": "Inserir o código de acesso",
+          "aux_home": "Entrar no AUX Home e obtê-lo de lá"
+        }
+      },
+      "passcode_typed": {
+        "title": "Código de acesso do módulo",
+        "description": "O código de acesso do módulo com o MAC {mac}: dez caracteres, como a nuvem AUX Home o mostra, ou vinte dígitos hexadecimais. Para escolher outra forma, envie o formulário com o campo vazio.",
+        "data": {
+          "passcode": "Código de acesso"
+        }
+      },
+      "aux_home": {
+        "title": "Entrar no AUX Home",
+        "description": "A conta à qual o aparelho com o MAC {mac} foi adicionado. Ela é usada uma única vez, para ler o código de acesso do módulo, e não é guardada: a partir daí o aparelho é acessado localmente. Entrar aqui desconecta a conta do app no celular; entre nele de novo depois. Para escolher outra forma, envie o formulário com o e-mail e a senha vazios.",
+        "data": {
+          "email": "E-mail",
+          "password": "Senha",
+          "country": "País da conta"
+        }
+      },
+      "wifi": {
+        "title": "Configurar o Wi-Fi do aparelho",
+        "description": "O aparelho com o MAC {mac} está no modo de configuração e aguarda uma rede. O Home Assistant envia a rede a ele por Bluetooth e obtém seu código de acesso; depois o aparelho se conecta à rede e é acessado localmente. Ele continua podendo ser adicionado ao app AUX Home mais tarde. A rede precisa ser de 2,4 GHz.",
+        "data": {
+          "name": "Nome",
+          "ssid": "Nome da rede (SSID)",
+          "wifi_password": "Senha da rede"
+        }
+      },
+      "module_address": {
+        "title": "Endereço do aparelho",
+        "description": "O aparelho com o MAC {mac} já tem sua rede e seu código de acesso, mas o Home Assistant não o encontrou na rede: ele pode estar atrás de um roteador. Insira o endereço que o roteador atribuiu a ele; a lista de clientes do roteador o mostra.",
+        "data": {
+          "host": "Endereço IP"
+        }
+      },
+      "reconfigure": {
+        "title": "Alterar o endereço",
+        "description": "O novo endereço de “{name}”. Ele precisa levar ao mesmo ar-condicionado: o endereço MAC dele é verificado.",
+        "data": {
+          "host": "Endereço IP"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "O dispositivo não responde: verifique o endereço, se ele está on-line e se a porta UDP 80 está acessível a partir do Home Assistant. Módulos AUX mais novos são acessados na porta TCP 12416.",
+      "unsupported_device": "Um dispositivo Broadlink respondeu neste endereço, mas seu tipo {devtype} ainda não é suportado. A resposta foi gravada no log do Home Assistant, em uma linha que começa com “AirCore: device type”. Abra uma issue “Another device” no GitHub com essa linha e o modelo do dispositivo: o suporte é criado a partir desses relatos.",
+      "no_session": "Um módulo AUX mais novo responde neste endereço, mas não deixou a integração ler o aparelho. Se você digitou o endereço MAC à mão, verifique-o. Caso contrário, ative o log de depuração da integração, tente novamente e envie o log em uma issue.",
+      "invalid_mac": "Isto não é um endereço MAC: são esperados doze dígitos hexadecimais, por exemplo 34:8e:89:00:00:00",
+      "invalid_passcode": "Isto não é um código de acesso: são esperados dez caracteres ou vinte dígitos hexadecimais",
+      "typed_passcode_refused": "O módulo não aceitou este código de acesso. Verifique-o e tente novamente.",
+      "cloud_passcode_refused": "O módulo não aceitou o código de acesso da nuvem AUX Home. Ative o log de depuração da integração, tente novamente e envie o log em uma issue.",
+      "invalid_auth": "O AUX Home recusou o e-mail ou a senha. Verifique se o país é aquele em que a conta foi criada.",
+      "account_locked": "O AUX Home bloqueou a conta após tentativas demais. Aguarde um pouco e tente novamente.",
+      "unit_not_on_account": "Esta conta não tem nenhum ar-condicionado com este endereço MAC. Entre com a conta à qual o aparelho foi adicionado.",
+      "no_cloud_passcode": "O aparelho está na conta, mas a nuvem AUX Home não informa nenhum código de acesso para ele. Relate isso com o log de depuração.",
+      "cloud_unreachable": "A nuvem AUX Home não pode ser acessada. Verifique a conexão do Home Assistant com a internet e tente novamente.",
+      "invalid_wifi": "O nome da rede precisa ter de 1 a 32 caracteres e a senha até 64",
+      "bluetooth_unreachable": "O Home Assistant não ouve mais o aparelho por Bluetooth. Aproxime o adaptador ou o proxy Bluetooth, coloque o aparelho de novo no modo de configuração e tente outra vez.",
+      "bluetooth_failed": "O aparelho não aceitou a rede por Bluetooth. Coloque-o de novo no modo de configuração e tente outra vez; se continuar falhando, ative o log de depuração da integração.",
+      "bluetooth_no_passcode": "O aparelho aceitou a rede, mas guardou seu código de acesso: ele não estava no modo de configuração. Redefina o Wi-Fi dele com o controle remoto, do jeito que o app AUX Home pede ao adicionar um aparelho, e tente novamente.",
+      "bluetooth_passcode_refused": "O aparelho não aceitou o código de acesso que ele mesmo entregou por Bluetooth. Ative o log de depuração da integração, tente novamente e envie o log em uma issue.",
+      "another_unit": "Outro ar-condicionado responde neste endereço. Insira o endereço deste."
+    },
+    "abort": {
+      "already_configured": "Este dispositivo já foi adicionado. Se o endereço dele mudou, o novo é salvo",
+      "cannot_connect": "O dispositivo não responde",
+      "no_session": "Um módulo AUX mais novo responde neste endereço, mas não deixou a integração ler o aparelho. Se você digitou o endereço MAC à mão, verifique-o. Caso contrário, ative o log de depuração da integração, tente novamente e envie o log em uma issue.",
+      "not_supported": "Este dispositivo Broadlink não é um módulo de ar-condicionado",
+      "bound_to_app": "Este aparelho está configurado no app AUX Home e, em vez disso, é encontrado na rede",
+      "reconfigure_successful": "O endereço foi alterado."
+    },
+    "progress": {
+      "join": "O aparelho com o MAC {mac} está se conectando à rede. Isso leva até dois minutos."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurações de consulta",
+        "data": {
+          "scan_interval_state": "Consulta das configurações, segundos",
+          "scan_interval_sensor": "Consulta dos sensores, segundos",
+          "extra_sensors": "Sensores, interruptores e limite de potência",
+          "debug_packets": "Modo de depuração (registrar pacotes brutos)",
+          "timeout": "Tempo limite de resposta, segundos"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "compressor": {
+        "name": "Compressor"
+      },
+      "defrost": {
+        "name": "Degelo"
+      }
+    },
+    "sensor": {
+      "compressor_load": {
+        "name": "Potência do compressor"
+      },
+      "coil_temperature": {
+        "name": "Temperatura do trocador interno"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura do ar"
+      },
+      "target_temperature": {
+        "name": "Temperatura desejada"
+      },
+      "mode": {
+        "name": "Modo",
+        "state": {
+          "off": "Desligado",
+          "auto": "Auto",
+          "cool": "Resfriamento",
+          "dry": "Desumidificação",
+          "heat": "Aquecimento",
+          "fan_only": "Ventilação"
+        }
+      },
+      "fan_speed": {
+        "name": "Velocidade do ventilador",
+        "state": {
+          "auto": "Auto",
+          "mute": "Silencioso",
+          "low": "Baixa",
+          "medium": "Média",
+          "high": "Alta",
+          "turbo": "Turbo"
+        }
+      },
+      "swing": {
+        "name": "Oscilação vertical",
+        "state": {
+          "top": "Em cima",
+          "middle1": "Meio-alto",
+          "middle2": "Meio",
+          "middle3": "Meio-baixo",
+          "bottom": "Embaixo",
+          "swing": "Oscilação",
+          "auto": "Auto"
+        }
+      },
+      "swing_horizontal": {
+        "name": "Oscilação horizontal",
+        "state": {
+          "off": "Desligada",
+          "swing": "Oscilação"
+        }
+      },
+      "outdoor_temperature": {
+        "name": "Temperatura externa"
+      },
+      "outdoor_coil_temperature": {
+        "name": "Temperatura do trocador externo"
+      },
+      "compressor_temperature": {
+        "name": "Temperatura do compressor"
+      }
+    },
+    "switch": {
+      "display": {
+        "name": "Display"
+      },
+      "sleep": {
+        "name": "Modo noturno"
+      },
+      "eco": {
+        "name": "Modo econômico"
+      },
+      "health": {
+        "name": "Ionizador"
+      },
+      "clean": {
+        "name": "Autolimpeza"
+      },
+      "mildew": {
+        "name": "Secagem após desligar"
+      },
+      "ifeel": {
+        "name": "Termômetro do controle remoto"
+      },
+      "aux_heat": {
+        "name": "Aquecimento auxiliar"
+      },
+      "power_limit": {
+        "name": "Limite de potência"
+      }
+    },
+    "climate": {
+      "ac": {
+        "state_attributes": {
+          "fan_mode": {
+            "name": "Velocidade do ventilador",
+            "state": {
+              "auto": "Auto",
+              "mute": "Silencioso",
+              "low": "Baixa",
+              "medium": "Média",
+              "high": "Alta",
+              "turbo": "Turbo"
+            }
+          },
+          "swing_mode": {
+            "name": "Oscilação vertical",
+            "state": {
+              "top": "Em cima",
+              "middle1": "Meio-alto",
+              "middle2": "Meio",
+              "middle3": "Meio-baixo",
+              "bottom": "Embaixo",
+              "swing": "Oscilação",
+              "auto": "Auto"
+            }
+          },
+          "swing_horizontal_mode": {
+            "name": "Oscilação horizontal",
+            "state": {
+              "off": "Desligada",
+              "swing": "Oscilação"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "power_limit": {
+        "name": "Nível do limite de potência"
+      }
+    }
+  },
+  "exceptions": {
+    "command_rejected": {
+      "message": "O ar-condicionado não aceitou o comando: {error}"
+    },
+    "unreachable": {
+      "message": "O ar-condicionado em {host} não responde"
+    },
+    "read_failed": {
+      "message": "Não foi possível ler o ar-condicionado: {error}"
+    }
+  },
+  "selector": {
+    "unit_list": {
+      "options": {
+        "manual": "Inserir o endereço manualmente",
+        "not_on_wifi": "Bluetooth: ainda sem Wi-Fi"
+      }
+    }
+  }
+}

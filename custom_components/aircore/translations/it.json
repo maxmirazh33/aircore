@@ -1,0 +1,292 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Aggiungi un condizionatore",
+        "description": "Dispositivi trovati in rete. Scegli l'inserimento manuale se il tuo non c'è.",
+        "data": {
+          "device": "Dispositivo",
+          "name": "Nome"
+        }
+      },
+      "confirm": {
+        "title": "Condizionatore trovato",
+        "description": "Un condizionatore risponde all'indirizzo {host} (MAC {mac}). Dagli un nome per aggiungerlo.",
+        "data": {
+          "name": "Nome"
+        }
+      },
+      "manual": {
+        "title": "Inserisci l'indirizzo manualmente",
+        "description": "Inserisci l'indirizzo del condizionatore; il MAC viene letto dal dispositivo stesso. L'indirizzo si trova nell'elenco dei client del router.",
+        "data": {
+          "name": "Nome",
+          "host": "Indirizzo IP"
+        }
+      },
+      "mac": {
+        "title": "Indirizzo MAC dell'unità",
+        "description": "Un modulo AUX più recente risponde all'indirizzo {host}, ma Home Assistant lo raggiunge attraverso un router e non può conoscerne l'indirizzo MAC, necessario per la connessione. Inseriscilo: è indicato nell'elenco dei client del router e nell'app del produttore.",
+        "data": {
+          "mac": "Indirizzo MAC"
+        }
+      },
+      "passcode": {
+        "title": "Codice di accesso del modulo",
+        "description": "Il modulo AUX più recente all'indirizzo {host} (MAC {mac}) non rivela il suo codice di accesso: lo fornisce una sola volta, durante la configurazione, e un'unità aggiunta all'app AUX Home lo ha già dato all'app. L'app lo conserva nel cloud AUX Home, da cui può essere recuperato.",
+        "menu_options": {
+          "passcode_typed": "Inserisci il codice di accesso",
+          "aux_home": "Accedi ad AUX Home e recuperalo da lì"
+        }
+      },
+      "passcode_typed": {
+        "title": "Codice di accesso del modulo",
+        "description": "Il codice di accesso del modulo con MAC {mac}: dieci caratteri, come li mostra il cloud AUX Home, oppure venti cifre esadecimali. Per scegliere un altro metodo, conferma lasciando il campo vuoto.",
+        "data": {
+          "passcode": "Codice di accesso"
+        }
+      },
+      "aux_home": {
+        "title": "Accedi ad AUX Home",
+        "description": "L'account a cui è aggiunta l'unità con MAC {mac}. Viene usato una sola volta, per leggere il codice di accesso del modulo, e non viene salvato: da quel momento l'unità è raggiunta in locale. Accedere qui disconnette l'account dall'app sul telefono; in seguito accedi di nuovo lì. Per scegliere un altro metodo, conferma lasciando vuoti email e password.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "country": "Paese dell'account"
+        }
+      },
+      "wifi": {
+        "title": "Configura il Wi-Fi dell'unità",
+        "description": "L'unità con MAC {mac} è in modalità di configurazione e attende una rete. Home Assistant le invia la rete tramite Bluetooth e ne prende il codice di accesso; poi l'unità si connette alla rete ed è raggiunta in locale. Resta possibile aggiungerla in seguito all'app AUX Home. La rete deve essere a 2,4 GHz.",
+        "data": {
+          "name": "Nome",
+          "ssid": "Nome della rete (SSID)",
+          "wifi_password": "Password della rete"
+        }
+      },
+      "module_address": {
+        "title": "Indirizzo dell'unità",
+        "description": "L'unità con MAC {mac} ha ricevuto la rete e il codice di accesso, ma Home Assistant non l'ha sentita in rete: potrebbe trovarsi dietro un router. Inserisci l'indirizzo che il router le ha assegnato; lo mostra l'elenco dei client del router.",
+        "data": {
+          "host": "Indirizzo IP"
+        }
+      },
+      "reconfigure": {
+        "title": "Cambia l'indirizzo",
+        "description": "Il nuovo indirizzo di «{name}». Deve portare allo stesso condizionatore: il suo indirizzo MAC viene verificato.",
+        "data": {
+          "host": "Indirizzo IP"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Il dispositivo non risponde: controlla l'indirizzo, che sia online e che la porta UDP 80 sia raggiungibile da Home Assistant. I moduli AUX più recenti si raggiungono invece sulla porta TCP 12416.",
+      "unsupported_device": "A questo indirizzo ha risposto un dispositivo Broadlink, ma il suo tipo {devtype} non è ancora supportato. La sua risposta è stata scritta nel registro di Home Assistant, in una riga che inizia con «AirCore: device type». Apri su GitHub una issue «Another device» con quella riga e il modello del dispositivo: il supporto nasce da segnalazioni come questa.",
+      "no_session": "A questo indirizzo risponde un modulo AUX più recente, ma non ha permesso all'integrazione di leggere l'unità. Se hai inserito l'indirizzo MAC a mano, controllalo. Altrimenti attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
+      "invalid_mac": "Questo non è un indirizzo MAC: servono dodici cifre esadecimali, ad esempio 34:8e:89:00:00:00",
+      "invalid_passcode": "Questo non è un codice di accesso: servono dieci caratteri o venti cifre esadecimali",
+      "typed_passcode_refused": "Il modulo non ha accettato questo codice di accesso. Controllalo e riprova.",
+      "cloud_passcode_refused": "Il modulo non ha accettato il codice di accesso del cloud AUX Home. Attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
+      "invalid_auth": "AUX Home ha rifiutato l'email o la password. Verifica che il paese sia quello in cui è stato creato l'account.",
+      "account_locked": "AUX Home ha bloccato l'account dopo troppi tentativi. Attendi un po' e riprova.",
+      "unit_not_on_account": "Questo account non ha nessun condizionatore con questo indirizzo MAC. Accedi con l'account a cui è aggiunta l'unità.",
+      "no_cloud_passcode": "L'unità è nell'account, ma il cloud AUX Home non riporta alcun codice di accesso per essa. Segnalalo allegando il log di debug.",
+      "cloud_unreachable": "Il cloud AUX Home non è raggiungibile. Controlla la connessione a Internet di Home Assistant e riprova.",
+      "invalid_wifi": "Il nome della rete deve avere da 1 a 32 caratteri e la password al massimo 64",
+      "bluetooth_unreachable": "Home Assistant non sente più l'unità tramite Bluetooth. Avvicina l'adattatore o il proxy Bluetooth, rimetti l'unità in modalità di configurazione e riprova.",
+      "bluetooth_failed": "L'unità non ha accettato la rete tramite Bluetooth. Rimettila in modalità di configurazione e riprova; se continua a non riuscire, attiva il log di debug dell'integrazione.",
+      "bluetooth_no_passcode": "L'unità ha accettato la rete ma ha tenuto per sé il codice di accesso: non era in modalità di configurazione. Reimposta il suo Wi-Fi con il telecomando, come chiede l'app AUX Home quando si aggiunge un'unità, e riprova.",
+      "bluetooth_passcode_refused": "L'unità non ha accettato il codice di accesso che lei stessa ha fornito tramite Bluetooth. Attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
+      "another_unit": "A questo indirizzo risponde un altro condizionatore. Inserisci l'indirizzo di questo."
+    },
+    "abort": {
+      "already_configured": "Questo dispositivo è già stato aggiunto. Se il suo indirizzo è cambiato, viene salvato quello nuovo",
+      "cannot_connect": "Il dispositivo non risponde",
+      "no_session": "A questo indirizzo risponde un modulo AUX più recente, ma non ha permesso all'integrazione di leggere l'unità. Se hai inserito l'indirizzo MAC a mano, controllalo. Altrimenti attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
+      "not_supported": "Questo dispositivo Broadlink non è un modulo per condizionatori",
+      "bound_to_app": "Questa unità è configurata nell'app AUX Home e viene invece trovata in rete",
+      "reconfigure_successful": "L'indirizzo è stato cambiato."
+    },
+    "progress": {
+      "join": "L'unità con MAC {mac} si sta connettendo alla rete. Ci vogliono fino a due minuti."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Impostazioni di interrogazione",
+        "data": {
+          "scan_interval_state": "Lettura delle impostazioni, secondi",
+          "scan_interval_sensor": "Lettura dei sensori, secondi",
+          "extra_sensors": "Sensori, interruttori e limite di potenza",
+          "debug_packets": "Modalità debug (registra i pacchetti grezzi)",
+          "timeout": "Timeout di risposta, secondi"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "compressor": {
+        "name": "Compressore"
+      },
+      "defrost": {
+        "name": "Sbrinamento"
+      }
+    },
+    "sensor": {
+      "compressor_load": {
+        "name": "Potenza del compressore"
+      },
+      "coil_temperature": {
+        "name": "Temperatura dello scambiatore interno"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura dell'aria"
+      },
+      "target_temperature": {
+        "name": "Temperatura impostata"
+      },
+      "mode": {
+        "name": "Modalità",
+        "state": {
+          "off": "Spento",
+          "auto": "Auto",
+          "cool": "Raffreddamento",
+          "dry": "Deumidificazione",
+          "heat": "Riscaldamento",
+          "fan_only": "Ventilazione"
+        }
+      },
+      "fan_speed": {
+        "name": "Velocità della ventola",
+        "state": {
+          "auto": "Auto",
+          "mute": "Silenzioso",
+          "low": "Bassa",
+          "medium": "Media",
+          "high": "Alta",
+          "turbo": "Turbo"
+        }
+      },
+      "swing": {
+        "name": "Oscillazione verticale",
+        "state": {
+          "top": "Alto",
+          "middle1": "Medio-alto",
+          "middle2": "Centro",
+          "middle3": "Medio-basso",
+          "bottom": "Basso",
+          "swing": "Oscillazione",
+          "auto": "Auto"
+        }
+      },
+      "swing_horizontal": {
+        "name": "Oscillazione orizzontale",
+        "state": {
+          "off": "Disattivata",
+          "swing": "Oscillazione"
+        }
+      },
+      "outdoor_temperature": {
+        "name": "Temperatura esterna"
+      },
+      "outdoor_coil_temperature": {
+        "name": "Temperatura dello scambiatore esterno"
+      },
+      "compressor_temperature": {
+        "name": "Temperatura del compressore"
+      }
+    },
+    "switch": {
+      "display": {
+        "name": "Display"
+      },
+      "sleep": {
+        "name": "Modalità notte"
+      },
+      "eco": {
+        "name": "Modalità risparmio"
+      },
+      "health": {
+        "name": "Ionizzatore"
+      },
+      "clean": {
+        "name": "Autopulizia"
+      },
+      "mildew": {
+        "name": "Asciugatura dopo lo spegnimento"
+      },
+      "ifeel": {
+        "name": "Termometro del telecomando"
+      },
+      "aux_heat": {
+        "name": "Riscaldamento ausiliario"
+      },
+      "power_limit": {
+        "name": "Limite di potenza"
+      }
+    },
+    "climate": {
+      "ac": {
+        "state_attributes": {
+          "fan_mode": {
+            "name": "Velocità della ventola",
+            "state": {
+              "auto": "Auto",
+              "mute": "Silenzioso",
+              "low": "Bassa",
+              "medium": "Media",
+              "high": "Alta",
+              "turbo": "Turbo"
+            }
+          },
+          "swing_mode": {
+            "name": "Oscillazione verticale",
+            "state": {
+              "top": "Alto",
+              "middle1": "Medio-alto",
+              "middle2": "Centro",
+              "middle3": "Medio-basso",
+              "bottom": "Basso",
+              "swing": "Oscillazione",
+              "auto": "Auto"
+            }
+          },
+          "swing_horizontal_mode": {
+            "name": "Oscillazione orizzontale",
+            "state": {
+              "off": "Disattivata",
+              "swing": "Oscillazione"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "power_limit": {
+        "name": "Livello del limite di potenza"
+      }
+    }
+  },
+  "exceptions": {
+    "command_rejected": {
+      "message": "Il condizionatore non ha accettato il comando: {error}"
+    },
+    "unreachable": {
+      "message": "Il condizionatore all'indirizzo {host} non risponde"
+    },
+    "read_failed": {
+      "message": "Impossibile leggere il condizionatore: {error}"
+    }
+  },
+  "selector": {
+    "unit_list": {
+      "options": {
+        "manual": "Inserisci l'indirizzo manualmente",
+        "not_on_wifi": "Bluetooth: non ancora sul Wi-Fi"
+      }
+    }
+  }
+}

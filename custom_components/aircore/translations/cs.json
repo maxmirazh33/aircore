@@ -1,0 +1,292 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Přidat klimatizaci",
+        "description": "Zařízení nalezená v síti. Pokud tu vaše chybí, zvolte ruční zadání.",
+        "data": {
+          "device": "Zařízení",
+          "name": "Název"
+        }
+      },
+      "confirm": {
+        "title": "Nalezena klimatizace",
+        "description": "Na adrese {host} odpovídá klimatizace (MAC {mac}). Pojmenujte ji a přidejte.",
+        "data": {
+          "name": "Název"
+        }
+      },
+      "manual": {
+        "title": "Zadat adresu ručně",
+        "description": "Zadejte adresu klimatizace; MAC adresa se načte přímo ze zařízení. Adresu najdete v seznamu klientů svého routeru.",
+        "data": {
+          "name": "Název",
+          "host": "IP adresa"
+        }
+      },
+      "mac": {
+        "title": "MAC adresa jednotky",
+        "description": "Na adrese {host} odpovídá novější modul AUX, ale Home Assistant se k němu dostává přes router a nemůže zjistit jeho MAC adresu, kterou spojení potřebuje. Zadejte ji: je uvedena v seznamu klientů routeru a v aplikaci výrobce.",
+        "data": {
+          "mac": "MAC adresa"
+        }
+      },
+      "passcode": {
+        "title": "Přístupový kód modulu",
+        "description": "Novější modul AUX na adrese {host} (MAC {mac}) svůj přístupový kód nevydá: poskytne ho jen jednou, při nastavení, a jednotka přidaná do aplikace AUX Home ho už aplikaci předala. Aplikace ho uchovává v cloudu AUX Home, odkud ho lze získat.",
+        "menu_options": {
+          "passcode_typed": "Zadat přístupový kód",
+          "aux_home": "Přihlásit se do AUX Home a získat ho odtud"
+        }
+      },
+      "passcode_typed": {
+        "title": "Přístupový kód modulu",
+        "description": "Přístupový kód modulu s MAC {mac}: deset znaků, jak ho uvádí cloud AUX Home, nebo dvacet šestnáctkových číslic. Chcete-li zvolit jiný způsob, odešlete formulář s prázdným polem.",
+        "data": {
+          "passcode": "Přístupový kód"
+        }
+      },
+      "aux_home": {
+        "title": "Přihlášení do AUX Home",
+        "description": "Účet, do kterého je přidána jednotka s MAC {mac}. Použije se jednou, k přečtení přístupového kódu modulu, a neukládá se: jednotka je pak ovládána lokálně. Přihlášení zde odhlásí účet z aplikace v telefonu; potom se v ní znovu přihlaste. Chcete-li zvolit jiný způsob, odešlete formulář s prázdným e-mailem a heslem.",
+        "data": {
+          "email": "E-mail",
+          "password": "Heslo",
+          "country": "Země účtu"
+        }
+      },
+      "wifi": {
+        "title": "Nastavení Wi-Fi jednotky",
+        "description": "Jednotka s MAC {mac} je v režimu nastavení a čeká na síť. Home Assistant jí pošle síť přes Bluetooth a převezme její přístupový kód; jednotka se pak připojí k síti a bude ovládána lokálně. Později ji lze stále přidat do aplikace AUX Home. Síť musí být 2,4 GHz.",
+        "data": {
+          "name": "Název",
+          "ssid": "Název sítě (SSID)",
+          "wifi_password": "Heslo sítě"
+        }
+      },
+      "module_address": {
+        "title": "Adresa jednotky",
+        "description": "Jednotka s MAC {mac} má svou síť i přístupový kód, ale Home Assistant ji v síti nezaslechl: možná je za routerem. Zadejte adresu, kterou jí router přidělil; najdete ji v seznamu klientů routeru.",
+        "data": {
+          "host": "IP adresa"
+        }
+      },
+      "reconfigure": {
+        "title": "Změnit adresu",
+        "description": "Nová adresa zařízení „{name}“. Musí vést ke stejné klimatizaci: její MAC adresa se ověří.",
+        "data": {
+          "host": "IP adresa"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Zařízení neodpovídá: zkontrolujte adresu, zda je online a zda je port UDP 80 z Home Assistant dostupný. Novější moduly AUX jsou místo toho dostupné na portu TCP 12416.",
+      "unsupported_device": "Na této adrese odpovědělo zařízení Broadlink, ale jeho typ {devtype} zatím není podporován. Jeho odpověď byla zapsána do protokolu Home Assistant, na řádek začínající „AirCore: device type“. Založte na GitHubu issue „Another device“ s tímto řádkem a modelem zařízení: podpora vzniká z takových hlášení.",
+      "no_session": "Na této adrese odpovídá novější modul AUX, ale nedovolil integraci jednotku přečíst. Pokud jste MAC adresu zadali ručně, zkontrolujte ji. Jinak zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
+      "invalid_mac": "Toto není MAC adresa: očekává se dvanáct šestnáctkových číslic, například 34:8e:89:00:00:00",
+      "invalid_passcode": "Toto není přístupový kód: očekává se deset znaků nebo dvacet šestnáctkových číslic",
+      "typed_passcode_refused": "Modul tento přístupový kód nepřijal. Zkontrolujte ho a zkuste to znovu.",
+      "cloud_passcode_refused": "Modul nepřijal přístupový kód z cloudu AUX Home. Zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
+      "invalid_auth": "AUX Home odmítl e-mail nebo heslo. Zkontrolujte, zda je zvolena země, ve které byl účet vytvořen.",
+      "account_locked": "AUX Home po příliš mnoha pokusech zablokoval účet. Chvíli počkejte a zkuste to znovu.",
+      "unit_not_on_account": "Tento účet nemá žádnou klimatizaci s touto MAC adresou. Přihlaste se účtem, do kterého je jednotka přidána.",
+      "no_cloud_passcode": "Jednotka v účtu je, ale cloud AUX Home pro ni neuvádí žádný přístupový kód. Nahlaste to prosím i s ladicím protokolem.",
+      "cloud_unreachable": "Cloud AUX Home není dostupný. Zkontrolujte připojení Home Assistant k internetu a zkuste to znovu.",
+      "invalid_wifi": "Název sítě musí mít 1 až 32 znaků a heslo nejvýše 64",
+      "bluetooth_unreachable": "Home Assistant už jednotku přes Bluetooth neslyší. Přibližte Bluetooth adaptér nebo proxy, znovu přepněte jednotku do režimu nastavení a zkuste to znovu.",
+      "bluetooth_failed": "Jednotka nepřevzala síť přes Bluetooth. Znovu ji přepněte do režimu nastavení a zkuste to znovu; pokud se to stále nedaří, zapněte ladicí protokolování integrace.",
+      "bluetooth_no_passcode": "Jednotka síť převzala, ale přístupový kód si nechala: nebyla v režimu nastavení. Resetujte její Wi-Fi dálkovým ovladačem, tak jak o to žádá aplikace AUX Home při přidávání jednotky, a zkuste to znovu.",
+      "bluetooth_passcode_refused": "Jednotka nepřijala přístupový kód, který sama poskytla přes Bluetooth. Zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
+      "another_unit": "Na této adrese odpovídá jiná klimatizace. Zadejte adresu této."
+    },
+    "abort": {
+      "already_configured": "Toto zařízení je již přidáno. Pokud se jeho adresa změnila, uloží se nová",
+      "cannot_connect": "Zařízení neodpovídá",
+      "no_session": "Na této adrese odpovídá novější modul AUX, ale nedovolil integraci jednotku přečíst. Pokud jste MAC adresu zadali ručně, zkontrolujte ji. Jinak zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
+      "not_supported": "Toto zařízení Broadlink není modul klimatizace",
+      "bound_to_app": "Tato jednotka je nastavena v aplikaci AUX Home a místo toho bude nalezena v síti",
+      "reconfigure_successful": "Adresa byla změněna."
+    },
+    "progress": {
+      "join": "Jednotka s MAC {mac} se připojuje k síti. Trvá to až dvě minuty."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavení dotazování",
+        "data": {
+          "scan_interval_state": "Dotazování nastavení, sekundy",
+          "scan_interval_sensor": "Dotazování senzorů, sekundy",
+          "extra_sensors": "Senzory, spínače a omezení výkonu",
+          "debug_packets": "Ladicí režim (zapisovat surové pakety)",
+          "timeout": "Časový limit odpovědi, sekundy"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "compressor": {
+        "name": "Kompresor"
+      },
+      "defrost": {
+        "name": "Odmrazování"
+      }
+    },
+    "sensor": {
+      "compressor_load": {
+        "name": "Výkon kompresoru"
+      },
+      "coil_temperature": {
+        "name": "Teplota vnitřního výměníku"
+      },
+      "ambient_temperature": {
+        "name": "Teplota vzduchu"
+      },
+      "target_temperature": {
+        "name": "Cílová teplota"
+      },
+      "mode": {
+        "name": "Režim",
+        "state": {
+          "off": "Vypnuto",
+          "auto": "Auto",
+          "cool": "Chlazení",
+          "dry": "Odvlhčování",
+          "heat": "Topení",
+          "fan_only": "Ventilátor"
+        }
+      },
+      "fan_speed": {
+        "name": "Rychlost ventilátoru",
+        "state": {
+          "auto": "Auto",
+          "mute": "Tichá",
+          "low": "Nízká",
+          "medium": "Střední",
+          "high": "Vysoká",
+          "turbo": "Turbo"
+        }
+      },
+      "swing": {
+        "name": "Svislé kmitání",
+        "state": {
+          "top": "Nahoře",
+          "middle1": "Horní střed",
+          "middle2": "Střed",
+          "middle3": "Dolní střed",
+          "bottom": "Dole",
+          "swing": "Kmitání",
+          "auto": "Auto"
+        }
+      },
+      "swing_horizontal": {
+        "name": "Vodorovné kmitání",
+        "state": {
+          "off": "Vypnuto",
+          "swing": "Kmitání"
+        }
+      },
+      "outdoor_temperature": {
+        "name": "Venkovní teplota"
+      },
+      "outdoor_coil_temperature": {
+        "name": "Teplota venkovního výměníku"
+      },
+      "compressor_temperature": {
+        "name": "Teplota kompresoru"
+      }
+    },
+    "switch": {
+      "display": {
+        "name": "Displej"
+      },
+      "sleep": {
+        "name": "Noční režim"
+      },
+      "eco": {
+        "name": "Úsporný režim"
+      },
+      "health": {
+        "name": "Ionizátor"
+      },
+      "clean": {
+        "name": "Samočištění"
+      },
+      "mildew": {
+        "name": "Vysušení po vypnutí"
+      },
+      "ifeel": {
+        "name": "Teploměr v ovladači"
+      },
+      "aux_heat": {
+        "name": "Přídavné topení"
+      },
+      "power_limit": {
+        "name": "Omezení výkonu"
+      }
+    },
+    "climate": {
+      "ac": {
+        "state_attributes": {
+          "fan_mode": {
+            "name": "Rychlost ventilátoru",
+            "state": {
+              "auto": "Auto",
+              "mute": "Tichá",
+              "low": "Nízká",
+              "medium": "Střední",
+              "high": "Vysoká",
+              "turbo": "Turbo"
+            }
+          },
+          "swing_mode": {
+            "name": "Svislé kmitání",
+            "state": {
+              "top": "Nahoře",
+              "middle1": "Horní střed",
+              "middle2": "Střed",
+              "middle3": "Dolní střed",
+              "bottom": "Dole",
+              "swing": "Kmitání",
+              "auto": "Auto"
+            }
+          },
+          "swing_horizontal_mode": {
+            "name": "Vodorovné kmitání",
+            "state": {
+              "off": "Vypnuto",
+              "swing": "Kmitání"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "power_limit": {
+        "name": "Úroveň omezení výkonu"
+      }
+    }
+  },
+  "exceptions": {
+    "command_rejected": {
+      "message": "Klimatizace nepřijala příkaz: {error}"
+    },
+    "unreachable": {
+      "message": "Klimatizace na adrese {host} neodpovídá"
+    },
+    "read_failed": {
+      "message": "Klimatizaci se nepodařilo přečíst: {error}"
+    }
+  },
+  "selector": {
+    "unit_list": {
+      "options": {
+        "manual": "Zadat adresu ručně",
+        "not_on_wifi": "Bluetooth: zatím není ve Wi-Fi"
+      }
+    }
+  }
+}

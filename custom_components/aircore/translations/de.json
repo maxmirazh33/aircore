@@ -1,0 +1,292 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Klimaanlage hinzufügen",
+        "description": "Im Netzwerk gefundene Geräte. Wähle die manuelle Eingabe, wenn deines fehlt.",
+        "data": {
+          "device": "Gerät",
+          "name": "Name"
+        }
+      },
+      "confirm": {
+        "title": "Klimaanlage gefunden",
+        "description": "Unter {host} antwortet eine Klimaanlage (MAC {mac}). Gib ihr einen Namen, um sie hinzuzufügen.",
+        "data": {
+          "name": "Name"
+        }
+      },
+      "manual": {
+        "title": "Adresse manuell eingeben",
+        "description": "Gib die Adresse der Klimaanlage ein; die MAC wird vom Gerät selbst gelesen. Die Adresse findest du in der Client-Liste deines Routers.",
+        "data": {
+          "name": "Name",
+          "host": "IP-Adresse"
+        }
+      },
+      "mac": {
+        "title": "MAC-Adresse des Geräts",
+        "description": "Unter {host} antwortet ein neueres AUX-Modul, aber Home Assistant erreicht es über einen Router und kann seine MAC-Adresse nicht ermitteln, die für die Verbindung nötig ist. Gib sie ein: Sie steht in der Client-Liste deines Routers und in der App des Herstellers.",
+        "data": {
+          "mac": "MAC-Adresse"
+        }
+      },
+      "passcode": {
+        "title": "Passcode des Moduls",
+        "description": "Das neuere AUX-Modul unter {host} (MAC {mac}) gibt seinen Passcode nicht heraus: Es gibt ihn nur einmal aus, bei der Einrichtung, und ein in der AUX Home App hinzugefügtes Gerät hat ihn bereits der App übergeben. Die App speichert ihn in der AUX Home Cloud, von dort kann er abgerufen werden.",
+        "menu_options": {
+          "passcode_typed": "Passcode eingeben",
+          "aux_home": "Bei AUX Home anmelden und ihn von dort abrufen"
+        }
+      },
+      "passcode_typed": {
+        "title": "Passcode des Moduls",
+        "description": "Der Passcode des Moduls mit der MAC {mac}: zehn Zeichen, wie die AUX Home Cloud ihn anzeigt, oder zwanzig Hex-Ziffern. Um einen anderen Weg zu wählen, sende das Formular mit leerem Feld ab.",
+        "data": {
+          "passcode": "Passcode"
+        }
+      },
+      "aux_home": {
+        "title": "Bei AUX Home anmelden",
+        "description": "Das Konto, zu dem das Gerät mit der MAC {mac} hinzugefügt ist. Es wird einmal verwendet, um den Passcode des Moduls zu lesen, und nicht gespeichert: Danach wird das Gerät lokal erreicht. Die Anmeldung hier meldet das Konto in der App auf dem Handy ab; melde dich dort danach wieder an. Um einen anderen Weg zu wählen, sende das Formular mit leerer E-Mail und leerem Passwort ab.",
+        "data": {
+          "email": "E-Mail",
+          "password": "Passwort",
+          "country": "Land des Kontos"
+        }
+      },
+      "wifi": {
+        "title": "WLAN des Geräts einrichten",
+        "description": "Das Gerät mit der MAC {mac} ist im Einrichtungsmodus und wartet auf ein Netzwerk. Home Assistant sendet ihm das Netzwerk über Bluetooth und übernimmt seinen Passcode; danach verbindet sich das Gerät mit dem Netzwerk und wird lokal erreicht. Es kann später trotzdem zur AUX Home App hinzugefügt werden. Es muss ein 2,4-GHz-Netzwerk sein.",
+        "data": {
+          "name": "Name",
+          "ssid": "Netzwerkname (SSID)",
+          "wifi_password": "Netzwerkpasswort"
+        }
+      },
+      "module_address": {
+        "title": "Adresse des Geräts",
+        "description": "Das Gerät mit der MAC {mac} hat sein Netzwerk und seinen Passcode, aber Home Assistant hat es im Netzwerk nicht gehört: Es könnte hinter einem Router stehen. Gib die Adresse ein, die der Router ihm zugewiesen hat; sie steht in der Client-Liste des Routers.",
+        "data": {
+          "host": "IP-Adresse"
+        }
+      },
+      "reconfigure": {
+        "title": "Adresse ändern",
+        "description": "Die neue Adresse von „{name}“. Sie muss zur selben Klimaanlage führen: Ihre MAC-Adresse wird geprüft.",
+        "data": {
+          "host": "IP-Adresse"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Das Gerät antwortet nicht: Prüfe die Adresse, ob es online ist und ob UDP-Port 80 von Home Assistant aus erreichbar ist. Neuere AUX-Module werden stattdessen über TCP-Port 12416 erreicht.",
+      "unsupported_device": "Unter dieser Adresse hat ein Broadlink-Gerät geantwortet, aber sein Typ {devtype} wird noch nicht unterstützt. Seine Antwort wurde in das Protokoll von Home Assistant geschrieben, in eine Zeile, die mit „AirCore: device type“ beginnt. Eröffne auf GitHub ein Issue „Another device“ mit dieser Zeile und dem Modell des Geräts: Die Unterstützung entsteht aus solchen Meldungen.",
+      "no_session": "Unter dieser Adresse antwortet ein neueres AUX-Modul, aber es hat die Integration das Gerät nicht lesen lassen. Wenn du die MAC-Adresse von Hand eingegeben hast, prüfe sie. Andernfalls aktiviere die Debug-Protokollierung der Integration, versuche es erneut und melde das Protokoll in einem Issue.",
+      "invalid_mac": "Das ist keine MAC-Adresse: Erwartet werden zwölf Hexadezimalziffern, zum Beispiel 34:8e:89:00:00:00",
+      "invalid_passcode": "Das ist kein Passcode: Erwartet werden zehn Zeichen oder zwanzig Hex-Ziffern",
+      "typed_passcode_refused": "Das Modul hat diesen Passcode nicht akzeptiert. Prüfe ihn und versuche es erneut.",
+      "cloud_passcode_refused": "Das Modul hat den Passcode aus der AUX Home Cloud nicht akzeptiert. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und melde das Protokoll in einem Issue.",
+      "invalid_auth": "AUX Home hat die E-Mail oder das Passwort abgelehnt. Prüfe, ob das Land dasjenige ist, in dem das Konto erstellt wurde.",
+      "account_locked": "AUX Home hat das Konto nach zu vielen Versuchen gesperrt. Warte eine Weile und versuche es erneut.",
+      "unit_not_on_account": "In diesem Konto gibt es keine Klimaanlage mit dieser MAC-Adresse. Melde dich mit dem Konto an, zu dem das Gerät hinzugefügt ist.",
+      "no_cloud_passcode": "Das Gerät ist im Konto, aber die AUX Home Cloud führt keinen Passcode dafür. Bitte melde das mit dem Debug-Protokoll.",
+      "cloud_unreachable": "Die AUX Home Cloud ist nicht erreichbar. Prüfe die Internetverbindung von Home Assistant und versuche es erneut.",
+      "invalid_wifi": "Der Netzwerkname muss 1 bis 32 Zeichen lang sein, das Passwort höchstens 64",
+      "bluetooth_unreachable": "Home Assistant hört das Gerät über Bluetooth nicht mehr. Bring den Bluetooth-Adapter oder -Proxy näher heran, versetze das Gerät erneut in den Einrichtungsmodus und versuche es noch einmal.",
+      "bluetooth_failed": "Das Gerät hat das Netzwerk über Bluetooth nicht übernommen. Versetze es erneut in den Einrichtungsmodus und versuche es noch einmal; aktiviere die Debug-Protokollierung der Integration, wenn es weiterhin fehlschlägt.",
+      "bluetooth_no_passcode": "Das Gerät hat das Netzwerk übernommen, aber seinen Passcode behalten: Es war nicht im Einrichtungsmodus. Setze sein WLAN mit der Fernbedienung zurück, so wie es die AUX Home App beim Hinzufügen eines Geräts verlangt, und versuche es erneut.",
+      "bluetooth_passcode_refused": "Das Gerät hat den Passcode, den es über Bluetooth ausgegeben hat, nicht akzeptiert. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und melde das Protokoll in einem Issue.",
+      "another_unit": "Unter dieser Adresse antwortet eine andere Klimaanlage. Gib die Adresse dieser hier ein."
+    },
+    "abort": {
+      "already_configured": "Dieses Gerät ist bereits hinzugefügt. Wenn sich seine Adresse geändert hat, wird die neue gespeichert",
+      "cannot_connect": "Das Gerät antwortet nicht",
+      "no_session": "Unter dieser Adresse antwortet ein neueres AUX-Modul, aber es hat die Integration das Gerät nicht lesen lassen. Wenn du die MAC-Adresse von Hand eingegeben hast, prüfe sie. Andernfalls aktiviere die Debug-Protokollierung der Integration, versuche es erneut und melde das Protokoll in einem Issue.",
+      "not_supported": "Dieses Broadlink-Gerät ist kein Klimaanlagenmodul",
+      "bound_to_app": "Dieses Gerät ist in der AUX Home App eingerichtet und wird stattdessen im Netzwerk gefunden",
+      "reconfigure_successful": "Die Adresse wurde geändert."
+    },
+    "progress": {
+      "join": "Das Gerät mit der MAC {mac} verbindet sich mit dem Netzwerk. Das dauert bis zu zwei Minuten."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Abfrageeinstellungen",
+        "data": {
+          "scan_interval_state": "Abfrage der Einstellungen, Sekunden",
+          "scan_interval_sensor": "Abfrage der Sensoren, Sekunden",
+          "extra_sensors": "Sensoren, Schalter und Leistungsbegrenzung",
+          "debug_packets": "Debug-Modus (Rohpakete protokollieren)",
+          "timeout": "Antwort-Timeout, Sekunden"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "compressor": {
+        "name": "Kompressor"
+      },
+      "defrost": {
+        "name": "Abtauen"
+      }
+    },
+    "sensor": {
+      "compressor_load": {
+        "name": "Kompressorleistung"
+      },
+      "coil_temperature": {
+        "name": "Temperatur des Innenwärmetauschers"
+      },
+      "ambient_temperature": {
+        "name": "Lufttemperatur"
+      },
+      "target_temperature": {
+        "name": "Solltemperatur"
+      },
+      "mode": {
+        "name": "Modus",
+        "state": {
+          "off": "Aus",
+          "auto": "Auto",
+          "cool": "Kühlen",
+          "dry": "Entfeuchten",
+          "heat": "Heizen",
+          "fan_only": "Ventilator"
+        }
+      },
+      "fan_speed": {
+        "name": "Lüfterstufe",
+        "state": {
+          "auto": "Auto",
+          "mute": "Leise",
+          "low": "Niedrig",
+          "medium": "Mittel",
+          "high": "Hoch",
+          "turbo": "Turbo"
+        }
+      },
+      "swing": {
+        "name": "Vertikales Schwenken",
+        "state": {
+          "top": "Oben",
+          "middle1": "Oben Mitte",
+          "middle2": "Mitte",
+          "middle3": "Unten Mitte",
+          "bottom": "Unten",
+          "swing": "Schwenken",
+          "auto": "Auto"
+        }
+      },
+      "swing_horizontal": {
+        "name": "Horizontales Schwenken",
+        "state": {
+          "off": "Aus",
+          "swing": "Schwenken"
+        }
+      },
+      "outdoor_temperature": {
+        "name": "Außentemperatur"
+      },
+      "outdoor_coil_temperature": {
+        "name": "Temperatur des Außenwärmetauschers"
+      },
+      "compressor_temperature": {
+        "name": "Kompressortemperatur"
+      }
+    },
+    "switch": {
+      "display": {
+        "name": "Display"
+      },
+      "sleep": {
+        "name": "Schlafmodus"
+      },
+      "eco": {
+        "name": "Sparmodus"
+      },
+      "health": {
+        "name": "Ionisator"
+      },
+      "clean": {
+        "name": "Selbstreinigung"
+      },
+      "mildew": {
+        "name": "Trocknen nach dem Ausschalten"
+      },
+      "ifeel": {
+        "name": "Thermometer in der Fernbedienung"
+      },
+      "aux_heat": {
+        "name": "Zusatzheizung"
+      },
+      "power_limit": {
+        "name": "Leistungsbegrenzung"
+      }
+    },
+    "climate": {
+      "ac": {
+        "state_attributes": {
+          "fan_mode": {
+            "name": "Lüfterstufe",
+            "state": {
+              "auto": "Auto",
+              "mute": "Leise",
+              "low": "Niedrig",
+              "medium": "Mittel",
+              "high": "Hoch",
+              "turbo": "Turbo"
+            }
+          },
+          "swing_mode": {
+            "name": "Vertikales Schwenken",
+            "state": {
+              "top": "Oben",
+              "middle1": "Oben Mitte",
+              "middle2": "Mitte",
+              "middle3": "Unten Mitte",
+              "bottom": "Unten",
+              "swing": "Schwenken",
+              "auto": "Auto"
+            }
+          },
+          "swing_horizontal_mode": {
+            "name": "Horizontales Schwenken",
+            "state": {
+              "off": "Aus",
+              "swing": "Schwenken"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "power_limit": {
+        "name": "Stufe der Leistungsbegrenzung"
+      }
+    }
+  },
+  "exceptions": {
+    "command_rejected": {
+      "message": "Die Klimaanlage hat den Befehl nicht angenommen: {error}"
+    },
+    "unreachable": {
+      "message": "Die Klimaanlage unter {host} antwortet nicht"
+    },
+    "read_failed": {
+      "message": "Die Klimaanlage konnte nicht gelesen werden: {error}"
+    }
+  },
+  "selector": {
+    "unit_list": {
+      "options": {
+        "manual": "Adresse manuell eingeben",
+        "not_on_wifi": "Bluetooth: noch nicht im WLAN"
+      }
+    }
+  }
+}

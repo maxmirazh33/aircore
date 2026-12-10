@@ -1,0 +1,292 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Airco toevoegen",
+        "description": "Apparaten gevonden op het netwerk. Kies handmatige invoer als het jouwe ontbreekt.",
+        "data": {
+          "device": "Apparaat",
+          "name": "Naam"
+        }
+      },
+      "confirm": {
+        "title": "Airco gevonden",
+        "description": "Er antwoordt een airco op {host} (MAC {mac}). Geef hem een naam om hem toe te voegen.",
+        "data": {
+          "name": "Naam"
+        }
+      },
+      "manual": {
+        "title": "Adres handmatig invoeren",
+        "description": "Voer het adres van de airco in; het MAC-adres wordt van het apparaat zelf gelezen. Het adres staat in de clientlijst van je router.",
+        "data": {
+          "name": "Naam",
+          "host": "IP-adres"
+        }
+      },
+      "mac": {
+        "title": "MAC-adres van het apparaat",
+        "description": "Een nieuwere AUX-module antwoordt op {host}, maar Home Assistant bereikt hem via een router en kan zijn MAC-adres niet achterhalen, dat de verbinding nodig heeft. Voer het in: het staat in de clientlijst van je router en in de app van de fabrikant.",
+        "data": {
+          "mac": "MAC-adres"
+        }
+      },
+      "passcode": {
+        "title": "Toegangscode van de module",
+        "description": "De nieuwere AUX-module op {host} (MAC {mac}) geeft zijn toegangscode niet prijs: hij geeft hem één keer af, bij het instellen, en een apparaat dat aan de AUX Home-app is toegevoegd, heeft hem al aan de app gegeven. De app bewaart hem in de AUX Home-cloud, dus hij kan daar worden opgehaald.",
+        "menu_options": {
+          "passcode_typed": "Toegangscode invoeren",
+          "aux_home": "Inloggen bij AUX Home en hem daar ophalen"
+        }
+      },
+      "passcode_typed": {
+        "title": "Toegangscode van de module",
+        "description": "De toegangscode van de module met MAC {mac}: tien tekens, zoals de AUX Home-cloud hem toont, of twintig hexadecimale cijfers. Om een andere manier te kiezen, verstuur je het formulier met een leeg veld.",
+        "data": {
+          "passcode": "Toegangscode"
+        }
+      },
+      "aux_home": {
+        "title": "Inloggen bij AUX Home",
+        "description": "Het account waaraan het apparaat met MAC {mac} is toegevoegd. Het wordt één keer gebruikt om de toegangscode van de module te lezen en wordt niet bewaard: daarna wordt het apparaat lokaal bereikt. Inloggen hier logt het account uit in de app op je telefoon; log daar daarna opnieuw in. Om een andere manier te kiezen, verstuur je het formulier met e-mail en wachtwoord leeg.",
+        "data": {
+          "email": "E-mail",
+          "password": "Wachtwoord",
+          "country": "Land van het account"
+        }
+      },
+      "wifi": {
+        "title": "Wifi van het apparaat instellen",
+        "description": "Het apparaat met MAC {mac} staat in de instelmodus en wacht op een netwerk. Home Assistant stuurt het netwerk via Bluetooth en neemt de toegangscode over; daarna maakt het apparaat verbinding met het netwerk en wordt het lokaal bereikt. Het kan later nog steeds aan de AUX Home-app worden toegevoegd. Het netwerk moet 2,4 GHz zijn.",
+        "data": {
+          "name": "Naam",
+          "ssid": "Netwerknaam (SSID)",
+          "wifi_password": "Netwerkwachtwoord"
+        }
+      },
+      "module_address": {
+        "title": "Adres van het apparaat",
+        "description": "Het apparaat met MAC {mac} heeft zijn netwerk en toegangscode, maar Home Assistant heeft het niet op het netwerk gehoord: het zit mogelijk achter een router. Voer het adres in dat de router het heeft gegeven; de clientlijst van de router toont het.",
+        "data": {
+          "host": "IP-adres"
+        }
+      },
+      "reconfigure": {
+        "title": "Adres wijzigen",
+        "description": "Het nieuwe adres van ‘{name}’. Het moet naar dezelfde airco leiden: het MAC-adres wordt gecontroleerd.",
+        "data": {
+          "host": "IP-adres"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Apparaat reageert niet: controleer het adres, of het online is en of UDP-poort 80 bereikbaar is vanaf Home Assistant. Nieuwere AUX-modules worden in plaats daarvan bereikt op TCP-poort 12416.",
+      "unsupported_device": "Er antwoordde een Broadlink-apparaat op dit adres, maar het type {devtype} wordt nog niet ondersteund. Het antwoord is in het logboek van Home Assistant geschreven, op een regel die begint met ‘AirCore: device type’. Open een issue ‘Another device’ op GitHub met die regel en het model van het apparaat: ondersteuning wordt gebouwd op basis van zulke meldingen.",
+      "no_session": "Er antwoordt een nieuwere AUX-module op dit adres, maar hij liet de integratie het apparaat niet uitlezen. Als je het MAC-adres handmatig hebt ingevoerd, controleer het dan. Schakel anders debuglogging in voor de integratie, probeer het opnieuw en meld het logboek in een issue.",
+      "invalid_mac": "Dit is geen MAC-adres: er worden twaalf hexadecimale cijfers verwacht, bijvoorbeeld 34:8e:89:00:00:00",
+      "invalid_passcode": "Dit is geen toegangscode: er worden tien tekens of twintig hexadecimale cijfers verwacht",
+      "typed_passcode_refused": "De module heeft deze toegangscode niet geaccepteerd. Controleer hem en probeer het opnieuw.",
+      "cloud_passcode_refused": "De module heeft de toegangscode uit de AUX Home-cloud niet geaccepteerd. Schakel debuglogging in voor de integratie, probeer het opnieuw en meld het logboek in een issue.",
+      "invalid_auth": "AUX Home heeft het e-mailadres of het wachtwoord geweigerd. Controleer of het land overeenkomt met het land waarin het account is aangemaakt.",
+      "account_locked": "AUX Home heeft het account geblokkeerd na te veel pogingen. Wacht even en probeer het opnieuw.",
+      "unit_not_on_account": "Dit account heeft geen airco met dit MAC-adres. Log in met het account waaraan het apparaat is toegevoegd.",
+      "no_cloud_passcode": "Het apparaat staat in het account, maar de AUX Home-cloud geeft er geen toegangscode voor. Meld dit alsjeblieft met het debuglogboek.",
+      "cloud_unreachable": "De AUX Home-cloud is niet bereikbaar. Controleer de internetverbinding van Home Assistant en probeer het opnieuw.",
+      "invalid_wifi": "De netwerknaam moet 1 tot 32 tekens lang zijn en het wachtwoord maximaal 64",
+      "bluetooth_unreachable": "Home Assistant hoort het apparaat niet meer via Bluetooth. Breng de Bluetooth-adapter of -proxy dichterbij, zet het apparaat opnieuw in de instelmodus en probeer het nog eens.",
+      "bluetooth_failed": "Het apparaat heeft het netwerk via Bluetooth niet overgenomen. Zet het opnieuw in de instelmodus en probeer het nog eens; schakel debuglogging in voor de integratie als het blijft mislukken.",
+      "bluetooth_no_passcode": "Het apparaat heeft het netwerk overgenomen, maar zijn toegangscode niet afgegeven: het stond niet in de instelmodus. Reset de wifi met de afstandsbediening, zoals de AUX Home-app vraagt bij het toevoegen van een apparaat, en probeer het opnieuw.",
+      "bluetooth_passcode_refused": "Het apparaat heeft de toegangscode die het zelf via Bluetooth afgaf niet geaccepteerd. Schakel debuglogging in voor de integratie, probeer het opnieuw en meld het logboek in een issue.",
+      "another_unit": "Op dit adres antwoordt een andere airco. Voer het adres van deze in."
+    },
+    "abort": {
+      "already_configured": "Dit apparaat is al toegevoegd. Als het adres is gewijzigd, wordt het nieuwe opgeslagen",
+      "cannot_connect": "Apparaat reageert niet",
+      "no_session": "Er antwoordt een nieuwere AUX-module op dit adres, maar hij liet de integratie het apparaat niet uitlezen. Als je het MAC-adres handmatig hebt ingevoerd, controleer het dan. Schakel anders debuglogging in voor de integratie, probeer het opnieuw en meld het logboek in een issue.",
+      "not_supported": "Dit Broadlink-apparaat is geen aircomodule",
+      "bound_to_app": "Dit apparaat is ingesteld in de AUX Home-app en wordt in plaats daarvan op het netwerk gevonden",
+      "reconfigure_successful": "Het adres is gewijzigd."
+    },
+    "progress": {
+      "join": "Het apparaat met MAC {mac} maakt verbinding met het netwerk. Dit duurt tot twee minuten."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Instellingen voor uitlezen",
+        "data": {
+          "scan_interval_state": "Instellingen uitlezen, seconden",
+          "scan_interval_sensor": "Sensoren uitlezen, seconden",
+          "extra_sensors": "Sensoren, schakelaars en vermogensbegrenzing",
+          "debug_packets": "Debugmodus (ruwe pakketten loggen)",
+          "timeout": "Time-out voor antwoord, seconden"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "compressor": {
+        "name": "Compressor"
+      },
+      "defrost": {
+        "name": "Ontdooien"
+      }
+    },
+    "sensor": {
+      "compressor_load": {
+        "name": "Compressorvermogen"
+      },
+      "coil_temperature": {
+        "name": "Temperatuur binnenwarmtewisselaar"
+      },
+      "ambient_temperature": {
+        "name": "Luchttemperatuur"
+      },
+      "target_temperature": {
+        "name": "Doeltemperatuur"
+      },
+      "mode": {
+        "name": "Modus",
+        "state": {
+          "off": "Uit",
+          "auto": "Auto",
+          "cool": "Koelen",
+          "dry": "Drogen",
+          "heat": "Verwarmen",
+          "fan_only": "Ventilator"
+        }
+      },
+      "fan_speed": {
+        "name": "Ventilatorsnelheid",
+        "state": {
+          "auto": "Auto",
+          "mute": "Stil",
+          "low": "Laag",
+          "medium": "Middel",
+          "high": "Hoog",
+          "turbo": "Turbo"
+        }
+      },
+      "swing": {
+        "name": "Verticaal zwenken",
+        "state": {
+          "top": "Boven",
+          "middle1": "Midden-boven",
+          "middle2": "Midden",
+          "middle3": "Midden-onder",
+          "bottom": "Onder",
+          "swing": "Zwenken",
+          "auto": "Auto"
+        }
+      },
+      "swing_horizontal": {
+        "name": "Horizontaal zwenken",
+        "state": {
+          "off": "Uit",
+          "swing": "Zwenken"
+        }
+      },
+      "outdoor_temperature": {
+        "name": "Buitentemperatuur"
+      },
+      "outdoor_coil_temperature": {
+        "name": "Temperatuur buitenwarmtewisselaar"
+      },
+      "compressor_temperature": {
+        "name": "Compressortemperatuur"
+      }
+    },
+    "switch": {
+      "display": {
+        "name": "Display"
+      },
+      "sleep": {
+        "name": "Slaapmodus"
+      },
+      "eco": {
+        "name": "Spaarstand"
+      },
+      "health": {
+        "name": "Ionisator"
+      },
+      "clean": {
+        "name": "Zelfreiniging"
+      },
+      "mildew": {
+        "name": "Drogen na uitschakelen"
+      },
+      "ifeel": {
+        "name": "Thermometer in afstandsbediening"
+      },
+      "aux_heat": {
+        "name": "Bijverwarming"
+      },
+      "power_limit": {
+        "name": "Vermogensbegrenzing"
+      }
+    },
+    "climate": {
+      "ac": {
+        "state_attributes": {
+          "fan_mode": {
+            "name": "Ventilatorsnelheid",
+            "state": {
+              "auto": "Auto",
+              "mute": "Stil",
+              "low": "Laag",
+              "medium": "Middel",
+              "high": "Hoog",
+              "turbo": "Turbo"
+            }
+          },
+          "swing_mode": {
+            "name": "Verticaal zwenken",
+            "state": {
+              "top": "Boven",
+              "middle1": "Midden-boven",
+              "middle2": "Midden",
+              "middle3": "Midden-onder",
+              "bottom": "Onder",
+              "swing": "Zwenken",
+              "auto": "Auto"
+            }
+          },
+          "swing_horizontal_mode": {
+            "name": "Horizontaal zwenken",
+            "state": {
+              "off": "Uit",
+              "swing": "Zwenken"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "power_limit": {
+        "name": "Niveau vermogensbegrenzing"
+      }
+    }
+  },
+  "exceptions": {
+    "command_rejected": {
+      "message": "De airco heeft de opdracht niet aangenomen: {error}"
+    },
+    "unreachable": {
+      "message": "De airco op {host} antwoordt niet"
+    },
+    "read_failed": {
+      "message": "De airco kon niet worden uitgelezen: {error}"
+    }
+  },
+  "selector": {
+    "unit_list": {
+      "options": {
+        "manual": "Adres handmatig invoeren",
+        "not_on_wifi": "Bluetooth: nog niet op wifi"
+      }
+    }
+  }
+}

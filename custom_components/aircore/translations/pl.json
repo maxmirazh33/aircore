@@ -1,0 +1,292 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Dodaj klimatyzator",
+        "description": "Urządzenia znalezione w sieci. Wybierz ręczne wprowadzanie, jeśli twojego brakuje.",
+        "data": {
+          "device": "Urządzenie",
+          "name": "Nazwa"
+        }
+      },
+      "confirm": {
+        "title": "Znaleziono klimatyzator",
+        "description": "Pod adresem {host} odpowiada klimatyzator (MAC {mac}). Nadaj mu nazwę, aby go dodać.",
+        "data": {
+          "name": "Nazwa"
+        }
+      },
+      "manual": {
+        "title": "Wprowadź adres ręcznie",
+        "description": "Wprowadź adres klimatyzatora; adres MAC zostanie odczytany z samego urządzenia. Adres znajdziesz na liście klientów routera.",
+        "data": {
+          "name": "Nazwa",
+          "host": "Adres IP"
+        }
+      },
+      "mac": {
+        "title": "Adres MAC urządzenia",
+        "description": "Pod adresem {host} odpowiada nowszy moduł AUX, ale Home Assistant łączy się z nim przez router i nie może poznać jego adresu MAC, potrzebnego do połączenia. Wprowadź go: jest widoczny na liście klientów routera i w aplikacji producenta.",
+        "data": {
+          "mac": "Adres MAC"
+        }
+      },
+      "passcode": {
+        "title": "Kod dostępu modułu",
+        "description": "Nowszy moduł AUX pod adresem {host} (MAC {mac}) nie zdradza swojego kodu dostępu: podaje go tylko raz, podczas konfiguracji, a urządzenie dodane do aplikacji AUX Home przekazało go już aplikacji. Aplikacja przechowuje go w chmurze AUX Home, więc można go stamtąd pobrać.",
+        "menu_options": {
+          "passcode_typed": "Wprowadź kod dostępu",
+          "aux_home": "Zaloguj się do AUX Home i pobierz go stamtąd"
+        }
+      },
+      "passcode_typed": {
+        "title": "Kod dostępu modułu",
+        "description": "Kod dostępu modułu o adresie MAC {mac}: dziesięć znaków, tak jak pokazuje go chmura AUX Home, albo dwadzieścia cyfr szesnastkowych. Aby wybrać inny sposób, wyślij formularz z pustym polem.",
+        "data": {
+          "passcode": "Kod dostępu"
+        }
+      },
+      "aux_home": {
+        "title": "Logowanie do AUX Home",
+        "description": "Konto, do którego dodano urządzenie o adresie MAC {mac}. Jest używane jednorazowo, do odczytania kodu dostępu modułu, i nie jest zapisywane: potem urządzenie jest sterowane lokalnie. Zalogowanie się tutaj wyloguje konto z aplikacji w telefonie; zaloguj się tam później ponownie. Aby wybrać inny sposób, wyślij formularz z pustym adresem e-mail i hasłem.",
+        "data": {
+          "email": "E-mail",
+          "password": "Hasło",
+          "country": "Kraj konta"
+        }
+      },
+      "wifi": {
+        "title": "Konfiguracja Wi-Fi urządzenia",
+        "description": "Urządzenie o adresie MAC {mac} jest w trybie konfiguracji i czeka na sieć. Home Assistant przekaże mu sieć przez Bluetooth i pobierze jego kod dostępu; potem urządzenie połączy się z siecią i będzie sterowane lokalnie. Później nadal można je dodać do aplikacji AUX Home. Sieć musi działać w paśmie 2,4 GHz.",
+        "data": {
+          "name": "Nazwa",
+          "ssid": "Nazwa sieci (SSID)",
+          "wifi_password": "Hasło sieci"
+        }
+      },
+      "module_address": {
+        "title": "Adres urządzenia",
+        "description": "Urządzenie o adresie MAC {mac} ma już sieć i kod dostępu, ale Home Assistant nie usłyszał go w sieci: może znajdować się za routerem. Wprowadź adres, który przydzielił mu router; pokazuje go lista klientów routera.",
+        "data": {
+          "host": "Adres IP"
+        }
+      },
+      "reconfigure": {
+        "title": "Zmień adres",
+        "description": "Nowy adres urządzenia „{name}”. Musi prowadzić do tego samego klimatyzatora: jego adres MAC zostanie sprawdzony.",
+        "data": {
+          "host": "Adres IP"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Urządzenie nie odpowiada: sprawdź adres, czy jest w sieci i czy port UDP 80 jest osiągalny z Home Assistant. Nowsze moduły AUX odpowiadają zamiast tego na porcie TCP 12416.",
+      "unsupported_device": "Pod tym adresem odpowiedziało urządzenie Broadlink, ale jego typ {devtype} nie jest jeszcze obsługiwany. Jego odpowiedź zapisano w logu Home Assistant, w wierszu zaczynającym się od „AirCore: device type”. Otwórz na GitHubie zgłoszenie „Another device” z tym wierszem i modelem urządzenia: obsługa powstaje na podstawie takich zgłoszeń.",
+      "no_session": "Pod tym adresem odpowiada nowszy moduł AUX, ale nie pozwolił integracji odczytać urządzenia. Jeśli adres MAC został wpisany ręcznie, sprawdź go. W przeciwnym razie włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
+      "invalid_mac": "To nie jest adres MAC: oczekiwano dwunastu cyfr szesnastkowych, na przykład 34:8e:89:00:00:00",
+      "invalid_passcode": "To nie jest kod dostępu: oczekiwano dziesięciu znaków lub dwudziestu cyfr szesnastkowych",
+      "typed_passcode_refused": "Moduł nie przyjął tego kodu dostępu. Sprawdź go i spróbuj ponownie.",
+      "cloud_passcode_refused": "Moduł nie przyjął kodu dostępu z chmury AUX Home. Włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
+      "invalid_auth": "AUX Home odrzucił adres e-mail lub hasło. Sprawdź, czy wybrany kraj to ten, w którym utworzono konto.",
+      "account_locked": "AUX Home zablokował konto po zbyt wielu próbach. Odczekaj chwilę i spróbuj ponownie.",
+      "unit_not_on_account": "To konto nie ma klimatyzatora z tym adresem MAC. Zaloguj się na konto, do którego dodano urządzenie.",
+      "no_cloud_passcode": "Urządzenie jest na koncie, ale chmura AUX Home nie podaje dla niego kodu dostępu. Zgłoś to, dołączając log debugowania.",
+      "cloud_unreachable": "Chmura AUX Home jest nieosiągalna. Sprawdź połączenie Home Assistant z internetem i spróbuj ponownie.",
+      "invalid_wifi": "Nazwa sieci musi mieć od 1 do 32 znaków, a hasło do 64",
+      "bluetooth_unreachable": "Home Assistant nie słyszy już urządzenia przez Bluetooth. Przybliż adapter lub proxy Bluetooth, ponownie przełącz urządzenie w tryb konfiguracji i spróbuj jeszcze raz.",
+      "bluetooth_failed": "Urządzenie nie przyjęło sieci przez Bluetooth. Ponownie przełącz je w tryb konfiguracji i spróbuj jeszcze raz; jeśli nadal się nie udaje, włącz logowanie debugowania integracji.",
+      "bluetooth_no_passcode": "Urządzenie przyjęło sieć, ale zachowało kod dostępu: nie było w trybie konfiguracji. Zresetuj jego Wi-Fi pilotem, tak jak prosi aplikacja AUX Home przy dodawaniu urządzenia, i spróbuj ponownie.",
+      "bluetooth_passcode_refused": "Urządzenie nie przyjęło kodu dostępu, który samo przekazało przez Bluetooth. Włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
+      "another_unit": "Pod tym adresem odpowiada inny klimatyzator. Wprowadź adres tego."
+    },
+    "abort": {
+      "already_configured": "To urządzenie jest już dodane. Jeśli jego adres się zmienił, zapisano nowy",
+      "cannot_connect": "Urządzenie nie odpowiada",
+      "no_session": "Pod tym adresem odpowiada nowszy moduł AUX, ale nie pozwolił integracji odczytać urządzenia. Jeśli adres MAC został wpisany ręcznie, sprawdź go. W przeciwnym razie włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
+      "not_supported": "To urządzenie Broadlink nie jest modułem klimatyzatora",
+      "bound_to_app": "To urządzenie jest skonfigurowane w aplikacji AUX Home i zamiast tego zostanie znalezione w sieci",
+      "reconfigure_successful": "Adres został zmieniony."
+    },
+    "progress": {
+      "join": "Urządzenie o adresie MAC {mac} łączy się z siecią. Trwa to do dwóch minut."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ustawienia odpytywania",
+        "data": {
+          "scan_interval_state": "Odpytywanie ustawień, sekundy",
+          "scan_interval_sensor": "Odpytywanie czujników, sekundy",
+          "extra_sensors": "Czujniki, przełączniki i ograniczenie mocy",
+          "debug_packets": "Tryb debugowania (surowe pakiety w logu)",
+          "timeout": "Limit czasu odpowiedzi, sekundy"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "compressor": {
+        "name": "Sprężarka"
+      },
+      "defrost": {
+        "name": "Odszranianie"
+      }
+    },
+    "sensor": {
+      "compressor_load": {
+        "name": "Wydajność sprężarki"
+      },
+      "coil_temperature": {
+        "name": "Temperatura wymiennika wewnętrznego"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura powietrza"
+      },
+      "target_temperature": {
+        "name": "Temperatura zadana"
+      },
+      "mode": {
+        "name": "Tryb",
+        "state": {
+          "off": "Wyłączony",
+          "auto": "Auto",
+          "cool": "Chłodzenie",
+          "dry": "Osuszanie",
+          "heat": "Grzanie",
+          "fan_only": "Wentylacja"
+        }
+      },
+      "fan_speed": {
+        "name": "Prędkość wentylatora",
+        "state": {
+          "auto": "Auto",
+          "mute": "Cicha",
+          "low": "Niska",
+          "medium": "Średnia",
+          "high": "Wysoka",
+          "turbo": "Turbo"
+        }
+      },
+      "swing": {
+        "name": "Wahanie w pionie",
+        "state": {
+          "top": "Góra",
+          "middle1": "Środek-góra",
+          "middle2": "Środek",
+          "middle3": "Środek-dół",
+          "bottom": "Dół",
+          "swing": "Wahanie",
+          "auto": "Auto"
+        }
+      },
+      "swing_horizontal": {
+        "name": "Wahanie w poziomie",
+        "state": {
+          "off": "Wyłączone",
+          "swing": "Wahanie"
+        }
+      },
+      "outdoor_temperature": {
+        "name": "Temperatura zewnętrzna"
+      },
+      "outdoor_coil_temperature": {
+        "name": "Temperatura wymiennika zewnętrznego"
+      },
+      "compressor_temperature": {
+        "name": "Temperatura sprężarki"
+      }
+    },
+    "switch": {
+      "display": {
+        "name": "Wyświetlacz"
+      },
+      "sleep": {
+        "name": "Tryb nocny"
+      },
+      "eco": {
+        "name": "Tryb ekonomiczny"
+      },
+      "health": {
+        "name": "Jonizator"
+      },
+      "clean": {
+        "name": "Samoczyszczenie"
+      },
+      "mildew": {
+        "name": "Osuszanie po wyłączeniu"
+      },
+      "ifeel": {
+        "name": "Termometr w pilocie"
+      },
+      "aux_heat": {
+        "name": "Dogrzewanie"
+      },
+      "power_limit": {
+        "name": "Ograniczenie mocy"
+      }
+    },
+    "climate": {
+      "ac": {
+        "state_attributes": {
+          "fan_mode": {
+            "name": "Prędkość wentylatora",
+            "state": {
+              "auto": "Auto",
+              "mute": "Cicha",
+              "low": "Niska",
+              "medium": "Średnia",
+              "high": "Wysoka",
+              "turbo": "Turbo"
+            }
+          },
+          "swing_mode": {
+            "name": "Wahanie w pionie",
+            "state": {
+              "top": "Góra",
+              "middle1": "Środek-góra",
+              "middle2": "Środek",
+              "middle3": "Środek-dół",
+              "bottom": "Dół",
+              "swing": "Wahanie",
+              "auto": "Auto"
+            }
+          },
+          "swing_horizontal_mode": {
+            "name": "Wahanie w poziomie",
+            "state": {
+              "off": "Wyłączone",
+              "swing": "Wahanie"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "power_limit": {
+        "name": "Poziom ograniczenia mocy"
+      }
+    }
+  },
+  "exceptions": {
+    "command_rejected": {
+      "message": "Klimatyzator nie przyjął polecenia: {error}"
+    },
+    "unreachable": {
+      "message": "Klimatyzator pod adresem {host} nie odpowiada"
+    },
+    "read_failed": {
+      "message": "Nie udało się odczytać klimatyzatora: {error}"
+    }
+  },
+  "selector": {
+    "unit_list": {
+      "options": {
+        "manual": "Wprowadź adres ręcznie",
+        "not_on_wifi": "Bluetooth: jeszcze nie w Wi-Fi"
+      }
+    }
+  }
+}

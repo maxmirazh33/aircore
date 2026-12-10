@@ -1,6 +1,15 @@
 {
   "domain": "aircore",
   "name": "AirCore",
+  "after_dependencies": [
+    "bluetooth_adapters"
+  ],
+  "bluetooth": [
+    {
+      "service_data_uuid": "00002b61-0000-1000-8000-00805f9b34fb",
+      "connectable": true
+    }
+  ],
   "categories": [
     "climate.heat_pumps_air_conditioning"
   ],

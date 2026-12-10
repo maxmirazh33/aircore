@@ -1,6 +1,8 @@
 """Configuration flow checks."""
 
 from dataclasses import dataclass
+import sys
+import types
 from unittest.mock import patch
 
 from homeassistant import config_entries
@@ -16,6 +18,7 @@ from custom_components.aircore.auxhome import (
     AuxHomeNoPasscode,
     AuxHomeUnitMissing,
 )
+from custom_components.aircore.ble import AcBluetoothError, AcBluetoothNoPasscode
 from custom_components.aircore.const import (
     APLUS_PORT,
     CONF_DEBUG_PACKETS,
@@ -821,3 +824,202 @@ async def test_unit_that_is_added_and_joins_again_gets_its_new_address(
     assert result["reason"] == "already_configured"
     assert mock_config_entry.data[CONF_HOST] == OTHER_HOST
     asked.assert_not_called()
+
+
+class Advert:
+    """What Home Assistant hands over for a device it heard over Bluetooth."""
+
+    def __init__(self, bound: bool = False, mac: str = MAC) -> None:
+        status = 0x11 if bound else 0x01
+        self.service_data = {
+            "00002b61-0000-1000-8000-00805f9b34fb": bytes([0, 1, 0, 1, status])
+            + bytes.fromhex(mac)
+            + b"\x01"
+        }
+        self.address = "AA:BB:CC:DD:EE:FF"
+        self.name = "AC-898A"
+
+
+@pytest.fixture
+def bluetooth(hass: HomeAssistant, monkeypatch):
+    """The Bluetooth of Home Assistant, reduced to the two calls the flow makes."""
+    heard: list = []
+    module = types.ModuleType("homeassistant.components.bluetooth")
+    module.async_discovered_service_info = lambda hass, connectable=True: heard
+    module.async_ble_device_from_address = lambda hass, address, connectable=True: (
+        object() if address == "AA:BB:CC:DD:EE:FF" else None
+    )
+    monkeypatch.setitem(sys.modules, "homeassistant.components.bluetooth", module)
+    hass.config.components.add("bluetooth")
+    return heard
+
+
+WIFI = {CONF_NAME: NAME, "ssid": "Home WiFi", "wifi_password": "s3cret"}
+
+
+async def _heard(hass: HomeAssistant, bound: bool = False):
+    return await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_BLUETOOTH}, data=Advert(bound)
+    )
+
+
+async def _joined(hass: HomeAssistant, flow_id: str):
+    """Let the search for the module on the network finish; the flow then moves on."""
+    await hass.async_block_till_done()
+    return await hass.config_entries.flow.async_configure(flow_id)
+
+
+async def test_module_in_setup_mode_is_set_up_over_bluetooth(
+    hass: HomeAssistant, mock_setup, bluetooth
+) -> None:
+    """Network over Bluetooth, passcode back, then the unit is found and added."""
+    result = await _heard(hass)
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "wifi"
+
+    with (
+        patch(
+            "custom_components.aircore.config_flow.set_up", return_value=(MAC, b"Zx9Qw7Er5T")
+        ) as sent,
+        patch(
+            "custom_components.aircore.config_flow.discover_aplus",
+            side_effect=[[], [{"host": HOST, "mac": MAC, "port": APLUS_PORT}]],
+        ),
+        patch("custom_components.aircore.config_flow.JOIN_PAUSE", 0),
+        patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            autospec=True,
+            side_effect=_keeps_passcode_back(b"Zx9Qw7Er5T"),
+        ),
+    ):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], WIFI)
+        assert result["type"] is FlowResultType.SHOW_PROGRESS
+        result = await _joined(hass, result["flow_id"])
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {
+        CONF_HOST: HOST,
+        CONF_MAC: MAC,
+        CONF_PORT: APLUS_PORT,
+        CONF_NAME: NAME,
+        CONF_PASSCODE: b"Zx9Qw7Er5T".hex(),
+    }
+    assert sent.call_args.args[1:] == ("Home WiFi", "s3cret")
+
+
+async def test_module_not_heard_on_the_network_is_asked_for_by_address(
+    hass: HomeAssistant, mock_setup, bluetooth
+) -> None:
+    result = await _heard(hass)
+    with (
+        patch("custom_components.aircore.config_flow.set_up", return_value=(MAC, b"Zx9Qw7Er5T")),
+        patch("custom_components.aircore.config_flow.discover_aplus", return_value=[]),
+        patch("custom_components.aircore.config_flow.JOIN_TIMEOUT", 0),
+    ):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], WIFI)
+        result = await _joined(hass, result["flow_id"])
+    assert result["step_id"] == "module_address"
+
+    with patch(
+        "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+        autospec=True,
+        side_effect=_keeps_passcode_back(b"Zx9Qw7Er5T"),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: OTHER_HOST}
+        )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_HOST] == OTHER_HOST
+
+
+async def test_passcode_from_bluetooth_the_module_refuses(
+    hass: HomeAssistant, mock_setup, bluetooth
+) -> None:
+    result = await _heard(hass)
+    with (
+        patch("custom_components.aircore.config_flow.set_up", return_value=(MAC, b"0000000000")),
+        patch(
+            "custom_components.aircore.config_flow.discover_aplus",
+            return_value=[{"host": HOST, "mac": MAC, "port": APLUS_PORT}],
+        ),
+        patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            autospec=True,
+            side_effect=_keeps_passcode_back(b"Zx9Qw7Er5T"),
+        ),
+    ):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], WIFI)
+        result = await _joined(hass, result["flow_id"])
+
+    assert result["step_id"] == "module_address"
+    assert result["errors"] == {"base": "bluetooth_passcode_refused"}
+
+
+@pytest.mark.parametrize(
+    ("failure", "error"),
+    [
+        (ValueError("too long"), "invalid_wifi"),
+        (AcBluetoothNoPasscode("kept"), "bluetooth_no_passcode"),
+        (AcBluetoothError("lost"), "bluetooth_failed"),
+    ],
+)
+async def test_bluetooth_setup_that_fails(
+    hass: HomeAssistant, mock_setup, bluetooth, failure, error
+) -> None:
+    result = await _heard(hass)
+    with patch("custom_components.aircore.config_flow.set_up", side_effect=failure):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], WIFI)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "wifi"
+    assert result["errors"] == {"base": error}
+
+
+async def test_module_no_longer_heard(hass: HomeAssistant, mock_setup, bluetooth) -> None:
+    result = await _heard(hass)
+    flow = hass.config_entries.flow._progress[result["flow_id"]]
+    flow._ble_address = "11:22:33:44:55:66"
+
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], WIFI)
+
+    assert result["errors"] == {"base": "bluetooth_unreachable"}
+
+
+async def test_module_bound_to_the_app_is_left_to_the_network(
+    hass: HomeAssistant, bluetooth
+) -> None:
+    result = await _heard(hass, bound=True)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "bound_to_app"
+
+
+async def test_bluetooth_advert_of_another_kind(hass: HomeAssistant, bluetooth) -> None:
+    advert = Advert()
+    advert.service_data = {}
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_BLUETOOTH}, data=advert
+    )
+
+    assert result["reason"] == "not_supported"
+
+
+async def test_module_in_setup_mode_is_offered_in_the_list(
+    hass: HomeAssistant, mock_setup, bluetooth
+) -> None:
+    """Units not on WiFi yet sit in the list next to the ones on the network."""
+    bluetooth.extend([Advert(), Advert(bound=True, mac="0011223344ff")])
+    with patch("custom_components.aircore.config_flow.discover", return_value=[]):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+    options = result["data_schema"].schema[CONF_DEVICE].container
+    assert f"ble:{MAC}" in options
+    assert "ble:0011223344ff" not in options
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_DEVICE: f"ble:{MAC}", CONF_NAME: NAME}
+    )
+
+    assert result["step_id"] == "wifi"

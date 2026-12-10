@@ -142,6 +142,14 @@ the unit is reached locally. Signing in signs the account out of the app on the 
 With firmware 52xxx switching the unit off at the mains for a minute and adding it again
 works too.
 
+A unit that is not on WiFi yet can be set up by Home Assistant itself, over Bluetooth,
+without any vendor app (experimental, for modules with Bluetooth: firmware 62xxx and the
+modules of the AUX Home app). Put the unit into setup mode with its remote, the way the
+vendor app asks to when adding a unit: Home Assistant hears it over its Bluetooth adapter
+or a Bluetooth proxy and offers it under **Discovered**, or in the list of the form. Enter
+the 2.4 GHz network; the module answers with its passcode, joins the network and is
+added. It stays free to be added to the AUX Home app later.
+
 When Home Assistant reaches such a unit through a router (another VLAN or subnet), TCP
 port 12416 has to pass, and the MAC address of the unit is asked for: the connection is
 keyed with it, and across a router nothing reveals it.

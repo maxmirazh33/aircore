@@ -12,6 +12,10 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   back, the form offers to type it in or to take it from the AUX Home cloud with one
   sign-in. The account is not stored; the unit is then reached locally. Network names
   like `AUX_SMT-xx-xx-xx` are found when the unit joins WiFi.
+- Setting up a unit over Bluetooth (experimental): a newer module in setup mode is heard
+  through the Bluetooth of Home Assistant and offered under **Discovered**. The form sends
+  it the WiFi network, takes its passcode from the answer and adds the unit once it is on
+  the network, without any vendor app.
 
 ### Changed
 

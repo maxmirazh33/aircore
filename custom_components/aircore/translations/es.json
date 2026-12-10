@@ -55,6 +55,22 @@
           "password": "Contraseña",
           "country": "País de la cuenta"
         }
+      },
+      "wifi": {
+        "title": "Configurar el WiFi del equipo",
+        "description": "El equipo con la MAC {mac} está en modo de configuración y espera una red. Home Assistant le envía la red por Bluetooth y toma su contraseña; luego el equipo se une a la red y se controla localmente. Más adelante también se puede añadir a la app AUX Home. La red tiene que ser de 2,4 GHz.",
+        "data": {
+          "name": "Nombre",
+          "ssid": "Nombre de la red (SSID)",
+          "wifi_password": "Contraseña de la red"
+        }
+      },
+      "module_address": {
+        "title": "Dirección del equipo",
+        "description": "El equipo con la MAC {mac} ya tiene su red y su contraseña, pero Home Assistant no lo detectó en la red: puede estar detrás de un router. Introduce la dirección que le dio el router; aparece en la lista de clientes del router.",
+        "data": {
+          "host": "Dirección IP"
+        }
       }
     },
     "error": {
@@ -69,13 +85,22 @@
       "account_locked": "AUX Home bloqueó la cuenta tras demasiados intentos. Espera un rato e inténtalo de nuevo.",
       "unit_not_on_account": "Esta cuenta no tiene ningún aire acondicionado con esta dirección MAC. Inicia sesión con la cuenta a la que está añadido el equipo.",
       "no_cloud_passcode": "El equipo está en la cuenta, pero la nube de AUX Home no muestra ninguna contraseña para él. Por favor, repórtalo con el registro de depuración.",
-      "cloud_unreachable": "No se puede conectar con la nube de AUX Home. Comprueba la conexión a internet de Home Assistant e inténtalo de nuevo."
+      "cloud_unreachable": "No se puede conectar con la nube de AUX Home. Comprueba la conexión a internet de Home Assistant e inténtalo de nuevo.",
+      "invalid_wifi": "El nombre de la red debe tener de 1 a 32 caracteres y la contraseña hasta 64",
+      "bluetooth_unreachable": "Home Assistant ya no detecta el equipo por Bluetooth. Acerca el adaptador o el proxy Bluetooth, vuelve a poner el equipo en modo de configuración e inténtalo de nuevo.",
+      "bluetooth_failed": "El equipo no aceptó la red por Bluetooth. Vuelve a ponerlo en modo de configuración e inténtalo de nuevo; si sigue fallando, activa el registro de depuración de la integración.",
+      "bluetooth_no_passcode": "El equipo aceptó la red pero no entregó su contraseña: no estaba en modo de configuración. Restablece su WiFi con el control remoto, como lo pide la app AUX Home al añadir un equipo, e inténtalo de nuevo.",
+      "bluetooth_passcode_refused": "El equipo no aceptó la contraseña que él mismo entregó por Bluetooth. Activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro: la compatibilidad con estos módulos es experimental."
     },
     "abort": {
       "already_configured": "Este dispositivo ya está añadido. Si su dirección cambió, se guarda la nueva",
       "cannot_connect": "El dispositivo no responde",
       "no_session": "En esta dirección responde un módulo AUX más nuevo, pero no dejó que la integración leyera el equipo. Si escribiste la dirección MAC a mano, revísala. Si no, activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro: la compatibilidad con estos módulos es experimental.",
-      "not_supported": "Este dispositivo Broadlink no es un módulo de aire acondicionado"
+      "not_supported": "Este dispositivo Broadlink no es un módulo de aire acondicionado",
+      "bound_to_app": "Este equipo está configurado en la app AUX Home y se encuentra por la red"
+    },
+    "progress": {
+      "join": "El equipo con la MAC {mac} se está uniendo a la red. Esto tarda hasta dos minutos."
     }
   },
   "options": {

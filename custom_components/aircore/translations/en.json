@@ -55,6 +55,22 @@
           "password": "Password",
           "country": "Country of the account"
         }
+      },
+      "wifi": {
+        "title": "Set up the WiFi of the unit",
+        "description": "The unit with the MAC {mac} is in setup mode and waits for a network. Home Assistant sends it the network over Bluetooth and takes its passcode; the unit then joins the network and is reached locally. It stays free to be added to the AUX Home app later. The network has to be 2.4 GHz.",
+        "data": {
+          "name": "Name",
+          "ssid": "Network name (SSID)",
+          "wifi_password": "Network password"
+        }
+      },
+      "module_address": {
+        "title": "Address of the unit",
+        "description": "The unit with the MAC {mac} has its network and its passcode, but Home Assistant did not hear it on the network: it may sit behind a router. Enter the address the router gave it; the client list of the router shows it.",
+        "data": {
+          "host": "IP address"
+        }
       }
     },
     "error": {
@@ -69,13 +85,22 @@
       "account_locked": "AUX Home locked the account after too many attempts. Wait a while and try again.",
       "unit_not_on_account": "This account has no air conditioner with this MAC address. Sign in with the account the unit is added to.",
       "no_cloud_passcode": "The unit is on the account, but the AUX Home cloud lists no passcode for it. Please report this with the debug log.",
-      "cloud_unreachable": "The AUX Home cloud cannot be reached. Check the internet connection of Home Assistant and try again."
+      "cloud_unreachable": "The AUX Home cloud cannot be reached. Check the internet connection of Home Assistant and try again.",
+      "invalid_wifi": "The network name has to be 1 to 32 characters and the password up to 64",
+      "bluetooth_unreachable": "Home Assistant no longer hears the unit over Bluetooth. Bring the Bluetooth adapter or proxy closer, put the unit into setup mode again and retry.",
+      "bluetooth_failed": "The unit did not take the network over Bluetooth. Put it into setup mode again and retry; enable debug logging for the integration if it keeps failing.",
+      "bluetooth_no_passcode": "The unit took the network but kept its passcode: it was not in setup mode. Reset its WiFi with the remote, the way the AUX Home app asks to when adding a unit, and try again.",
+      "bluetooth_passcode_refused": "The unit did not accept the passcode it handed out over Bluetooth. Enable debug logging for the integration, try again and report the log: support for these modules is experimental."
     },
     "abort": {
       "already_configured": "This device is already added. If its address has changed, the new one is saved",
       "cannot_connect": "Device does not respond",
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log: support for these modules is experimental.",
-      "not_supported": "This Broadlink device is not an air conditioner module"
+      "not_supported": "This Broadlink device is not an air conditioner module",
+      "bound_to_app": "This unit is set up in the AUX Home app and is found on the network instead"
+    },
+    "progress": {
+      "join": "The unit with the MAC {mac} is joining the network. This takes up to two minutes."
     }
   },
   "options": {

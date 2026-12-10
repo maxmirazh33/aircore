@@ -32,6 +32,13 @@ from .auxhome import (
     AuxHomeNoPasscode,
     AuxHomeUnitMissing,
 )
+from .ble import (
+    ADVERT_UUID,
+    AcBluetoothError,
+    AcBluetoothNoPasscode,
+    read_advert,
+    set_up,
+)
 from .const import (
     APLUS_PORT,
     CONF_DEBUG_PACKETS,
@@ -66,6 +73,12 @@ _LOGGER = logging.getLogger(__name__)
 CONF_EMAIL = "email"
 CONF_PASSWORD = "password"
 CONF_COUNTRY = "country"
+CONF_SSID = "ssid"
+CONF_WIFI_PASSWORD = "wifi_password"
+# How long a module set up over Bluetooth is looked for on the network.
+JOIN_TIMEOUT = 120
+JOIN_PAUSE = 3
+BLUETOOTH = "bluetooth"
 # Where a passcode the module did not hand out came from, for the error that names it.
 TYPED = "typed"
 CLOUD = "cloud"
@@ -87,12 +100,23 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         # survive until the attempt that succeeds.
         self._passcode: bytes | None = None
         self._passcode_from: str | None = None
+        # A module that is not on WiFi yet: its Bluetooth address and the search for it on
+        # the network once it has been told which one to join.
+        self._ble_found: dict[str, object] = {}
+        self._ble_address = ""
+        self._join_task: asyncio.Task | None = None
 
     async def async_step_user(self, user_input: dict | None = None) -> FlowResult:
         """Offer the devices found on the network."""
         if user_input is not None:
             if user_input[CONF_DEVICE] == "manual":
                 return await self.async_step_manual()
+            if user_input[CONF_DEVICE].startswith("ble:"):
+                info = self._ble_found[user_input[CONF_DEVICE][4:]]
+                self._name = user_input[CONF_NAME]
+                self._mac = user_input[CONF_DEVICE][4:]
+                self._ble_address = info.address
+                return await self.async_step_wifi()
 
             chosen = next((d for d in self._found if d["mac"] == user_input[CONF_DEVICE]), None)
             if chosen is None:
@@ -113,11 +137,16 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         self._found = older + newer
         configured = {entry.unique_id for entry in self._async_current_entries()}
         self._found = [d for d in self._found if d["mac"] not in configured]
+        self._ble_found = {
+            mac: info for mac, info in self._bluetooth_units().items() if mac not in configured
+        }
 
-        if not self._found:
+        if not self._found and not self._ble_found:
             return await self.async_step_manual()
 
         options = {d["mac"]: f"{d['host']}  ({d['mac']})" for d in self._found}
+        for mac, info in self._ble_found.items():
+            options[f"ble:{mac}"] = f"{info.name or mac}  ({mac}, Bluetooth: not on WiFi yet)"
         options["manual"] = "Enter address manually"
 
         schema = vol.Schema(
@@ -127,6 +156,146 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(step_id="user", data_schema=schema)
+
+    def _bluetooth_units(self) -> dict[str, object]:
+        """Newer modules in setup mode that Home Assistant hears over Bluetooth.
+
+        A module bound to a vendor account advertises too, to be controlled from close
+        by; it is already on WiFi and is found there, so it is left out.
+        """
+        if BLUETOOTH not in self.hass.config.components:
+            return {}
+        from homeassistant.components.bluetooth import async_discovered_service_info
+
+        units = {}
+        for info in async_discovered_service_info(self.hass, connectable=True):
+            advert = read_advert(info.service_data.get(ADVERT_UUID, b""))
+            if advert is not None and not advert[1]:
+                units[advert[0]] = info
+        return units
+
+    async def async_step_bluetooth(self, discovery_info) -> FlowResult:
+        """A newer module in setup mode, heard over Bluetooth: it waits for a network."""
+        advert = read_advert(discovery_info.service_data.get(ADVERT_UUID, b""))
+        if advert is None:
+            return self.async_abort(reason="not_supported")
+        mac, bound = advert
+        await self.async_set_unique_id(mac)
+        self._abort_if_unique_id_configured()
+        if bound:
+            return self.async_abort(reason="bound_to_app")
+        self._mac, self._ble_address = mac, discovery_info.address
+        self.context["title_placeholders"] = {"name": discovery_info.name or mac}
+        return await self.async_step_wifi()
+
+    async def async_step_wifi(self, user_input: dict | None = None) -> FlowResult:
+        """The network a module in setup mode is to join, sent to it over Bluetooth.
+
+        The module answers with its passcode, which is all the local connection needs
+        later; it is then looked for on the network.
+        """
+        errors = self._errors
+        self._errors = {}
+
+        if user_input is not None:
+            from homeassistant.components.bluetooth import async_ble_device_from_address
+
+            self._name = user_input[CONF_NAME]
+            device = async_ble_device_from_address(self.hass, self._ble_address, connectable=True)
+            if device is None:
+                errors["base"] = "bluetooth_unreachable"
+            else:
+                try:
+                    mac, passcode = await set_up(
+                        device, user_input[CONF_SSID], user_input.get(CONF_WIFI_PASSWORD, "")
+                    )
+                except ValueError:
+                    errors["base"] = "invalid_wifi"
+                except AcBluetoothNoPasscode as err:
+                    _LOGGER.debug("%s", err)
+                    errors["base"] = "bluetooth_no_passcode"
+                except AcBluetoothError as err:
+                    _LOGGER.debug("%s", err)
+                    errors["base"] = "bluetooth_failed"
+                else:
+                    self._mac, self._port = mac, APLUS_PORT
+                    self._passcode, self._passcode_from = passcode, BLUETOOTH
+                    return await self.async_step_join()
+
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_NAME, default=self._name or vol.UNDEFINED): str,
+                vol.Required(CONF_SSID): str,
+                vol.Optional(CONF_WIFI_PASSWORD, default=""): TextSelector(
+                    TextSelectorConfig(type=TextSelectorType.PASSWORD)
+                ),
+            }
+        )
+        return self.async_show_form(
+            step_id="wifi",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"mac": self._mac},
+        )
+
+    async def async_step_join(self, user_input: dict | None = None) -> FlowResult:
+        """Wait for the module to come up on the network it was given."""
+        if self._join_task is None:
+            self._join_task = self.hass.async_create_task(self._wait_on_network())
+        if not self._join_task.done():
+            return self.async_show_progress(
+                step_id="join",
+                progress_action="join",
+                progress_task=self._join_task,
+                description_placeholders={"mac": self._mac},
+            )
+        self._host = self._join_task.result() or ""
+        return self.async_show_progress_done(
+            next_step_id="joined" if self._host else "module_address"
+        )
+
+    async def _wait_on_network(self) -> str | None:
+        """The address the module answers from once it is on WiFi, or None if it is not heard.
+
+        Behind a router it is not heard at all: its address is then asked for.
+        """
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + JOIN_TIMEOUT
+        while loop.time() < deadline:
+            for unit in await self.hass.async_add_executor_job(discover_aplus):
+                if unit["mac"] == self._mac:
+                    return unit["host"]
+            await asyncio.sleep(JOIN_PAUSE)
+        return None
+
+    async def async_step_joined(self, user_input: dict | None = None) -> FlowResult:
+        return await self._create(
+            self._name, self._host, self._mac, APLUS_PORT, self.async_step_module_address
+        )
+
+    async def async_step_module_address(self, user_input: dict | None = None) -> FlowResult:
+        """The address of a module set up over Bluetooth that was not heard on the network.
+
+        Home Assistant moves on from the search by itself and the page then asks for the
+        step once more with nothing typed in, so an error stays until the next attempt.
+        """
+        errors = self._errors
+
+        if user_input and CONF_HOST in user_input:
+            self._errors = {}
+            self._host = user_input[CONF_HOST].strip()
+            return await self._create(
+                self._name, self._host, self._mac, APLUS_PORT, self.async_step_module_address
+            )
+
+        return self.async_show_form(
+            step_id="module_address",
+            data_schema=vol.Schema(
+                {vol.Required(CONF_HOST, default=self._host or vol.UNDEFINED): str}
+            ),
+            errors=errors,
+            description_placeholders={"mac": self._mac},
+        )
 
     async def async_step_integration_discovery(self, discovery_info: dict) -> FlowResult:
         """A unit the integration found on the network by itself."""

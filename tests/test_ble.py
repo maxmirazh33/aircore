@@ -1,0 +1,177 @@
+"""Setting up the WiFi of a newer module over Bluetooth, against a module in a fake link."""
+
+import asyncio
+from unittest.mock import patch
+
+import pytest
+
+from custom_components.aircore.aplus import REPLY, pack, unpack
+from custom_components.aircore.ble import (
+    CLOUD_HTTP,
+    CLOUD_M2M,
+    NOTIFY_UUID,
+    SETUP,
+    WRITE_UUID,
+    AcBluetoothError,
+    AcBluetoothNoPasscode,
+    read_advert,
+    read_setup_reply,
+    set_up,
+    setup_message,
+)
+
+from .data import MAC
+
+BleakError = pytest.importorskip("bleak.exc").BleakError
+
+PASSCODE = b"Zx9Qw7Er5T"
+
+
+def _fields(payload: bytes) -> list[bytes]:
+    fields, at = [], 0
+    while at < len(payload):
+        size = payload[at]
+        fields.append(payload[at + 1 : at + 1 + size])
+        at += 1 + size
+    return fields
+
+
+def test_setup_message_carries_the_network_and_the_cloud_defaults() -> None:
+    kind, serial, payload = unpack(setup_message("Home WiFi", "s3cret", serial=7))
+
+    assert (kind, serial) == (SETUP, 7)
+    assert _fields(payload) == [
+        b"Home WiFi",
+        b"s3cret",
+        b"",
+        CLOUD_HTTP,
+        CLOUD_M2M,
+        b"",
+        (1885).to_bytes(2, "little"),
+    ]
+
+
+@pytest.mark.parametrize(("ssid", "password"), [("", "x"), ("n" * 33, "x"), ("net", "p" * 65)])
+def test_network_that_does_not_fit(ssid: str, password: str) -> None:
+    with pytest.raises(ValueError):
+        setup_message(ssid, password)
+
+
+def test_open_network_needs_no_password() -> None:
+    assert _fields(unpack(setup_message("Cafe", ""))[2])[1] == b""
+
+
+def test_advert_tells_the_mac_and_whether_the_module_is_bound() -> None:
+    mac = bytes.fromhex(MAC)
+    assert read_advert(bytes([0, 1, 0, 1, 0x01]) + mac + b"\x01") == (MAC, False)
+    assert read_advert(bytes([0, 1, 0, 1, 0x31]) + mac + b"\x01") == (MAC, True)
+    assert read_advert(b"\x00\x01") is None
+
+
+def test_setup_reply() -> None:
+    mac = bytes.fromhex(MAC)
+    assert read_setup_reply(b"\x00\x00\x06" + mac + b"\x0a" + PASSCODE) == (MAC, PASSCODE)
+    assert read_setup_reply(b"\x00\x00\x06" + mac + b"\x00") == (MAC, None)
+    with pytest.raises(AcBluetoothError):
+        read_setup_reply(b"\x00\x00\x05" + mac[:5] + b"\x00")
+    with pytest.raises(AcBluetoothError):
+        read_setup_reply(b"\x00\x00\x06" + mac + b"\x0a" + PASSCODE[:4])
+
+
+class FakeDevice:
+    address = "AA:BB:CC:DD:EE:FF"
+    name = "AC-898A"
+
+
+class FakeModule:
+    """The GATT side of a module in setup mode."""
+
+    def __init__(self, passcode: bytes = PASSCODE, mtu: int = 247) -> None:
+        self.mtu_size = mtu
+        self.passcode = passcode
+        self.notify = None
+        self.written: list[bytes] = []
+        self.silent = False
+        self.disconnected = False
+        self.noise = True
+
+    async def start_notify(self, uuid, callback) -> None:
+        assert uuid == NOTIFY_UUID
+        self.notify = callback
+
+    async def write_gatt_char(self, uuid, data, response) -> None:
+        assert uuid == WRITE_UUID
+        assert response is False
+        self.written.append(bytes(data))
+        if self.silent:
+            return
+        kind, serial, _ = unpack(bytes(data))
+        if self.noise:
+            self.notify(None, bytearray(b"not a frame"))
+            self.notify(None, bytearray(pack(REPLY + 8, 0, b"info")))
+        answer = b"\x00\x00\x06" + bytes.fromhex(MAC) + bytes([len(self.passcode)]) + self.passcode
+        for _ in range(3):
+            self.notify(None, bytearray(pack(REPLY + kind, serial, answer)))
+
+    async def disconnect(self) -> None:
+        self.disconnected = True
+
+
+def _set_up(module, **kwargs):
+    async def connect(*args, **kw):
+        if isinstance(module, Exception):
+            raise module
+        return module
+
+    with patch("bleak_retry_connector.establish_connection", side_effect=connect):
+        return asyncio.run(set_up(FakeDevice(), "Home WiFi", "s3cret", **kwargs))
+
+
+def test_module_takes_the_network_and_hands_out_its_passcode() -> None:
+    module = FakeModule()
+
+    assert _set_up(module) == (MAC, PASSCODE)
+    assert len(module.written) == 1
+    assert module.disconnected
+
+
+def test_module_not_in_setup_mode_keeps_the_passcode() -> None:
+    module = FakeModule(passcode=b"")
+
+    with pytest.raises(AcBluetoothNoPasscode):
+        _set_up(module)
+    assert module.disconnected
+
+
+def test_silent_module(monkeypatch) -> None:
+    monkeypatch.setattr("custom_components.aircore.ble.REPLY_TIMEOUT", 0.05)
+    module = FakeModule()
+    module.silent = True
+
+    with pytest.raises(AcBluetoothError, match="did not answer"):
+        _set_up(module)
+    assert module.disconnected
+
+
+def test_link_too_narrow_for_the_message() -> None:
+    module = FakeModule(mtu=23)
+
+    with pytest.raises(AcBluetoothError, match="bytes at a time"):
+        _set_up(module)
+    assert module.written == []
+
+
+def test_module_out_of_reach() -> None:
+    with pytest.raises(AcBluetoothError, match="cannot connect"):
+        _set_up(BleakError("not found"))
+
+
+def test_link_lost_during_the_exchange() -> None:
+    module = FakeModule()
+
+    async def broken(*args, **kwargs):
+        raise BleakError("disconnected")
+
+    module.write_gatt_char = broken
+    with pytest.raises(AcBluetoothError, match="exchange"):
+        _set_up(module)

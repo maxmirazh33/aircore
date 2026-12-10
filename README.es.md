@@ -144,6 +144,15 @@ guardan; a partir de ahí el equipo se controla por la red local. Iniciar sesió
 sesión de la cuenta en la app del celular. Con el firmware 52xxx también sirve
 desconectar el equipo de la corriente durante un minuto y añadirlo de nuevo.
 
+Home Assistant puede configurar por sí mismo, por Bluetooth y sin ninguna app del
+fabricante, un equipo que todavía no está en el WiFi (experimental, para módulos con
+Bluetooth: firmware 62xxx y los módulos de la app AUX Home). Pon el equipo en modo de
+configuración con su control remoto, como lo pide la app al añadir un equipo: Home
+Assistant lo detecta con su adaptador Bluetooth o un proxy Bluetooth y lo ofrece en
+**Descubierto** o en la lista del formulario. Introduce la red de 2,4 GHz: el módulo
+responde con su contraseña, se une a la red y se añade. Más adelante también se puede
+añadir a la app AUX Home.
+
 Cuando Home Assistant llega a un equipo así a través de un router (otra VLAN o subred),
 el puerto TCP 12416 debe estar abierto, y se solicita la dirección MAC del equipo: la
 conexión se cifra con ella, y a través de un router nada la revela.

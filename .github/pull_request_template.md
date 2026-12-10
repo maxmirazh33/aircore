@@ -8,6 +8,6 @@
 
 ## Checklist
 
-- [ ] `ruff check`, `ruff format --check` and `pytest` pass
+- [ ] `ruff check`, `ruff format --check`, `mypy` and `pytest` pass
 - [ ] A line under `## Unreleased` in `CHANGELOG.md`
 - [ ] Texts changed in all three languages: `strings.json`, `translations/en.json`, `ru.json`, `es.json`, and the three READMEs

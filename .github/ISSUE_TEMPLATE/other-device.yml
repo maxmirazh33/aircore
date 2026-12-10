@@ -60,8 +60,8 @@ body:
       label: The AirCore line from the log
       description: |
         Settings → System → Logs, the warning that starts with `AirCore: device type`.
-        For a device of an experimental type that was added, attach its diagnostics
-        instead (device page → three dots → Download diagnostics).
+        A device of an experimental type that was added writes no such line: paste its
+        diagnostics here instead (device page → three dots → Download diagnostics).
       render: text
     validations:
       required: true

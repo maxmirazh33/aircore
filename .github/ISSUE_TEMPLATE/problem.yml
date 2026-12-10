@@ -7,7 +7,8 @@ body:
       value: |
         Thank you for the report. The debug log and the diagnostics are what make it
         possible to find the cause; please attach them. The passcode of the module is
-        never written to either; the MAC is, mask it if you like.
+        never written to either of them. The debug log contains the MAC; mask it if you
+        like.
   - type: textarea
     id: what
     attributes:

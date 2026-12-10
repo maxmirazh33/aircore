@@ -53,10 +53,9 @@ Before every commit:
 Coverage must stay at 95 % or more; the run fails below that.
 
 GitHub Actions runs the same on every push, plus `hassfest` and the HACS checks; the type
-check runs once, against the newest Home Assistant. The tests
-run as a matrix: every supported Python against the oldest and the newest Home Assistant
-that runs on it, and once more against the newest Home Assistant release without the test
-plugin. When the minimum version in `hacs.json` is raised, raise the `lowest` rows of the
+check runs once, against the newest Home Assistant. The tests run as a matrix: every
+supported Python against the oldest and the newest Home Assistant that runs on it, and
+once more against the newest Home Assistant release without the test plugin. When the minimum version in `hacs.json` is raised, raise the `lowest` rows of the
 matrix in `.github/workflows/validate.yml` with it.
 
 Things the older test plugins are strict about:

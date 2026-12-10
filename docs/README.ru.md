@@ -1,13 +1,13 @@
-<img src="custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
 
-[English](README.md) · **Русский** · [Español](README.es.md)
+[English](../README.md) · **Русский** · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
 [![Checks](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml/badge.svg)](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml)
 [![Marketplace and HACS](https://img.shields.io/badge/Marketplace%20%C2%B7%20HACS-default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maxmirazh33&repository=aircore&category=integration)
 [![Release](https://img.shields.io/github/v/release/maxmirazh33/aircore?display_name=tag&sort=semver)](https://github.com/maxmirazh33/aircore/releases)
 [![Coverage](https://img.shields.io/endpoint?url=https://maxmirazh33.github.io/aircore/coverage.json)](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.12%2B-41BDF5.svg)](https://www.home-assistant.io)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
 
@@ -25,10 +25,11 @@ Broadlink в приборе отвечает самому Home Assistant. Без
   не отправляются.
 - **Заводское железо остаётся как есть.** Не нужно покупать плату или менять прошивку;
   приложение производителя может работать параллельно.
+- **На 12 языках.** На них переведены и интерфейс в Home Assistant, и этот README.
 
 Подходят приборы AUX и множества марок на комплектующих AUX.
 
-![Прибор греет спальню: настоящие показания одного зимнего дня — компрессор запускается, работает на полную и выходит на режим.](docs/images/dashboard-ru.png)
+![Прибор греет спальню: настоящие показания одного зимнего дня — компрессор запускается, работает на полную и выходит на режим.](images/dashboard-ru.png)
 
 - [Подойдёт ли мой прибор?](#подойдёт-ли-мой-прибор)
 - [Что читается сверх настроек](#что-читается-сверх-настроек)
@@ -163,6 +164,10 @@ York, выпущенных примерно с 2020 года.
 
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=aircore)
 
+Формы и названия сущностей следуют языку Home Assistant и есть на 12 языках: английском,
+русском, испанском, немецком, французском, нидерландском, итальянском, польском,
+португальском (Бразилия), турецком, чешском и китайском (упрощённом).
+
 ### Прибор в вашей сети
 
 Приборы находятся в сети автоматически: выберите нужный из списка и задайте ему
@@ -289,7 +294,7 @@ logger:
   ограничение мощности;
 - **число** — уровень ограничения мощности.
 
-![Страница прибора.](docs/images/device-ru.png)
+![Страница прибора.](images/device-ru.png)
 
 **Термометры наружного блока** есть у инверторных приборов. Прибор без них ничего на их
 месте не присылает, и датчик остаётся пустым. Через несколько минут после выключения
@@ -332,7 +337,7 @@ logger:
 - **Переключатель** принимает команду и через несколько секунд, самое позднее со
   следующим опросом настроек, возвращается в положение «выключено»: прибор отбрасывает
   то, чего не умеет, а интеграция показывает то, что сообщает прибор. **Уровень
-  ограничения мощности** при этом показывает «неизвестно». Ошибки нет, потому что прибор
+  ограничения мощности** при этом показывает «Неизвестно». Ошибки нет, потому что прибор
   ответил, и больше в нём ничего не меняется.
 - **Функция, которая не подходит к текущему режиму,** выглядит так же: экономичный режим
   в обогреве, дополнительный нагрев вне обогрева, ночной режим в вентиляции и осушении.
@@ -604,7 +609,7 @@ sensor:
   прибора. Диагностика адрес, MAC и пароль не включает.
 
 Локальные протоколы этих модулей — слабый замок: управлять прибором может любой, кто
-достаёт до него по сети, — с этой интеграцией или без неё. См. [SECURITY.md](SECURITY.md).
+достаёт до него по сети, — с этой интеграцией или без неё. См. [SECURITY.md](../SECURITY.md).
 
 ## Удаление
 
@@ -652,14 +657,14 @@ sensor:
 Старый модуль говорит по классическому протоколу Broadlink по UDP-порту 80. Новые модули
 несут те же запросы к прибору по TCP-порту 12416, в сеансах, ключ которых строится на
 пароле модуля и его MAC, а сеть Wi-Fi получают по Bluetooth, пока настраиваются. Кадры,
-ключи и сообщение настройки описаны в [docs/PROTOCOL.md](docs/PROTOCOL.md).
+ключи и сообщение настройки описаны в [docs/PROTOCOL.md](PROTOCOL.md).
 
 ## Сообщить о приборе, участие в разработке
 
 Прибор, который работает, прибор, который не работает, идея — в
 [формах issue](https://github.com/maxmirazh33/aircore/issues/new/choose) спрашивают то,
 что поможет. Как настроить тесты, переводы и всё остальное — в
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Лицензия
 

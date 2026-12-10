@@ -1,13 +1,13 @@
-<img src="custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
 
-[English](README.md) · [Русский](README.ru.md) · **Español**
+[English](../README.md) · [Русский](README.ru.md) · **Español** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
 [![Checks](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml/badge.svg)](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml)
 [![Marketplace and HACS](https://img.shields.io/badge/Marketplace%20%C2%B7%20HACS-default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maxmirazh33&repository=aircore&category=integration)
 [![Release](https://img.shields.io/github/v/release/maxmirazh33/aircore?display_name=tag&sort=semver)](https://github.com/maxmirazh33/aircore/releases)
 [![Coverage](https://img.shields.io/endpoint?url=https://maxmirazh33.github.io/aircore/coverage.json)](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.12%2B-41BDF5.svg)](https://www.home-assistant.io)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
 
@@ -25,10 +25,12 @@ fabricante, sin cuenta, sin broker MQTT, sin puentes, sin nada que flashear ni s
   envían a nadie.
 - **El hardware de fábrica queda como está.** No hay placa que comprar ni firmware que
   reemplazar; la app del fabricante puede seguir funcionando al mismo tiempo.
+- **En 12 idiomas.** La interfaz en Home Assistant está traducida a ellos, y también
+  este README.
 
 Sirve para equipos AUX y las muchas marcas construidas sobre hardware de AUX.
 
-![Un equipo calentando un dormitorio: lecturas reales de una tarde de invierno, con el compresor arrancando, funcionando a plena potencia y estabilizándose.](docs/images/dashboard-es.png)
+![Un equipo calentando un dormitorio: lecturas reales de una tarde de invierno, con el compresor arrancando, funcionando a plena potencia y estabilizándose.](images/dashboard-es.png)
 
 - [¿Funcionará mi equipo?](#funcionará-mi-equipo)
 - [Qué lee además de los ajustes](#qué-lee-además-de-los-ajustes)
@@ -165,6 +167,10 @@ Configuración → Dispositivos y servicios → Añadir integración → **AirCo
 
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=aircore)
 
+Los formularios y los nombres de las entidades siguen el idioma de Home Assistant y están
+en 12 idiomas: inglés, ruso, español, alemán, francés, neerlandés, italiano, polaco,
+portugués (Brasil), turco, checo y chino (simplificado).
+
 ### Un equipo en tu red
 
 Los equipos se descubren automáticamente en la red: elige el tuyo de la lista y ponle un
@@ -293,7 +299,7 @@ Un dispositivo por cada aire acondicionado:
   de potencia;
 - **número**: nivel del límite de potencia.
 
-![La página del dispositivo de un equipo.](docs/images/device-es.png)
+![La página del dispositivo de un equipo.](images/device-es.png)
 
 **Los termómetros de la unidad exterior** existen en los equipos inverter. Un equipo que
 no los tiene no envía nada en su lugar, y el sensor queda vacío. Unos minutos después de
@@ -335,7 +341,7 @@ una función ausente se manifiesta así:
 - **Un interruptor** acepta el comando y vuelve a apagado en pocos segundos, a más tardar
   con la siguiente consulta de ajustes: el equipo descarta lo que no puede hacer, y la
   integración muestra lo que el equipo reporta. Entonces **Nivel del límite de potencia**
-  muestra «desconocido». No se genera ningún error, porque el equipo sí respondió, y nada
+  muestra «Desconocido». No se genera ningún error, porque el equipo sí respondió, y nada
   más cambia en él.
 - **Una función que no corresponde al modo actual** se ve igual: modo económico en
   calefacción, calefacción auxiliar fuera de calefacción, modo nocturno en modo ventilador
@@ -612,7 +618,7 @@ El mismo ayudante en modo `time` muestra cuántas horas funcionó hoy el compres
 
 Los protocolos locales de estos módulos son candados débiles: quien pueda alcanzar un
 equipo por la red puede controlarlo, con esta integración o sin ella. Consulta
-[SECURITY.md](SECURITY.md).
+[SECURITY.md](../SECURITY.md).
 
 ## Eliminación
 
@@ -661,14 +667,14 @@ El módulo más antiguo habla el protocolo clásico de Broadlink por el puerto U
 módulos más nuevos llevan las mismas solicitudes al equipo por el puerto TCP 12416, en
 sesiones cifradas con la contraseña del módulo y su MAC, y reciben su red WiFi por
 Bluetooth mientras se configuran. Las tramas, las claves y el mensaje de configuración se
-describen en [docs/PROTOCOL.md](docs/PROTOCOL.md).
+describen en [docs/PROTOCOL.md](PROTOCOL.md).
 
 ## Reportar un equipo, contribuir
 
 Un equipo que funciona, uno que no, una idea: los
 [formularios de issues](https://github.com/maxmirazh33/aircore/issues/new/choose) piden lo
 que ayuda. Cómo preparar las pruebas, las traducciones y lo demás está en
-[CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Licencia
 

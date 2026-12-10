@@ -1,6 +1,6 @@
 <img src="custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
 
-**English** · [Русский](README.ru.md) · [Español](README.es.md)
+**English** · [Русский](docs/README.ru.md) · [Español](docs/README.es.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Nederlands](docs/README.nl.md) · [Italiano](docs/README.it.md) · [Polski](docs/README.pl.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Türkçe](docs/README.tr.md) · [Čeština](docs/README.cs.md) · [简体中文](docs/README.zh-Hans.md)
 
 [![Checks](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml/badge.svg)](https://github.com/maxmirazh33/aircore/actions/workflows/validate.yml)
 [![Marketplace and HACS](https://img.shields.io/badge/Marketplace%20%C2%B7%20HACS-default-41BDF5.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=maxmirazh33&repository=aircore&category=integration)
@@ -25,6 +25,8 @@ account, no MQTT broker, no bridge, nothing to flash or solder.
   are not sent to anyone.
 - **The factory hardware stays as it is.** No board to buy, no firmware to replace; the
   vendor app can keep working alongside.
+- **In 12 languages.** The interface in Home Assistant is translated into them, and so is
+  this README.
 
 It covers AUX units and the many brands built on AUX hardware.
 
@@ -160,6 +162,10 @@ The button opens the right one of the two:
 Settings → Devices & services → Add integration → **AirCore**.
 
 [![Open your Home Assistant instance and start setting up a new integration.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=aircore)
+
+The forms and the names of the entities follow the language of Home Assistant and exist
+in 12 languages: English, Russian, Spanish, German, French, Dutch, Italian, Polish,
+Portuguese (Brazil), Turkish, Czech and Chinese (Simplified).
 
 ### A unit on your network
 
@@ -323,7 +329,7 @@ this:
 
 - **A switch** takes the command and goes back to off within seconds, at the latest
   with the next settings poll: the unit drops what it cannot do, and the integration
-  shows what the unit reports. **Power limit level** then reads «unknown». No error is
+  shows what the unit reports. **Power limit level** then reads «Unknown». No error is
   raised, because the unit did answer, and nothing else about it changes.
 - **A function that does not fit the current mode** looks the same: economy mode in
   heating, auxiliary heat outside heating, sleep mode in fan or dry mode. Try it in its

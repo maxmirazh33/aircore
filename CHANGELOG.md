@@ -32,6 +32,9 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ### Changed
 
+- The READMEs describe the experimental support and how to report a device AirCore cannot
+  decode yet, and list 23 more brands built on AUX boards; `docs/PROTOCOL.md` lists the
+  device types.
 - The README is rewritten in all three languages around local control, with examples
   taken from automations in daily use. The protocols are described in `docs/PROTOCOL.md`;
   a contributing guide, a code of conduct and issue forms are added.

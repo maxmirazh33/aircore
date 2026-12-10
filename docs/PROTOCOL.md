@@ -55,10 +55,36 @@ remote's settings survive a command from Home Assistant.
 
 ## Older module: Broadlink protocol, UDP 80
 
-The classic Broadlink device protocol, device type `0x4E2A`. A discovery packet to UDP
-port 80 is answered with the type and the MAC; the session key is then negotiated
-starting from a key that is the same for every Broadlink device, and the payload travels
-encrypted with AES-128-CBC. A frame of the unit is carried with its length in front.
+The classic Broadlink device protocol. A discovery packet to UDP port 80 is answered with
+the type and the MAC; the session key is then negotiated starting from a key that is the
+same for every Broadlink device, and the payload travels encrypted with AES-128-CBC. A
+frame of the unit is carried with its length in front. Every packet carries the device
+type in its header (bytes `0x24`–`0x25`, little-endian); AirCore sends the type the unit
+answered the discovery with.
+
+**Device types.** The product IDs of the AC Freedom cloud are the Broadlink types written
+backwards: `2a4e0000` is `0x4E2A`. The module is a bridge to the AUX board, so the types
+the cloud files as air conditioners are expected to carry the same frames:
+
+| type | what the cloud calls it | in AirCore |
+|---|---|---|
+| `0x4E2A` | air conditioner | supported |
+| `0x62C0`, `0xAF7F`, `0xAF82` | air conditioner | experimental |
+| `0x621F` | air conditioner with 0.5° steps | experimental |
+| `0x6228`, `0x51C5` | air conditioner without the auto mode, more fan speeds | experimental |
+| `0x6245` | multi-split | experimental |
+| `0xAC56`, `0x4EA4` | VRF / VRV | experimental |
+| `0xAAC3` | heat pump, air to water | not decoded: another board |
+
+An experimental type is taken the way `0x4E2A` is; none has been confirmed on a real
+unit yet. An entry stores the type only when it is not `0x4E2A`.
+
+**Research mode.** A Broadlink device of any other type entered by address is not added,
+but asked once, with a short timeout: the discovery packet, the session request, then the
+reads `0x02`/`0x11` and `0x02`/`0x21`. The raw answers, or that it did not answer, go
+into one warning in the log (`AirCore: device type 0x… at … is not supported yet …`),
+which is what support for a new kind of device starts from. Nothing is ever written to
+such a device, and devices found by the search or the router are never asked this way.
 
 ## Newer module: local channel, TCP 12416
 

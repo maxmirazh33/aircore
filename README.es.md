@@ -62,11 +62,13 @@ Rinnai, Tornado, Zanussi.
 de propietarios: ANDE, Argo, TECO, York.
 
 **Construidos sobre la misma electrónica**: un equipo así sirve si viene con el módulo
-WiFi de fábrica y una de las dos apps: Arielli, Baxi, Baymak, Biryusa, Centek, Costway,
-Dimstal, Electrolux, Elgin, Energolux, Family Line, Fujico, Hyundai, iClima, Idea, IGC,
-IKON, Ishimatsu, Kenwood, Loriot, Mirage, Osaka, Quadro, Roda, Rovex, Royal Clima, RVX,
-Samurai, Scarlett, Sevra, Shivaki, Smart Air, Snow Leopard, Subtropic, Tesla, Toyotomi,
-Vertex, Vortex, VOX, Xigma, Zephir.
+WiFi de fábrica y una de las dos apps: Abion, AC Electric, Almacom, Arielli, Baxi,
+Baymak, Biryusa, Centek, Climer, Costway, DAX, Dimstal, Electrolux, Elgin, Energolux,
+Erisson, Family Line, Fujico, Green Energy, Hyundai, iClima, Idea, IGC, IKON, Ishimatsu,
+Kenwood, Klimaire, Komanchi, Lanzkraft, Leberg, LGen, Loriot, Mirage, Monroe, Neoclima,
+Neoline, One Air, Osaka, Pioneer (antes de 2016), Quadro, Roda, Rovex, Royal Clima, RVX,
+Sakata, Samurai, Saturn, Scarlett, Sevra, Shivaki, Smart Air, SmartWay, Snow Leopard,
+Soling, Subtropic, Supra, Tesla, Timberk, Toyotomi, Vertex, Vortex, VOX, Xigma, Zephir.
 
 ### Qué módulo WiFi tiene el equipo
 
@@ -76,17 +78,38 @@ módulos distintos. El número de firmware que muestra la app sí lo indica:
 
 | Módulo | Firmware en la app | Nombre en el router |
 |---|---|---|
-| más antiguo, protocolo clásico de Broadlink (tipo `0x4E2A`) | 10xxx | — |
+| más antiguo, protocolo clásico de Broadlink (tipo `0x4E2A`; otros tipos [de forma experimental](#compatibilidad-experimental)) | 10xxx | — |
 | más nuevo, firmware de AUX, configurado en AC Freedom | 52xxx, 62xxx | `AC_SMT-xx-xx-xx` |
 | más nuevo, configurado en AUX Home | por ejemplo 71xxx | `AUX_SMT-xx-xx-xx` |
 
 Los módulos más nuevos se han encontrado en equipos ANDE, Argo, AUX, Centek, Rcool,
 Rinnai, Tornado y York fabricados desde aproximadamente 2020.
 
+### Compatibilidad experimental
+
+Un módulo más antiguo informa su tipo de Broadlink, y AC Freedom conoce más aires
+acondicionados que el tipo `0x4E2A`: sistemas multi-split y VRF, equipos con pasos de
+0,5°, equipos sin modo automático o con más velocidades de ventilador (tipos `0x62C0`,
+`0xAF7F`, `0xAF82`, `0x621F`, `0x6228`, `0x51C5`, `0x6245`, `0xAC56`, `0x4EA4`). AirCore
+los acepta **de forma experimental**: se encuentran y se añaden como cualquier equipo y
+se decodifican de la misma manera, pero ninguno se ha confirmado todavía en un equipo
+real. La página del dispositivo dice «Air conditioner (type 0x…, experimental)». Funcione
+o no, cuéntalo en un [issue](https://github.com/maxmirazh33/aircore/issues/new/choose)
+con la marca y el modelo: el reporte de un propietario es lo que convierte un tipo en
+compatible.
+
+**Las bombas de calor, los deshumidificadores y los equipos portátiles** todavía no se
+decodifican. Aun así, añadir uno por su dirección ayuda: el formulario dice que su tipo
+todavía no es compatible, y el registro de Home Assistant recibe una advertencia que
+empieza con `AirCore: device type`, con lo que respondió el dispositivo. Abre un issue
+[«Another device»](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml)
+con esa línea y el modelo, y construimos la compatibilidad contigo.
+
 ### Qué no es compatible
 
 - **Bombas de calor** que calientan agua: AC Freedom también las controla, pero son un
-  tipo de dispositivo distinto.
+  tipo de dispositivo distinto y todavía no se decodifican; cómo ayudar está en
+  [Compatibilidad experimental](#compatibilidad-experimental).
 - **Kentatsu KSGMA26HFAN1 y Royal Clima RCI-PF40HN**: hablan un protocolo diferente.
 
 ¿Falta tu marca, o alguna de las listadas falló? Por favor
@@ -206,7 +229,7 @@ formulario comprueba que responde el mismo equipo.
 | Lo que dice el formulario | Qué significa y qué hacer |
 |---|---|
 | El dispositivo no responde | Nada respondió a la sonda. El puerto UDP 80 (módulo más antiguo) o el puerto TCP 12416 (el más nuevo) debe pasar entre el equipo y Home Assistant; un ping exitoso no demuestra que lo haga. |
-| …no es un módulo de aire acondicionado compatible | Respondió un dispositivo Broadlink, pero no es un aire acondicionado de tipo `0x4E2A`. Por favor abre un issue con el tipo que se muestra. |
+| …todavía no es compatible | Respondió un dispositivo Broadlink, pero AirCore todavía no sabe decodificar su tipo. Lo que respondió está en el registro, en una advertencia que empieza con `AirCore: device type`: por favor abre un issue [«Another device»](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) con esa línea y el modelo. |
 | …no dejó que la integración leyera el equipo | Un módulo más nuevo aceptó la conexión y luego no respondió nada. Si escribiste la MAC, revísala; si no, por favor abre un issue con el registro de depuración. |
 | El módulo no aceptó esta contraseña | La contraseña escrita no es la del módulo. Que se rechace la contraseña de la nube de AUX Home o la de Bluetooth merece un issue con el registro de depuración. |
 | AUX Home rechazó el correo o la contraseña | Revísalos y comprueba que el país sea aquel en el que se creó la cuenta. |

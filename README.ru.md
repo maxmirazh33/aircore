@@ -62,11 +62,14 @@ Rinnai, Tornado, Zanussi.
 владельцев: ANDE, Argo, TECO, York.
 
 **На той же электронике** — такой прибор подходит, если в нём стоит заводской
-Wi-Fi-модуль и он работает с одним из двух приложений: Arielli, Baxi, Baymak, Biryusa,
-Centek, Costway, Dimstal, Electrolux, Elgin, Energolux, Family Line, Fujico, Hyundai,
-iClima, Idea, IGC, IKON, Ishimatsu, Kenwood, Loriot, Mirage, Osaka, Quadro, Roda, Rovex,
-Royal Clima, RVX, Samurai, Scarlett, Sevra, Shivaki, Smart Air, Snow Leopard, Subtropic,
-Tesla, Toyotomi, Vertex, Vortex, VOX, Xigma, Zephir.
+Wi-Fi-модуль и он работает с одним из двух приложений: Abion, AC Electric, Almacom,
+Arielli, Baxi, Baymak, Biryusa, Centek, Climer, Costway, DAX, Dimstal, Electrolux, Elgin,
+Energolux, Erisson, Family Line, Fujico, Green Energy, Hyundai, iClima, Idea, IGC, IKON,
+Ishimatsu, Kenwood, Klimaire, Komanchi, Lanzkraft, Leberg, LGen, Loriot, Mirage, Monroe,
+Neoclima, Neoline, One Air, Osaka, Pioneer (до 2016 года), Quadro, Roda, Rovex, Royal
+Clima, RVX, Sakata, Samurai, Saturn, Scarlett, Sevra, Shivaki, Smart Air, SmartWay, Snow
+Leopard, Soling, Subtropic, Supra, Tesla, Timberk, Toyotomi, Vertex, Vortex, VOX, Xigma,
+Zephir.
 
 ### Какой Wi-Fi-модуль в приборе
 
@@ -76,17 +79,37 @@ Tesla, Toyotomi, Vertex, Vortex, VOX, Xigma, Zephir.
 
 | Модуль | Прошивка в приложении | Имя в роутере |
 |---|---|---|
-| старый, классический протокол Broadlink (тип `0x4E2A`) | 10xxx | — |
+| старый, классический протокол Broadlink (тип `0x4E2A`; другие типы — [экспериментально](#экспериментальная-поддержка)) | 10xxx | — |
 | новый, прошивка AUX, настроен в AC Freedom | 52xxx, 62xxx | `AC_SMT-xx-xx-xx` |
 | новый, настроен в AUX Home | например 71xxx | `AUX_SMT-xx-xx-xx` |
 
 Новые модули встречались в приборах ANDE, Argo, AUX, Centek, Rcool, Rinnai, Tornado и
 York, выпущенных примерно с 2020 года.
 
+### Экспериментальная поддержка
+
+Старый модуль сообщает свой тип Broadlink, а AC Freedom знает больше кондиционеров, чем
+тип `0x4E2A`: мульти-сплит и VRF-системы, приборы с шагом 0,5°, приборы без режима «авто»
+или с большим числом скоростей вентилятора (типы `0x62C0`, `0xAF7F`, `0xAF82`, `0x621F`,
+`0x6228`, `0x51C5`, `0x6245`, `0xAC56`, `0x4EA4`). AirCore принимает их
+**экспериментально**: они находятся и добавляются, как любой прибор, и расшифровываются
+так же, но ни один пока не подтверждён на настоящем приборе. На странице такого прибора
+написано «Air conditioner (type 0x…, experimental)». Заработал он или нет — пожалуйста,
+расскажите в [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) с маркой и
+моделью: поддерживаемым тип становится по сообщению владельца.
+
+**Тепловые насосы, осушители и мобильные кондиционеры** пока не расшифровываются. Но
+добавить такое устройство по адресу всё равно полезно: форма скажет, что его тип пока не
+поддерживается, а в журнал Home Assistant попадёт одно предупреждение, которое начинается
+с `AirCore: device type`, с тем, что ответило устройство. Заведите issue
+[«Another device»](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml)
+с этой строкой и моделью — и поддержку сделаем вместе с вами.
+
 ### Что не подходит
 
 - **Тепловые насосы**, греющие воду: AC Freedom управляет и ими, но это устройства
-  другого рода.
+  другого рода, и они пока не расшифровываются; как помочь, сказано в разделе
+  [«Экспериментальная поддержка»](#экспериментальная-поддержка).
 - **Kentatsu KSGMA26HFAN1 и Royal Clima RCI-PF40HN**: у них другой протокол.
 
 Вашей марки нет в списке или указанная не заработала? Пожалуйста,
@@ -202,7 +225,7 @@ York, выпущенных примерно с 2020 года.
 | Что пишет форма | Что это значит и что делать |
 |---|---|
 | Прибор не отвечает | На запрос никто не ответил. Между прибором и Home Assistant должен проходить UDP-порт 80 (старый модуль) или TCP-порт 12416 (новый); успешный ping этого не доказывает. |
-| …не поддерживаемый модуль кондиционера | Ответило устройство Broadlink, но это не кондиционер типа `0x4E2A`. Пожалуйста, заведите issue и укажите показанный тип. |
+| …пока не поддерживается | Ответило устройство Broadlink, но расшифровывать его тип AirCore пока не умеет. Что оно ответило, записано в журнал — в предупреждение, которое начинается с `AirCore: device type`: пожалуйста, заведите issue [«Another device»](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) с этой строкой и моделью. |
 | …прочитать через него кондиционер не удалось | Новый модуль принял соединение и после этого ничего не ответил. Если MAC введён вручную, проверьте его; иначе, пожалуйста, заведите issue с отладочным журналом. |
 | Модуль не принял этот пароль | Введённый пароль не принадлежит модулю. Если не принят пароль из облака AUX Home или из Bluetooth, об этом стоит завести issue с отладочным журналом. |
 | AUX Home не принял email или пароль | Проверьте их и то, что выбрана страна, в которой создана учётная запись. |

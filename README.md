@@ -62,11 +62,13 @@ Rinnai, Tornado, Zanussi.
 Argo, TECO, York.
 
 **Built on the same electronics** — such a unit fits when it comes with the factory WiFi
-module and one of the two apps: Arielli, Baxi, Baymak, Biryusa, Centek, Costway, Dimstal,
-Electrolux, Elgin, Energolux, Family Line, Fujico, Hyundai, iClima, Idea, IGC, IKON,
-Ishimatsu, Kenwood, Loriot, Mirage, Osaka, Quadro, Roda, Rovex, Royal Clima, RVX,
-Samurai, Scarlett, Sevra, Shivaki, Smart Air, Snow Leopard, Subtropic, Tesla, Toyotomi,
-Vertex, Vortex, VOX, Xigma, Zephir.
+module and one of the two apps: Abion, AC Electric, Almacom, Arielli, Baxi, Baymak,
+Biryusa, Centek, Climer, Costway, DAX, Dimstal, Electrolux, Elgin, Energolux, Erisson,
+Family Line, Fujico, Green Energy, Hyundai, iClima, Idea, IGC, IKON, Ishimatsu, Kenwood,
+Klimaire, Komanchi, Lanzkraft, Leberg, LGen, Loriot, Mirage, Monroe, Neoclima, Neoline,
+One Air, Osaka, Pioneer (before 2016), Quadro, Roda, Rovex, Royal Clima, RVX, Sakata,
+Samurai, Saturn, Scarlett, Sevra, Shivaki, Smart Air, SmartWay, Snow Leopard, Soling,
+Subtropic, Supra, Tesla, Timberk, Toyotomi, Vertex, Vortex, VOX, Xigma, Zephir.
 
 ### Which WiFi module the unit has
 
@@ -76,17 +78,37 @@ sold with different ones. The firmware number shown in the app does:
 
 | Module | Firmware in the app | Name in the router |
 |---|---|---|
-| older, classic Broadlink protocol (type `0x4E2A`) | 10xxx | — |
+| older, classic Broadlink protocol (type `0x4E2A`; other types [experimentally](#experimental-support)) | 10xxx | — |
 | newer, AUX firmware, set up in AC Freedom | 52xxx, 62xxx | `AC_SMT-xx-xx-xx` |
 | newer, set up in AUX Home | for example 71xxx | `AUX_SMT-xx-xx-xx` |
 
 The newer modules have been met in ANDE, Argo, AUX, Centek, Rcool, Rinnai, Tornado and
 York units made since about 2020.
 
+### Experimental support
+
+An older module tells its Broadlink type, and AC Freedom knows more air conditioners than
+type `0x4E2A`: multi-split and VRF systems, units with 0.5° steps, units without the auto
+mode or with more fan speeds (types `0x62C0`, `0xAF7F`, `0xAF82`, `0x621F`, `0x6228`,
+`0x51C5`, `0x6245`, `0xAC56`, `0x4EA4`). AirCore accepts them **experimentally**: they
+are found and added like any unit and decoded the same way, but none has been confirmed
+on a real unit yet. The device page of such a unit reads «Air conditioner
+(type 0x…, experimental)». Whether it works or not, please tell in an
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose) with the brand and the
+model: an owner's report is what makes a type supported.
+
+**Heat pumps, dehumidifiers and portable units** are not decoded yet. Adding one by its
+address still helps: the form says that its type is not supported yet, and the log of
+Home Assistant gets one warning, starting with `AirCore: device type`, with what the
+device answered. Open an issue
+[«Another device»](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml)
+with that line and the model, and support is built together with you.
+
 ### What does not fit
 
 - **Heat pumps** that heat water: AC Freedom controls them too, but they are a different
-  kind of device.
+  kind of device and are not decoded yet; how to help is in
+  [Experimental support](#experimental-support).
 - **Kentatsu KSGMA26HFAN1 and Royal Clima RCI-PF40HN**: they speak a different protocol.
 
 Is your brand missing, or did a listed one fail? Please
@@ -202,7 +224,7 @@ the same unit answers there.
 | What the form says | What it means and what to do |
 |---|---|
 | Device does not respond | Nothing answered the probe. UDP port 80 (older module) or TCP port 12416 (newer one) has to pass between the unit and Home Assistant; a successful ping does not prove that it does. |
-| …is not a supported air conditioner module | A Broadlink device answered, but it is not an air conditioner of type `0x4E2A`. Please open an issue with the type shown. |
+| …is not supported yet | A Broadlink device answered, but AirCore cannot decode its type yet. What it answered is in the log, in a warning that starts with `AirCore: device type`: please open an issue [«Another device»](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) with that line and the model. |
 | …did not let the integration read the unit | A newer module took the connection and then answered nothing. If you typed the MAC, check it; otherwise please open an issue with the debug log. |
 | The module did not accept this passcode | The typed passcode is not the module's. The passcode from the AUX Home cloud or from Bluetooth being refused is worth an issue with the debug log. |
 | AUX Home refused the email or the password | Check them and that the country is the one the account was created in. |

@@ -84,13 +84,13 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
             raw_state = await self.device.read_state()
             self.device.parse_state(raw_state, self.state)
             if self.debug_packets:
-                _LOGGER.debug("%s: settings %s", self.device.mac, raw_state.hex())
+                _LOGGER.info("%s: settings %s", self.device.mac, raw_state.hex())
 
         if self._ticks % self._sensor_every == 0 or self.state.ambient_temperature is None:
             raw_sensor = await self.device.read_sensor()
             self.device.parse_sensor(raw_sensor, self.state)
             if self.debug_packets:
-                _LOGGER.debug("%s: sensor %s", self.device.mac, raw_sensor.hex())
+                _LOGGER.info("%s: sensor %s", self.device.mac, raw_sensor.hex())
 
         if first_run:
             await self._read_firmware_version()

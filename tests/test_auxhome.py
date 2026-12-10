@@ -7,7 +7,6 @@ from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
 
 from custom_components.aircore.auxhome import (
@@ -79,6 +78,14 @@ def test_countries_are_named_by_three_letters() -> None:
     assert len(COUNTRIES) == 249
 
 
+@pytest.fixture
+async def session(hass: HomeAssistant, aioclient_mock):
+    """A session that answers from the mock and is closed after the test."""
+    client_session = aioclient_mock.create_session(hass.loop)
+    yield client_session
+    await client_session.close()
+
+
 def _cloud(aioclient_mock, login: dict, devices: dict | None = None) -> None:
     aioclient_mock.get(HOST + PUBLIC_KEY_PATH, json={"code": 200, "data": PUBLIC})
     aioclient_mock.post(HOST + LOGIN_PATH, **login)
@@ -86,13 +93,13 @@ def _cloud(aioclient_mock, login: dict, devices: dict | None = None) -> None:
         aioclient_mock.get(HOST + DEVICES_PATH, json=devices)
 
 
-async def test_passcode_is_read_for_the_unit(hass: HomeAssistant, aioclient_mock) -> None:
+async def test_passcode_is_read_for_the_unit(aioclient_mock, session) -> None:
     _cloud(
         aioclient_mock,
         {"json": {"code": 200, "data": {"token": {"token": "t0ken"}}}},
         {"code": 200, "data": [{"deviceId": "d0", "mac": "aa"}, UNIT]},
     )
-    client = AuxHomeClient(async_get_clientsession(hass), "PER")
+    client = AuxHomeClient(session, "PER")
 
     assert await client.passcode("owner@example.com", "secret", MAC) == b"Zx9Qw7Er5T"
 
@@ -114,9 +121,9 @@ async def test_passcode_is_read_for_the_unit(hass: HomeAssistant, aioclient_mock
         ({"json": {"code": 200, "data": {}}}, AuxHomeError),
     ],
 )
-async def test_sign_in_that_fails(hass: HomeAssistant, aioclient_mock, login, failure) -> None:
+async def test_sign_in_that_fails(aioclient_mock, session, login, failure) -> None:
     _cloud(aioclient_mock, login)
-    client = AuxHomeClient(async_get_clientsession(hass), "PER")
+    client = AuxHomeClient(session, "PER")
 
     with pytest.raises(failure):
         await client.passcode("owner@example.com", "secret", MAC)
@@ -130,19 +137,17 @@ async def test_sign_in_that_fails(hass: HomeAssistant, aioclient_mock, login, fa
         ({"code": 500, "message": "busy"}, AuxHomeError),
     ],
 )
-async def test_unit_without_a_passcode(
-    hass: HomeAssistant, aioclient_mock, devices, failure
-) -> None:
+async def test_unit_without_a_passcode(aioclient_mock, session, devices, failure) -> None:
     _cloud(aioclient_mock, {"json": {"code": 200, "data": {"token": {"token": "t"}}}}, devices)
-    client = AuxHomeClient(async_get_clientsession(hass), "PER")
+    client = AuxHomeClient(session, "PER")
 
     with pytest.raises(failure):
         await client.passcode("owner@example.com", "secret", MAC)
 
 
-async def test_cloud_that_sends_no_key(hass: HomeAssistant, aioclient_mock) -> None:
+async def test_cloud_that_sends_no_key(aioclient_mock, session) -> None:
     aioclient_mock.get(HOST + PUBLIC_KEY_PATH, json={"code": 200, "data": None})
-    client = AuxHomeClient(async_get_clientsession(hass), "PER")
+    client = AuxHomeClient(session, "PER")
 
     with pytest.raises(AuxHomeError, match="no sign-in key"):
         await client.sign_in("owner@example.com", "secret")

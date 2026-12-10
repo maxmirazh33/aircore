@@ -1,0 +1,78 @@
+name: Another device from AC Freedom or AUX Home
+description: A heat pump, dehumidifier, portable unit, multi-split, VRF, or an air conditioner AirCore calls unsupported.
+labels: [another device]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Support for a new kind of device is built from what it answers. When you add it by
+        its address, AirCore writes one warning to the log of Home Assistant that starts
+        with `AirCore: device type` — no debug logging needed. Paste that line below; it
+        holds the raw answers of the device and nothing secret. Its MAC is inside the
+        hello; mask it if you like.
+  - type: input
+    id: unit
+    attributes:
+      label: Brand and model of the device
+      placeholder: AUX ASW-H12B4/JIR1DI
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of device
+      options:
+        - Air conditioner that AirCore calls unsupported
+        - Air conditioner of an experimental type (it was added)
+        - Multi-split
+        - VRF / VRV
+        - Heat pump (air to water)
+        - Dehumidifier
+        - Portable air conditioner
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: The app the device is set up in
+      options:
+        - AC Freedom
+        - AUX Home
+        - None or not sure
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware of the WiFi module, as the app shows it
+      placeholder: "10012"
+  - type: input
+    id: name
+    attributes:
+      label: Name of the device in the router's client list
+      placeholder: AC_SMT-xx-xx-xx
+  - type: textarea
+    id: line
+    attributes:
+      label: The AirCore line from the log
+      description: |
+        Settings → System → Logs, the warning that starts with `AirCore: device type`.
+        For a device of an experimental type that was added, attach its diagnostics
+        instead (device page → three dots → Download diagnostics).
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions of Home Assistant and AirCore
+      placeholder: Home Assistant 2026.12.1, AirCore 1.1.0
+    validations:
+      required: true
+  - type: checkboxes
+    id: test
+    attributes:
+      label: Testing
+      options:
+        - label: I can install a test version from a branch and tell what works on the device.

@@ -22,6 +22,14 @@ body:
     id: firmware
     attributes:
       label: Firmware of the WiFi module, as the app shows it
+  - type: input
+    id: devtype
+    attributes:
+      label: Device type, for a unit AirCore calls experimental
+      description: |
+        The device page reads «Air conditioner (type 0x…, experimental)» for a unit whose
+        type nobody has confirmed yet. Your report confirms it; leave this empty otherwise.
+      placeholder: "0x6245"
   - type: textarea
     id: notes
     attributes:

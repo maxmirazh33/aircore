@@ -93,7 +93,6 @@ SENSORS: tuple[AcSensorDescription, ...] = (
         device_class=SensorDeviceClass.TEMPERATURE,
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
         value=lambda state: state.target_temperature,
     ),
     AcSensorDescription(
@@ -102,7 +101,6 @@ SENSORS: tuple[AcSensorDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=["off", *MODE_NAMES.values()],
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
         value=lambda state: MODE_NAMES.get(state.mode, "auto") if state.power else "off",
     ),
     AcSensorDescription(
@@ -111,7 +109,6 @@ SENSORS: tuple[AcSensorDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=["auto", "mute", "low", "medium", "high", "turbo"],
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
         value=fan_mode_name,
     ),
     AcSensorDescription(
@@ -120,7 +117,6 @@ SENSORS: tuple[AcSensorDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=list(SWING_POSITIONS_INVERT),
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
         value=lambda state: SWING_POSITIONS.get(state.fixation_vertical, "auto"),
     ),
     AcSensorDescription(
@@ -129,7 +125,6 @@ SENSORS: tuple[AcSensorDescription, ...] = (
         device_class=SensorDeviceClass.ENUM,
         options=list(SWING_H_POSITIONS.values()),
         entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
         value=lambda state: SWING_H_POSITIONS.get(state.fixation_horizontal, "off"),
     ),
 )

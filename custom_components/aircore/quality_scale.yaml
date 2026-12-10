@@ -59,8 +59,11 @@ rules:
   entity-category: done
   entity-device-class: done
   entity-disabled-by-default:
-    status: todo
-    comment: The history sensors of mode, fan and swings could start disabled.
+    status: exempt
+    comment: >-
+      The mode, setpoint, fan and swing sensors are the only way to keep the history of
+      those settings, which the climate entity does not chart; the user asked to keep
+      them on.
   entity-translations: done
   exception-translations:
     status: todo

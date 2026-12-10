@@ -31,9 +31,7 @@ rules:
   entity-unavailable: done
   integration-owner: done
   log-when-unavailable: done
-  parallel-updates:
-    status: todo
-    comment: PARALLEL_UPDATES is not declared on the platforms yet.
+  parallel-updates: done
   reauthentication-flow:
     status: exempt
     comment: >-
@@ -65,13 +63,9 @@ rules:
       those settings, which the climate entity does not chart; the user asked to keep
       them on.
   entity-translations: done
-  exception-translations:
-    status: todo
-    comment: A refused command raises a plain English message.
+  exception-translations: done
   icon-translations: done
-  reconfiguration-flow:
-    status: todo
-    comment: A changed address is picked up by discovery; there is no form to change it by hand.
+  reconfiguration-flow: done
   repair-issues:
     status: exempt
     comment: Nothing the user can repair arises at runtime.

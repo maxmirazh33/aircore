@@ -93,7 +93,7 @@ mode or with more fan speeds (types `0x62C0`, `0xAF7F`, `0xAF82`, `0x621F`, `0x6
 `0x51C5`, `0x6245`, `0xAC56`, `0x4EA4`). AirCore accepts them **experimentally**: they
 are found and added like any unit and decoded the same way, but none has been confirmed
 on a real unit yet. The device page of such a unit reads «Air conditioner
-(type 0x…, experimental)». Whether it works or not, please tell in an
+(type 0x…, experimental)». Whether it works or not, please say so in an
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) with the brand and the
 model: an owner's report is what makes a type supported.
 
@@ -185,15 +185,15 @@ through the cloud and leaves the passcode alone.
 A module that keeps its passcode back has already handed it out, most likely to the app
 that set it up. The form then offers two ways on:
 
-- **Sign in to AUX Home** — the integration signs in once, finds the unit by its MAC and
-  takes the passcode that the AUX Home cloud keeps for it. The email and the password are
-  used for that one request and are not stored; from then on the unit is reached
-  locally. One AUX Home account can be signed in in one place at a time, so the app on
-  the phone signs out and has to be signed in again.
+- **Sign in to AUX Home and take it from there** — the integration signs in once, finds
+  the unit by its MAC and takes the passcode that the AUX Home cloud keeps for it. The
+  email and the password are used for that one request and are not stored; from then on
+  the unit is reached locally. An AUX Home account stays signed in on one device at a
+  time, so the app on the phone is signed out and has to be signed in again.
 - **Enter the passcode** — ten characters, as the AUX Home cloud lists it, or twenty hex
   digits.
 
-With firmware 52xxx switching the unit off at the mains for a minute and adding it again
+With firmware 52xxx, switching the unit off at the mains for a minute and adding it again
 works too.
 
 ### A unit that is not on WiFi yet — over Bluetooth
@@ -231,7 +231,8 @@ the same unit answers there.
 | Device does not respond | Nothing answered the probe. UDP port 80 (older module) or TCP port 12416 (newer one) has to pass between the unit and Home Assistant; a successful ping does not prove that it does. |
 | …is not supported yet | A Broadlink device answered, but AirCore cannot decode its type yet. What it answered is in the log, in a warning that starts with `AirCore: device type`: please open an issue [«Another device»](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) with that line and the model. |
 | …did not let the integration read the unit | A newer module took the connection and then answered nothing. If you typed the MAC, check it; otherwise please open an issue with the debug log. |
-| The module did not accept this passcode | The typed passcode is not the module's. The passcode from the AUX Home cloud or from Bluetooth being refused is worth an issue with the debug log. |
+| The module did not accept this passcode | The typed passcode is not the module's: check it and try again. |
+| The module did not accept the passcode from the AUX Home cloud · The unit did not accept the passcode it handed out over Bluetooth | The module refused a passcode it should know: please open an issue with the debug log. |
 | AUX Home refused the email or the password | Check them and that the country is the one the account was created in. |
 | This account has no air conditioner with this MAC address | Sign in with the account the unit is added to (a shared unit counts). |
 | The unit took the network but kept its passcode | The unit was not in setup mode. Reset its WiFi with the remote and try again. |
@@ -260,17 +261,17 @@ The «Configure» button on the integration:
 |---|---|---|
 | Settings poll, seconds | 30 | mode, target and fan change rarely |
 | Sensor poll, seconds | 30 | temperature and compressor come in a separate request |
-| Compressor and coil sensors | on | turn off if you only need climate |
+| Sensors, switches and power limit | on | off leaves only the climate entity |
 | Response timeout, seconds | 5 | raise it if the unit sits far from the access point |
-| Debug mode | off | writes raw packets to the log |
+| Debug mode (log raw packets) | off | adds the raw frames of every poll to the debug log |
 
 ## Entities
 
 One device per air conditioner:
 
 - **climate** — modes (cool, heat, dry, fan, auto), target temperature in 0.5° steps, fan
-  speeds (auto, low, medium, high, mute, turbo), vertical louvres (7 positions) and
-  horizontal swing (on/off);
+  speeds (auto, low, medium, high, mute, turbo), vertical louvres (swing, auto and five
+  fixed positions) and horizontal swing (on/off);
 - **sensors** — air temperature, indoor coil temperature, compressor output, outdoor
   temperature, outdoor coil temperature, compressor temperature, and mode, target
   temperature, fan speed and both swings for history;
@@ -334,8 +335,8 @@ it does no harm.
 ## Examples
 
 Most of these come from automations that run every day in a home with three such
-units, trimmed to the essentials. Entity names are placeholders: Home Assistant builds them from
-the name you gave the unit, so check the entity list for the exact ones.
+units, trimmed to the essentials. Entity names are placeholders: Home Assistant builds
+them from the name you gave the unit, so check the entity list for the exact ones.
 
 ### Cool the room while someone is in it
 
@@ -605,18 +606,19 @@ in HACS or the Marketplace) and restart Home Assistant.
 
 ## Known limitations
 
-**Timers** are not exposed by the unit: the protocol structure has the fields, but no
-data block ever carries a timer value. The app most likely implements timers in the
-cloud rather than in the appliance.
+**Timers** are not offered. The settings frame does carry the timer of the remote — its
+hours and minutes and a bit that arms it — but sending it back would arm it again with
+every command, so AirCore leaves it out of what it writes.
 
 **iFeel** can be switched on and off, but feeding the unit your own sensor readings is
 impossible — the protocol has no command for writing an external temperature. With iFeel
 on, the unit takes temperature from its remote.
 
-**Readings outside physically possible bounds** (coil beyond −40…80 °C) are discarded:
-occasionally the unit sends a corrupted packet where several values jump at once and
-return a second later. The bounds are generous on purpose — a freezing coil goes below
-zero, heating pushes it past fifty, and an idle unit simply mirrors the room.
+**Readings above what the part can reach** (a coil above 80 °C, outdoor air above 70 °C,
+a compressor above 95 °C) are discarded: occasionally the unit sends a corrupted packet
+where several values jump at once and return a second later. The limits are generous on
+purpose: heating pushes a coil past fifty, and nothing is cut off below, because a
+freezing coil does go below zero.
 
 **Horizontal louvres** have only two states — swinging or not. Intermediate positions are
 not reported, even though the remote can stop them anywhere.
@@ -627,9 +629,10 @@ returns it.
 **Energy use** that the vendor apps show is cloud statistics; the unit does not report it
 over the local network.
 
-**Compressor fields** are read from a byte layout that may differ between brands. When a
-reading contradicts the unit's state, it is dropped and the sensor stays empty rather
-than showing a plausible but wrong number.
+**Compressor fields** are read from a byte layout that may differ between brands. A
+reading that contradicts the unit's state is dropped rather than shown as a plausible but
+wrong number: a compressor reported running while the unit is off is shown as stopped,
+and a thermometer reading beyond what the part can reach leaves its sensor empty.
 
 ## How it works
 

@@ -19,7 +19,7 @@ fabricante, sin cuenta, sin broker MQTT, sin puentes, sin nada que flashear ni s
 
 - **Funciona sin internet.** Cuando la nube del fabricante está caída, lenta o desaparece
   para siempre, o se corta el internet, el equipo sigue obedeciendo a Home Assistant.
-- **Rápido.** Una orden va directo al equipo, no da la vuelta por un servidor en el
+- **Rápido.** Un comando va directo al equipo, no da la vuelta por un servidor en el
   extranjero, y el estado viene del propio equipo.
 - **Nada sale de tu casa.** Tus temperaturas, tus horarios y cuándo estás en casa no se
   envían a nadie.
@@ -118,7 +118,7 @@ issue ayuda de todos modos.
   [Compatibilidad experimental](#compatibilidad-experimental).
 - **Kentatsu KSGMA26HFAN1 y Royal Clima RCI-PF40HN**: hablan un protocolo diferente.
 
-¿Falta tu marca, o alguna de las listadas falló? Por favor
+¿Falta tu marca, o alguna de las listadas falló? Por favor,
 [abre un issue](https://github.com/maxmirazh33/aircore/issues/new/choose) con la marca, el
 modelo y el número de firmware: la lista se mantiene a partir de esos reportes.
 
@@ -135,8 +135,8 @@ circuito de refrigeración:
   hielo.
 
 Esto hace visibles los arranques reales del compresor. Los arranques son lo que desgasta
-el equipo e impulsa el consumo de electricidad, y sin embargo solo con la temperatura del
-aire únicamente se pueden adivinar.
+el equipo e impulsa el consumo de electricidad, y sin embargo, con solo la temperatura del
+aire, apenas se pueden adivinar.
 
 El modo, la temperatura objetivo, la velocidad del ventilador y ambas oscilaciones también
 se exponen como sensores adicionales a la entidad climate, porque Home Assistant no dibuja
@@ -186,15 +186,15 @@ configura el módulo. La integración la toma cuando se añade el equipo y la co
 equipo configurado en AC Freedom normalmente se añade de inmediato: según el reporte de un
 propietario, la app llega al equipo a través de la nube y no toca la contraseña.
 
-Un módulo que no entrega su contraseña ya la dio, lo más probable a la app con la que se
+Un módulo que no entrega su contraseña ya la dio, lo más probable, a la app con la que se
 configuró. El formulario ofrece entonces dos caminos:
 
-- **Iniciar sesión en AUX Home**: la integración inicia sesión una vez, encuentra el
-  equipo por su MAC y toma la contraseña que la nube de AUX Home guarda para él. El correo
-  y la contraseña se usan solo para esa solicitud y no se guardan; a partir de ahí el
-  equipo se controla por la red local. Una cuenta de AUX Home solo puede tener la sesión
-  iniciada en un lugar a la vez, así que la app del celular cierra sesión y hay que
-  iniciarla de nuevo.
+- **Iniciar sesión en AUX Home y tomarla de ahí**: la integración inicia sesión una vez,
+  encuentra el equipo por su MAC y toma la contraseña que la nube de AUX Home guarda para
+  él. El correo y la contraseña se usan solo para esa solicitud y no se guardan; a partir
+  de ahí el equipo se controla por la red local. Una cuenta de AUX Home solo puede tener
+  la sesión iniciada en un lugar a la vez, así que la app del celular cierra sesión y hay
+  que iniciarla de nuevo.
 - **Introducir la contraseña**: diez caracteres, como la muestra la nube de AUX Home, o
   veinte dígitos hexadecimales.
 
@@ -210,7 +210,7 @@ configurado por el propio Home Assistant, sin ninguna app del fabricante:
    app del fabricante al añadir un equipo.
 2. Home Assistant lo detecta con su adaptador Bluetooth o con un proxy Bluetooth y lo
    ofrece en **Descubierto**, o elígelo en la lista del formulario, marcado como
-   «Bluetooth: todavía sin WiFi».
+   «Bluetooth: not on WiFi yet».
 3. Introduce un nombre, la red de 2,4 GHz y su contraseña.
 
 El módulo responde con su contraseña, se une a la red, y la integración lo añade en cuanto
@@ -237,7 +237,8 @@ formulario comprueba que responde el mismo equipo.
 | El dispositivo no responde | Nada respondió a la sonda. El puerto UDP 80 (módulo más antiguo) o el puerto TCP 12416 (el más nuevo) debe pasar entre el equipo y Home Assistant; un ping exitoso no demuestra que lo haga. |
 | …todavía no es compatible | Respondió un dispositivo Broadlink, pero AirCore todavía no sabe decodificar su tipo. Lo que respondió está en el registro, en una advertencia que empieza con `AirCore: device type`: por favor abre un issue [«Another device»](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) con esa línea y el modelo. |
 | …no dejó que la integración leyera el equipo | Un módulo más nuevo aceptó la conexión y luego no respondió nada. Si escribiste la MAC, revísala; si no, por favor abre un issue con el registro de depuración. |
-| El módulo no aceptó esta contraseña | La contraseña escrita no es la del módulo. Que se rechace la contraseña de la nube de AUX Home o la de Bluetooth merece un issue con el registro de depuración. |
+| El módulo no aceptó esta contraseña | La contraseña escrita no es la del módulo: revísala e inténtalo de nuevo. |
+| El módulo no aceptó la contraseña de la nube de AUX Home · El equipo no aceptó la contraseña que él mismo entregó por Bluetooth | El módulo rechazó una contraseña que debería conocer: por favor, abre un issue con el registro de depuración. |
 | AUX Home rechazó el correo o la contraseña | Revísalos y comprueba que el país sea aquel en el que se creó la cuenta. |
 | Esta cuenta no tiene ningún aire acondicionado con esta dirección MAC | Inicia sesión con la cuenta a la que está añadido el equipo (un equipo compartido cuenta). |
 | El equipo aceptó la red pero no entregó su contraseña | El equipo no estaba en modo de configuración. Restablece su WiFi con el control remoto e inténtalo de nuevo. |
@@ -268,17 +269,18 @@ El botón «Configurar» de la integración:
 |---|---|---|
 | Consulta de ajustes, segundos | 30 | el modo, la temperatura objetivo y el ventilador cambian poco |
 | Consulta de sensores, segundos | 30 | la temperatura y el compresor llegan en una solicitud aparte |
-| Sensores del compresor y de los serpentines | activado | desactívalo si solo necesitas climate |
+| Sensores, interruptores y límite de potencia | activado | si lo desactivas, solo queda la entidad climate |
 | Tiempo de espera de respuesta, segundos | 5 | auméntalo si el equipo está lejos del punto de acceso |
-| Modo de depuración | desactivado | escribe los paquetes sin procesar en el registro |
+| Modo de depuración (registrar los paquetes en bruto) | desactivado | añade las tramas en bruto de cada consulta al registro de depuración |
 
 ## Entidades
 
 Un dispositivo por cada aire acondicionado:
 
 - **climate**: modos (frío, calor, seco, ventilador, automático), temperatura objetivo en
-  pasos de 0,5°, velocidades del ventilador (automática, baja, media, alta, silencioso,
-  turbo), aletas verticales (7 posiciones) y oscilación horizontal (encendida/apagada);
+  pasos de 0,5°, velocidades del ventilador (automática, baja, media, alta, silenciosa,
+  turbo), aletas verticales (oscilación, automática y cinco posiciones fijas) y oscilación
+  horizontal (encendida/apagada);
 - **sensores**: temperatura del aire, temperatura del serpentín interior, potencia del
   compresor, temperatura exterior, temperatura del serpentín exterior, temperatura del
   compresor, y modo, temperatura objetivo, velocidad del ventilador y ambas oscilaciones
@@ -301,7 +303,7 @@ el equipo está apagado, y la temperatura del compresor sube sola; dos habitacio
 diferir en diez grados, porque cada sensor conserva la última lectura de su propio equipo.
 
 **Modo económico** es el botón ECO del control remoto. El equipo lo acepta en
-enfriamiento; en calefacción y en modo ventilador apaga el interruptor por sí mismo.
+refrigeración; en calefacción y en modo ventilador apaga el interruptor por sí mismo.
 
 **Calefacción auxiliar** es el calentador eléctrico que algunos equipos llevan junto a la
 bomba de calor. El equipo lo mantiene encendido solo en modo calefacción: en cualquier
@@ -345,8 +347,8 @@ Si se deja como está, no hace daño.
 ## Ejemplos
 
 La mayoría son automatizaciones que funcionan todos los días en una casa con tres equipos
-así, reducidas a lo esencial. Los nombres de las entidades son de ejemplo: Home Assistant los
-forma a partir del nombre que le diste al equipo, así que revisa la lista de entidades
+así, reducidas a lo esencial. Los nombres de las entidades son de ejemplo: Home Assistant
+los forma a partir del nombre que le diste al equipo, así que revisa la lista de entidades
 para ver los exactos.
 
 ### Enfriar la habitación mientras hay alguien
@@ -505,8 +507,8 @@ muestra lo que realmente pasa.
 ### Pantalla apagada y ventilador silencioso por la noche
 
 La pantalla del equipo ilumina un dormitorio a oscuras, y cada cambio del ventilador
-pita. Por la noche apaga la pantalla y pon el ventilador en silencioso; por la mañana,
-vuelve atrás:
+pita. Por la noche apaga la pantalla y pon el ventilador en velocidad silenciosa; por la
+mañana, vuelve atrás:
 
 ```yaml
 automation:
@@ -621,19 +623,20 @@ en HACS o en el Marketplace) y reinicia Home Assistant.
 
 ## Limitaciones conocidas
 
-**Los temporizadores** no son expuestos por el equipo: la estructura del protocolo tiene
-los campos, pero ningún bloque de datos lleva jamás un valor de temporizador. Lo más
-probable es que la app implemente los temporizadores en la nube y no en el aparato.
+**Los temporizadores** no se ofrecen. La trama de ajustes sí lleva el temporizador del
+control remoto (sus horas y minutos y un bit que lo activa), pero devolverlo lo activaría
+de nuevo con cada comando, así que AirCore lo deja fuera de lo que escribe.
 
 **iFeel** se puede activar y desactivar, pero es imposible darle al equipo las lecturas
 de tu propio sensor: el protocolo no tiene un comando para escribir una temperatura
 externa. Con iFeel activado, el equipo toma la temperatura de su control remoto.
 
-**Las lecturas fuera de los límites físicamente posibles** (serpentín fuera de −40…80 °C)
-se descartan: de vez en cuando el equipo envía un paquete corrupto en el que varios
-valores saltan a la vez y regresan un segundo después. Los límites son amplios a
-propósito: un serpentín que se congela baja de cero, la calefacción lo lleva por encima
-de cincuenta, y un equipo inactivo simplemente refleja la habitación.
+**Las lecturas fuera de lo posible** (un serpentín por encima de 80 °C, el aire exterior
+por encima de 70 °C, un compresor por encima de 95 °C) se descartan: de vez en cuando el
+equipo envía un paquete corrupto en el que varios valores saltan a la vez y regresan un
+segundo después. Los límites son amplios a propósito: la calefacción lleva un serpentín
+por encima de cincuenta, y por abajo no se corta nada, porque un serpentín que se congela
+sí baja de cero.
 
 **Las aletas horizontales** tienen solo dos estados: oscilando o no. Las posiciones
 intermedias no se reportan, aunque el control remoto puede detenerlas en cualquier punto.
@@ -645,8 +648,10 @@ solicitud que la devuelva.
 nube; el equipo no lo reporta por la red local.
 
 **Los campos del compresor** se leen de una disposición de bytes que puede diferir entre
-marcas. Cuando una lectura contradice el estado del equipo, se descarta y el sensor queda
-vacío en lugar de mostrar un número verosímil pero erróneo.
+marcas. Una lectura que contradice el estado del equipo se descarta en lugar de mostrarse
+como un número verosímil pero erróneo: un compresor que se reporta en marcha con el
+equipo apagado se muestra detenido, y un termómetro con una lectura imposible deja vacío
+su sensor.
 
 ## Cómo funciona
 

@@ -29,29 +29,34 @@ bb 00 06 80 00 00 | CODE | 00 | SELECTOR | 01 | data | checksum
 The selector is closer to a register address than to «what to read»: some of them
 (`0x08`–`0x0e`) move the louvres instead of returning data. Replies start with
 `bb 00 07` on success and `bb 00 01` on refusal. The checksum is the one's-complement
-sum of the frame taken as big-endian 16-bit words. The board serves one request at a time and refuses concurrent
-ones, so the integration retries.
+sum of the frame taken as big-endian 16-bit words. The board serves one request at a
+time and refuses concurrent ones, so the integration retries.
 
 **Settings frame** (selected bytes of the reply to `0x11`):
 
 | byte | meaning |
 |---|---|
 | 10 | target temperature, upper 5 bits + 8 °C; lower 3 bits — position of the vertical louvres |
-| 11 | upper 3 bits — horizontal swing; lower 5 bits with the lower 6 of byte 12 — a counter of hours and minutes |
+| 11 | upper 3 bits — horizontal swing; lower 5 bits — part of the timer, see below |
 | 12 | bit 7 — half degree |
 | 13 | fan speed, upper 3 bits |
 | 15 | mode, upper 3 bits; bit 3 — iFeel; bit 2 — sleep mode; bit 1 — degrees Fahrenheit on the display |
 | 18 | bit 5 — power; bit 4 — auxiliary heat; bit 3 — economy mode |
 | 21 | power limit: bit 7 on, lower bits the percentage (30–100) |
 
-**Sensor frame** (reply to `0x21`): every thermometer is «byte − 32» °C — 15 air,
-16–18 indoor coil, 20 outdoor air, 21 outdoor coil, 22 compressor (lower 7 bits); byte
-12 bit 5 (bit 3 on some units) — defrosting. The outdoor readings freeze a few minutes
-after the unit is switched off.
+The timer of the remote sits in bytes 11–14 (its hours and minutes), and bit 6 of byte 18
+arms it.
+
+**Sensor frame** (reply to `0x21`): every thermometer is «byte − 32» °C — 15 air (tenths
+in byte 31), 16–18 indoor coil, 20 outdoor air, 21 outdoor coil, 22 compressor (lower 7
+bits); byte 24 — compressor output, 70 meaning full and 0 stopped; byte 12 bit 5 (bit 3
+on some units) — defrosting. The outdoor readings freeze a few minutes after the unit is
+switched off.
 
 A write sends the whole settings block back. Bits the integration has no name for —
 child lock, comfortable wind and the like — are carried over from the last read, so the
-remote's settings survive a command from Home Assistant.
+remote's settings survive a command from Home Assistant. The timer is the exception: sent
+back, it would be armed again with every command, so a write leaves it out.
 
 ## Older module: Broadlink protocol, UDP 80
 
@@ -114,7 +119,8 @@ a5 a5 | length LE16 (= payload + 10) | type LE16 | serial LE16 | payload | CRC-1
 ```
 
 The CRC is CRC-16/CCITT-FALSE (polynomial `0x1021`, start `0xFFFF`) over everything
-before it. A reply has the type of the request plus `0x1000` and repeats its serial.
+before it. A reply has the type of the request plus `0x1000` and normally repeats its
+serial.
 
 | type | request | reply |
 |---|---|---|
@@ -136,12 +142,14 @@ there.
 
 **A session** (type 7): the client picks a random 16-byte key K and sends
 `AES-128-CBC(key1, zero IV, PKCS7(K)) + MD5(K)`, 48 bytes, where
-`key1 = MD5(passcode + MAC)`, the MAC in natural byte order. Nothing confirms the session;
-it is proven by reading the settings through it. Type 11 then carries
+`key1 = MD5(passcode + MAC)`, the MAC in natural byte order (AirCore tries the reversed
+order as well and keeps whichever opens a session). Nothing confirms the session; it is
+proven by reading the settings through it. Type 11 then carries
 `AES-128-CBC(K, zero IV, PKCS7(frame))`, and the answer comes back the same way. The
 module also sends frames of its own accord when the state of the unit changes; an answer
-is told from them by the serial number. An idle connection is closed by the module
-within half a minute, so each poll may open a new session.
+is told from them by the serial number, and from a module that does not repeat it, the
+first frame of the unit that comes back is taken. An idle connection is closed by the
+module within half a minute, so each poll may open a new session.
 
 ## Newer module: setup over Bluetooth
 

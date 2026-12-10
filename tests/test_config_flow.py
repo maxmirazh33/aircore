@@ -567,7 +567,7 @@ async def test_passcode_typed_as_hex(hass: HomeAssistant, mock_setup, newer_modu
     [
         ("Zx9Qw7Er5X", "typed_passcode_refused"),
         ("пароль", "invalid_passcode"),
-        (" ", "invalid_passcode"),
+        ("x" * 33, "invalid_passcode"),
     ],
 )
 async def test_typed_passcode_that_does_not_fit(
@@ -592,6 +592,42 @@ async def test_typed_passcode_that_does_not_fit(
 
 
 CLOUD_LOGIN = {"email": "owner@example.com", "password": "secret", "country": "PE"}
+
+
+@pytest.mark.parametrize(
+    ("step", "empty"),
+    [
+        ("passcode_typed", {}),
+        ("passcode_typed", {CONF_PASSCODE: "  "}),
+        ("aux_home", {"country": "PE"}),
+        ("aux_home", {"email": "", "password": "", "country": "PE"}),
+    ],
+)
+async def test_empty_form_goes_back_to_the_choice(
+    hass: HomeAssistant, mock_setup, newer_module, step, empty
+) -> None:
+    """A flow has no back button: submitting the form empty returns to the menu."""
+    result = await _passcode_menu(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": step}
+    )
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], empty)
+
+    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "passcode"
+
+
+async def test_sign_in_without_a_password(hass: HomeAssistant, mock_setup, newer_module) -> None:
+    result = await _passcode_menu(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "aux_home"}
+    )
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"email": "owner@example.com", "country": "PE"}
+    )
+
+    assert result["step_id"] == "aux_home"
+    assert result["errors"] == {"base": "invalid_auth"}
 
 
 async def test_passcode_from_aux_home(hass: HomeAssistant, mock_setup, newer_module) -> None:

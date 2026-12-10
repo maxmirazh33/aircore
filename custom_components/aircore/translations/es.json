@@ -42,14 +42,14 @@
       },
       "passcode_typed": {
         "title": "Contraseña del módulo",
-        "description": "La contraseña del módulo con la MAC {mac}: diez caracteres, como la muestra la nube de AUX Home, o veinte dígitos hexadecimales.",
+        "description": "La contraseña del módulo con la MAC {mac}: diez caracteres, como la muestra la nube de AUX Home, o veinte dígitos hexadecimales. Para elegir otro camino, envía el formulario con el campo vacío.",
         "data": {
           "passcode": "Contraseña"
         }
       },
       "aux_home": {
         "title": "Iniciar sesión en AUX Home",
-        "description": "La cuenta a la que está añadido el equipo con la MAC {mac}. Se usa una sola vez, para leer la contraseña del módulo, y no se guarda: a partir de ahí el equipo se controla por la red local. Iniciar sesión aquí cierra la sesión de la cuenta en la aplicación del celular; vuelve a iniciarla allí después.",
+        "description": "La cuenta a la que está añadido el equipo con la MAC {mac}. Se usa una sola vez, para leer la contraseña del módulo, y no se guarda: a partir de ahí el equipo se controla por la red local. Iniciar sesión aquí cierra la sesión de la cuenta en la aplicación del celular; vuelve a iniciarla allí después. Para elegir otro camino, envía el formulario con el correo y la contraseña vacíos.",
         "data": {
           "email": "Correo electrónico",
           "password": "Contraseña",

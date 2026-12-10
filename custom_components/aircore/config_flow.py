@@ -514,7 +514,10 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         self._errors = {}
 
         if user_input is not None:
-            text = user_input[CONF_PASSCODE].strip()
+            text = user_input.get(CONF_PASSCODE, "").strip()
+            # A flow has no way back: an empty form returns to the choice of a way.
+            if not text:
+                return await self.async_step_passcode()
             if re.fullmatch(r"[0-9a-fA-F]{20}", text):
                 passcode = bytes.fromhex(text)
             elif text.isascii() and text.isprintable() and 0 < len(text) <= 32:
@@ -530,7 +533,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="passcode_typed",
-            data_schema=vol.Schema({vol.Required(CONF_PASSCODE): str}),
+            data_schema=vol.Schema({vol.Optional(CONF_PASSCODE): str}),
             errors=errors,
             description_placeholders={"mac": self._mac},
         )
@@ -545,7 +548,16 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         errors = self._errors
         self._errors = {}
 
-        if user_input is not None:
+        if user_input is not None and not (
+            user_input.get(CONF_EMAIL) or user_input.get(CONF_PASSWORD)
+        ):
+            # A flow has no way back: an empty form returns to the choice of a way.
+            return await self.async_step_passcode()
+        if user_input is not None and not (
+            user_input.get(CONF_EMAIL) and user_input.get(CONF_PASSWORD)
+        ):
+            errors["base"] = "invalid_auth"
+        elif user_input is not None:
             country = user_input[CONF_COUNTRY]
             client = AuxHomeClient(
                 async_get_clientsession(self.hass), COUNTRIES.get(country, country)
@@ -573,10 +585,10 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
         schema = vol.Schema(
             {
-                vol.Required(CONF_EMAIL): TextSelector(
+                vol.Optional(CONF_EMAIL): TextSelector(
                     TextSelectorConfig(type=TextSelectorType.EMAIL, autocomplete="username")
                 ),
-                vol.Required(CONF_PASSWORD): TextSelector(
+                vol.Optional(CONF_PASSWORD): TextSelector(
                     TextSelectorConfig(
                         type=TextSelectorType.PASSWORD, autocomplete="current-password"
                     )

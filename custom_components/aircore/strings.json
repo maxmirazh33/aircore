@@ -42,14 +42,14 @@
       },
       "passcode_typed": {
         "title": "Passcode of the module",
-        "description": "The passcode of the module with the MAC {mac}: ten characters, as the AUX Home cloud lists it, or twenty hex digits.",
+        "description": "The passcode of the module with the MAC {mac}: ten characters, as the AUX Home cloud lists it, or twenty hex digits. To choose another way, submit the form with the field empty.",
         "data": {
           "passcode": "Passcode"
         }
       },
       "aux_home": {
         "title": "Sign in to AUX Home",
-        "description": "The account the unit with the MAC {mac} is added to. It is used once, to read the passcode of the module, and is not kept: from then on the unit is reached locally. Signing in here signs the account out of the app on the phone; sign in there again afterwards.",
+        "description": "The account the unit with the MAC {mac} is added to. It is used once, to read the passcode of the module, and is not kept: from then on the unit is reached locally. Signing in here signs the account out of the app on the phone; sign in there again afterwards. To choose another way, submit the form with the email and the password empty.",
         "data": {
           "email": "Email",
           "password": "Password",

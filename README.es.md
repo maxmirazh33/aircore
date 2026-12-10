@@ -111,8 +111,7 @@ aire únicamente se pueden adivinar.
 
 El modo, la temperatura objetivo, la velocidad del ventilador y ambas oscilaciones también
 se exponen como sensores adicionales a la entidad climate, porque Home Assistant no dibuja
-historial para los atributos de climate más allá de la temperatura. Vienen desactivados:
-activa en la página del dispositivo aquellos cuyo historial quieras ver.
+historial para los atributos de climate más allá de la temperatura.
 
 <!-- ha-marketplace:exclude-start -->
 ## Instalación

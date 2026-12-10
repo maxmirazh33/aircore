@@ -109,8 +109,7 @@ electricity consumption, yet from air temperature alone you can only guess about
 
 Mode, setpoint, fan speed and both swings are exposed as sensors on top of the climate
 entity as well, because Home Assistant draws no history for climate attributes beyond
-temperature. They start disabled: turn on the ones whose history you want on the device
-page.
+temperature.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation

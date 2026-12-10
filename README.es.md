@@ -105,6 +105,12 @@ empieza con `AirCore: device type`, con lo que respondió el dispositivo. Abre u
 [«Another device»](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml)
 con esa línea y el modelo, y construimos la compatibilidad contigo.
 
+**Los aires acondicionados de la app Intelligent AC** (TCL, Hyundai y otros) hablan otro
+lenguaje a través del mismo tipo de módulo y tampoco se decodifican todavía; si añades uno
+por su dirección, su estado queda en el registro de la misma manera. Un módulo vinculado en
+la app puede estar bloqueado y no entregar su estado; la línea del registro lo dice, y un
+issue ayuda de todos modos.
+
 ### Qué no es compatible
 
 - **Bombas de calor** que calientan agua: AC Freedom también las controla, pero son un

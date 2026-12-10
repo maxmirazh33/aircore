@@ -29,6 +29,9 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   portable unit — entered by address is asked what it is: the answers to the hello, the
   session and the reads of settings and sensors go raw into one warning in the log, to be
   sent in an issue «Another device». The error of the form says so.
+- Air conditioners of the Intelligent AC app (TCL, Hyundai and others, Broadlink types
+  0x507A, 0x507B, 0x507C and 0x5108) entered by address are asked for their JSON state in
+  research mode, and the line tells whether the module is locked; they are not decoded yet.
 
 ### Changed
 

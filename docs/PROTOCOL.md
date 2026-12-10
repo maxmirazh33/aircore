@@ -75,6 +75,7 @@ the cloud files as air conditioners are expected to carry the same frames:
 | `0x6245` | multi-split | experimental |
 | `0xAC56`, `0x4EA4` | VRF / VRV | experimental |
 | `0xAAC3` | heat pump, air to water | not decoded: another board |
+| `0x507A`, `0x507B`, `0x507C`, `0x5108` | TCL / Intelligent AC: JSON over the same channel | not decoded; research mode reads the state |
 
 An experimental type is taken the way `0x4E2A` is; none has been confirmed on a real
 unit yet. An entry stores the type only when it is not `0x4E2A`.
@@ -85,6 +86,22 @@ reads `0x02`/`0x11` and `0x02`/`0x21`. The raw answers, or that it did not answe
 into one warning in the log (`AirCore: device type 0x… at … is not supported yet …`),
 which is what support for a new kind of device starts from. Nothing is ever written to
 such a device, and devices found by the search or the router are never asked this way.
+
+**Intelligent AC.** The air conditioners of the Intelligent AC app (TCL, Hyundai,
+Star-Light and others) carry a Broadlink module whose type the app writes by its region:
+`0x507A` Europe, `0x507B` Russia, `0x507C` USA and the rest, `0x5108` China. It answers
+the discovery and the session like any Broadlink device, but the payload of a `0x6A`
+packet is a JSON frame rather than a frame of an AUX board: a little-endian length that
+counts from the next byte, the magic `a5 a5 5a 5a`, a little-endian checksum (`0xBEAF`
+plus every byte after the length except the checksum itself), the action (`1` reads,
+`2` writes), the constant `0x0B`, the length of the JSON as four little-endian bytes,
+then the JSON, zero-padded to the AES block. A read with the body `{}` returns the whole
+state as one JSON object, with fields such as `pwr`, `temp` in tenths of a degree,
+`tcl_mode` and `envtemp`. A module bound in the app may be locked: byte `0x7F` of its
+discovery answer is not zero, and it refuses the session with error `0xFFFF`. Research
+mode asks such a unit that one read instead of `0x11` and `0x21` and writes whether it is
+locked and the JSON it returned, leaving out any field named like a network, a password
+or a key.
 
 ## Newer module: local channel, TCP 12416
 

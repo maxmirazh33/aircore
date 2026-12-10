@@ -29,6 +29,7 @@ body:
         - Heat pump (air to water)
         - Dehumidifier
         - Portable air conditioner
+        - TCL, Hyundai or another unit of the Intelligent AC app
         - Something else
     validations:
       required: true
@@ -39,6 +40,7 @@ body:
       options:
         - AC Freedom
         - AUX Home
+        - Intelligent AC
         - None or not sure
     validations:
       required: true

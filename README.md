@@ -104,6 +104,11 @@ device answered. Open an issue
 [«Another device»](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml)
 with that line and the model, and support is built together with you.
 
+**Air conditioners of the Intelligent AC app** (TCL, Hyundai and others) speak another
+language over the same kind of module and are not decoded yet either; adding one by its
+address writes its state to the log the same way. A module bound in the app may be
+locked and keep its state back; the line then says so, and an issue helps anyway.
+
 ### What does not fit
 
 - **Heat pumps** that heat water: AC Freedom controls them too, but they are a different

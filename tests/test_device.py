@@ -10,6 +10,8 @@ from custom_components.aircore.device import (
     AcDevice,
     AcError,
     AcState,
+    _tcl_get,
+    _tcl_state,
     checksum16,
 )
 
@@ -471,3 +473,37 @@ def test_no_pause_after_the_last_attempt(device, call):
         asyncio.run(getattr(device, call)(*args))
 
     assert sleep.await_count == ATTEMPTS - 1
+
+
+def test_tcl_read_frame() -> None:
+    """The read of a whole state, byte for byte as the Intelligent AC app sends it."""
+    assert _tcl_get() == bytes.fromhex("0e00a5a55a5ab3c1010b020000007b7d")
+
+
+def _tcl_frame(body: bytes) -> bytes:
+    head = (12 + len(body)).to_bytes(2, "little") + bytes.fromhex("a5a55a5a0000010b")
+    return head + len(body).to_bytes(4, "little") + body + bytes(5)
+
+
+def test_tcl_state_leaves_out_what_looks_secret() -> None:
+    """A network name, a password or a key never reaches the log, however deep it sits."""
+    body = (
+        b'{"pwr":1,"SSID":"home","wifi":{"passwd":"x","ch":6},'
+        b'"list":[{"token":"t","temp":230}],"aeskey":"k"}'
+    )
+
+    assert _tcl_state(_tcl_frame(body)) == '{"pwr":1,"wifi":{"ch":6},"list":[{"temp":230}]}'
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        bytes(16),
+        _tcl_frame(b'{"pwr":'),
+        _tcl_frame(b"{\xff}"),
+        _tcl_frame(b'{"pwr":1}')[:-8],
+    ],
+    ids=["no magic", "not JSON", "not text", "cut short"],
+)
+def test_tcl_state_that_does_not_decode_is_written_raw(answer: bytes) -> None:
+    assert _tcl_state(answer) == answer.hex()

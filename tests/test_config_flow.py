@@ -39,7 +39,7 @@ from custom_components.aircore.const import (
 from custom_components.aircore.device import AcError, research
 
 from .data import HOST, MAC, NAME, STATE_SAMPLE
-from .fake_device import FakeAc
+from .fake_device import TCL_STATE, FakeAc
 
 OTHER_HOST = "192.0.2.11"
 
@@ -823,6 +823,18 @@ async def test_other_broadlink_device_that_joins_is_left_alone(hass: HomeAssista
     assert result["reason"] == "not_supported"
 
 
+async def test_tcl_unit_that_joins_is_left_alone(hass: HomeAssistant) -> None:
+    """A unit of the Intelligent AC app is not decoded: the router finding it offers nothing."""
+    with patch(
+        "custom_components.aircore.config_flow.probe",
+        return_value={"host": HOST, "mac": MAC, "devtype": 0x507A},
+    ):
+        result = await _asked_for_address(hass)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "not_supported"
+
+
 async def test_newer_module_that_joins_is_offered_with_the_mac_the_router_saw(
     hass: HomeAssistant, mock_setup
 ) -> None:
@@ -1339,4 +1351,42 @@ async def test_unknown_device_entered_by_hand_is_researched(
     assert f"settings: {(bytes([len(STATE_SAMPLE) + 2, 0]) + STATE_SAMPLE).hex()}" in (
         lines[0].getMessage()
     )
+    assert not hass.config_entries.async_entries(DOMAIN)
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_tcl_unit_entered_by_hand_is_researched(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A unit of the Intelligent AC app is not added; its JSON state goes to the log."""
+    tcl = FakeAc(devtype=0x507C)
+    try:
+        with (
+            patch("custom_components.aircore.config_flow.discover", return_value=[]),
+            patch(
+                "custom_components.aircore.config_flow.probe",
+                return_value={"host": tcl.host, "mac": MAC, "devtype": 0x507C},
+            ),
+            patch(
+                "custom_components.aircore.config_flow.research",
+                partial(research, port=tcl.port, timeout=0.5),
+            ),
+            patch("custom_components.aircore.device._local_ip", return_value="127.0.0.1"),
+            caplog.at_level(logging.WARNING, "custom_components.aircore"),
+        ):
+            result = await hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": config_entries.SOURCE_USER}
+            )
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], {CONF_NAME: NAME, CONF_HOST: tcl.host}
+            )
+    finally:
+        tcl.close()
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "unsupported_device"}
+    assert result["description_placeholders"] == {"devtype": "0x507c"}
+    lines = [r for r in caplog.records if r.getMessage().startswith("AirCore: device type")]
+    assert len(lines) == 1
+    assert f"locked: no, state: {TCL_STATE.decode()} — " in lines[0].getMessage()
     assert not hass.config_entries.async_entries(DOMAIN)

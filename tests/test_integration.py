@@ -36,8 +36,10 @@ from .data import MAC, STATE_SAMPLE
 from .fake_device import (
     COMMAND_AUTH,
     COMMAND_DATA,
+    COMMAND_HELLO,
     SESSION_ID,
     SESSION_KEY,
+    TCL_STATE,
     FakeAc,
     _header,
 )
@@ -327,6 +329,58 @@ def test_research_of_a_device_that_refuses(caplog) -> None:
     line = _research_line(caplog)
     assert "settings: failed (device returned error 0xfff9)," in line
     assert "sensor: empty " in line
+
+
+def _research_tcl(caplog: pytest.LogCaptureFixture, unit: FakeAc) -> str:
+    try:
+        with (
+            caplog.at_level(logging.WARNING),
+            patch("custom_components.aircore.device._local_ip", return_value="127.0.0.1"),
+        ):
+            asyncio.run(research(unit.host, MAC, unit.devtype, unit.port, timeout=0.5))
+    finally:
+        unit.close()
+    return _research_line(caplog)
+
+
+def test_research_reads_the_state_of_a_tcl_unit(caplog) -> None:
+    """A unit of the Intelligent AC app is asked one read of its JSON state, nothing else."""
+    tcl = FakeAc(devtype=0x507C)
+    line = _research_tcl(caplog, tcl)
+
+    assert line.startswith(f"AirCore: device type 0x507C at {tcl.host} is not supported yet.")
+    assert f"hello: {tcl._hello().hex()}, locked: no, state: {TCL_STATE.decode()} — " in line
+    assert "settings:" not in line
+    assert "«Another device»" in line
+    assert tcl.commands == [COMMAND_HELLO, COMMAND_AUTH, COMMAND_DATA]
+    assert set(tcl.header_types) == {0x507C}
+
+
+def test_research_of_a_locked_tcl_unit(caplog) -> None:
+    """A module locked in the app refuses the session, and the line says why."""
+    tcl = FakeAc(devtype=0x507B)
+    tcl.locked = True
+    line = _research_tcl(caplog, tcl)
+
+    assert (
+        "locked: yes, state: no session, failed (device returned error 0xffff), "
+        "the module is locked — " in line
+    )
+    assert tcl.commands == [COMMAND_HELLO, COMMAND_AUTH]
+
+
+def test_research_of_a_tcl_unit_that_stays_silent(caplog) -> None:
+    """Without a hello nobody knows about the lock; a JSON answer that does not decode
+    is written raw."""
+    tcl = FakeAc(devtype=0x5108)
+    tcl.canned = [
+        _header() + _aes(INITIAL_KEY, INITIAL_IV, SESSION_ID + SESSION_KEY, True),
+        _header() + _aes(SESSION_KEY, INITIAL_IV, bytes(16), True),
+    ]
+    with patch("custom_components.aircore.device._probe_packet", return_value=bytes(0x10)):
+        line = _research_tcl(caplog, tcl)
+
+    assert f"hello: did not answer, locked: unknown, state: {bytes(16).hex()} — " in line
 
 
 def test_research_of_a_device_that_refuses_a_session(caplog) -> None:

@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass, field
 import ipaddress
+import json
 import logging
 import random
 import socket
@@ -42,11 +43,17 @@ from .const import (
     POWER_LIMIT_MIN,
     RESEARCH_TIMEOUT,
     RETRY_PAUSE,
+    TCL_DEVICE_TYPES,
+    TCL_MAGIC,
     THERMOMETER_OFFSET,
     UNNAMED_SETTINGS,
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# Parts of a field name that mark a network name, a password or a key: such a field of a
+# state written to the log is left out.
+SECRET_WORDS = ("ssid", "pass", "pwd", "psk", "key", "token", "secret")
 
 
 class AcError(Exception):
@@ -757,35 +764,100 @@ async def research(
     the sensor frame, each once and briefly. The bytes are written raw, at warning level,
     so they show up without debug logging. Nothing here raises: whatever goes wrong
     becomes part of the line.
+
+    A module of the Intelligent AC app speaks JSON over the same channel, so it is asked
+    one read of its whole state instead, and the line tells whether the module says it
+    is locked. Nothing is ever written to any of them.
     """
     device = AcDevice(host, mac, port, timeout, devtype)
+    reply = b""
     try:
-        hello = _answered(await device._roundtrip(_probe_packet(_local_ip()), timeout))
+        reply = await device._roundtrip(_probe_packet(_local_ip()), timeout)
+        parts = [f"hello: {_answered(reply)}"]
     except (AcError, OSError) as err:
-        hello = _silence(err)
+        parts = [f"hello: {_silence(err)}"]
+    tcl = devtype in TCL_DEVICE_TYPES
+    # A module of the Intelligent AC app bound in the app may be locked: the hello says
+    # so in byte 0x7F, and such a module refuses the session.
+    locked = tcl and len(reply) > 0x7F and bool(reply[0x7F])
+    if tcl:
+        parts.append(f"locked: {'unknown' if len(reply) <= 0x7F else 'yes' if locked else 'no'}")
+        questions = {"state": _tcl_get()}
+    else:
+        questions = {
+            name: device._wrap(
+                bytes([0xBB, 0x00, 0x06, 0x80, 0x00, 0x00, 0x02, 0x00, selector, 0x01])
+            )
+            for name, selector in (("settings", 0x11), ("sensor", 0x21))
+        }
     try:
         await device.authenticate()
     except (AcError, OSError) as err:
-        settings = sensor = f"no session, {_silence(err)}"
+        refusal = f"no session, {_silence(err)}" + (", the module is locked" if locked else "")
+        parts += [f"{name}: {refusal}" for name in questions]
     else:
-        answers: list[str] = []
-        for selector in (0x11, 0x21):
-            frame = bytes([0xBB, 0x00, 0x06, 0x80, 0x00, 0x00, 0x02, 0x00, selector, 0x01])
+        for name, frame in questions.items():
             try:
-                answers.append(_answered(await device._send(0x6A, device._wrap(frame), timeout)))
+                answer = await device._send(0x6A, frame, timeout)
             except (AcError, OSError) as err:
-                answers.append(_silence(err))
-        settings, sensor = answers
+                parts.append(f"{name}: {_silence(err)}")
+            else:
+                parts.append(f"{name}: {_tcl_state(answer) if tcl else _answered(answer)}")
     _LOGGER.warning(
-        "AirCore: device type 0x%04X at %s is not supported yet. What it answered — "
-        "hello: %s, settings: %s, sensor: %s — please open an issue «Another device» with "
-        "this line and the model of the device",
+        "AirCore: device type 0x%04X at %s is not supported yet. What it answered — %s — "
+        "please open an issue «Another device» with this line and the model of the device",
         devtype,
         host,
-        hello,
-        settings,
-        sensor,
+        ", ".join(parts),
     )
+
+
+def _tcl_get() -> bytes:
+    """The JSON frame that asks a module of the Intelligent AC app for its whole state.
+
+    Its length counts from the magic on; the checksum adds up everything but itself and
+    the length, starting from 0xBEAF. Action 1 reads, and the empty body asks for all.
+    """
+    body = b"{}"
+    frame = bytearray(14 + len(body))
+    frame[0:2] = (12 + len(body)).to_bytes(2, "little")
+    frame[2:6] = TCL_MAGIC
+    frame[8] = 0x01
+    frame[9] = 0x0B
+    frame[10:14] = len(body).to_bytes(4, "little")
+    frame[14:] = body
+    checksum = (0xBEAF + sum(frame[2:6]) + sum(frame[8:])) & 0xFFFF
+    frame[6:8] = checksum.to_bytes(2, "little")
+    return bytes(frame)
+
+
+def _tcl_state(data: bytes) -> str:
+    """The JSON a module of the Intelligent AC app answered, or the raw bytes.
+
+    The text is written again from the decoded value, so whatever it holds stays on one
+    line, and the fields named like a network, a password or a key are left out.
+    """
+    length = int.from_bytes(data[0:2], "little")
+    body = data[14 : 2 + length]
+    if data[2:6] != TCL_MAGIC or len(body) != length - 12:
+        return _answered(data)
+    try:
+        state = json.loads(body)
+    except ValueError:
+        return _answered(data)
+    return json.dumps(_without_secrets(state), separators=(",", ":"))
+
+
+def _without_secrets(value: object) -> object:
+    if isinstance(value, dict):
+        return {
+            key: _without_secrets(item)
+            for key, item in value.items()
+            if not any(word in str(key).lower() for word in SECRET_WORDS)
+        }
+    if isinstance(value, list):
+        return [_without_secrets(item) for item in value]
+    return value
 
 
 def _answered(data: bytes) -> str:

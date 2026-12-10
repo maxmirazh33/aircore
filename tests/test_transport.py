@@ -242,6 +242,13 @@ def test_discover_takes_air_conditioners_of_experimental_types(udp) -> None:
     assert found == [{"host": HOST, "mac": MAC, "devtype": 0x6245}]
 
 
+def test_discover_leaves_units_of_the_intelligent_ac_app_alone(udp) -> None:
+    """A TCL unit answers the same hello but is not decoded: the search ignores it."""
+    udp.replies = [(_hello(0x507C), (HOST, 80)), None, (_hello(0x507A), (HOST, 80)), None]
+
+    assert asyncio.run(discover(timeout=0.1, local_ip=HOST)) == []
+
+
 def test_probe_is_aimed_at_one_address(udp) -> None:
     """The probe goes straight to the address and stops at the first reply."""
     udp.replies = [(_hello(DEVICE_TYPE), (HOST, 80)), (_hello(0x2712, "00005e005301"), (HOST, 80))]

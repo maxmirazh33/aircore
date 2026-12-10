@@ -53,6 +53,14 @@ EXPERIMENTAL_DEVICE_TYPES = frozenset(
     {0x62C0, 0xAF7F, 0xAF82, 0x621F, 0x6228, 0x51C5, 0x6245, 0xAC56, 0x4EA4}
 )
 AC_DEVICE_TYPES = frozenset({DEVICE_TYPE}) | EXPERIMENTAL_DEVICE_TYPES
+# Air conditioners of the Intelligent AC app (TCL, Hyundai, Star-Light and others). Their
+# module is a Broadlink one with the same channel, but it carries JSON instead of the
+# frames of an AUX board, and that is not decoded yet. The app writes the type by its
+# region: Europe, Russia, USA and the rest, China. They are not air conditioners for
+# AirCore: the search ignores them, and only research mode asks one for its state.
+TCL_DEVICE_TYPES = frozenset({0x507A, 0x507B, 0x507C, 0x5108})
+# The magic of the JSON frame of such a module.
+TCL_MAGIC = bytes([0xA5, 0xA5, 0x5A, 0x5A])
 
 INITIAL_KEY = bytes(
     [0x09, 0x76, 0x28, 0x34, 0x3F, 0xE9, 0x9E, 0x23, 0x76, 0x5C, 0x15, 0x13, 0xAC, 0xCF, 0x8B, 0x02]

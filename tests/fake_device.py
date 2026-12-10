@@ -12,7 +12,13 @@ from __future__ import annotations
 import socket
 import threading
 
-from custom_components.aircore.const import DEVICE_TYPE, INITIAL_IV, INITIAL_KEY
+from custom_components.aircore.const import (
+    DEVICE_TYPE,
+    INITIAL_IV,
+    INITIAL_KEY,
+    TCL_DEVICE_TYPES,
+    TCL_MAGIC,
+)
 from custom_components.aircore.device import _aes
 
 from .data import MAC, SENSOR_WORKING, STATE_SAMPLE
@@ -29,6 +35,14 @@ REQUEST_FIRMWARE = 0x68
 FIRMWARE_VERSION = 10012
 SELECTOR_SETTINGS = 0x11
 SELECTOR_SENSOR = 0x21
+ERROR_LOCKED = 0xFFFF
+ERROR_UNKNOWN_FRAME = 0xFFFB
+TCL_GET = 0x01
+# Part of the state a unit of the Intelligent AC app answers a read with.
+TCL_STATE = (
+    b'{"pwr":1,"temp":230,"tcl_mode":3,"tcl_mark":0,"tcl_vdir":0,"tcl_hdir":0,'
+    b'"ecomode":0,"envtemp":25,"envtempoutdoor":31,"if_function":8472704,"tcl_type":1}'
+)
 
 
 def _header(error: int = 0) -> bytes:
@@ -36,6 +50,18 @@ def _header(error: int = 0) -> bytes:
     header[0x22] = error & 0xFF
     header[0x23] = error >> 8
     return bytes(header)
+
+
+def _tcl_frame(state: bytes) -> bytes:
+    frame = bytearray(14 + len(state))
+    frame[0:2] = (12 + len(state)).to_bytes(2, "little")
+    frame[2:6] = TCL_MAGIC
+    frame[8] = TCL_GET
+    frame[9] = 0x0B
+    frame[10:14] = len(state).to_bytes(4, "little")
+    frame[14:] = state
+    frame[6:8] = ((0xBEAF + sum(frame[2:6]) + sum(frame[8:])) & 0xFFFF).to_bytes(2, "little")
+    return bytes(frame)
 
 
 class FakeAc:
@@ -47,6 +73,10 @@ class FakeAc:
         self.settings = bytes(STATE_SAMPLE)
         self.sensor = bytes(SENSOR_WORKING)
         self.firmware: int | None = FIRMWARE_VERSION
+        # A unit of the Intelligent AC app: what it answers a read with, and whether the
+        # app has locked its module, which then refuses every session.
+        self.tcl_state = TCL_STATE
+        self.locked = False
         self.has_session = False
         self.drop = 0
         self.busy = 0
@@ -100,6 +130,8 @@ class FakeAc:
             return self.canned.pop(0)
 
         if command == COMMAND_AUTH:
+            if self.locked:
+                return _header(ERROR_LOCKED)
             self.has_session = True
             return _header() + _aes(INITIAL_KEY, INITIAL_IV, SESSION_ID + SESSION_KEY, True)
         if command != COMMAND_DATA:
@@ -108,6 +140,8 @@ class FakeAc:
             return _header(ERROR_NO_SESSION)
 
         body = _aes(SESSION_KEY, INITIAL_IV, packet[0x38:], False)
+        if self.devtype in TCL_DEVICE_TYPES:
+            return self._tcl_answer(body)
         if body[0] == REQUEST_FIRMWARE:
             # The module answers this one itself; a module that does not know the
             # request stays silent.
@@ -126,7 +160,24 @@ class FakeAc:
         reply[0x34] = self.devtype & 0xFF
         reply[0x35] = self.devtype >> 8
         reply[0x3A:0x40] = bytes(reversed(bytes.fromhex(self.mac)))
+        reply[0x7F] = int(self.locked)
         return bytes(reply)
+
+    def _tcl_answer(self, body: bytes) -> bytes:
+        """A JSON frame is checked the way the module does; only a read of all is known."""
+        length = int.from_bytes(body[0:2], "little")
+        size = int.from_bytes(body[10:14], "little")
+        checksum = (0xBEAF + sum(body[2:6]) + sum(body[8:])) & 0xFFFF
+        if (
+            body[2:6] != TCL_MAGIC
+            or length != 12 + size
+            or int.from_bytes(body[6:8], "little") != checksum
+            or body[8] != TCL_GET
+            or body[9] != 0x0B
+            or body[14 : 14 + size] != b"{}"
+        ):
+            return _header(ERROR_UNKNOWN_FRAME)
+        return _header() + _aes(SESSION_KEY, INITIAL_IV, _tcl_frame(self.tcl_state), True)
 
     def _answer(self, request: bytes) -> bytes:
         if self.busy:

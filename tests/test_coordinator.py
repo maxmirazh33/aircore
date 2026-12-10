@@ -70,8 +70,11 @@ async def test_silent_device_is_reported_as_unreachable(hass) -> None:
     coordinator = _coordinator(hass, 30, 30)
     coordinator.device.read_state.side_effect = AcNoAnswerError("did not respond")
 
-    with pytest.raises(UpdateFailedUnreachable, match="did not respond"):
+    with pytest.raises(UpdateFailedUnreachable) as raised:
         await coordinator._async_update_data()
+
+    assert raised.value.translation_key == "unreachable"
+    assert raised.value.translation_placeholders == {"host": coordinator.device.host}
 
 
 async def test_nonsense_from_the_device_is_a_failed_update(hass) -> None:

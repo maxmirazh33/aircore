@@ -289,7 +289,7 @@ async def test_rejected_command_restores_previous_value(
     before = hass.states.get(CLIMATE).attributes[ATTR_TEMPERATURE]
     mock_device.side_effect = AcError("refused")
 
-    with pytest.raises(HomeAssistantError):
+    with pytest.raises(HomeAssistantError, match="did not take the command: refused"):
         await hass.services.async_call(
             CLIMATE_DOMAIN,
             SERVICE_SET_TEMPERATURE,

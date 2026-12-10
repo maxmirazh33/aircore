@@ -11,6 +11,9 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import CONF_NAME, POWER_LIMIT_MAX, POWER_LIMIT_MIN
 from .entity import AcEntity
 
+# The unit serves one command at a time.
+PARALLEL_UPDATES = 1
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback

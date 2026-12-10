@@ -71,6 +71,13 @@
         "data": {
           "host": "IP address"
         }
+      },
+      "reconfigure": {
+        "title": "Change the address",
+        "description": "The new address of «{name}». It must lead to the same air conditioner: its MAC address is checked.",
+        "data": {
+          "host": "IP address"
+        }
       }
     },
     "error": {
@@ -90,14 +97,16 @@
       "bluetooth_unreachable": "Home Assistant no longer hears the unit over Bluetooth. Bring the Bluetooth adapter or proxy closer, put the unit into setup mode again and retry.",
       "bluetooth_failed": "The unit did not take the network over Bluetooth. Put it into setup mode again and retry; enable debug logging for the integration if it keeps failing.",
       "bluetooth_no_passcode": "The unit took the network but kept its passcode: it was not in setup mode. Reset its WiFi with the remote, the way the AUX Home app asks to when adding a unit, and try again.",
-      "bluetooth_passcode_refused": "The unit did not accept the passcode it handed out over Bluetooth. Enable debug logging for the integration, try again and report the log in an issue."
+      "bluetooth_passcode_refused": "The unit did not accept the passcode it handed out over Bluetooth. Enable debug logging for the integration, try again and report the log in an issue.",
+      "another_unit": "Another air conditioner answers at this address. Enter the address of this one."
     },
     "abort": {
       "already_configured": "This device is already added. If its address has changed, the new one is saved",
       "cannot_connect": "Device does not respond",
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log in an issue.",
       "not_supported": "This Broadlink device is not an air conditioner module",
-      "bound_to_app": "This unit is set up in the AUX Home app and is found on the network instead"
+      "bound_to_app": "This unit is set up in the AUX Home app and is found on the network instead",
+      "reconfigure_successful": "The address is changed."
     },
     "progress": {
       "join": "The unit with the MAC {mac} is joining the network. This takes up to two minutes."
@@ -259,6 +268,17 @@
       "power_limit": {
         "name": "Power limit level"
       }
+    }
+  },
+  "exceptions": {
+    "command_rejected": {
+      "message": "The air conditioner did not take the command: {error}"
+    },
+    "unreachable": {
+      "message": "The air conditioner at {host} does not answer"
+    },
+    "read_failed": {
+      "message": "The air conditioner could not be read: {error}"
     }
   }
 }

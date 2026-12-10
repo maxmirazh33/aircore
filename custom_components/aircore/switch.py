@@ -14,6 +14,9 @@ from .const import CONF_NAME, POWER_LIMIT_MAX, POWER_LIMIT_MIN
 from .device import AcState
 from .entity import AcEntity
 
+# The unit serves one command at a time.
+PARALLEL_UPDATES = 1
+
 
 @dataclass(frozen=True, kw_only=True)
 class AcSwitchDescription(SwitchEntityDescription):

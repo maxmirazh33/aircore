@@ -62,9 +62,17 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
             # A unit that is switched off at the breaker is not a fault of the
             # integration: where Home Assistant can tell the two apart, this is
             # logged once at info level instead of as an error.
-            raise UpdateFailedUnreachable(str(err)) from err
+            raise UpdateFailedUnreachable(
+                translation_domain=DOMAIN,
+                translation_key="unreachable",
+                translation_placeholders={"host": self.device.host},
+            ) from err
         except AcError as err:
-            raise UpdateFailed(str(err)) from err
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="read_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
 
     def _poll(self) -> AcState:
         self._ticks += 1
@@ -115,7 +123,11 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
             for key, value in previous.items():
                 setattr(self.state, key, value)
             self.async_update_listeners()
-            raise HomeAssistantError(f"The device rejected the command: {err}") from err
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_rejected",
+                translation_placeholders={"error": str(err)},
+            ) from err
 
         self.async_update_listeners()
         await self.async_request_refresh()

@@ -1023,3 +1023,114 @@ async def test_module_in_setup_mode_is_offered_in_the_list(
     )
 
     assert result["step_id"] == "wifi"
+
+
+async def _reconfigure(hass: HomeAssistant, entry, host: str):
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "reconfigure"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_HOST: f" {host} "}
+    )
+    await hass.async_block_till_done()
+    return result
+
+
+async def test_address_changed_by_hand(hass: HomeAssistant, mock_setup, mock_config_entry) -> None:
+    """A unit behind a router that nothing finds gets its new address from the form."""
+    mock_config_entry.add_to_hass(hass)
+    moved = {"host": OTHER_HOST, "mac": MAC, "devtype": 0x4E2A}
+
+    with (
+        patch("custom_components.aircore.config_flow.probe", return_value=moved) as probe,
+        patch("custom_components.aircore.device.AcDevice.authenticate"),
+    ):
+        result = await _reconfigure(hass, mock_config_entry, OTHER_HOST)
+
+    probe.assert_called_once_with(OTHER_HOST)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_successful"
+    assert mock_config_entry.data[CONF_HOST] == OTHER_HOST
+
+
+async def test_address_of_another_unit_is_refused(
+    hass: HomeAssistant, mock_setup, mock_config_entry
+) -> None:
+    """Another unit answering at the address does not take over the entry."""
+    mock_config_entry.add_to_hass(hass)
+    other = {"host": OTHER_HOST, "mac": "a0b1c2d3e4f5", "devtype": 0x4E2A}
+
+    with patch("custom_components.aircore.config_flow.probe", return_value=other):
+        result = await _reconfigure(hass, mock_config_entry, OTHER_HOST)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "another_unit"}
+    assert mock_config_entry.data[CONF_HOST] == HOST
+
+
+@pytest.mark.parametrize(
+    ("reply", "fails", "error"),
+    [
+        (None, False, "cannot_connect"),
+        ({"host": OTHER_HOST, "mac": MAC, "devtype": 0x4E2A}, True, "cannot_connect"),
+    ],
+)
+async def test_address_that_does_not_work(
+    hass: HomeAssistant, mock_setup, mock_config_entry, reply, fails, error
+) -> None:
+    mock_config_entry.add_to_hass(hass)
+
+    with (
+        patch("custom_components.aircore.config_flow.probe", return_value=reply),
+        patch(
+            "custom_components.aircore.device.AcDevice.authenticate",
+            side_effect=AcError("no") if fails else None,
+        ),
+    ):
+        result = await _reconfigure(hass, mock_config_entry, OTHER_HOST)
+
+    assert result["errors"] == {"base": error}
+    assert mock_config_entry.data[CONF_HOST] == HOST
+
+
+async def test_address_of_a_newer_module_changed_by_hand(hass: HomeAssistant, mock_setup) -> None:
+    """A newer module is checked with its stored passcode; across a router its MAC is unknown."""
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title=NAME,
+        unique_id=MAC,
+        data={
+            CONF_HOST: HOST,
+            CONF_MAC: MAC,
+            CONF_PORT: APLUS_PORT,
+            CONF_NAME: NAME,
+            CONF_PASSCODE: b"Zx9Qw7Er5T".hex(),
+        },
+    )
+    entry.add_to_hass(hass)
+    seen = []
+
+    def authenticate(device):
+        seen.append(device.passcode)
+        raise AcError("silent")
+
+    with (
+        patch(
+            "custom_components.aircore.config_flow.probe_aplus",
+            return_value={"host": OTHER_HOST, "mac": None, "port": APLUS_PORT},
+        ),
+        patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            autospec=True,
+            side_effect=authenticate,
+        ),
+    ):
+        result = await _reconfigure(hass, entry, OTHER_HOST)
+
+    assert seen == [b"Zx9Qw7Er5T"]
+    assert result["errors"] == {"base": "no_session"}

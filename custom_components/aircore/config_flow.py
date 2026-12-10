@@ -566,6 +566,52 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             description_placeholders={"mac": self._mac},
         )
 
+    async def async_step_reconfigure(self, user_input: dict | None = None) -> FlowResult:
+        """Change the address of a unit that is added.
+
+        A unit the router moved is normally found again on its own; this form is for a
+        unit behind a router, where nothing finds it. The address must lead to the same
+        unit: another one answering there is refused instead of taking over the entry.
+        """
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+
+        if user_input is not None:
+            host = user_input[CONF_HOST].strip()
+            mac = entry.data[CONF_MAC]
+            port = entry.data.get(CONF_PORT, DEFAULT_PORT)
+            reply = await self.hass.async_add_executor_job(
+                probe_aplus if port == APLUS_PORT else probe, host
+            )
+            if reply is None:
+                errors["base"] = "cannot_connect"
+            elif reply["mac"] is not None and reply["mac"] != mac:
+                errors["base"] = "another_unit"
+            else:
+                passcode = entry.data.get(CONF_PASSCODE)
+                device = make_device(
+                    host, mac, port, passcode=bytes.fromhex(passcode) if passcode else None
+                )
+                try:
+                    await self.hass.async_add_executor_job(device.authenticate)
+                except AcError as err:
+                    _LOGGER.debug("%s: address not changed: %s", host, err)
+                    errors["base"] = "no_session" if port == APLUS_PORT else "cannot_connect"
+                else:
+                    return self.async_update_reload_and_abort(entry, data_updates={CONF_HOST: host})
+                finally:
+                    device.close()
+
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Required(CONF_HOST): str}),
+                user_input or {CONF_HOST: entry.data[CONF_HOST]},
+            ),
+            errors=errors,
+            description_placeholders={"name": entry.title},
+        )
+
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:

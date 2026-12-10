@@ -50,6 +50,10 @@ FAN_MODES["mute"] = FAN_SPEEDS_INVERT["low"]
 FAN_MODES["turbo"] = FAN_SPEEDS_INVERT["high"]
 
 
+# The unit serves one command at a time.
+PARALLEL_UPDATES = 1
+
+
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:

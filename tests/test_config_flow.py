@@ -495,7 +495,13 @@ async def _passcode_menu(hass: HomeAssistant, accepts: bytes | None = None, seen
 
 @pytest.fixture
 def newer_module():
+    """A newer module that keeps its passcode back, and no real HTTP session for the cloud.
+
+    The cloud client is replaced wherever it is used; a session of Home Assistant would
+    leave a thread behind that older test plugins take for a leak.
+    """
     with (
+        patch("custom_components.aircore.config_flow.async_get_clientsession"),
         patch("custom_components.aircore.config_flow.discover", return_value=[]),
         patch("custom_components.aircore.config_flow.probe", return_value=None),
         patch("custom_components.aircore.config_flow.probe_aplus", return_value=NEWER),

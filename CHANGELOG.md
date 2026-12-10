@@ -20,6 +20,11 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   the new address and checks that the same unit answers there — for a unit behind a router
   that nothing finds when its address changes.
 - Error messages of a refused command or a failed poll are translated.
+- Experimental support for more air conditioners of the AC Freedom app: the Broadlink types
+  0x62C0, 0xAF7F, 0xAF82, 0x621F, 0x6228, 0x51C5, 0x6245, 0xAC56 and 0x4EA4 (multi-split,
+  VRF, units with 0.5° steps or without the auto mode) are found and added like 0x4E2A
+  and spoken to under their own type. They are decoded the same way and have not been
+  confirmed on a real unit yet; the device page and the diagnostics name the type.
 
 ### Changed
 

@@ -5,7 +5,14 @@ from unittest.mock import patch
 from homeassistant.core import HomeAssistant
 
 from custom_components import aircore
-from custom_components.aircore.const import APLUS_PORT, CONF_HOST, CONF_NAME, CONF_PORT, DOMAIN
+from custom_components.aircore.const import (
+    APLUS_PORT,
+    CONF_DEVTYPE,
+    CONF_HOST,
+    CONF_NAME,
+    CONF_PORT,
+    DOMAIN,
+)
 
 from .data import HOST, MAC, SENSOR_WORKING, STATE_SAMPLE
 
@@ -38,6 +45,25 @@ async def test_units_that_are_not_added_are_offered(hass: HomeAssistant, mock_co
     offered = _offered(hass)
     assert set(offered) == {OTHER_MAC, NEWER_MAC}
     assert offered[OTHER_MAC]["step_id"] == "confirm"
+
+
+async def test_found_unit_of_an_experimental_type_keeps_its_type(hass: HomeAssistant) -> None:
+    """The search hands the type over, so the unit is added under its own."""
+    with patch("custom_components.aircore.discover", return_value=[{**OTHER, "devtype": 0x621F}]):
+        await aircore._search(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    flow = _offered(hass)[OTHER_MAC]
+    with (
+        patch("custom_components.aircore.device.AcDevice.authenticate"),
+        patch("custom_components.aircore.async_setup_entry", return_value=True),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            flow["flow_id"], {CONF_NAME: "Bedroom"}
+        )
+        await hass.async_block_till_done()
+
+    assert result["data"][CONF_DEVTYPE] == 0x621F
 
 
 async def test_search_stores_the_new_address_of_a_unit_that_is_added(

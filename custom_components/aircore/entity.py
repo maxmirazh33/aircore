@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+from .const import DOMAIN, EXPERIMENTAL_DEVICE_TYPES
 from .coordinator import AcCoordinator
 
 
@@ -25,19 +25,23 @@ class AcEntity(CoordinatorEntity[AcCoordinator]):
         # on the device page instead of being wiped.
         mac = self.coordinator.device.mac
         version = self.coordinator.firmware_version
+        devtype = self.coordinator.device.devtype
+        model = "Air conditioner"
+        if devtype in EXPERIMENTAL_DEVICE_TYPES:
+            model = f"Air conditioner (type 0x{devtype:04X}, experimental)"
         if version is None:
             return DeviceInfo(
                 identifiers={(DOMAIN, mac)},
                 name=self._device_name,
                 manufacturer="Broadlink",
-                model="Air conditioner",
+                model=model,
                 connections={("mac", mac)},
             )
         return DeviceInfo(
             identifiers={(DOMAIN, mac)},
             name=self._device_name,
             manufacturer="Broadlink",
-            model="Air conditioner",
+            model=model,
             connections={("mac", mac)},
             sw_version=version,
         )

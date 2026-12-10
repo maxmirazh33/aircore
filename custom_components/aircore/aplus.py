@@ -39,7 +39,7 @@ from typing import TypedDict, cast
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-from .const import APLUS_PORT, DEFAULT_PORT, MANUAL_PROBE_TIMEOUT
+from .const import APLUS_PORT, DEFAULT_PORT, DEVICE_TYPE, MANUAL_PROBE_TIMEOUT
 from .device import (
     AcAuthError,
     AcDevice,
@@ -515,11 +515,15 @@ def make_device(
     port: int = DEFAULT_PORT,
     timeout: float = 5.0,
     passcode: bytes | None = None,
+    devtype: int = DEVICE_TYPE,
 ) -> AcDevice:
-    """The device of an entry; the port tells which kind of module it has."""
+    """The device of an entry; the port tells which kind of module it has.
+
+    The Broadlink type matters to an older module only: a newer one never sees it.
+    """
     if port == APLUS_PORT:
         return AplusAcDevice(host, mac, port, timeout, passcode)
-    return AcDevice(host, mac, port, timeout)
+    return AcDevice(host, mac, port, timeout, devtype)
 
 
 async def _hello_replies(target: str, timeout: float, ports: tuple[int, ...]) -> list[Found]:

@@ -8,7 +8,7 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_HOST, CONF_MAC, CONF_PASSCODE
+from .const import CONF_HOST, CONF_MAC, CONF_PASSCODE, EXPERIMENTAL_DEVICE_TYPES
 
 TO_REDACT = {CONF_HOST, CONF_MAC, CONF_PASSCODE, "unique_id"}
 
@@ -23,12 +23,17 @@ async def async_get_config_entry_diagnostics(
     """
     coordinator = entry.runtime_data
     state = coordinator.state
+    device = coordinator.device
+    # A newer module never sees the Broadlink type, so it has none to show.
+    broadlink = device.transport == "broadlink"
 
     return {
         "entry": async_redact_data(dict(entry.data), TO_REDACT),
         "options": dict(entry.options),
         "firmware_version": coordinator.firmware_version,
-        "transport": coordinator.device.transport,
+        "transport": device.transport,
+        "device_type": f"0x{device.devtype:04X}" if broadlink else None,
+        "experimental": broadlink and device.devtype in EXPERIMENTAL_DEVICE_TYPES,
         "state": {
             "power": state.power,
             "mode": state.mode,

@@ -67,6 +67,7 @@ async def test_passcode_received_on_start_is_stored(hass: HomeAssistant) -> None
         diagnostics = await async_get_config_entry_diagnostics(hass, entry)
         assert diagnostics["entry"][CONF_PASSCODE] == "**REDACTED**"
         assert diagnostics["transport"] == "aplus"
+        assert diagnostics["device_type"] is None
 
 
 async def test_passcode_is_stored_even_when_the_start_fails(hass: HomeAssistant) -> None:

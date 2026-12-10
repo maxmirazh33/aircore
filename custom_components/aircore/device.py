@@ -22,6 +22,7 @@ from typing import NotRequired, TypedDict
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 from .const import (
+    AC_DEVICE_TYPES,
     ATTEMPTS,
     COIL_TEMP_MAX,
     COMPRESSOR_LOAD_FULL,
@@ -141,11 +142,21 @@ class AcDevice:
     # What a newer module hands out once and has to be kept; the older ones have none.
     passcode: bytes | None = None
 
-    def __init__(self, host: str, mac: str, port: int = DEFAULT_PORT, timeout: float = 5.0) -> None:
+    def __init__(
+        self,
+        host: str,
+        mac: str,
+        port: int = DEFAULT_PORT,
+        timeout: float = 5.0,
+        devtype: int = DEVICE_TYPE,
+    ) -> None:
         self.host = host
         self.port = port
         self.mac = mac.replace(":", "").replace("-", "").lower()
         self.timeout = timeout
+        # The Broadlink type of the unit: every packet carries it, so a unit of another
+        # type is spoken to under its own.
+        self.devtype = devtype
         self._key = INITIAL_KEY
         self._iv = INITIAL_IV
         self._id = bytes(4)
@@ -177,8 +188,8 @@ class AcDevice:
         self._counter = (self._counter + 1) & 0xFFFF
         header = bytearray(0x38)
         header[0x00:0x08] = bytes([0x5A, 0xA5, 0xAA, 0x55, 0x5A, 0xA5, 0xAA, 0x55])
-        header[0x24] = DEVICE_TYPE & 0xFF
-        header[0x25] = DEVICE_TYPE >> 8
+        header[0x24] = self.devtype & 0xFF
+        header[0x25] = self.devtype >> 8
         header[0x26] = command
         header[0x28] = self._counter & 0xFF
         header[0x29] = self._counter >> 8
@@ -698,14 +709,15 @@ async def discover(
 
     Devices answer the probe with their address, MAC and type, so entering them by hand
     is unnecessary. Only air conditioners are returned; other Broadlink gear is filtered
-    out. `quiet` is for a search somebody is waiting for, see `_scan`.
+    out; the air conditioners of other types are taken experimentally, see
+    `EXPERIMENTAL_DEVICE_TYPES`. `quiet` is for a search somebody is waiting for, see `_scan`.
     """
     found: list[Found] = []
     for _ in range(max(1, attempts)):
         found = [
             device
             for device in await _scan("255.255.255.255", timeout, local_ip, quiet=quiet)
-            if device.get("devtype") == DEVICE_TYPE
+            if device.get("devtype") in AC_DEVICE_TYPES
         ]
         if found:
             break

@@ -8,6 +8,8 @@ CONF_PORT = "port"
 CONF_NAME = "name"
 CONF_PASSCODE = "passcode"
 CONF_DEVICE = "device"
+# The Broadlink device type of an older module; stored only when it is not DEVICE_TYPE.
+CONF_DEVTYPE = "devtype"
 
 CONF_SCAN_INTERVAL_STATE = "scan_interval_state"
 CONF_SCAN_INTERVAL_SENSOR = "scan_interval_sensor"
@@ -39,6 +41,16 @@ MIN_SCAN_INTERVAL = 5
 MAX_SCAN_INTERVAL = 600
 
 DEVICE_TYPE = 0x4E2A
+# Other air conditioners of the AC Freedom cloud. Its product IDs are the Broadlink device
+# types written backwards ("2a4e0000" is 0x4E2A), and these are the ones it files as air
+# conditioners: plain units, units with 0.5 degree steps, units without the auto mode or
+# with more fan steps, multi-split and VRF systems. The module is a bridge to the same AUX
+# board, so they are taken the way 0x4E2A is. None of them has been confirmed on a real
+# unit yet: they are experimental until an owner reports one working.
+EXPERIMENTAL_DEVICE_TYPES = frozenset(
+    {0x62C0, 0xAF7F, 0xAF82, 0x621F, 0x6228, 0x51C5, 0x6245, 0xAC56, 0x4EA4}
+)
+AC_DEVICE_TYPES = frozenset({DEVICE_TYPE}) | EXPERIMENTAL_DEVICE_TYPES
 
 INITIAL_KEY = bytes(
     [0x09, 0x76, 0x28, 0x34, 0x3F, 0xE9, 0x9E, 0x23, 0x76, 0x5C, 0x15, 0x13, 0xAC, 0xCF, 0x8B, 0x02]

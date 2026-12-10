@@ -14,6 +14,7 @@ from .aplus import discover as discover_aplus
 from .aplus import make_device
 from .const import (
     CONF_DEBUG_PACKETS,
+    CONF_DEVTYPE,
     CONF_EXTRA_SENSORS,
     CONF_HOST,
     CONF_MAC,
@@ -29,7 +30,9 @@ from .const import (
     DEFAULT_SCAN_INTERVAL_SENSOR,
     DEFAULT_SCAN_INTERVAL_STATE,
     DEFAULT_TIMEOUT,
+    DEVICE_TYPE,
     DOMAIN,
+    EXPERIMENTAL_DEVICE_TYPES,
 )
 from .coordinator import AcCoordinator
 from .device import discover
@@ -37,6 +40,8 @@ from .device import discover
 _LOGGER = logging.getLogger(__name__)
 
 SEARCH = f"{DOMAIN}_search"
+# The units of an experimental type already named in the log during this run.
+EXPERIMENTAL_LOGGED = f"{DOMAIN}_experimental_logged"
 
 type AcConfigEntry = ConfigEntry[AcCoordinator]
 
@@ -57,7 +62,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
         entry.data.get(CONF_PORT, DEFAULT_PORT),
         entry.options.get(CONF_TIMEOUT, DEFAULT_TIMEOUT),
         bytes.fromhex(entry.data[CONF_PASSCODE]) if CONF_PASSCODE in entry.data else None,
+        entry.data.get(CONF_DEVTYPE, DEVICE_TYPE),
     )
+    _note_experimental(hass, entry, device.devtype)
 
     coordinator = AcCoordinator(
         hass,
@@ -93,6 +100,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
 
 
 @callback
+def _note_experimental(hass: HomeAssistant, entry: AcConfigEntry, devtype: int) -> None:
+    """Ask once per run for a report on a unit whose type nobody has confirmed yet."""
+    logged: set[str] = hass.data.setdefault(EXPERIMENTAL_LOGGED, set())
+    if devtype not in EXPERIMENTAL_DEVICE_TYPES or entry.entry_id in logged:
+        return
+    logged.add(entry.entry_id)
+    _LOGGER.info(
+        "%s is an air conditioner of type 0x%04X, which AirCore supports experimentally: "
+        "please report in an issue whether it works, with its brand and model",
+        entry.title,
+        devtype,
+    )
+
+
+@callback
 def _look_for_others(hass: HomeAssistant, entry: AcConfigEntry) -> None:
     """Search the network once a unit is set up.
 
@@ -125,6 +147,7 @@ async def _search(hass: HomeAssistant) -> None:
                 CONF_HOST: found["host"],
                 CONF_MAC: found["mac"],
                 CONF_PORT: found.get("port", DEFAULT_PORT),
+                CONF_DEVTYPE: found.get("devtype", DEVICE_TYPE),
             },
         )
 

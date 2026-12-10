@@ -23,6 +23,7 @@ from custom_components.aircore.const import (
     APLUS_PORT,
     CONF_DEBUG_PACKETS,
     CONF_DEVICE,
+    CONF_DEVTYPE,
     CONF_EXTRA_SENSORS,
     CONF_HOST,
     CONF_MAC,
@@ -1170,3 +1171,122 @@ async def test_address_of_a_newer_module_changed_by_hand(hass: HomeAssistant, mo
 
     assert seen == [b"Zx9Qw7Er5T"]
     assert result["errors"] == {"base": "no_session"}
+
+
+MULTI_SPLIT = {"host": HOST, "mac": MAC, "devtype": 0x6245}
+
+
+async def test_unit_of_an_experimental_type_found_on_the_network(
+    hass: HomeAssistant, mock_setup
+) -> None:
+    """A multi-split is offered like any unit and keeps its own type in the entry."""
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[MULTI_SPLIT]),
+        patch(
+            "custom_components.aircore.device.AcDevice.authenticate", autospec=True
+        ) as authenticate,
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_DEVICE: MAC, CONF_NAME: NAME}
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_DEVTYPE] == 0x6245
+    assert authenticate.call_args.args[0].devtype == 0x6245
+
+
+async def test_unit_of_an_experimental_type_entered_by_hand(
+    hass: HomeAssistant, mock_setup
+) -> None:
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=MULTI_SPLIT),
+        patch(
+            "custom_components.aircore.device.AcDevice.authenticate", autospec=True
+        ) as authenticate,
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME, CONF_HOST: HOST}
+        )
+        await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {
+        CONF_HOST: HOST,
+        CONF_MAC: MAC,
+        CONF_PORT: 80,
+        CONF_NAME: NAME,
+        CONF_DEVTYPE: 0x6245,
+    }
+    assert authenticate.call_args.args[0].devtype == 0x6245
+
+
+async def test_unit_of_an_experimental_type_that_joins_the_network(
+    hass: HomeAssistant, mock_setup
+) -> None:
+    with patch("custom_components.aircore.config_flow.probe", return_value=MULTI_SPLIT):
+        result = await _asked_for_address(hass)
+    assert result["step_id"] == "confirm"
+
+    with patch(
+        "custom_components.aircore.device.AcDevice.authenticate", autospec=True
+    ) as authenticate:
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME}
+        )
+        await hass.async_block_till_done()
+
+    assert result["data"][CONF_DEVTYPE] == 0x6245
+    assert authenticate.call_args.args[0].devtype == 0x6245
+
+
+async def test_unit_of_an_experimental_type_found_by_the_search(
+    hass: HomeAssistant, mock_setup
+) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_INTEGRATION_DISCOVERY},
+        data={CONF_HOST: HOST, CONF_MAC: MAC, CONF_PORT: 80, CONF_DEVTYPE: 0xAC56},
+    )
+    with patch("custom_components.aircore.device.AcDevice.authenticate"):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME}
+        )
+        await hass.async_block_till_done()
+
+    assert result["data"][CONF_DEVTYPE] == 0xAC56
+
+
+async def test_address_of_a_unit_of_an_experimental_type_changed_by_hand(
+    hass: HomeAssistant, mock_setup
+) -> None:
+    """The check of a new address speaks to the unit under its stored type."""
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=MAC,
+        data={CONF_HOST: HOST, CONF_MAC: MAC, CONF_PORT: 80, CONF_NAME: NAME, CONF_DEVTYPE: 0x6245},
+    )
+    entry.add_to_hass(hass)
+
+    with (
+        patch(
+            "custom_components.aircore.config_flow.probe",
+            return_value={**MULTI_SPLIT, "host": OTHER_HOST},
+        ),
+        patch(
+            "custom_components.aircore.device.AcDevice.authenticate", autospec=True
+        ) as authenticate,
+    ):
+        result = await _reconfigure(hass, entry, OTHER_HOST)
+
+    assert result["reason"] == "reconfigure_successful"
+    assert authenticate.call_args.args[0].devtype == 0x6245

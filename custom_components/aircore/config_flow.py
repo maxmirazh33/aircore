@@ -43,9 +43,11 @@ from .ble import (
     set_up,
 )
 from .const import (
+    AC_DEVICE_TYPES,
     APLUS_PORT,
     CONF_DEBUG_PACKETS,
     CONF_DEVICE,
+    CONF_DEVTYPE,
     CONF_EXTRA_SENSORS,
     CONF_HOST,
     CONF_MAC,
@@ -110,6 +112,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         self._host = ""
         self._mac = ""
         self._port = DEFAULT_PORT
+        self._devtype = DEVICE_TYPE
         # A newer module hands its passcode out once: what one attempt received has to
         # survive until the attempt that succeeds.
         self._passcode: bytes | None = None
@@ -141,6 +144,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 chosen["host"],
                 chosen["mac"],
                 chosen.get("port", DEFAULT_PORT),
+                devtype=chosen.get("devtype", DEVICE_TYPE),
             )
 
         # Two generations of modules answer two different calls.
@@ -322,6 +326,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             discovery_info[CONF_HOST],
             discovery_info[CONF_MAC],
             discovery_info.get(CONF_PORT, DEFAULT_PORT),
+            discovery_info.get(CONF_DEVTYPE, DEVICE_TYPE),
         )
 
     async def async_step_dhcp(self, discovery_info: DhcpServiceInfo) -> ConfigFlowResult:
@@ -338,9 +343,10 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
         reply = await probe(host)
         if reply is not None:
-            if reply.get("devtype", DEVICE_TYPE) != DEVICE_TYPE:
+            devtype = reply.get("devtype", DEVICE_TYPE)
+            if devtype not in AC_DEVICE_TYPES:
                 return self.async_abort(reason="not_supported")
-            return await self._offer(host, mac, DEFAULT_PORT)
+            return await self._offer(host, mac, DEFAULT_PORT, devtype)
         if await probe_aplus(host) is None:
             return self.async_abort(reason="cannot_connect")
         return await self._offer(host, mac, APLUS_PORT)
@@ -370,11 +376,13 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             self._move(entry, host)
         self._abort_if_unique_id_configured()
 
-    async def _offer(self, host: str, mac: str, port: int) -> ConfigFlowResult:
+    async def _offer(
+        self, host: str, mac: str, port: int, devtype: int = DEVICE_TYPE
+    ) -> ConfigFlowResult:
         """Put a found unit under «Discovered»; one that is added only gets its address."""
         await self.async_set_unique_id(mac)
         self._abort_if_known(host)
-        self._host, self._mac, self._port = host, mac, port
+        self._host, self._mac, self._port, self._devtype = host, mac, port, devtype
         self.context["title_placeholders"] = {"name": host}
         return await self.async_step_confirm()
 
@@ -387,7 +395,12 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             return await self._create(
-                user_input[CONF_NAME], self._host, self._mac, self._port, self.async_step_confirm
+                user_input[CONF_NAME],
+                self._host,
+                self._mac,
+                self._port,
+                self.async_step_confirm,
+                self._devtype,
             )
 
         return self.async_show_form(
@@ -411,23 +424,34 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             host = user_input[CONF_HOST].strip()
-            reply: Found | Probed | None = await probe(host)
-            if reply is None:
-                reply = await probe_aplus(host)
-            if reply is None:
-                errors["base"] = "cannot_connect"
-            elif reply["mac"] is None:
-                self._name, self._host = user_input[CONF_NAME], host
-                return await self.async_step_mac()
-            elif (devtype := reply.get("devtype", DEVICE_TYPE)) != DEVICE_TYPE:
+            found = await probe(host)
+            probed: Probed | None = None
+            if found is None:
+                probed = await probe_aplus(host)
+            if found is not None:
+                devtype = found.get("devtype", DEVICE_TYPE)
+                if devtype in AC_DEVICE_TYPES:
+                    return await self._create(
+                        user_input[CONF_NAME],
+                        host,
+                        found["mac"],
+                        found.get("port", DEFAULT_PORT),
+                        self.async_step_manual,
+                        devtype,
+                    )
                 errors["base"] = "unsupported_device"
                 placeholders["devtype"] = f"{devtype:#06x}"
+            elif probed is None:
+                errors["base"] = "cannot_connect"
+            elif probed["mac"] is None:
+                self._name, self._host = user_input[CONF_NAME], host
+                return await self.async_step_mac()
             else:
                 return await self._create(
                     user_input[CONF_NAME],
                     host,
-                    reply["mac"],
-                    reply.get("port", DEFAULT_PORT),
+                    probed["mac"],
+                    probed["port"],
                     self.async_step_manual,
                 )
 
@@ -476,11 +500,15 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         mac: str,
         port: int,
         retry: Callable[[], Awaitable[ConfigFlowResult]] | None = None,
+        devtype: int = DEVICE_TYPE,
     ) -> ConfigFlowResult:
         """Verify the connection and create the entry.
 
         A failure sends the user back to the form the data came from, to correct it;
         a unit picked from the list has no form to go back to.
+
+        The Broadlink type is stored only when it is not the usual one: an entry without
+        it is a unit of type 0x4E2A, which every entry made before was.
 
         A unit that is already added but answers from another address has been handed a
         new one by the router: the stored address is replaced, and adding the unit again
@@ -489,7 +517,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(mac)
         self._abort_if_known(host)
 
-        device = make_device(host, mac, port, passcode=self._passcode)
+        device = make_device(host, mac, port, passcode=self._passcode, devtype=devtype)
         try:
             await device.authenticate()
         except AcError as err:
@@ -519,6 +547,8 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         data = {CONF_HOST: host, CONF_MAC: mac, CONF_PORT: port, CONF_NAME: name}
         if device.passcode is not None:
             data[CONF_PASSCODE] = device.passcode.hex()
+        if port != APLUS_PORT and devtype != DEVICE_TYPE:
+            data[CONF_DEVTYPE] = devtype
         return self.async_create_entry(title=name, data=data)
 
     async def async_step_passcode(
@@ -654,7 +684,11 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 passcode = entry.data.get(CONF_PASSCODE)
                 device = make_device(
-                    host, mac, port, passcode=bytes.fromhex(passcode) if passcode else None
+                    host,
+                    mac,
+                    port,
+                    passcode=bytes.fromhex(passcode) if passcode else None,
+                    devtype=entry.data.get(CONF_DEVTYPE, DEVICE_TYPE),
                 )
                 try:
                     await device.authenticate()

@@ -229,6 +229,19 @@ def test_discover_asks_again_until_an_air_conditioner_answers(udp) -> None:
     assert len(udp.sent) == 2
 
 
+def test_discover_takes_air_conditioners_of_experimental_types(udp) -> None:
+    """A multi-split answers with a type of its own and is found like any unit."""
+    udp.replies = [
+        (_hello(0x2712, "00005e005301"), ("192.0.2.20", 80)),
+        (_hello(0x6245), (HOST, 80)),
+        None,
+    ]
+
+    found = asyncio.run(discover(timeout=0.1, local_ip=HOST))
+
+    assert found == [{"host": HOST, "mac": MAC, "devtype": 0x6245}]
+
+
 def test_probe_is_aimed_at_one_address(udp) -> None:
     """The probe goes straight to the address and stops at the first reply."""
     udp.replies = [(_hello(DEVICE_TYPE), (HOST, 80)), (_hello(0x2712, "00005e005301"), (HOST, 80))]

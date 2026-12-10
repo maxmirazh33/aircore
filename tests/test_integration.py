@@ -13,7 +13,12 @@ from unittest.mock import patch
 
 import pytest
 
-from custom_components.aircore.const import DEVICE_TYPE, INITIAL_IV, MODE_COOL, MODE_HEAT
+from custom_components.aircore.const import (
+    DEVICE_TYPE,
+    INITIAL_IV,
+    MODE_COOL,
+    MODE_HEAT,
+)
 from custom_components.aircore.device import (
     AcDevice,
     AcError,
@@ -24,7 +29,13 @@ from custom_components.aircore.device import (
 )
 
 from .data import MAC
-from .fake_device import COMMAND_AUTH, COMMAND_DATA, SESSION_KEY, FakeAc, _header
+from .fake_device import (
+    COMMAND_AUTH,
+    COMMAND_DATA,
+    SESSION_KEY,
+    FakeAc,
+    _header,
+)
 
 pytestmark = pytest.mark.usefixtures("socket_enabled")
 
@@ -216,3 +227,25 @@ def test_probe_names_a_device_of_another_type() -> None:
 
     assert found is not None
     assert found["devtype"] == 0x2712
+
+
+def test_packets_carry_the_usual_type(unit, device) -> None:
+    """A unit of type 0x4E2A is spoken to the way it always was."""
+    asyncio.run(device.read_state())
+
+    assert unit.header_types
+    assert set(unit.header_types) == {DEVICE_TYPE}
+
+
+def test_packets_carry_the_type_of_the_unit() -> None:
+    """A unit of an experimental type sees its own type in every packet, not 0x4E2A."""
+    other = FakeAc(devtype=0x6245)
+    try:
+        device = AcDevice(other.host, MAC, other.port, timeout=0.5, devtype=0x6245)
+        state = device.parse_state(asyncio.run(device.read_state()), AcState())
+    finally:
+        other.close()
+
+    assert state.target_temperature == 24
+    assert other.commands == [COMMAND_AUTH, COMMAND_DATA]
+    assert set(other.header_types) == {0x6245}

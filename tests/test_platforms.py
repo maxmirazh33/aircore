@@ -42,17 +42,24 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 import pytest
 
 from custom_components.aircore.climate import AcClimate
 from custom_components.aircore.const import (
     CONF_DEBUG_PACKETS,
+    CONF_DEVTYPE,
     CONF_EXTRA_SENSORS,
+    CONF_HOST,
+    CONF_MAC,
+    CONF_NAME,
+    CONF_PORT,
     CONF_SCAN_INTERVAL_STATE,
+    DOMAIN,
 )
 from custom_components.aircore.device import AcError, AcState
 
-from .data import SENSOR_WORKING, STATE_SAMPLE
+from .data import HOST, MAC, NAME, SENSOR_WORKING, STATE_SAMPLE
 
 CLIMATE = "climate.air_conditioner"
 
@@ -399,6 +406,63 @@ async def test_diagnostics_hide_addresses(hass: HomeAssistant, setup_integration
     assert report["state"]["target_temperature"] == 24
     assert report["entry"]["host"] == "**REDACTED**"
     assert report["entry"]["mac"] == "**REDACTED**"
+    assert report["device_type"] == "0x4E2A"
+    assert report["experimental"] is False
+
+
+async def test_entry_without_a_type_is_a_usual_unit(
+    hass: HomeAssistant, setup_integration, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Every entry made before the type was stored speaks as 0x4E2A and looks as before."""
+    assert CONF_DEVTYPE not in setup_integration.data
+    assert setup_integration.runtime_data.device.devtype == 0x4E2A
+
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), setup_integration.entry_id)
+    assert device.model == "Air conditioner"
+    assert "experimentally" not in caplog.text
+
+
+async def test_unit_of_an_experimental_type(
+    hass: HomeAssistant, mock_device, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The type shows on the device page and in diagnostics; the log asks for a report once."""
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.aircore.diagnostics import async_get_config_entry_diagnostics
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title=NAME,
+        unique_id=MAC,
+        data={
+            CONF_HOST: HOST,
+            CONF_MAC: MAC,
+            CONF_PORT: 80,
+            CONF_NAME: NAME,
+            CONF_DEVTYPE: 0x6245,
+        },
+    )
+    entry.add_to_hass(hass)
+    with caplog.at_level(logging.INFO, "custom_components.aircore"):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.runtime_data.device.devtype == 0x6245
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.model == "Air conditioner (type 0x6245, experimental)"
+
+    asked = [r for r in caplog.records if "experimentally" in r.getMessage()]
+    assert len(asked) == 1
+    assert asked[0].levelno == logging.INFO
+    assert "0x6245" in asked[0].getMessage()
+
+    report = await async_get_config_entry_diagnostics(hass, entry)
+    assert report["device_type"] == "0x6245"
+    assert report["experimental"] is True
+    assert report["entry"][CONF_DEVTYPE] == 0x6245
 
 
 async def test_dedicated_power_services(

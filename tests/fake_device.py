@@ -53,6 +53,8 @@ class FakeAc:
         self.late = 0
         self.canned: list[bytes] = []
         self.commands: list[int] = []
+        # The device type each packet of a session carried in its header.
+        self.header_types: list[int] = []
 
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._sock.bind(("127.0.0.1", 0))
@@ -90,6 +92,7 @@ class FakeAc:
 
         command = packet[0x26]
         self.commands.append(command)
+        self.header_types.append(packet[0x24] | packet[0x25] << 8)
         if self.drop:
             self.drop -= 1
             return None

@@ -1,12 +1,12 @@
 """Reading the passcode of a newer module from the AUX Home cloud."""
 
+import asyncio
 import base64
 
 from cryptography.hazmat.primitives import padding, serialization
 from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
-from homeassistant.core import HomeAssistant
 import pytest
 
 from custom_components.aircore.auxhome import (
@@ -79,9 +79,13 @@ def test_countries_are_named_by_three_letters() -> None:
 
 
 @pytest.fixture
-async def session(hass: HomeAssistant, aioclient_mock):
-    """A session that answers from the mock and is closed after the test."""
-    client_session = aioclient_mock.create_session(hass.loop)
+async def session(aioclient_mock):
+    """A session that answers from the mock and is closed after the test.
+
+    No running Home Assistant is needed: the older test plugins take the shutdown thread
+    of its executor for a thread the test left behind.
+    """
+    client_session = aioclient_mock.create_session(asyncio.get_running_loop())
     yield client_session
     await client_session.close()
 

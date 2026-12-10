@@ -38,7 +38,7 @@ if not HA_TEST_ENV:
         """
         skip = pytest.mark.skip(reason="needs the Home Assistant test plugin")
         for item in items:
-            if "hass" in getattr(item, "fixturenames", ()):
+            if {"hass", "aioclient_mock"} & set(getattr(item, "fixturenames", ())):
                 item.add_marker(skip)
 
 

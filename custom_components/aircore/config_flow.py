@@ -22,6 +22,7 @@ from homeassistant.helpers.selector import (
     TextSelectorConfig,
     TextSelectorType,
 )
+from homeassistant.helpers.translation import async_get_translations
 
 from .aplus import AcPasscodeError, Probed, make_device
 from .aplus import discover as discover_aplus
@@ -161,10 +162,17 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         if not self._found and not self._ble_found:
             return await self.async_step_manual()
 
+        # The list is made of the found units, so its words come from the translations
+        # here rather than from the form.
+        words = await async_get_translations(
+            self.hass, self.hass.config.language, "selector", {DOMAIN}
+        )
+        prefix = f"component.{DOMAIN}.selector.unit_list.options."
+        not_on_wifi = words.get(prefix + "not_on_wifi", "Bluetooth: not on WiFi yet")
         options = {d["mac"]: f"{d['host']}  ({d['mac']})" for d in self._found}
         for mac, info in self._ble_found.items():
-            options[f"ble:{mac}"] = f"{info.name or mac}  ({mac}, Bluetooth: not on WiFi yet)"
-        options["manual"] = "Enter address manually"
+            options[f"ble:{mac}"] = f"{info.name or mac}  ({mac}, {not_on_wifi})"
+        options["manual"] = words.get(prefix + "manual", "Enter address manually")
 
         schema = vol.Schema(
             {

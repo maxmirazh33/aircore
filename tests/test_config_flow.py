@@ -1080,6 +1080,21 @@ async def test_module_in_setup_mode_is_offered_in_the_list(
     assert result["step_id"] == "wifi"
 
 
+async def test_list_speaks_the_language_of_home_assistant(
+    hass: HomeAssistant, mock_setup, bluetooth
+) -> None:
+    """The words of the list come from the translations, not from the code."""
+    hass.config.language = "ru"
+    bluetooth.append(Advert())
+    with patch("custom_components.aircore.config_flow.discover", return_value=[]):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+    options = result["data_schema"].schema[CONF_DEVICE].container
+    assert options["manual"] == "Ввести адрес вручную"
+    assert "Bluetooth: ещё не в Wi-Fi" in options[f"ble:{MAC}"]
+
+
 async def _reconfigure(hass: HomeAssistant, entry, host: str):
     result = await hass.config_entries.flow.async_init(
         DOMAIN,

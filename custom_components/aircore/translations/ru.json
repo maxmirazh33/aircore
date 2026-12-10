@@ -280,5 +280,13 @@
     "read_failed": {
       "message": "Не удалось прочитать кондиционер: {error}"
     }
+  },
+  "selector": {
+    "unit_list": {
+      "options": {
+        "manual": "Ввести адрес вручную",
+        "not_on_wifi": "Bluetooth: ещё не в Wi-Fi"
+      }
+    }
   }
 }

@@ -280,5 +280,13 @@
     "read_failed": {
       "message": "The air conditioner could not be read: {error}"
     }
+  },
+  "selector": {
+    "unit_list": {
+      "options": {
+        "manual": "Enter address manually",
+        "not_on_wifi": "Bluetooth: not on WiFi yet"
+      }
+    }
   }
 }

@@ -280,5 +280,13 @@
     "read_failed": {
       "message": "No se pudo leer el aire acondicionado: {error}"
     }
+  },
+  "selector": {
+    "unit_list": {
+      "options": {
+        "manual": "Introducir la dirección manualmente",
+        "not_on_wifi": "Bluetooth: todavía sin WiFi"
+      }
+    }
   }
 }

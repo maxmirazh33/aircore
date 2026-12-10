@@ -27,14 +27,14 @@
       },
       "mac": {
         "title": "Dirección MAC del equipo",
-        "description": "En {host} responde un módulo AUX más nuevo, pero Home Assistant llega a él a través de un router y no puede averiguar su dirección MAC, que la conexión necesita. Introdúcela: aparece en la lista de clientes de tu router y en la aplicación del fabricante.",
+        "description": "En {host} responde un módulo AUX más nuevo, pero Home Assistant llega a él a través de un router y no puede averiguar su dirección MAC, que la conexión necesita. Introdúcela: aparece en la lista de clientes de tu router y en la app del fabricante.",
         "data": {
           "mac": "Dirección MAC"
         }
       },
       "passcode": {
         "title": "Contraseña del módulo",
-        "description": "El módulo AUX más nuevo en {host} (MAC {mac}) no entrega su contraseña: la da una sola vez, durante la configuración, y un equipo añadido a la aplicación AUX Home ya se la dio a la aplicación. La aplicación la guarda en la nube de AUX Home, así que se puede tomar de ahí.",
+        "description": "El módulo AUX más nuevo en {host} (MAC {mac}) no entrega su contraseña: la da una sola vez, durante la configuración, y un equipo añadido a la app AUX Home ya se la dio a la app. La app la guarda en la nube de AUX Home, así que se puede tomar de ahí.",
         "menu_options": {
           "passcode_typed": "Introducir la contraseña",
           "aux_home": "Iniciar sesión en AUX Home y tomarla de ahí"
@@ -49,7 +49,7 @@
       },
       "aux_home": {
         "title": "Iniciar sesión en AUX Home",
-        "description": "La cuenta a la que está añadido el equipo con la MAC {mac}. Se usa una sola vez, para leer la contraseña del módulo, y no se guarda: a partir de ahí el equipo se controla por la red local. Iniciar sesión aquí cierra la sesión de la cuenta en la aplicación del celular; vuelve a iniciarla allí después. Para elegir otro camino, envía el formulario con el correo y la contraseña vacíos.",
+        "description": "La cuenta a la que está añadido el equipo con la MAC {mac}. Se usa una sola vez, para leer la contraseña del módulo, y no se guarda: a partir de ahí el equipo se controla por la red local. Iniciar sesión aquí cierra la sesión de la cuenta en la app del celular; vuelve a iniciarla allí después. Para elegir otro camino, envía el formulario con el correo y la contraseña vacíos.",
         "data": {
           "email": "Correo electrónico",
           "password": "Contraseña",
@@ -119,7 +119,7 @@
         "data": {
           "scan_interval_state": "Consulta de ajustes, segundos",
           "scan_interval_sensor": "Consulta de sensores, segundos",
-          "extra_sensors": "Sensores del compresor y de los serpentines",
+          "extra_sensors": "Sensores, interruptores y límite de potencia",
           "debug_packets": "Modo de depuración (registrar los paquetes en bruto)",
           "timeout": "Tiempo de espera de respuesta, segundos"
         }
@@ -163,7 +163,7 @@
         "name": "Velocidad del ventilador",
         "state": {
           "auto": "Automática",
-          "mute": "Silencioso",
+          "mute": "Silenciosa",
           "low": "Baja",
           "medium": "Media",
           "high": "Alta",
@@ -235,7 +235,7 @@
             "name": "Velocidad del ventilador",
             "state": {
               "auto": "Automática",
-              "mute": "Silencioso",
+              "mute": "Silenciosa",
               "low": "Baja",
               "medium": "Media",
               "high": "Alta",
@@ -272,7 +272,7 @@
   },
   "exceptions": {
     "command_rejected": {
-      "message": "El aire acondicionado no aceptó la orden: {error}"
+      "message": "El aire acondicionado no aceptó el comando: {error}"
     },
     "unreachable": {
       "message": "El aire acondicionado en {host} no responde"

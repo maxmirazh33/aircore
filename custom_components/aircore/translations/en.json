@@ -119,7 +119,7 @@
         "data": {
           "scan_interval_state": "Settings poll, seconds",
           "scan_interval_sensor": "Sensor poll, seconds",
-          "extra_sensors": "Compressor and coil sensors",
+          "extra_sensors": "Sensors, switches and power limit",
           "debug_packets": "Debug mode (log raw packets)",
           "timeout": "Response timeout, seconds"
         }

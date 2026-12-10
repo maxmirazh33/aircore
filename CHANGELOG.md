@@ -16,6 +16,10 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   through the Bluetooth of Home Assistant and offered under **Discovered**. The form sends
   it the WiFi network, takes its passcode from the answer and adds the unit once it is on
   the network, without any vendor app.
+- Changing the address of a unit by hand: **Reconfigure** in the menu of the unit takes
+  the new address and checks that the same unit answers there — for a unit behind a router
+  that nothing finds when its address changes.
+- Error messages of a refused command or a failed poll are translated.
 
 ### Changed
 

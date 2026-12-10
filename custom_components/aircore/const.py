@@ -81,7 +81,6 @@ MAX_TEMP = 32
 # A thermometer of the unit reads this much above the temperature in degrees Celsius.
 THERMOMETER_OFFSET = 32
 
-COIL_TEMP_MIN = -40.0
 COIL_TEMP_MAX = 80.0
 OUTDOOR_TEMP_MAX = 70.0
 COMPRESSOR_TEMP_MAX = 95.0

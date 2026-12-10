@@ -16,12 +16,12 @@ import pytest
 
 from custom_components.aircore.const import (
     COIL_TEMP_MAX,
-    COIL_TEMP_MIN,
     INITIAL_IV,
     INITIAL_KEY,
     MODE_NAMES,
     SWING_H_POSITIONS,
     SWING_POSITIONS,
+    THERMOMETER_OFFSET,
 )
 from custom_components.aircore.device import (
     AcDevice,
@@ -95,11 +95,11 @@ def test_no_block_takes_an_entity_outside_its_declared_values(device) -> None:
         assert 0 <= state.ambient_temperature <= 89.5
         assert 0 <= state.compressor_load <= 100
         assert state.coil_temperature is None or (
-            COIL_TEMP_MIN <= state.coil_temperature <= COIL_TEMP_MAX
+            -THERMOMETER_OFFSET <= state.coil_temperature <= COIL_TEMP_MAX
         )
         assert state.outdoor_temperature is None or -32 < state.outdoor_temperature <= 70
         assert state.outdoor_coil_temperature is None or (
-            COIL_TEMP_MIN <= state.outdoor_coil_temperature <= COIL_TEMP_MAX
+            -THERMOMETER_OFFSET <= state.outdoor_coil_temperature <= COIL_TEMP_MAX
         )
         assert state.compressor_temperature is None or -32 < state.compressor_temperature <= 95
         assert state.power_limit_value <= 127

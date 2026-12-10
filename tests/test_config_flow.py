@@ -1,6 +1,8 @@
 """Configuration flow checks."""
 
 from dataclasses import dataclass
+from functools import partial
+import logging
 import sys
 import types
 from unittest.mock import patch
@@ -34,9 +36,10 @@ from custom_components.aircore.const import (
     CONF_SCAN_INTERVAL_STATE,
     DOMAIN,
 )
-from custom_components.aircore.device import AcError
+from custom_components.aircore.device import AcError, research
 
-from .data import HOST, MAC, NAME
+from .data import HOST, MAC, NAME, STATE_SAMPLE
+from .fake_device import FakeAc
 
 OTHER_HOST = "192.0.2.11"
 
@@ -151,6 +154,7 @@ async def test_foreign_device_named_with_its_type(hass: HomeAssistant) -> None:
     with (
         patch("custom_components.aircore.config_flow.discover", return_value=[]),
         patch("custom_components.aircore.config_flow.probe", return_value=foreign),
+        patch("custom_components.aircore.config_flow.research") as research,
         patch("custom_components.aircore.device.AcDevice.authenticate") as authenticate,
     ):
         result = await hass.config_entries.flow.async_init(
@@ -164,6 +168,8 @@ async def test_foreign_device_named_with_its_type(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["errors"]["base"] == "unsupported_device"
     assert result["description_placeholders"] == {"devtype": "0x2712"}
+    # What it answers goes to the log for a report; no entry is made of it.
+    research.assert_awaited_once_with(HOST, MAC, 0x2712)
     assert not authenticate.called
 
 
@@ -1205,6 +1211,7 @@ async def test_unit_of_an_experimental_type_entered_by_hand(
     with (
         patch("custom_components.aircore.config_flow.discover", return_value=[]),
         patch("custom_components.aircore.config_flow.probe", return_value=MULTI_SPLIT),
+        patch("custom_components.aircore.config_flow.research") as research,
         patch(
             "custom_components.aircore.device.AcDevice.authenticate", autospec=True
         ) as authenticate,
@@ -1226,6 +1233,7 @@ async def test_unit_of_an_experimental_type_entered_by_hand(
         CONF_DEVTYPE: 0x6245,
     }
     assert authenticate.call_args.args[0].devtype == 0x6245
+    research.assert_not_called()
 
 
 async def test_unit_of_an_experimental_type_that_joins_the_network(
@@ -1290,3 +1298,45 @@ async def test_address_of_a_unit_of_an_experimental_type_changed_by_hand(
 
     assert result["reason"] == "reconfigure_successful"
     assert authenticate.call_args.args[0].devtype == 0x6245
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_unknown_device_entered_by_hand_is_researched(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A heat pump is not added, but what it answered ends up in the log for a report."""
+    heat_pump = FakeAc(devtype=0xAAC3)
+    try:
+        with (
+            patch("custom_components.aircore.config_flow.discover", return_value=[]),
+            patch(
+                "custom_components.aircore.config_flow.probe",
+                return_value={"host": heat_pump.host, "mac": MAC, "devtype": 0xAAC3},
+            ),
+            patch(
+                "custom_components.aircore.config_flow.research",
+                partial(research, port=heat_pump.port, timeout=0.5),
+            ),
+            patch("custom_components.aircore.device._local_ip", return_value="127.0.0.1"),
+            caplog.at_level(logging.WARNING, "custom_components.aircore"),
+        ):
+            result = await hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": config_entries.SOURCE_USER}
+            )
+            result = await hass.config_entries.flow.async_configure(
+                result["flow_id"], {CONF_NAME: NAME, CONF_HOST: heat_pump.host}
+            )
+    finally:
+        heat_pump.close()
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "unsupported_device"}
+    assert result["description_placeholders"] == {"devtype": "0xaac3"}
+    lines = [r for r in caplog.records if r.getMessage().startswith("AirCore: device type")]
+    assert len(lines) == 1
+    assert lines[0].levelno == logging.WARNING
+    assert "0xAAC3" in lines[0].getMessage()
+    assert f"settings: {(bytes([len(STATE_SAMPLE) + 2, 0]) + STATE_SAMPLE).hex()}" in (
+        lines[0].getMessage()
+    )
+    assert not hass.config_entries.async_entries(DOMAIN)

@@ -25,6 +25,8 @@ DEFAULT_SCAN_INTERVAL_SENSOR = 30
 DEFAULT_DEBUG_PACKETS = False
 DEFAULT_TIMEOUT = 5
 MANUAL_PROBE_TIMEOUT = 4.0
+# How long each question to a device of an unknown type waits for its answer.
+RESEARCH_TIMEOUT = 2.0
 # How long the setup form keeps listening after the latest unit has answered the search.
 SEARCH_QUIET = 1.0
 # How long the form waits for the older modules to answer, per attempt. They answer within

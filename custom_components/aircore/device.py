@@ -40,6 +40,7 @@ from .const import (
     OUTDOOR_TEMP_MAX,
     POWER_LIMIT_MAX,
     POWER_LIMIT_MIN,
+    RESEARCH_TIMEOUT,
     RETRY_PAUSE,
     THERMOMETER_OFFSET,
     UNNAMED_SETTINGS,
@@ -213,7 +214,19 @@ class AcDevice:
         return bytes(packet)
 
     async def _send(self, command: int, payload: bytes, timeout: float | None = None) -> bytes:
-        packet = self._build_packet(command, payload)
+        response = await self._roundtrip(self._build_packet(command, payload), timeout)
+
+        if len(response) < 0x38:
+            raise AcError("reply too short")
+
+        error = response[0x22] | (response[0x23] << 8)
+        if error:
+            raise AcAuthError(f"device returned error {error:#06x}")
+
+        return _aes(self._key, self._iv, response[0x38:], False)
+
+    async def _roundtrip(self, packet: bytes, timeout: float | None = None) -> bytes:
+        """Send one datagram to the device and return the first one it answers with."""
         try:
             address = await _resolve(self.host, self.port)
         except OSError as err:
@@ -231,16 +244,7 @@ class AcDevice:
             # No route, network down: the request never reached the device, which for
             # the caller is the same as silence.
             raise AcNoAnswerError(f"device {self.host} cannot be reached: {received}") from received
-        response = received[0]
-
-        if len(response) < 0x38:
-            raise AcError("reply too short")
-
-        error = response[0x22] | (response[0x23] << 8)
-        if error:
-            raise AcAuthError(f"device returned error {error:#06x}")
-
-        return _aes(self._key, self._iv, response[0x38:], False)
+        return received[0]
 
     async def authenticate(self) -> None:
         """Obtain a session key. Without it the device answers nothing."""
@@ -736,3 +740,59 @@ async def probe(
     """
     found = await _scan(host, timeout, first_only=True, port=port)
     return found[0] if found else None
+
+
+async def research(
+    host: str,
+    mac: str,
+    devtype: int,
+    port: int = DEFAULT_PORT,
+    timeout: float = RESEARCH_TIMEOUT,
+) -> None:
+    """Write to the log what a Broadlink device of an unknown type answers.
+
+    A heat pump, a dehumidifier or an air conditioner of a type nobody has seen yet
+    cannot be decoded, but its answers are what support for it is built from. The device
+    is asked the way an air conditioner is: the hello, a session, then the settings and
+    the sensor frame, each once and briefly. The bytes are written raw, at warning level,
+    so they show up without debug logging. Nothing here raises: whatever goes wrong
+    becomes part of the line.
+    """
+    device = AcDevice(host, mac, port, timeout, devtype)
+    try:
+        hello = _answered(await device._roundtrip(_probe_packet(_local_ip()), timeout))
+    except (AcError, OSError) as err:
+        hello = _silence(err)
+    try:
+        await device.authenticate()
+    except (AcError, OSError) as err:
+        settings = sensor = f"no session, {_silence(err)}"
+    else:
+        answers: list[str] = []
+        for selector in (0x11, 0x21):
+            frame = bytes([0xBB, 0x00, 0x06, 0x80, 0x00, 0x00, 0x02, 0x00, selector, 0x01])
+            try:
+                answers.append(_answered(await device._send(0x6A, device._wrap(frame), timeout)))
+            except (AcError, OSError) as err:
+                answers.append(_silence(err))
+        settings, sensor = answers
+    _LOGGER.warning(
+        "AirCore: device type 0x%04X at %s is not supported yet. What it answered — "
+        "hello: %s, settings: %s, sensor: %s — please open an issue «Another device» with "
+        "this line and the model of the device",
+        devtype,
+        host,
+        hello,
+        settings,
+        sensor,
+    )
+
+
+def _answered(data: bytes) -> str:
+    return data.hex() if data else "empty"
+
+
+def _silence(err: Exception) -> str:
+    if isinstance(err, AcNoAnswerError):
+        return "did not answer"
+    return f"failed ({err})"

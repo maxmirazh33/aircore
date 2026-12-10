@@ -82,7 +82,7 @@
     },
     "error": {
       "cannot_connect": "Device does not respond: check the address, that it is online and that UDP port 80 is reachable from Home Assistant. Newer AUX modules are reached on TCP port 12416 instead.",
-      "unsupported_device": "A Broadlink device answered at this address, but its type {devtype} is not a supported air conditioner module",
+      "unsupported_device": "A Broadlink device answered at this address, but its type {devtype} is not supported yet. What it answered was written to the Home Assistant log, in a line that starts with «AirCore: device type». Open an issue «Another device» on GitHub with that line and the model of the device: support is built from such reports.",
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log in an issue.",
       "invalid_mac": "This is not a MAC address: twelve hexadecimal digits are expected, for example 34:8e:89:00:00:00",
       "invalid_passcode": "This is not a passcode: ten characters or twenty hex digits are expected",

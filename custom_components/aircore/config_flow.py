@@ -72,7 +72,7 @@ from .const import (
     SEARCH_QUIET,
     SEARCH_TIMEOUT,
 )
-from .device import AcError, Found, discover, probe
+from .device import AcError, Found, discover, probe, research
 
 if TYPE_CHECKING:
     from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
@@ -415,8 +415,9 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
         Only the address is asked for: the MAC is what the device itself replies with,
         and typing it by hand is an extra chance to make a mistake. A Broadlink device
-        of another type is named as such instead of being reported as silent. An address
-        that stays silent is then asked the way the newer modules are.
+        of another type is named as such instead of being reported as silent, and what it
+        answers is written to the log for a report. An address that stays silent is then
+        asked the way the newer modules are.
         """
         errors = self._errors
         self._errors = {}
@@ -439,6 +440,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                         self.async_step_manual,
                         devtype,
                     )
+                await research(host, found["mac"], devtype)
                 errors["base"] = "unsupported_device"
                 placeholders["devtype"] = f"{devtype:#06x}"
             elif probed is None:

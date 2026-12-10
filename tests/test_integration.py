@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import fields
+import logging
 import random
+import socket
 from unittest.mock import patch
 
 import pytest
@@ -16,6 +18,7 @@ import pytest
 from custom_components.aircore.const import (
     DEVICE_TYPE,
     INITIAL_IV,
+    INITIAL_KEY,
     MODE_COOL,
     MODE_HEAT,
 )
@@ -26,12 +29,14 @@ from custom_components.aircore.device import (
     AcState,
     _aes,
     probe,
+    research,
 )
 
-from .data import MAC
+from .data import MAC, STATE_SAMPLE
 from .fake_device import (
     COMMAND_AUTH,
     COMMAND_DATA,
+    SESSION_ID,
     SESSION_KEY,
     FakeAc,
     _header,
@@ -249,3 +254,92 @@ def test_packets_carry_the_type_of_the_unit() -> None:
     assert state.target_temperature == 24
     assert other.commands == [COMMAND_AUTH, COMMAND_DATA]
     assert set(other.header_types) == {0x6245}
+
+
+def _research_line(caplog: pytest.LogCaptureFixture) -> str:
+    lines = [r for r in caplog.records if r.name == "custom_components.aircore.device"]
+    assert len(lines) == 1
+    assert lines[0].levelno == logging.WARNING
+    return lines[0].getMessage()
+
+
+def test_research_writes_what_an_unknown_device_answered(caplog) -> None:
+    """A heat pump cannot be decoded yet: its raw answers go to the log in one line."""
+    heat_pump = FakeAc(devtype=0xAAC3)
+    try:
+        with (
+            caplog.at_level(logging.WARNING),
+            patch("custom_components.aircore.device._local_ip", return_value="127.0.0.1"),
+        ):
+            asyncio.run(research(heat_pump.host, MAC, 0xAAC3, heat_pump.port, timeout=0.5))
+    finally:
+        heat_pump.close()
+
+    line = _research_line(caplog)
+    assert line.startswith(f"AirCore: device type 0xAAC3 at {heat_pump.host} is not supported yet.")
+    assert f"hello: {heat_pump._hello().hex()}," in line
+    assert (
+        f"settings: {(bytes([len(heat_pump.settings) + 2, 0]) + heat_pump.settings).hex()}" in line
+    )
+    assert f"sensor: {(bytes([len(heat_pump.sensor) + 2, 0]) + heat_pump.sensor).hex()}" in line
+    assert "«Another device»" in line
+    # It was asked under its own type and never written to.
+    assert set(heat_pump.header_types) == {0xAAC3}
+    assert heat_pump.settings == STATE_SAMPLE
+
+
+def test_research_of_a_silent_device(caplog) -> None:
+    """A device that stops answering is written down as such, and nothing is raised."""
+    silent = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    silent.bind(("127.0.0.1", 0))
+    try:
+        with (
+            caplog.at_level(logging.WARNING),
+            patch("custom_components.aircore.device._local_ip", return_value="127.0.0.1"),
+        ):
+            asyncio.run(research("127.0.0.1", MAC, 0xAAC3, silent.getsockname()[1], timeout=0.1))
+    finally:
+        silent.close()
+
+    line = _research_line(caplog)
+    assert "hello: did not answer," in line
+    assert "settings: no session, did not answer," in line
+    assert "sensor: no session, did not answer " in line
+
+
+def test_research_of_a_device_that_refuses(caplog) -> None:
+    """Refusals and empty answers are written down too: they tell something as well."""
+    refusing = FakeAc(devtype=0x4F9B)
+    refusing.canned = [
+        _header() + _aes(INITIAL_KEY, INITIAL_IV, SESSION_ID + SESSION_KEY, True),
+        _header(0xFFF9),
+        _header(),
+    ]
+    try:
+        with (
+            caplog.at_level(logging.WARNING),
+            patch("custom_components.aircore.device._local_ip", return_value="127.0.0.1"),
+        ):
+            asyncio.run(research(refusing.host, MAC, 0x4F9B, refusing.port, timeout=0.5))
+    finally:
+        refusing.close()
+
+    line = _research_line(caplog)
+    assert "settings: failed (device returned error 0xfff9)," in line
+    assert "sensor: empty " in line
+
+
+def test_research_of_a_device_that_refuses_a_session(caplog) -> None:
+    refusing = FakeAc(devtype=0x4F9B)
+    refusing.canned = [_header(0xFFF9)]
+    try:
+        with (
+            caplog.at_level(logging.WARNING),
+            patch("custom_components.aircore.device._local_ip", return_value="127.0.0.1"),
+        ):
+            asyncio.run(research(refusing.host, MAC, 0x4F9B, refusing.port, timeout=0.5))
+    finally:
+        refusing.close()
+
+    line = _research_line(caplog)
+    assert "settings: no session, failed (device returned error 0xfff9)," in line

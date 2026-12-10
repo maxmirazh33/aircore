@@ -25,6 +25,10 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   VRF, units with 0.5° steps or without the auto mode) are found and added like 0x4E2A
   and spoken to under their own type. They are decoded the same way and have not been
   confirmed on a real unit yet; the device page and the diagnostics name the type.
+- A Broadlink device of a type AirCore cannot decode yet — a heat pump, a dehumidifier, a
+  portable unit — entered by address is asked what it is: the answers to the hello, the
+  session and the reads of settings and sensors go raw into one warning in the log, to be
+  sent in an issue «Another device». The error of the form says so.
 
 ### Changed
 

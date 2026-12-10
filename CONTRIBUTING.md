@@ -41,8 +41,8 @@ python3.14 -m venv .venv
 Before every commit:
 
 ```bash
-.venv/bin/ruff check custom_components tests
-.venv/bin/ruff format --check custom_components tests
+.venv/bin/ruff check custom_components tests scripts
+.venv/bin/ruff format --check custom_components tests scripts
 .venv/bin/mypy
 .venv/bin/pytest
 ```
@@ -90,9 +90,42 @@ sent the way the real firmware does; a change to a transport is tested against t
 
 ## Changes
 
-- **Translations**: every text a user sees exists in English (`strings.json` and
-  `translations/en.json`, the same content), Russian and Spanish. A change to one
-  language goes to all three in the same commit. The same holds for the three READMEs.
+- **Translations**: the interface is translated into English, Russian, Spanish, German,
+  French, Dutch, Italian, Polish, Portuguese (Brazil), Turkish, Czech and
+  Chinese (Simplified). English is the source (`strings.json` and `translations/en.json`,
+  the same content); Russian and Spanish are kept by hand. A change to a text a user sees
+  goes to every file in `translations/` in the same commit; `tests/test_translations.py`
+  checks that each one has the keys and the placeholders of the source, and that it was
+  made from the current English text (see below).
+- **README**: it exists in the same 12 languages. `README.md` in the root is the source,
+  the translations are `docs/README.<code>.md`; Russian and Spanish are kept by hand. A
+  change to the README goes to every translation in the same commit. `tests/test_readmes.py`
+  checks that each translation has the shape of `README.md`: the same headings at the same
+  levels, the same code blocks byte for byte, the same images (with its own language code),
+  the same number of rows in each table, the same line of languages at the top (only the
+  bold one moves) and the `ha-marketplace:exclude` markers in the same section. Native
+  speakers are welcome to correct a translation of the interface or of the README in a
+  pull request.
+- **Keeping translations in step**: `tests/translation_sync.json` records, for every
+  language and every text of the interface and for every translated README section by
+  section, a short hash of the English text the translation was made from. When an English
+  text changes, the tests name each language and key, or each file and section, that still
+  follows the old one. The workflow:
+
+  1. change the English text (`strings.json` and `translations/en.json`, or `README.md`);
+  2. update every translation in the same commit;
+  3. record what you translated:
+
+     ```bash
+     python3 scripts/translation_sync.py --record de             # the interface in German
+     python3 scripts/translation_sync.py --record docs/README.de.md
+     python3 scripts/translation_sync.py --record all            # every translation updated
+     ```
+
+  4. `python3 scripts/translation_sync.py --check` and the tests pass.
+
+  Record only what was actually translated: the record is what tells the check that a
+  translation is up to date. A fix inside one translation alone needs no record.
 - **Changelog**: every change a user can notice gets a line under `## Unreleased` in
   `CHANGELOG.md`, in the same commit as the change.
 - **Commits**: one logical change per commit, the subject in the imperative and in plain

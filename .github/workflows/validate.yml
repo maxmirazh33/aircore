@@ -36,8 +36,8 @@ jobs:
         with:
           python-version: "3.14"
       - run: pip install ruff
-      - run: ruff check custom_components tests
-      - run: ruff format --check custom_components tests
+      - run: ruff check custom_components tests scripts
+      - run: ruff format --check custom_components tests scripts
 
   # Every supported Python against the oldest and the newest Home Assistant that runs on
   # it. The version of Home Assistant is fixed by the test plugin: each plugin release

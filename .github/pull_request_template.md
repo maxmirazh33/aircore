@@ -10,4 +10,5 @@
 
 - [ ] `ruff check`, `ruff format --check`, `mypy` and `pytest` pass
 - [ ] A line under `## Unreleased` in `CHANGELOG.md`
-- [ ] Texts changed in all three languages: `strings.json`, `translations/en.json`, `ru.json`, `es.json`, and the three READMEs
+- [ ] Texts changed in `strings.json` and in every file of `translations/`, and in every README (`README.md` and `docs/README.*.md`)
+- [ ] Updated translations recorded with `python3 scripts/translation_sync.py --record <language|file|all>`; `--check` passes

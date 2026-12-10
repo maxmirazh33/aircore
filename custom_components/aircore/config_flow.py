@@ -11,11 +11,27 @@ import re
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import (
+    CountrySelector,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 import voluptuous as vol
 
 from .aplus import AcPasscodeError, make_device
 from .aplus import discover as discover_aplus
 from .aplus import probe as probe_aplus
+from .auxhome import (
+    COUNTRIES,
+    AuxHomeAuthError,
+    AuxHomeClient,
+    AuxHomeError,
+    AuxHomeLockedError,
+    AuxHomeNoPasscode,
+    AuxHomeUnitMissing,
+)
 from .const import (
     APLUS_PORT,
     CONF_DEBUG_PACKETS,
@@ -47,6 +63,13 @@ from .device import AcError, discover, probe
 
 _LOGGER = logging.getLogger(__name__)
 
+CONF_EMAIL = "email"
+CONF_PASSWORD = "password"
+CONF_COUNTRY = "country"
+# Where a passcode the module did not hand out came from, for the error that names it.
+TYPED = "typed"
+CLOUD = "cloud"
+
 
 class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
     """Adding an air conditioner: network discovery first, manual entry as a fallback."""
@@ -63,6 +86,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         # A newer module hands its passcode out once: what one attempt received has to
         # survive until the attempt that succeeds.
         self._passcode: bytes | None = None
+        self._passcode_from: str | None = None
 
     async def async_step_user(self, user_input: dict | None = None) -> FlowResult:
         """Offer the devices found on the network."""
@@ -255,14 +279,21 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             await self.hass.async_add_executor_job(device.authenticate)
         except AcError as err:
             _LOGGER.debug("%s: not added: %s", host, err)
-            # A newer module that took the connection and then kept silent is a report
-            # worth filing, not a wrong address; one that keeps its passcode back needs
-            # a power cycle.
-            if isinstance(err, AcPasscodeError):
-                reason = "no_passcode"
-            else:
-                reason = "no_session" if port == APLUS_PORT else "cannot_connect"
             self._passcode = device.passcode
+            # A module that keeps its passcode back has handed it out already, most
+            # likely to the vendor app: the passcode is asked for another way.
+            if isinstance(err, AcPasscodeError):
+                self._name, self._host, self._mac, self._port = name, host, mac, port
+                return await self.async_step_passcode()
+            # A newer module that took the connection and then kept silent is a report
+            # worth filing, not a wrong address; a passcode the module did not hand out
+            # itself is the first suspect.
+            if port != APLUS_PORT:
+                reason = "cannot_connect"
+            elif self._passcode_from is not None:
+                reason = f"{self._passcode_from}_passcode_refused"
+            else:
+                reason = "no_session"
             if retry is None:
                 return self.async_abort(reason=reason)
             self._errors = {"base": reason}
@@ -274,6 +305,97 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         if device.passcode is not None:
             data[CONF_PASSCODE] = device.passcode.hex()
         return self.async_create_entry(title=name, data=data)
+
+    async def async_step_passcode(self, user_input: dict | None = None) -> FlowResult:
+        """The module keeps its passcode back: typed in, or read from the AUX Home cloud."""
+        return self.async_show_menu(
+            step_id="passcode",
+            menu_options=["passcode_typed", "aux_home"],
+            description_placeholders={"host": self._host, "mac": self._mac},
+        )
+
+    async def async_step_passcode_typed(self, user_input: dict | None = None) -> FlowResult:
+        """A passcode the user has: ten characters, or twenty hex digits of its bytes."""
+        errors = self._errors
+        self._errors = {}
+
+        if user_input is not None:
+            text = user_input[CONF_PASSCODE].strip()
+            if re.fullmatch(r"[0-9a-fA-F]{20}", text):
+                passcode = bytes.fromhex(text)
+            elif text.isascii() and text.isprintable() and 0 < len(text) <= 32:
+                passcode = text.encode()
+            else:
+                passcode = None
+                errors["base"] = "invalid_passcode"
+            if passcode is not None:
+                self._passcode, self._passcode_from = passcode, TYPED
+                return await self._create(
+                    self._name, self._host, self._mac, self._port, self.async_step_passcode_typed
+                )
+
+        return self.async_show_form(
+            step_id="passcode_typed",
+            data_schema=vol.Schema({vol.Required(CONF_PASSCODE): str}),
+            errors=errors,
+            description_placeholders={"mac": self._mac},
+        )
+
+    async def async_step_aux_home(self, user_input: dict | None = None) -> FlowResult:
+        """Sign in to AUX Home once and take the passcode the cloud lists for the unit.
+
+        The email and the password are used for this one request and are not kept.
+        """
+        errors = self._errors
+        self._errors = {}
+
+        if user_input is not None:
+            country = user_input[CONF_COUNTRY]
+            client = AuxHomeClient(
+                async_get_clientsession(self.hass), COUNTRIES.get(country, country)
+            )
+            try:
+                passcode = await client.passcode(
+                    user_input[CONF_EMAIL], user_input[CONF_PASSWORD], self._mac
+                )
+            except AuxHomeAuthError:
+                errors["base"] = "invalid_auth"
+            except AuxHomeLockedError:
+                errors["base"] = "account_locked"
+            except AuxHomeUnitMissing:
+                errors["base"] = "unit_not_on_account"
+            except AuxHomeNoPasscode:
+                errors["base"] = "no_cloud_passcode"
+            except AuxHomeError as err:
+                _LOGGER.debug("AUX Home: %s", err)
+                errors["base"] = "cloud_unreachable"
+            else:
+                self._passcode, self._passcode_from = passcode, CLOUD
+                return await self._create(
+                    self._name, self._host, self._mac, self._port, self.async_step_aux_home
+                )
+
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_EMAIL): TextSelector(
+                    TextSelectorConfig(type=TextSelectorType.EMAIL, autocomplete="username")
+                ),
+                vol.Required(CONF_PASSWORD): TextSelector(
+                    TextSelectorConfig(
+                        type=TextSelectorType.PASSWORD, autocomplete="current-password"
+                    )
+                ),
+                vol.Required(CONF_COUNTRY, default=self.hass.config.country or vol.UNDEFINED): (
+                    CountrySelector()
+                ),
+            }
+        )
+        return self.async_show_form(
+            step_id="aux_home",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"mac": self._mac},
+        )
 
     @staticmethod
     @callback

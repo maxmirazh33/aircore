@@ -31,6 +31,30 @@
         "data": {
           "mac": "Dirección MAC"
         }
+      },
+      "passcode": {
+        "title": "Contraseña del módulo",
+        "description": "El módulo AUX más nuevo en {host} (MAC {mac}) no entrega su contraseña: la da una sola vez, durante la configuración, y un equipo añadido a la aplicación AUX Home ya se la dio a la aplicación. La aplicación la guarda en la nube de AUX Home, así que se puede tomar de ahí.",
+        "menu_options": {
+          "passcode_typed": "Introducir la contraseña",
+          "aux_home": "Iniciar sesión en AUX Home y tomarla de ahí"
+        }
+      },
+      "passcode_typed": {
+        "title": "Contraseña del módulo",
+        "description": "La contraseña del módulo con la MAC {mac}: diez caracteres, como la muestra la nube de AUX Home, o veinte dígitos hexadecimales.",
+        "data": {
+          "passcode": "Contraseña"
+        }
+      },
+      "aux_home": {
+        "title": "Iniciar sesión en AUX Home",
+        "description": "La cuenta a la que está añadido el equipo con la MAC {mac}. Se usa una sola vez, para leer la contraseña del módulo, y no se guarda: a partir de ahí el equipo se controla por la red local. Iniciar sesión aquí cierra la sesión de la cuenta en la aplicación del celular; vuelve a iniciarla allí después.",
+        "data": {
+          "email": "Correo electrónico",
+          "password": "Contraseña",
+          "country": "País de la cuenta"
+        }
       }
     },
     "error": {
@@ -38,13 +62,19 @@
       "unsupported_device": "En esta dirección respondió un dispositivo Broadlink, pero su tipo {devtype} no es un módulo de aire acondicionado compatible",
       "no_session": "En esta dirección responde un módulo AUX más nuevo, pero no dejó que la integración leyera el equipo. Si escribiste la dirección MAC a mano, revísala. Si no, activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro: la compatibilidad con estos módulos es experimental.",
       "invalid_mac": "Esto no es una dirección MAC: se esperan doce dígitos hexadecimales, por ejemplo 34:8e:89:00:00:00",
-      "no_passcode": "En esta dirección responde un módulo AUX más nuevo, pero no entrega su contraseña: la da una sola vez después de encenderse. Desconecta el aire acondicionado de la corriente durante un minuto, vuelve a conectarlo e inténtalo de nuevo."
+      "invalid_passcode": "Esto no es una contraseña: se esperan diez caracteres o veinte dígitos hexadecimales",
+      "typed_passcode_refused": "El módulo no aceptó esta contraseña. Revísala e inténtalo de nuevo.",
+      "cloud_passcode_refused": "El módulo no aceptó la contraseña de la nube de AUX Home. Activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro: la compatibilidad con estos módulos es experimental.",
+      "invalid_auth": "AUX Home rechazó el correo o la contraseña. Comprueba que el país sea aquel en el que se creó la cuenta.",
+      "account_locked": "AUX Home bloqueó la cuenta tras demasiados intentos. Espera un rato e inténtalo de nuevo.",
+      "unit_not_on_account": "Esta cuenta no tiene ningún aire acondicionado con esta dirección MAC. Inicia sesión con la cuenta a la que está añadido el equipo.",
+      "no_cloud_passcode": "El equipo está en la cuenta, pero la nube de AUX Home no muestra ninguna contraseña para él. Por favor, repórtalo con el registro de depuración.",
+      "cloud_unreachable": "No se puede conectar con la nube de AUX Home. Comprueba la conexión a internet de Home Assistant e inténtalo de nuevo."
     },
     "abort": {
       "already_configured": "Este dispositivo ya está añadido. Si su dirección cambió, se guarda la nueva",
       "cannot_connect": "El dispositivo no responde",
       "no_session": "En esta dirección responde un módulo AUX más nuevo, pero no dejó que la integración leyera el equipo. Si escribiste la dirección MAC a mano, revísala. Si no, activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro: la compatibilidad con estos módulos es experimental.",
-      "no_passcode": "En esta dirección responde un módulo AUX más nuevo, pero no entrega su contraseña: la da una sola vez después de encenderse. Desconecta el aire acondicionado de la corriente durante un minuto, vuelve a conectarlo e inténtalo de nuevo.",
       "not_supported": "Este dispositivo Broadlink no es un módulo de aire acondicionado"
     }
   },

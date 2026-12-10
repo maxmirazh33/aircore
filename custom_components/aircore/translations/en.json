@@ -31,6 +31,30 @@
         "data": {
           "mac": "MAC address"
         }
+      },
+      "passcode": {
+        "title": "Passcode of the module",
+        "description": "The newer AUX module at {host} (MAC {mac}) keeps its passcode back: it hands it out once, when it is set up, and a unit added to the AUX Home app has already given it to the app. The app keeps it in the AUX Home cloud, so it can be taken from there.",
+        "menu_options": {
+          "passcode_typed": "Enter the passcode",
+          "aux_home": "Sign in to AUX Home and take it from there"
+        }
+      },
+      "passcode_typed": {
+        "title": "Passcode of the module",
+        "description": "The passcode of the module with the MAC {mac}: ten characters, as the AUX Home cloud lists it, or twenty hex digits.",
+        "data": {
+          "passcode": "Passcode"
+        }
+      },
+      "aux_home": {
+        "title": "Sign in to AUX Home",
+        "description": "The account the unit with the MAC {mac} is added to. It is used once, to read the passcode of the module, and is not kept: from then on the unit is reached locally. Signing in here signs the account out of the app on the phone; sign in there again afterwards.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "country": "Country of the account"
+        }
       }
     },
     "error": {
@@ -38,13 +62,19 @@
       "unsupported_device": "A Broadlink device answered at this address, but its type {devtype} is not a supported air conditioner module",
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log: support for these modules is experimental.",
       "invalid_mac": "This is not a MAC address: twelve hexadecimal digits are expected, for example 34:8e:89:00:00:00",
-      "no_passcode": "A newer AUX module answers at this address, but it keeps its passcode back: it hands it out once after it is powered on. Switch the air conditioner off at the mains for a minute, switch it back on and try again."
+      "invalid_passcode": "This is not a passcode: ten characters or twenty hex digits are expected",
+      "typed_passcode_refused": "The module did not accept this passcode. Check it and try again.",
+      "cloud_passcode_refused": "The module did not accept the passcode from the AUX Home cloud. Enable debug logging for the integration, try again and report the log: support for these modules is experimental.",
+      "invalid_auth": "AUX Home refused the email or the password. Check that the country is the one the account was created in.",
+      "account_locked": "AUX Home locked the account after too many attempts. Wait a while and try again.",
+      "unit_not_on_account": "This account has no air conditioner with this MAC address. Sign in with the account the unit is added to.",
+      "no_cloud_passcode": "The unit is on the account, but the AUX Home cloud lists no passcode for it. Please report this with the debug log.",
+      "cloud_unreachable": "The AUX Home cloud cannot be reached. Check the internet connection of Home Assistant and try again."
     },
     "abort": {
       "already_configured": "This device is already added. If its address has changed, the new one is saved",
       "cannot_connect": "Device does not respond",
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log: support for these modules is experimental.",
-      "no_passcode": "A newer AUX module answers at this address, but it keeps its passcode back: it hands it out once after it is powered on. Switch the air conditioner off at the mains for a minute, switch it back on and try again.",
       "not_supported": "This Broadlink device is not an air conditioner module"
     }
   },

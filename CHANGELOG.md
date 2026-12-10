@@ -8,9 +8,15 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 ### Added
 
 - Spanish translation of the interface and of the README.
+- Units set up in the AUX Home app (experimental): when the module keeps its passcode
+  back, the form offers to type it in or to take it from the AUX Home cloud with one
+  sign-in. The account is not stored; the unit is then reached locally. Network names
+  like `AUX_SMT-xx-xx-xx` are found when the unit joins WiFi.
 
 ### Changed
 
+- The advice to cut the power when a module keeps its passcode back is given for firmware
+  52xxx only: later modules hand the passcode out only when they are set up.
 - A newer module that keeps its passcode back leaves more in the debug log: the request,
   the silence, what the module says about itself, and why the unit was not added. A
   passcode that comes a few seconds late is now taken instead of being lost.

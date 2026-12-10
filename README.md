@@ -56,7 +56,9 @@ sold with both. The firmware number in AC Freedom does.
 
 **What does not fit:**
 
-- **Units set up in another app**, such as AUX Home: they have not been tried.
+- **Units set up in AUX Home** — the other app of the brand, with a cloud of its own:
+  support is experimental and not confirmed yet. The unit is added with the passcode the
+  AUX Home cloud keeps (see below).
 - **Heat pumps** that heat water: AC Freedom controls them too, but they are a different
   kind of device.
 - **Kentatsu KSGMA26HFAN1 and Royal Clima RCI-PF40HN**: they speak a different protocol.
@@ -126,12 +128,19 @@ on port 12416, and the integration talks to the unit through it, still without t
 cloud. The unit is found on the network or added by its address the same way; nothing
 has to be chosen.
 
-The module hands out the passcode its connection is keyed with only once after it is
-powered on. The integration takes it when the unit is added and keeps it. A unit set up
-in AC Freedom is added right away: by an owner's report the app reaches the unit through
-the cloud and leaves the passcode alone. If adding fails with “…keeps its passcode
-back”, something has asked before: switch the unit off at the mains for a minute, switch
-it back on and add it again.
+The module hands out the passcode its connection is keyed with only once: firmware
+52xxx after every power-up, later firmware only when the module is set up. The
+integration takes it when the unit is added and keeps it. A unit set up in AC Freedom is
+added right away: by an owner's report the app reaches the unit through the cloud and
+leaves the passcode alone.
+
+A module that keeps its passcode back has handed it out already, most likely to the app
+that set it up. The form then offers two ways on: type the passcode in, or sign in to
+AUX Home once and let the integration take the passcode that cloud keeps for the unit.
+The email and password are used for that one request and are not stored; from then on
+the unit is reached locally. Signing in signs the account out of the app on the phone.
+With firmware 52xxx switching the unit off at the mains for a minute and adding it again
+works too.
 
 When Home Assistant reaches such a unit through a router (another VLAN or subnet), TCP
 port 12416 has to pass, and the MAC address of the unit is asked for: the connection is
@@ -371,7 +380,7 @@ its length, a type and a serial number, the payload and a CRC-16. A session is o
 with a key made of the passcode of the module and its MAC: the client sends a session key
 encrypted with it, and frames for the unit then travel encrypted with the session key
 (AES-128-CBC). The module hands its passcode to the first one who asks after it is
-powered on, so the same warning applies: this is not much of a lock either.
+powered on or set up, so the same warning applies: this is not much of a lock either.
 
 ## License
 

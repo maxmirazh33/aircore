@@ -56,7 +56,9 @@ vendido con ambos. El número de firmware en AC Freedom sí lo indica.
 
 **Qué no es compatible:**
 
-- **Equipos configurados en otra app**, como AUX Home: no se han probado.
+- **Equipos configurados en AUX Home**, la otra app de la marca, con una nube propia: la
+  compatibilidad es experimental y todavía no está confirmada. El equipo se añade con la
+  contraseña que guarda la nube de AUX Home (ver más abajo).
 - **Bombas de calor** que calientan agua: AC Freedom también las controla, pero son un
   tipo de dispositivo distinto.
 - **Kentatsu KSGMA26HFAN1 y Royal Clima RCI-PF40HN**: hablan un protocolo diferente.
@@ -128,13 +130,19 @@ servidor TCP local en el puerto 12416, y la integración se comunica con el equi
 través de él, igualmente sin la nube. El equipo se encuentra en la red o se añade por su
 dirección de la misma manera; no hay que elegir nada.
 
-El módulo entrega la contraseña con la que se cifra su conexión una sola vez después de
-encenderse. La integración la toma cuando se añade el equipo y la conserva. Un equipo
+El módulo entrega la contraseña con la que se cifra su conexión una sola vez: el firmware
+52xxx, después de cada encendido; los firmwares posteriores, solo cuando se configura el
+módulo. La integración la toma cuando se añade el equipo y la conserva. Un equipo
 configurado en AC Freedom se añade de inmediato: según el reporte de un propietario, la
-app llega al equipo a través de la nube y no toca la contraseña. Si la adición falla con
-«…no entrega su contraseña», alguien la pidió antes:
-apaga el equipo desde la alimentación eléctrica durante un minuto, vuelve a encenderlo y
-añádelo de nuevo.
+app llega al equipo a través de la nube y no toca la contraseña.
+
+Un módulo que no entrega su contraseña ya la dio, lo más probable a la app con la que se
+configuró. El formulario ofrece entonces dos caminos: escribir la contraseña o iniciar
+sesión una vez en AUX Home para que la integración tome la contraseña que esa nube
+guarda para el equipo. El correo y la contraseña se usan solo para esa solicitud y no se
+guardan; a partir de ahí el equipo se controla por la red local. Iniciar sesión cierra la
+sesión de la cuenta en la app del celular. Con el firmware 52xxx también sirve
+desconectar el equipo de la corriente durante un minuto y añadirlo de nuevo.
 
 Cuando Home Assistant llega a un equipo así a través de un router (otra VLAN o subred),
 el puerto TCP 12416 debe estar abierto, y se solicita la dirección MAC del equipo: la
@@ -388,7 +396,7 @@ Un mensaje es `a5 a5`, su longitud, un tipo y un número de serie, la carga úti
 CRC-16. Una sesión se abre con una clave formada por la contraseña del módulo y su MAC:
 el cliente envía una clave de sesión cifrada con ella, y las tramas para el equipo viajan
 entonces cifradas con la clave de sesión (AES-128-CBC). El módulo entrega su contraseña
-al primero que la pide después de encenderse, así que se aplica la misma advertencia:
+al primero que la pide después de encenderse o configurarse, así que se aplica la misma advertencia:
 esto tampoco es mucho candado.
 
 ## Licencia

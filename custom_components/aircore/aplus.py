@@ -20,9 +20,10 @@ client picks a session key, sends it encrypted with that key, and from then on f
 for the unit travel encrypted with the session key.
 
 The passcode is the catch. The module hands it out to whoever asks on the local
-network, but only once after it is powered on (and once after it is paired again, when
-the passcode also changes). Whoever asks a second time gets silence. So the passcode is
-taken when the unit is added and kept with the entry; it is asked for again only when
+network, but only once: after it is powered on (firmware 52xxx) or only after it is set
+up (firmware 62xxx and the modules of the AUX Home app, which keeps it in its cloud).
+Pairing again also changes it. Whoever asks a second time gets silence. So the passcode
+is taken when the unit is added and kept with the entry; it is asked for again only when
 there is none or the kept one stopped working.
 """
 
@@ -65,7 +66,7 @@ class AcSessionLost(AcAuthError):
 
 
 class AcPasscodeError(AcAuthError):
-    """The module keeps its passcode to itself: it was already handed out since power-up."""
+    """The module keeps its passcode to itself: it was already handed out."""
 
     final = True
 
@@ -217,7 +218,7 @@ class AplusAcDevice(AcDevice):
         self._sock.settimeout(self.timeout)
 
     def _ask_passcode(self) -> bytes:
-        """Ask the module for its passcode; it answers once after a power-up."""
+        """Ask the module for its passcode; it answers once."""
         if self._sock is None:
             self._connect()
         _LOGGER.debug("%s: asking for the passcode", self.mac)
@@ -234,8 +235,8 @@ class AplusAcDevice(AcDevice):
                     return late
                 raise AcPasscodeError(
                     f"device {self.host} did not hand out its passcode: the module gives "
-                    "it once after it is powered on. Switch the unit off at the mains for "
-                    "a minute, switch it back on and try again"
+                    "it once, after a power-up or only after it is set up, and someone, most "
+                    "likely the vendor app, has taken it"
                 ) from err
             if kind != REPLY + PASSCODE:
                 _LOGGER.debug("%s: message of type %#06x ignored", self.mac, kind)

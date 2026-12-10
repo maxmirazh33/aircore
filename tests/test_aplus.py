@@ -163,7 +163,7 @@ def test_passcode_is_handed_out_once(module, device) -> None:
     device.close()
 
     late = AplusAcDevice(module.host, MAC, module.port, timeout=0.3)
-    with pytest.raises(AcPasscodeError, match="once after it is powered on"):
+    with pytest.raises(AcPasscodeError, match="did not hand out its passcode"):
         late.authenticate()
     late.close()
 

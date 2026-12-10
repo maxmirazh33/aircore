@@ -20,6 +20,9 @@
       "hostname": "ac_smt-*"
     },
     {
+      "hostname": "aux_smt-*"
+    },
+    {
       "macaddress": "34EA34*"
     },
     {

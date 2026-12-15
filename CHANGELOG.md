@@ -43,8 +43,8 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 - The READMEs describe the experimental support and how to report a device AirCore cannot
   decode yet, and list 23 more brands built on AUX boards; `docs/PROTOCOL.md` lists the
   device types.
-- The README is rewritten in all three languages around local control, with examples
-  taken from automations in daily use. The protocols are described in `docs/PROTOCOL.md`;
+- The README is rewritten around local control, with examples taken from automations in
+  daily use. The protocols are described in `docs/PROTOCOL.md`;
   a contributing guide, a code of conduct and issue forms are added.
 - The advice to cut the power when a module keeps its passcode back is given for firmware
   52xxx only: later modules hand the passcode out only when they are set up.

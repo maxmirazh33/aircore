@@ -3,7 +3,7 @@
 What changed in each release, newest first. The section of a version is also the
 description of its GitHub release, which the Marketplace and HACS show next to the update.
 
-## Unreleased
+## 1.2.0 — 2026-12-15
 
 ### Added
 

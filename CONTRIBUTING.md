@@ -185,10 +185,11 @@ Electrolux, Centek, Rcool, Akai, Rinnai. Compressor state, output and coil tempe
 
 ```
 ac-freedom aux-home air-conditioner aux ballu bluetooth broadlink centek
-custom-component electrolux hacs hacs-integration home-assistant
-home-assistant-integration homeassistant hvac local-control rovex royal-clima
-smart-home tornado zanussi
+electrolux hacs hacs-integration home-assistant home-assistant-integration hvac
+local-control rovex royal-clima smart-home tornado zanussi
 ```
+
+GitHub allows 20 topics; a new one takes the place of another.
 
 Since Home Assistant 2026.3 a custom integration serves its own images from
 `custom_components/aircore/brand/`; nothing has to be submitted to the brands repository.

@@ -55,7 +55,10 @@ uygulamaya ne de onun hesabına ihtiyaç duyar. Entegrasyonun üzerinde gelişti
 cihazlar AC Freedom'a ekli kalır ve ikisinde de çalışır.
 
 **AUX Home uygulamasında kurulan cihazlar**, yani markanın kendi bulutu olan diğer
-uygulaması da çalışır.
+uygulaması da desteklenir, ancak AUX Home'da oturum açma ve Bluetooth ile kurulum henüz
+gerçek bir cihazda doğrulanmamıştır. Böyle bir cihazınız varsa, çalışsa da çalışmasa da
+lütfen bir [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) açarak
+bildirin: bunu doğrulanmış hâle getiren, bir kullanıcının bildirimidir.
 
 **Yerel ağ üzerinden çalıştığı bildirilenler:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -223,6 +226,10 @@ sorar. Modül hiçbir üretici hesabına bağlı kalmaz ve daha sonra AUX Home u
 eklenebilir. Bazı yazılımlar, uygulama modülü kurduğunda ona yeni bir erişim kodu verir;
 AirCore bu durumda kodu modülden ister, uygulama kodu önce aldıysa cihaz **AUX Home'da
 oturum aç ve kodu oradan al** ile yeniden eklenir.
+
+Bluetooth ile kurulum henüz gerçek bir cihazda doğrulanmamıştır: çalışsa da çalışmasa da
+lütfen bir [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) açarak
+bildirin.
 
 ### Yönlendiricinin arkasında
 

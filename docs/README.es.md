@@ -55,7 +55,11 @@ la app ni su cuenta. Los equipos con los que se desarrolló siguen añadidos a A
 funcionan en ambos.
 
 **Los equipos configurados en la app AUX Home**, la otra app de la marca, con una nube
-propia, también funcionan.
+propia, también son compatibles, pero el inicio de sesión en AUX Home y la configuración
+por Bluetooth todavía no se han confirmado en un equipo real. Si tienes uno de estos
+equipos, funcione o no, cuéntalo en un
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose): el reporte de un
+propietario es lo que lo confirma.
 
 **Reportados como funcionales en la red local:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -225,6 +229,9 @@ router. El módulo queda libre de cualquier cuenta del fabricante y más adelant
 puede añadir a la app AUX Home. Algunos firmwares le dan al módulo una contraseña nueva
 cuando la app lo configura; AirCore se la pide entonces al módulo y, si la app la tomó
 primero, el equipo se vuelve a añadir con **Iniciar sesión en AUX Home y tomarla de ahí**.
+
+La configuración por Bluetooth todavía no se ha confirmado en un equipo real: funcione o
+no, cuéntalo en un [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Detrás de un router
 

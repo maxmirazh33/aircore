@@ -56,7 +56,11 @@ dell'app né del suo account. Le unità su cui è stata scritta restano aggiunte
 Freedom e funzionano con entrambe.
 
 **Anche le unità configurate nell'app AUX Home**, l'altra app della marca con un cloud
-tutto suo, funzionano.
+tutto suo, sono supportate, ma l'accesso ad AUX Home e la configurazione tramite
+Bluetooth non sono ancora stati confermati su un'unità reale. Se hai un'unità del genere,
+che funzioni o no, faccelo sapere in una
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose): è la segnalazione di
+un proprietario a confermarlo.
 
 **Funzionamento sulla rete locale confermato:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -230,6 +234,10 @@ aggiunto all'app AUX Home anche in seguito. Alcuni firmware danno al modulo un n
 di accesso quando l'app lo configura; AirCore lo chiede allora al modulo, e se l'app lo ha
 preso per prima, l'unità si aggiunge di nuovo con **Accedi ad AUX Home e recuperalo da
 lì**.
+
+La configurazione tramite Bluetooth non è ancora stata confermata su un'unità reale: che
+funzioni o no, faccelo sapere in una
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Dietro un router
 

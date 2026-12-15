@@ -55,7 +55,11 @@ aplikacji, ani jej konta. Urządzenia, na których powstała, nadal są dodane d
 i działają w obu miejscach.
 
 **Urządzenia skonfigurowane w aplikacji AUX Home**, drugiej aplikacji marki, z własną
-chmurą, również działają.
+chmurą, również są obsługiwane, ale logowania do AUX Home i konfiguracji przez Bluetooth
+nie potwierdzono jeszcze na prawdziwym urządzeniu. Jeśli masz takie urządzenie,
+niezależnie od tego, czy działa, czy nie, napisz o tym w
+[zgłoszeniu](https://github.com/maxmirazh33/aircore/issues/new/choose): to zgłoszenie
+właściciela je potwierdza.
 
 **Potwierdzone działanie przez sieć lokalną:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -225,6 +229,10 @@ aplikacji AUX Home. Niektóre oprogramowanie nadaje modułowi nowy kod dostępu,
 konfiguruje go aplikacja; AirCore prosi wtedy moduł o ten kod, a jeśli aplikacja zabrała
 go pierwsza, urządzenie dodaje się ponownie przez **Zaloguj się do AUX Home i pobierz go
 stamtąd**.
+
+Konfiguracji przez Bluetooth nie potwierdzono jeszcze na prawdziwym urządzeniu:
+niezależnie od tego, czy działa, czy nie, napisz o tym w
+[zgłoszeniu](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Za routerem
 

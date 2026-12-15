@@ -13,11 +13,12 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 - Units set up in the AUX Home app: when the module keeps its passcode
   back, the form offers to type it in or to take it from the AUX Home cloud with one
   sign-in. The account is not stored; the unit is then reached locally. Network names
-  like `AUX_SMT-xx-xx-xx` are found when the unit joins WiFi.
+  like `AUX_SMT-xx-xx-xx` are found when the unit joins WiFi. Not confirmed on a real unit
+  yet: please say in an issue whether it works.
 - Setting up a unit over Bluetooth: a newer module in setup mode is heard
   through the Bluetooth of Home Assistant and offered under **Discovered**. The form sends
   it the WiFi network, takes its passcode from the answer and adds the unit once it is on
-  the network, without any vendor app.
+  the network, without any vendor app. Not confirmed on a real unit yet either.
 - Changing the address of a unit by hand: **Reconfigure** in the menu of the unit takes
   the new address and checks that the same unit answers there — for a unit behind a router
   that nothing finds when its address changes.

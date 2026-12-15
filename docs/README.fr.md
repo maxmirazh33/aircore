@@ -58,7 +58,11 @@ l'intégration n'a besoin ni de l'application ni de son compte. Les appareils su
 lesquels elle a été écrite restent ajoutés à AC Freedom et fonctionnent des deux côtés.
 
 **Les appareils configurés dans l'application AUX Home**, l'autre application de la
-marque, avec son propre cloud, fonctionnent également.
+marque, avec son propre cloud, sont également pris en charge, mais la connexion à AUX
+Home et la configuration par Bluetooth n'ont pas encore été confirmées sur un appareil
+réel. Si vous avez un tel appareil, qu'il fonctionne ou non, merci de le signaler dans
+une [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) : c'est le retour
+d'un propriétaire qui le confirme.
 
 **Fonctionnement sur le réseau local confirmé :** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -236,6 +240,10 @@ l'application AUX Home plus tard. Certains firmwares donnent au module un nouvea
 d'accès quand l'application le configure ; AirCore le demande alors au module, et si
 l'application l'a pris la première, l'appareil est ajouté à nouveau avec **Se connecter à
 AUX Home et le récupérer là-bas**.
+
+La configuration par Bluetooth n'a pas encore été confirmée sur un appareil réel :
+qu'elle fonctionne ou non, merci de le signaler dans une
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Derrière un routeur
 

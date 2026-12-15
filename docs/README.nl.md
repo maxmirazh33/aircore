@@ -55,7 +55,10 @@ het account ervan niet nodig. De apparaten waarop hij is geschreven, blijven toe
 AC Freedom en werken in beide.
 
 **Apparaten die in de app AUX Home zijn ingesteld**, de andere app van het merk, met een
-eigen cloud, werken ook.
+eigen cloud, worden ook ondersteund, maar inloggen bij AUX Home en het instellen via
+Bluetooth zijn nog niet op een echt apparaat bevestigd. Heb je zo'n apparaat, laat dan in
+een [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) weten of het werkt
+of niet: pas door de melding van een eigenaar geldt het als bevestigd.
 
 **Gemeld als werkend via het lokale netwerk:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -228,6 +231,10 @@ alsnog aan de app AUX Home worden toegevoegd. Sommige firmware geeft de module e
 toegangscode wanneer de app hem instelt; AirCore vraagt de module er dan om, en als de app
 hem als eerste heeft opgehaald, wordt het apparaat opnieuw toegevoegd met **Inloggen bij
 AUX Home en hem daar ophalen**.
+
+Het instellen via Bluetooth is nog niet op een echt apparaat bevestigd: of het werkt of
+niet, laat het weten in een
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Achter een router
 

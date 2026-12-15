@@ -57,7 +57,11 @@ weder die App noch deren Konto. Die Geräte, an denen sie entwickelt wurde, blei
 AC Freedom eingebunden und funktionieren in beiden.
 
 **Geräte, die in der App AUX Home eingerichtet sind** – der zweiten App der Marke, mit
-eigener Cloud –, funktionieren ebenfalls.
+eigener Cloud –, werden ebenfalls unterstützt, aber die Anmeldung bei AUX Home und die
+Einrichtung über Bluetooth wurden noch an keinem echten Gerät bestätigt. Wenn du ein
+solches Gerät hast, sag bitte in einem
+[Issue](https://github.com/maxmirazh33/aircore/issues/new/choose), ob es funktioniert
+oder nicht: Erst durch den Bericht eines Besitzers gilt es als bestätigt.
 
 **Im lokalen Netzwerk als funktionierend gemeldet:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -230,6 +234,10 @@ später trotzdem zur App AUX Home hinzugefügt werden. Manche Firmware gibt dem 
 neuen Passcode, wenn die App es einrichtet; AirCore fragt das Modul dann danach, und wenn
 die App ihn zuerst geholt hat, wird das Gerät erneut mit **Bei AUX Home anmelden und ihn
 von dort abrufen** hinzugefügt.
+
+Die Einrichtung über Bluetooth wurde noch an keinem echten Gerät bestätigt: Ob sie
+funktioniert oder nicht, sag es bitte in einem
+[Issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Hinter einem Router
 

@@ -56,7 +56,10 @@ app nem da conta dele. Os aparelhos em que ela foi escrita continuam adicionados
 AC Freedom e funcionam nos dois.
 
 **Aparelhos configurados no app AUX Home**, o outro app da marca, com nuvem própria,
-também funcionam.
+também são suportados, mas o login no AUX Home e a configuração por Bluetooth ainda não
+foram confirmados em um aparelho real. Se você tem um aparelho assim, funcionando ou não,
+conte em uma [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): é o
+relato de um dono que confirma.
 
 **Funcionamento pela rede local confirmado:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -227,6 +230,9 @@ ser adicionado ao app AUX Home depois. Alguns firmwares dão ao módulo um novo 
 acesso quando o app o configura; o AirCore então pede o código ao módulo e, se o app o
 tiver pegado primeiro, o aparelho é adicionado de novo com **Entrar no AUX Home e obtê-lo
 de lá**.
+
+A configuração por Bluetooth ainda não foi confirmada em um aparelho real: funcionando ou
+não, conte em uma [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Atrás de um roteador
 

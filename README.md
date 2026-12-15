@@ -55,7 +55,10 @@ account in daily use. The units it was written on stay added to AC Freedom and w
 both.
 
 **Units set up in the AUX Home app**, the other app of the brand with a cloud of its own,
-work as well.
+are supported as well, but signing in to AUX Home and the setup over Bluetooth have not
+been confirmed on a real unit yet. If you have such a unit, whether it works or not,
+please say so in an [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): an
+owner's report is what makes it confirmed.
 
 **Reported working over the local network:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -220,6 +223,10 @@ behind a router. The module stays free of any vendor account and can still be ad
 the AUX Home app later. Some firmware gives the module a new passcode when the app sets
 it up; AirCore then asks the module for it, and if the app has taken it first, the unit
 is added again with **Sign in to AUX Home and take it from there**.
+
+Nobody has confirmed the setup over Bluetooth on a real unit yet: whether it works or
+not, please say so in an
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Behind a router
 

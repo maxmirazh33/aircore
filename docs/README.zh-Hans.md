@@ -43,7 +43,7 @@ AirCore 通过您自己的网络直接与空调通信：设备出厂自带的 Br
 
 **如果设备通过 AC Freedom 应用控制，那么很可能可以**。前面板上的品牌名关系不大：许多品牌销售的设备由 AUX 制造，采用相同的电子元件和相同的 Wi-Fi 模块。日常使用中，集成既不需要该应用，也不需要其账户。编写本集成时所用的设备仍然添加在 AC Freedom 中，两边都能正常使用。
 
-**在 AUX Home 应用中设置的设备**（该品牌的另一个应用，有自己的云端）同样可以使用。
+**在 AUX Home 应用中设置的设备**（该品牌的另一个应用，有自己的云端）同样受支持，但登录 AUX Home 和通过 Bluetooth 设置目前还没有在真实设备上得到确认。如果您有这样的设备，无论能否正常工作，都请在 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) 中告知：正是用户的报告让它得到确认。
 
 **已确认可通过本地网络工作：** AUX, Akai, Ballu, Dunham Bush, Rcool, Rinnai, Tornado, Zanussi。
 
@@ -140,6 +140,8 @@ AirCore 通过您自己的网络直接与空调通信：设备出厂自带的 Br
 3. 输入名称、2.4 GHz 网络及其密码。
 
 模块会应答其访问码并加入网络，集成会在它出现在网络中时立即添加——如果 Home Assistant 在路由器后面听不到它，则会询问其地址。模块不绑定任何厂商账户，之后仍然可以添加到 AUX Home 应用中。有些固件在应用设置模块时会给它一个新的访问码；这时 AirCore 会向模块索取，如果应用先取走了，就通过**登录 AUX Home 并从中获取**重新添加设备。
+
+通过 Bluetooth 设置目前还没有在真实设备上得到确认：无论是否成功，都请在 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) 中告知。
 
 ### 路由器之后
 

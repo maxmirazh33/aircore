@@ -96,6 +96,14 @@ jobs:
               "message": f"{percent:.2f}%",
               "color": colour,
           }), encoding="utf-8")
+          # The site only serves the badge; its address leads to the repository.
+          repo = "https://github.com/maxmirazh33/aircore"
+          pathlib.Path("public/index.html").write_text(
+              f'<!doctype html><meta charset="utf-8"><title>AirCore</title>'
+              f'<meta http-equiv="refresh" content="0; url={repo}">'
+              f'<link rel="canonical" href="{repo}"><a href="{repo}">{repo}</a>\n',
+              encoding="utf-8",
+          )
           PY
       - uses: actions/upload-pages-artifact@v5
         if: matrix.badge && github.event_name == 'push' && github.ref == 'refs/heads/main'

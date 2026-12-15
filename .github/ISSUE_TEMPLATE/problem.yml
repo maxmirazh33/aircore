@@ -58,7 +58,7 @@ body:
     id: versions
     attributes:
       label: Versions of Home Assistant and AirCore
-      placeholder: Home Assistant 2026.12.1, AirCore 1.1.0
+      placeholder: Home Assistant 2026.12.1, AirCore 1.2.0
     validations:
       required: true
   - type: textarea

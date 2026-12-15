@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "release_notes.py"
@@ -23,6 +24,14 @@ def test_current_version_is_described() -> None:
 
     assert result.returncode == 0, result.stderr
     assert result.stdout.startswith("### ")
+
+
+def test_project_version_matches_the_manifest() -> None:
+    """A release bumps the version in pyproject.toml together with manifest.json."""
+    manifest = json.loads((ROOT / "custom_components/aircore/manifest.json").read_text())
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())
+
+    assert project["project"]["version"] == manifest["version"]
 
 
 def test_notes_stop_at_the_next_version() -> None:

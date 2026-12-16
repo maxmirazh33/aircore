@@ -3,6 +3,14 @@
 What changed in each release, newest first. The section of a version is also the
 description of its GitHub release, which the Marketplace and HACS show next to the update.
 
+## Unreleased
+
+### Fixed
+
+- Signing in to AUX Home with an account of the Americas, Asia or Russia: AirCore asked
+  only the European server and took its «account does not exist» for a wrong password.
+  It now asks the regional servers in turn and stays with the one that keeps the account.
+
 ## 1.2.0 — 2026-12-15
 
 ### Added

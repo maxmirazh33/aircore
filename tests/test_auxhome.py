@@ -15,7 +15,7 @@ from custom_components.aircore.auxhome import (
     ACCOUNT_KEY,
     COUNTRIES,
     DEVICES_PATH,
-    HOST,
+    HOSTS,
     LOGIN_PATH,
     PUBLIC_KEY_PATH,
     AuxHomeAuthError,
@@ -98,6 +98,9 @@ class FakeResponse:
 class FakeCloud:
     """Stands in for the HTTP session: answers by path and notes every request.
 
+    A reply may also be a dict of hosts, for a path that each regional server answers
+    in its own way.
+
     Plain asyncio.run is used instead of the test plugin: its older releases take the
     thread that shuts down an event loop for a thread the test left behind.
     """
@@ -105,11 +108,16 @@ class FakeCloud:
     def __init__(self, replies: dict[str, object]) -> None:
         self.replies = replies
         self.calls: list[tuple[str, str, dict]] = []
+        self.hosts: list[str] = []
 
     def request(self, method: str, url: str, **kwargs) -> FakeResponse:
-        path = url.removeprefix(HOST)
+        host = next(host for host in HOSTS if url.startswith(host + "/"))
+        path = url.removeprefix(host)
         self.calls.append((method, path, kwargs))
+        self.hosts.append(host)
         reply = self.replies[path]
+        if isinstance(reply, dict) and host in reply:
+            reply = reply[host]
         if isinstance(reply, Exception):
             raise reply
         status, body = reply if isinstance(reply, tuple) else (200, reply)
@@ -173,6 +181,40 @@ def test_unit_without_a_passcode(devices, failure) -> None:
 
     with pytest.raises(failure):
         _passcode(cloud)
+
+
+MISSING = {"code": 60107, "message": "Account does not exist"}
+SIGNED_IN = {"code": 200, "data": {"token": {"token": "t0ken"}}}
+
+
+def test_account_is_looked_for_on_every_regional_server() -> None:
+    cloud = _cloud(
+        {HOSTS[0]: MISSING, HOSTS[1]: MISSING, HOSTS[2]: SIGNED_IN},
+        {"code": 200, "data": [UNIT]},
+    )
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+
+    # The units are asked for on the server that kept the account.
+    assert cloud.hosts == [HOSTS[0]] * 2 + [HOSTS[1]] * 2 + [HOSTS[2]] * 3
+
+
+def test_account_that_no_server_keeps() -> None:
+    cloud = _cloud(MISSING)
+
+    with pytest.raises(AuxHomeAuthError, match="no AUX Home server"):
+        _passcode(cloud)
+
+    assert sorted(set(cloud.hosts)) == sorted(HOSTS)
+
+
+def test_wrong_password_is_not_tried_on_other_servers() -> None:
+    cloud = _cloud({"code": 60009, "message": "wrong password"})
+
+    with pytest.raises(AuxHomeAuthError):
+        _passcode(cloud)
+
+    assert set(cloud.hosts) == {HOSTS[0]}
 
 
 def test_cloud_that_sends_no_key() -> None:

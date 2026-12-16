@@ -8,7 +8,9 @@ talks to the module locally and the account is not kept.
 
 The sign-in is the one the AUX Home app makes: the server hands out an RSA key for the
 password, the email is scrambled with a key that ships inside the app, and the country
-of the account picks the server-side region.
+of the account goes along with it. An account lives on one of several regional servers,
+which all speak the same API; the others answer that it does not exist, so the servers
+are asked in turn until one knows the account.
 """
 
 from __future__ import annotations
@@ -28,7 +30,13 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 _LOGGER = logging.getLogger(__name__)
 
-HOST = "https://eu-smthome-api.aux-global.com"
+# Europe, the Americas, Asia and Russia; the Chinese app has a cloud of its own.
+HOSTS = (
+    "https://eu-smthome-api.aux-global.com",
+    "https://us-smthome-api.aux-global.com",
+    "https://sg-smthome-api.aux-global.com",
+    "https://smthome-api.aux-global.com",
+)
 PUBLIC_KEY_PATH = "/app/auth/getPubkey"
 LOGIN_PATH = "/app/auth/login/pwd"
 DEVICES_PATH = "/app/user_device"
@@ -291,8 +299,10 @@ COUNTRIES = {
     "ZM": "ZMB",
     "ZW": "ZWE",
 }
-# Codes of a refused sign-in: a wrong email or password, and too many attempts.
+# Codes of a refused sign-in: a wrong email or password, an account the server does not
+# keep, and too many attempts.
 REFUSED = {60009}
+ACCOUNT_MISSING = {60107}
 LOCKED = {9021, 9022}
 
 
@@ -302,6 +312,10 @@ class AuxHomeError(Exception):
 
 class AuxHomeAuthError(AuxHomeError):
     """The cloud refused the email and password."""
+
+
+class AuxHomeAccountMissing(AuxHomeAuthError):
+    """This server keeps no account with the email; another region may."""
 
 
 class AuxHomeLockedError(AuxHomeError):
@@ -375,6 +389,7 @@ class AuxHomeClient:
     def __init__(self, session: aiohttp.ClientSession, country: str) -> None:
         self._session = session
         self._country = country
+        self._host = HOSTS[0]
 
     async def _call(self, method: str, path: str, token: str = APP_TOKEN, **kwargs: Any) -> Any:
         headers = {
@@ -388,7 +403,7 @@ class AuxHomeClient:
         }
         try:
             async with self._session.request(
-                method, HOST + path, headers=headers, timeout=TIMEOUT, **kwargs
+                method, self._host + path, headers=headers, timeout=TIMEOUT, **kwargs
             ) as response:
                 status, text = response.status, await response.text()
         except (aiohttp.ClientError, TimeoutError) as err:
@@ -401,8 +416,12 @@ class AuxHomeClient:
         if status < 400 and code == 200:
             return reply.get("data")
         message = reply.get("message", "") if isinstance(reply, dict) else ""
-        _LOGGER.debug("AUX Home %s: HTTP %s, code %s, %s", path, status, code, message)
+        _LOGGER.debug(
+            "AUX Home %s%s: HTTP %s, code %s, %s", self._host, path, status, code, message
+        )
         if path == LOGIN_PATH:
+            if code in ACCOUNT_MISSING:
+                raise AuxHomeAccountMissing(f"no account with this email: {message}")
             if code in LOCKED or status == 429:
                 raise AuxHomeLockedError(f"the account is locked for now: {message}")
             if code in REFUSED or status in (401, 403) or (status < 500 and code is not None):
@@ -410,6 +429,18 @@ class AuxHomeClient:
         raise AuxHomeError(f"{path} failed: HTTP {status}, code {code}, {message}")
 
     async def sign_in(self, email: str, password: str) -> str:
+        """Sign in on the regional server that keeps the account, and stay with it."""
+        for host in HOSTS:
+            self._host = host
+            try:
+                token = await self._sign_in_here(email, password)
+            except AuxHomeAccountMissing:
+                continue
+            _LOGGER.debug("AUX Home: the account is kept by %s", host)
+            return token
+        raise AuxHomeAuthError("no AUX Home server keeps an account with this email")
+
+    async def _sign_in_here(self, email: str, password: str) -> str:
         public_key = await self._call("GET", PUBLIC_KEY_PATH)
         if not isinstance(public_key, str) or not public_key:
             raise AuxHomeError("the cloud sent no sign-in key")

@@ -255,6 +255,7 @@ sprawdzi, czy odpowiada pod nim to samo urządzenie.
 | Moduł nie przyjął tego kodu dostępu | Wpisany kod dostępu nie należy do modułu: sprawdź go i spróbuj ponownie. |
 | Moduł nie przyjął kodu dostępu z chmury AUX Home · Urządzenie nie przyjęło kodu dostępu, który samo przekazało przez Bluetooth | Moduł odrzucił kod dostępu, który powinien znać: otwórz zgłoszenie z logiem debugowania. |
 | AUX Home odrzucił adres e-mail lub hasło | Sprawdź je oraz czy wybrany kraj to ten, w którym utworzono konto. |
+| AUX Home odrzucił logowanie: … | Formularz pokazuje powód podany przez serwer. Konto utworzone numerem telefonu, przez Google lub Facebook najpierw potrzebuje hasła ustawionego w aplikacji AUX Home; po nieudanych próbach zaloguj się raz w aplikacji i spróbuj ponownie. |
 | To konto nie ma klimatyzatora z tym adresem MAC | Zaloguj się na konto, do którego dodano urządzenie (urządzenie udostępnione też się liczy). |
 | Urządzenie przyjęło sieć, ale zachowało kod dostępu | Urządzenie nie było w trybie konfiguracji. Zresetuj jego Wi-Fi pilotem i spróbuj ponownie. |
 
@@ -614,6 +615,8 @@ Ten sam pomocnik w trybie `time` pokazuje, ile godzin sprężarka pracowała dzi
 - **Chmura AUX Home jest pytana raz** i tylko wtedy, gdy sam zdecydujesz się zalogować,
   bo nowszy moduł nie oddaje kodu dostępu. E-mail i hasło trafiają na serwer AUX na
   potrzeby tego jednego zapytania i nie są zapisywane.
+  AirCore nie jest produktem AUX: AUX może w każdej chwili zmienić swoją chmurę i ten
+  sposób może wtedy przestać działać. Sterowanie lokalne od niego nie zależy.
 - **Bluetooth jest używany tylko podczas konfiguracji urządzenia** przez niego. Sieć Wi-Fi
   i jej hasło trafiają do modułu przez Bluetooth; Home Assistant nie przechowuje żadnego
   z nich. Moduł dostaje też adresy chmury AUX Home, których i tak by używał.
@@ -681,3 +684,7 @@ to, co pomaga. Jak przygotować testy, tłumaczenia i całą resztę, opisano w
 ## Licencja
 
 MIT
+
+AirCore to niezależny projekt, nietworzony, niepopierany i niewspierany przez Broadlink,
+AUX ani producentów urządzeń. Ich nazwy służą tylko do wskazania, z jakimi urządzeniami i
+aplikacjami działa.

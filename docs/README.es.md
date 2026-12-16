@@ -255,6 +255,7 @@ formulario comprueba que responde el mismo equipo.
 | El módulo no aceptó esta contraseña | La contraseña escrita no es la del módulo: revísala e inténtalo de nuevo. |
 | El módulo no aceptó la contraseña de la nube de AUX Home · El equipo no aceptó la contraseña que él mismo entregó por Bluetooth | El módulo rechazó una contraseña que debería conocer: por favor, abre un issue con el registro de depuración. |
 | AUX Home rechazó el correo o la contraseña | Revísalos y comprueba que el país sea aquel en el que se creó la cuenta. |
+| AUX Home rechazó el inicio de sesión: … | El formulario muestra el motivo que dio el servidor. Una cuenta creada con un número de teléfono, Google o Facebook necesita primero una contraseña establecida en la app AUX Home; tras intentos fallidos, inicia sesión una vez en la app y vuelve a intentarlo. |
 | Esta cuenta no tiene ningún aire acondicionado con esta dirección MAC | Inicia sesión con la cuenta a la que está añadido el equipo (un equipo compartido cuenta). |
 | El equipo aceptó la red pero no entregó su contraseña | El equipo no estaba en modo de configuración. Restablece su WiFi con el control remoto e inténtalo de nuevo. |
 
@@ -615,6 +616,8 @@ El mismo ayudante en modo `time` muestra cuántas horas funcionó hoy el compres
 - **La nube de AUX Home se consulta una sola vez**, y solo si decides iniciar sesión
   cuando un módulo más nuevo no entrega su contraseña. El correo y la contraseña van al
   servidor de AUX para esa única solicitud y no se guardan.
+  AirCore no es un producto de AUX: AUX puede cambiar su nube en cualquier momento, y
+  entonces esta vía puede dejar de funcionar. El control local no depende de ella.
 - **Bluetooth se usa solo mientras se configura un equipo** por esa vía. La red WiFi y su
   contraseña llegan al módulo por Bluetooth; Home Assistant no guarda ninguna de las dos.
   Al módulo también se le dan las direcciones de la nube de AUX Home que usaría de todos
@@ -686,3 +689,7 @@ que ayuda. Cómo preparar las pruebas, las traducciones y lo demás está en
 ## Licencia
 
 MIT
+
+AirCore es un proyecto independiente, no creado, respaldado ni soportado por Broadlink,
+AUX ni los fabricantes de los equipos. Sus nombres se usan solo para indicar con qué
+dispositivos y apps funciona.

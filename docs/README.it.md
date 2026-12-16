@@ -261,6 +261,7 @@ indirizzo: la schermata controlla che lì risponda la stessa unità.
 | Il modulo non ha accettato questo codice di accesso | Il codice inserito non è quello del modulo: controllalo e riprova. |
 | Il modulo non ha accettato il codice di accesso del cloud AUX Home · L'unità non ha accettato il codice di accesso che lei stessa ha fornito tramite Bluetooth | Il modulo ha rifiutato un codice che dovrebbe conoscere: apri una issue con il log di debug. |
 | AUX Home ha rifiutato l'email o la password | Controllale, e controlla che il paese sia quello in cui è stato creato l'account. |
+| AUX Home ha rifiutato l'accesso: … | Il modulo mostra il motivo indicato dal server. Un account creato con un numero di telefono, Google o Facebook deve prima avere una password impostata nell'app AUX Home; dopo tentativi falliti, accedi una volta nell'app e poi riprova. |
 | Questo account non ha nessun condizionatore con questo indirizzo MAC | Accedi con l'account a cui è aggiunta l'unità (vale anche un'unità condivisa). |
 | L'unità ha accettato la rete ma ha tenuto per sé il codice di accesso | L'unità non era in modalità di configurazione. Reimposta il suo Wi-Fi con il telecomando e riprova. |
 
@@ -623,6 +624,8 @@ Lo stesso helper in modalità `time` mostra quante ore ha lavorato oggi il compr
 - **Il cloud AUX Home viene interpellato una volta**, e solo se scegli di accedere quando
   un modulo più recente si tiene il codice di accesso. L'email e la password vanno al
   server di AUX per quella sola richiesta e non vengono salvate.
+  AirCore non è un prodotto AUX: AUX può cambiare il suo cloud in qualsiasi momento, e
+  questa via può allora smettere di funzionare. Il controllo locale non ne dipende.
 - **Il Bluetooth si usa solo mentre un'unità viene configurata** tramite esso. La rete
   Wi-Fi e la sua password vanno al modulo via Bluetooth; Home Assistant non conserva né
   l'una né l'altra. Al modulo vengono dati anche gli indirizzi del cloud AUX Home che
@@ -695,3 +698,7 @@ ciò che serve. Come preparare i test, le traduzioni e il resto è spiegato in
 ## Licenza
 
 MIT
+
+AirCore è un progetto indipendente, non realizzato, approvato o supportato da Broadlink,
+AUX o dai produttori delle unità. I loro nomi servono solo a dire con quali dispositivi e
+app funziona.

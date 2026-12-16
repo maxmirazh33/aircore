@@ -68,7 +68,7 @@ MAX_MESSAGE = 4096
 # A session is confirmed by reading the settings, the same request the polling sends.
 SETTINGS_REQUEST = bytes.fromhex("bb0006800000020011012b7e")
 SESSION_TIMEOUT = 3.0
-# The longest passcode the AUX Home app keys a session with.
+# The length of a passcode; a longer one is also tried cut to this.
 MAX_PASSCODE = 10
 DISCOVERY_TIMEOUT = 3.0
 
@@ -406,8 +406,7 @@ class AplusAcDevice(AcDevice):
     async def _open_session(self, passcode: bytes) -> bool:
         """Try the passcode with the MAC in both byte orders.
 
-        The AUX Home app keys the session with at most ten characters of the passcode,
-        so a longer one is also tried cut to ten.
+        A passcode is ten characters; one that came longer is also tried cut to ten.
         """
         if await self._open_session_with(passcode):
             return True

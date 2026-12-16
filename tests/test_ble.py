@@ -39,7 +39,7 @@ def test_setup_message_carries_the_network_and_the_cloud_of_the_region() -> None
     kind, serial, payload = unpack(setup_message("Home WiFi", "s3cret", "PE", serial=7))
 
     assert (kind, serial) == (SETUP, 7)
-    # Five fields, as the AUX Home app sends them: no port, and the cloud of the region.
+    # Five fields: no port, and the cloud of the region.
     assert _fields(payload) == [
         b"Home WiFi",
         b"s3cret",
@@ -56,7 +56,7 @@ def test_cloud_of_the_region_of_the_country(country: str, region: str) -> None:
     fields = _fields(unpack(setup_message("Home WiFi", "s3cret", country))[2])
 
     assert tuple(fields[3:]) == CLOUDS[region]
-    # Nothing leads the module to the cloud of the Chinese app.
+    # Nothing leads the module to the cloud in China.
     assert all(b"aux-home.com" not in field for field in fields)
 
 

@@ -267,6 +267,7 @@ adresse : le formulaire vérifie que c'est bien le même appareil qui y répond.
 | Le module n'a pas accepté ce code d'accès | Le code saisi n'est pas celui du module : vérifiez-le et réessayez. |
 | Le module n'a pas accepté le code d'accès du cloud AUX Home · L'appareil n'a pas accepté le code d'accès qu'il a lui-même donné par Bluetooth | Le module a refusé un code qu'il devrait connaître : merci d'ouvrir une issue avec le journal de débogage. |
 | AUX Home a refusé l'e-mail ou le mot de passe | Vérifiez-les, ainsi que le pays : ce doit être celui dans lequel le compte a été créé. |
+| AUX Home a refusé la connexion : … | Le formulaire affiche la raison donnée par le serveur. Un compte créé avec un numéro de téléphone, Google ou Facebook doit d'abord recevoir un mot de passe dans l'application AUX Home ; après des tentatives échouées, connectez-vous une fois dans l'application, puis réessayez. |
 | Ce compte n'a aucun climatiseur avec cette adresse MAC | Connectez-vous avec le compte auquel l'appareil est ajouté (un appareil partagé compte aussi). |
 | L'appareil a accepté le réseau mais a gardé son code d'accès | L'appareil n'était pas en mode configuration. Réinitialisez son Wi-Fi avec la télécommande et réessayez. |
 
@@ -637,6 +638,8 @@ aujourd'hui.
   vous connecter quand un module récent garde son code d'accès. L'e-mail et le mot de
   passe partent vers le serveur d'AUX pour cette seule requête et ne sont pas
   enregistrés.
+  AirCore n'est pas un produit AUX : AUX peut modifier son cloud à tout moment, et
+  cette voie peut alors cesser de fonctionner. Le contrôle local n'en dépend pas.
 - **Le Bluetooth ne sert que pendant la configuration** d'un appareil par ce biais. Le
   réseau Wi-Fi et son mot de passe sont transmis au module par Bluetooth ; Home Assistant
   ne conserve ni l'un ni l'autre. Le module reçoit aussi les adresses du cloud AUX Home
@@ -711,3 +714,7 @@ dans [CONTRIBUTING.md](../CONTRIBUTING.md).
 ## Licence
 
 MIT
+
+AirCore est un projet indépendant, ni créé, ni approuvé, ni pris en charge par Broadlink,
+AUX ou les fabricants des appareils. Leurs noms ne servent qu'à indiquer avec quels
+appareils et applications il fonctionne.

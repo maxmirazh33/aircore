@@ -8,12 +8,11 @@ stays unbound from any vendor account, so the vendor app can still add it later.
 
 The messages are the frames of the local channel, ``a5 a5 | length | type | serial |
 payload | CRC-16``, one frame per write without response and one per notification.
-The setup message carries five length-prefixed fields, as the AUX Home app sends them:
-network name, network password, an access code the app uses (left empty) and the two
-addresses of the AUX Home cloud the module registers with. The addresses are written to
-the module for good, so those of the region of the country of Home Assistant are sent,
-the cloud the AUX Home app of that country uses; the defaults of the firmware lead to the
-cloud of the Chinese app.
+The setup message carries five length-prefixed fields: network name, network password,
+an access code (left empty) and the two addresses of the AUX Home cloud the module
+registers with. The addresses are written to the module for good, so those of the region
+of the country of Home Assistant are sent; the defaults of the firmware lead to the cloud
+in China.
 """
 
 from __future__ import annotations
@@ -43,9 +42,8 @@ NOTIFY_UUID = _uuid(0xFED8)
 ADVERT_UUID = _uuid(0x2B61)
 
 SETUP = 1
-# The addresses of the AUX Home cloud per region of the app, as the module is to reach
-# them. Russia has a single address in the app that resolves; the -api and -m2m names
-# the app also carries for it do not.
+# The addresses of the AUX Home cloud per region, as the module is to reach them. Russia
+# has one address for both: ru-smthome-api and ru-smthome-m2m do not resolve.
 CLOUDS = {
     "eu": (b"eu-smthome-api.aux-global.com", b"eu-smthome-m2m.aux-global.com"),
     "us": (b"us-smthome-api.aux-global.com", b"us-smthome-m2m.aux-global.com"),
@@ -95,8 +93,8 @@ def setup_message(ssid: str, password: str, country: str = "", serial: int = 0) 
 def read_setup_reply(payload: bytes) -> tuple[str, bytes | None]:
     """MAC and passcode from the answer to the setup message.
 
-    Two bytes of result (the AUX Home app logs them as a result and an error code; both
-    are zero on the units seen so far), the MAC preceded by its length, then the passcode
+    Two bytes of result (taken for a result and an error code; both are zero on the
+    units seen so far), the MAC preceded by its length, then the passcode
     preceded by its length; a module that was not in setup mode sends a passcode of
     length 0.
     """

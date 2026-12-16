@@ -54,8 +54,7 @@ class FakeAplus:
         # answer to a passcode request back until the next message comes.
         self.details: bytes | None = None
         self.slow_passcode = False
-        # Whether a new session is confirmed with "ok" under its key, as the AUX Home app
-        # expects.
+        # Whether a new session is confirmed with "ok" under its key.
         self.confirm_session = False
         self._passcode_owed = 0
         self.asked = 0

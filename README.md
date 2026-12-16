@@ -249,6 +249,7 @@ the same unit answers there.
 | The module did not accept this passcode | The typed passcode is not the module's: check it and try again. |
 | The module did not accept the passcode from the AUX Home cloud · The unit did not accept the passcode it handed out over Bluetooth | The module refused a passcode it should know: please open an issue with the debug log. |
 | AUX Home refused the email or the password | Check them and that the country is the one the account was created in. |
+| AUX Home refused the sign-in: … | The form shows the reason the server gave. An account made with a phone number, Google or Facebook needs a password set in the AUX Home app first; after failed attempts, sign in once in the app, then try again. |
 | This account has no air conditioner with this MAC address | Sign in with the account the unit is added to (a shared unit counts). |
 | The unit took the network but kept its passcode | The unit was not in setup mode. Reset its WiFi with the remote and try again. |
 
@@ -600,6 +601,8 @@ The same helper in `time` mode shows how many hours the compressor worked today.
 - **The AUX Home cloud is asked once**, and only if you choose to sign in when a newer
   module keeps its passcode back. The email and the password go to AUX's server for that
   one request and are not stored.
+  AirCore is not an AUX product: AUX may change its cloud at any time, and this way may
+  then stop working. The local control does not depend on it.
 - **Bluetooth is used only while a unit is being set up** over it. The WiFi network and
   its password go to the module over Bluetooth; Home Assistant keeps neither. The module
   is also given the AUX Home cloud addresses it would use anyway.
@@ -667,3 +670,7 @@ How to set up the tests, the translations and the rest is in
 ## License
 
 MIT
+
+AirCore is an independent project, not made, endorsed or supported by Broadlink, AUX or
+the makers of the units. Their names are used only to say which devices and apps it works
+with.

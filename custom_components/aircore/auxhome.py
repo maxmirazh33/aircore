@@ -6,11 +6,10 @@ to AUX's cloud when it registers there. The cloud lists it with every device of 
 account, so signing in once is enough to add the unit; from then on the integration
 talks to the module locally and the account is not kept.
 
-The sign-in is the one the AUX Home app makes: the server hands out an RSA key for the
-password, the email is scrambled with a key that ships inside the app, and the country
-of the account goes along with it. An account lives on one of four regional servers,
-which all speak the same API; the app picks the server by the country, and the others
-answer that the account does not exist. The server of the country is asked first, then
+The sign-in: the server hands out an RSA key for the password, the email is scrambled
+with a fixed key, and the country of the account goes along with it. An account lives on
+one of four regional servers, which all speak the same API; the others answer that the
+account does not exist. The server of the country is asked first, then
 the rest in turn, so an account made under another country is found as well.
 """
 
@@ -31,17 +30,16 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 _LOGGER = logging.getLogger(__name__)
 
-# The regions of the app and their servers; the Chinese app has a cloud of its own. The
-# app names ru-smthome-api for Russia, which does not resolve; the Russian server answers
-# without the prefix.
+# The regional servers of AUX Home; China has a cloud of its own. The Russian server
+# answers without a region prefix.
 HOSTS = {
     "eu": "https://eu-smthome-api.aux-global.com",
     "us": "https://us-smthome-api.aux-global.com",
     "sg": "https://sg-smthome-api.aux-global.com",
     "ru": "https://smthome-api.aux-global.com",
 }
-# The region of each country outside Europe, as the country list of the AUX Home app 2.5.3
-# gives it; every other country of the app is served from Europe.
+# The region of each country served outside Europe; every other country is served from
+# Europe.
 REGIONS = {
     **dict.fromkeys(("USA", "CAN", "MEX", "BRA", "ARG", "COL", "PRY", "PER", "DOM", "PRI"), "us"),
     **dict.fromkeys(
@@ -55,7 +53,7 @@ PUBLIC_KEY_PATH = "/app/auth/getPubkey"
 LOGIN_PATH = "/app/auth/login/pwd"
 DEVICES_PATH = "/app/user_device"
 USER_AGENT = "AUXAC/2.3.2 (iPhone; iOS 18.6.2; Scale/3.00)"
-# What the app sends before it has a token of its own; it names the app, not a user.
+# The token sent before the sign-in gives one of its own; it names no user.
 APP_TOKEN = (
     "MDczZTVlYzk2NTJjNGM2N2JjOWE1ZmI0YWU2NGRhMzZAZGUyMTRjNDZmOGY2NGZjMmEzNjQ1ODM5YmI1OTQyZjU="
 )
@@ -364,7 +362,7 @@ class AuxHomeNoPasscode(AuxHomeError):
 
 
 def scramble_account(email: str) -> str:
-    """The email the way the app sends it: AES-128-ECB with the key of the app."""
+    """The email the way the server takes it: AES-128-ECB with a fixed key."""
     padder = padding.PKCS7(128).padder()
     data = padder.update(email.encode()) + padder.finalize()
     encryptor = Cipher(algorithms.AES(ACCOUNT_KEY), modes.ECB()).encryptor()

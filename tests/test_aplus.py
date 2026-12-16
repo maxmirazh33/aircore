@@ -498,7 +498,7 @@ def test_session_confirmed_by_the_module_is_logged(module, device, caplog) -> No
 
 
 def test_passcode_longer_than_ten_is_also_tried_cut_to_ten(module, device) -> None:
-    """The AUX Home app keys a session with at most ten characters of the passcode."""
+    """A passcode is ten characters; one that came longer is also tried cut to ten."""
     device.passcode = module.passcode + b"XY"
 
     async def story() -> None:

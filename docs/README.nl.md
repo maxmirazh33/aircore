@@ -258,6 +258,7 @@ formulier controleert of daar hetzelfde apparaat antwoordt.
 | De module heeft deze toegangscode niet geaccepteerd | De ingevoerde toegangscode is niet die van de module: controleer hem en probeer het opnieuw. |
 | De module heeft de toegangscode uit de AUX Home-cloud niet geaccepteerd · Het apparaat heeft de toegangscode die het zelf via Bluetooth afgaf niet geaccepteerd | De module weigerde een toegangscode die hij zou moeten kennen: open een issue met het debuglogboek. |
 | AUX Home heeft het e-mailadres of het wachtwoord geweigerd | Controleer ze, en of het land overeenkomt met het land waarin het account is aangemaakt. |
+| AUX Home heeft het aanmelden geweigerd: … | Het formulier toont de reden die de server gaf. Een account dat met een telefoonnummer, Google of Facebook is aangemaakt, heeft eerst een wachtwoord nodig dat in de AUX Home-app is ingesteld; meld je na mislukte pogingen één keer aan in de app en probeer het daarna opnieuw. |
 | Dit account heeft geen airco met dit MAC-adres | Log in met het account waaraan het apparaat is toegevoegd (een gedeeld apparaat telt ook). |
 | Het apparaat heeft het netwerk overgenomen, maar zijn toegangscode niet afgegeven | Het apparaat stond niet in de instelmodus. Reset de wifi met de afstandsbediening en probeer het opnieuw. |
 
@@ -620,6 +621,8 @@ gedraaid.
 - **De AUX Home-cloud wordt één keer gevraagd**, en alleen als je ervoor kiest om in te
   loggen wanneer een nieuwere module zijn toegangscode achterhoudt. Het e-mailadres en het
   wachtwoord gaan voor dat ene verzoek naar de server van AUX en worden niet opgeslagen.
+  AirCore is geen product van AUX: AUX kan zijn cloud op elk moment wijzigen, en deze
+  weg kan dan ophouden te werken. De lokale bediening hangt er niet van af.
 - **Bluetooth wordt alleen gebruikt terwijl een apparaat** daarmee wordt ingesteld. Het
   wifinetwerk en het wachtwoord ervan gaan via Bluetooth naar de module; Home Assistant
   bewaart geen van beide. De module krijgt ook de adressen van de AUX Home-cloud die hij
@@ -691,3 +694,7 @@ wat helpt. Hoe je de tests, de vertalingen en de rest opzet, staat in
 ## Licentie
 
 MIT
+
+AirCore is een onafhankelijk project, niet gemaakt, goedgekeurd of ondersteund door
+Broadlink, AUX of de fabrikanten van de apparaten. Hun namen worden alleen gebruikt om te
+zeggen met welke apparaten en apps het werkt.

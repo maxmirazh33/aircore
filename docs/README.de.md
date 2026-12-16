@@ -261,6 +261,7 @@ ein: Das Formular prüft, dass dort dasselbe Gerät antwortet.
 | Das Modul hat diesen Passcode nicht akzeptiert | Der eingegebene Passcode ist nicht der des Moduls: Prüfe ihn und versuche es erneut. |
 | Das Modul hat den Passcode aus der AUX Home Cloud nicht akzeptiert · Das Gerät hat den Passcode, den es über Bluetooth ausgegeben hat, nicht akzeptiert | Das Modul hat einen Passcode abgelehnt, den es kennen müsste: Bitte eröffne ein Issue mit dem Debug-Protokoll. |
 | AUX Home hat die E-Mail oder das Passwort abgelehnt | Prüfe beides und ob das Land dasjenige ist, in dem das Konto erstellt wurde. |
+| AUX Home hat die Anmeldung abgelehnt: … | Das Formular zeigt den Grund, den der Server nennt. Ein Konto, das mit einer Telefonnummer, Google oder Facebook erstellt wurde, braucht zuerst ein Passwort in der AUX Home App; nach fehlgeschlagenen Versuchen melde dich einmal in der App an und versuche es dann erneut. |
 | In diesem Konto gibt es keine Klimaanlage mit dieser MAC-Adresse | Melde dich mit dem Konto an, zu dem das Gerät hinzugefügt ist (ein geteiltes Gerät zählt auch). |
 | Das Gerät hat das Netzwerk übernommen, aber seinen Passcode behalten | Das Gerät war nicht im Einrichtungsmodus. Setze sein WLAN mit der Fernbedienung zurück und versuche es erneut. |
 
@@ -620,6 +621,9 @@ Derselbe Helfer im Modus `time` zeigt, wie viele Stunden der Kompressor heute ge
 - **Die AUX Home Cloud wird einmal gefragt**, und nur wenn du dich anmelden willst, weil ein
   neueres Modul seinen Passcode zurückhält. E-Mail und Passwort gehen für diese eine Anfrage
   an den Server von AUX und werden nicht gespeichert.
+  AirCore ist kein Produkt von AUX: AUX kann seine Cloud jederzeit ändern, und dieser
+  Weg funktioniert dann womöglich nicht mehr. Die lokale Steuerung hängt nicht davon
+  ab.
 - **Bluetooth wird nur verwendet, während ein Gerät darüber eingerichtet wird.** Das WLAN
   und sein Passwort gehen per Bluetooth an das Modul; Home Assistant speichert keins von
   beiden. Das Modul bekommt außerdem die Adressen der AUX Home Cloud, die es ohnehin
@@ -693,3 +697,7 @@ dem, was hilft. Wie man die Tests, die Übersetzungen und den Rest einrichtet, s
 ## Lizenz
 
 MIT
+
+AirCore ist ein unabhängiges Projekt und wird weder von Broadlink, AUX noch den
+Herstellern der Geräte erstellt, unterstützt oder empfohlen. Ihre Namen werden nur
+genannt, um zu sagen, mit welchen Geräten und Apps es funktioniert.

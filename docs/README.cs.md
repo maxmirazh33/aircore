@@ -245,6 +245,7 @@ stránce integrace, zvolte **Přenastavit** a zadejte novou adresu: formulář o
 | Modul tento přístupový kód nepřijal | Zadaný přístupový kód nepatří modulu: zkontrolujte ho a zkuste to znovu. |
 | Modul nepřijal přístupový kód z cloudu AUX Home · Jednotka nepřijala přístupový kód, který sama poskytla přes Bluetooth | Modul odmítl přístupový kód, který by měl znát: založte prosím issue s ladicím protokolem. |
 | AUX Home odmítl e-mail nebo heslo | Zkontrolujte je a také, zda je zvolena země, ve které byl účet vytvořen. |
+| AUX Home odmítl přihlášení: … | Formulář ukáže důvod, který uvedl server. Účet vytvořený telefonním číslem, přes Google nebo Facebook nejprve potřebuje heslo nastavené v aplikaci AUX Home; po neúspěšných pokusech se jednou přihlaste v aplikaci a zkuste to znovu. |
 | Tento účet nemá žádnou klimatizaci s touto MAC adresou | Přihlaste se účtem, do kterého je jednotka přidána (sdílená jednotka se počítá). |
 | Jednotka síť převzala, ale přístupový kód si nechala | Jednotka nebyla v režimu nastavení. Resetujte její Wi-Fi dálkovým ovladačem a zkuste to znovu. |
 
@@ -593,6 +594,8 @@ Stejný pomocník v režimu `time` ukáže, kolik hodin kompresor dnes běžel.
 - **Na cloud AUX Home se integrace obrátí jednou**, a jen pokud se sami rozhodnete přihlásit, když
   novější modul přístupový kód nevydá. E-mail a heslo jdou na server AUX kvůli tomuto
   jednomu požadavku a neukládají se.
+  AirCore není produkt AUX: AUX může svůj cloud kdykoli změnit a tento způsob pak může
+  přestat fungovat. Místní ovládání na něm nezávisí.
 - **Bluetooth se používá jen během nastavování jednotky** přes něj. Síť Wi-Fi a její
   heslo jdou do modulu přes Bluetooth; Home Assistant neuchovává ani jedno. Modul
   dostane také adresy cloudu AUX Home, které by stejně používal.
@@ -660,3 +663,7 @@ to, co pomůže. Jak připravit testy, překlady a všechno ostatní, najdete v
 ## Licence
 
 MIT
+
+AirCore je nezávislý projekt, který nevytváří, neschvaluje ani nepodporuje Broadlink, AUX
+ani výrobci jednotek. Jejich názvy slouží jen k tomu, aby bylo jasné, s jakými zařízeními
+a aplikacemi funguje.

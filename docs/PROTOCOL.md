@@ -143,11 +143,10 @@ there.
 **A session** (type 7): the client picks a random 16-byte key K and sends
 `AES-128-CBC(key1, zero IV, PKCS7(K)) + MD5(K)`, 48 bytes, where
 `key1 = MD5(passcode + MAC)`, the MAC in natural byte order (AirCore tries the reversed
-order as well and keeps whichever opens a session). The AUX Home app keys the session
-with at most ten characters of the passcode, so AirCore tries a longer one cut to ten as
-well. The module may confirm the session with type `0x1007` carrying `"ok"` encrypted
-with K, as the app expects; AirCore logs it, and proves the session by reading the
-settings through it all the same. Type 11 then carries
+order as well and keeps whichever opens a session). A passcode is ten characters; AirCore
+tries one that came longer cut to ten as well. The module may confirm the session with
+type `0x1007` carrying `"ok"` encrypted with K; AirCore logs it, and proves the session
+by reading the settings through it all the same. Type 11 then carries
 `AES-128-CBC(K, zero IV, PKCS7(frame))`, and the answer comes back the same way. The
 module also sends frames of its own accord when the state of the unit changes; an answer
 is told from them by the serial number, and from a module that does not repeat it, the
@@ -170,7 +169,7 @@ notifies. Every write carries exactly one whole `a5 a5` frame, every notificatio
 frame; the link negotiates an MTU of up to 247.
 
 **Setting up the WiFi** is type 1, in clear, accepted while the module is not bound. Its
-payload is a row of length-prefixed fields; the AUX Home app sends five:
+payload is a row of length-prefixed fields; AirCore sends five:
 
 | # | field | note |
 |---|---|---|
@@ -180,9 +179,8 @@ payload is a row of length-prefixed fields; the AUX Home app sends five:
 | 4 | HTTP address of the cloud | written to flash for good |
 | 5 | MQTT address of the cloud | written to flash for good |
 
-The cloud addresses are those of the region of the AUX Home app the module would be added
-with; AirCore takes the region from the country of Home Assistant, as the app does from the
-country of the account:
+The cloud addresses are those of the AUX Home region the module belongs to; AirCore takes
+the region from the country of Home Assistant:
 
 | region | HTTP | MQTT |
 |---|---|---|
@@ -192,27 +190,25 @@ country of the account:
 | ru | `ru-smthome.aux-global.com` | `ru-smthome.aux-global.com` |
 
 The defaults of the firmware, `smthomeapi.aux-home.com` and `smthomem2m.aux-home.com` with
-MQTT port 1885, lead to the cloud of the Chinese app. The firmware also takes a sixth
-(unused) and a seventh field, the MQTT port as `[02][LE16]`; the app leaves them out.
+MQTT port 1885, lead to the cloud in China. The firmware also takes a sixth (unused) and
+a seventh field, the MQTT port as `[02][LE16]`; AirCore leaves them out.
 
 The module answers three times, 100 ms apart, with type `0x1001`:
-`R E 06 MAC(6) L passcode(L)` — L is 10 in setup mode and 0 otherwise. R and E are a
-result and an error code in the logs of the AUX Home app, both zero on the units seen so
-far; AirCore logs them. It then joins the
+`R E 06 MAC(6) L passcode(L)` — L is 10 in setup mode and 0 otherwise. R and E are taken
+for a result and an error code, both zero on the units seen so far; AirCore logs them. It then joins the
 network; its passcode is the one TCP 12416 expects. The module stays unbound, so a vendor
 app can still add it.
 
 The module also has an encrypted channel over Bluetooth (type 7 with a key made of a
-fixed constant and the MAC, then type 5 to bind it to the client). The AUX Home app seems
-to take that way — agree on a key, set up, bind — while AirCore sends type 1 in clear,
-which firmware 62031 accepts; neither has been confirmed on a real unit yet.
+fixed constant and the MAC, then type 5 to bind it to the client). Setting up may also
+go that way — agree on a key, set up, bind — while AirCore sends type 1 in clear, which
+firmware 62031 accepts.
 
 ## Passcode from the AUX Home cloud
 
 The AUX Home cloud lists every device of an account with a `passcode` field — the one the
-module sent it. AirCore signs in once, the way the AUX Home app does: the server hands out
-an RSA key for the password, the email is scrambled with a key that ships inside the app,
-and the country of the account picks the region. The device is found in the list by its
+module sent it. AirCore signs in once: the server hands out an RSA key for the password,
+the email is scrambled with a fixed key, and the country of the account picks the region. The device is found in the list by its
 MAC; the account is not kept.
 
 ## What these locks are worth

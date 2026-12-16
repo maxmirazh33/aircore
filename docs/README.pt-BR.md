@@ -256,6 +256,7 @@ formulário verifica se o mesmo aparelho responde ali.
 | O módulo não aceitou este código de acesso | O código digitado não é o do módulo: confira e tente de novo. |
 | O módulo não aceitou o código de acesso da nuvem AUX Home · O aparelho não aceitou o código de acesso que ele mesmo entregou por Bluetooth | O módulo recusou um código que ele deveria conhecer: abra uma issue com o log de depuração. |
 | O AUX Home recusou o e-mail ou a senha | Confira os dois e se o país é aquele em que a conta foi criada. |
+| O AUX Home recusou o login: … | O formulário mostra o motivo dado pelo servidor. Uma conta criada com número de telefone, Google ou Facebook precisa primeiro de uma senha definida no app AUX Home; após tentativas sem sucesso, entre uma vez no app e tente novamente. |
 | Esta conta não tem nenhum ar-condicionado com este endereço MAC | Entre com a conta à qual o aparelho foi adicionado (um aparelho compartilhado também vale). |
 | O aparelho aceitou a rede, mas guardou seu código de acesso | O aparelho não estava no modo de configuração. Redefina o Wi-Fi dele com o controle remoto e tente de novo. |
 
@@ -615,6 +616,8 @@ O mesmo helper no modo `time` mostra quantas horas o compressor trabalhou hoje.
 - **A nuvem AUX Home é consultada uma vez**, e só se você escolher entrar quando um
   módulo mais novo não entrega o código de acesso. O e-mail e a senha vão para o
   servidor da AUX nessa única consulta e não são armazenados.
+  O AirCore não é um produto da AUX: a AUX pode mudar sua nuvem a qualquer momento, e
+  então este caminho pode deixar de funcionar. O controle local não depende dele.
 - **O Bluetooth só é usado enquanto um aparelho está sendo configurado** por ele. A rede
   Wi-Fi e a senha dela vão para o módulo por Bluetooth; o Home Assistant não guarda
   nenhuma das duas. O módulo também recebe os endereços da nuvem AUX Home que ele usaria
@@ -686,3 +689,7 @@ que ajuda. Como montar os testes, as traduções e o resto está em
 ## Licença
 
 MIT
+
+O AirCore é um projeto independente, não feito, endossado nem suportado pela Broadlink,
+pela AUX ou pelos fabricantes dos aparelhos. Os nomes deles são usados apenas para dizer
+com quais dispositivos e apps ele funciona.

@@ -1545,7 +1545,7 @@
       "9471dc5f9be7 ### The passcode of a newer module",
       "a4c2eb4cc595 ### A unit that is not on WiFi yet — over Bluetooth",
       "d3ad31dea92e ### Behind a router",
-      "4e5dee2ce021 ## If a unit cannot be added",
+      "be817224bd18 ## If a unit cannot be added",
       "1926259cec0e ## Options",
       "2166843d1ca3 ## Entities",
       "7c2bf9d1367c ### When a unit lacks a function",
@@ -1556,12 +1556,12 @@
       "d12c8ac3411a ### A dark display and a quiet fan for the night",
       "4c4446310383 ### Warn about a freezing coil",
       "d35d9f8c420a ### Count compressor starts per day",
-      "53b390708e03 ## Privacy and network",
+      "799ebc6fed16 ## Privacy and network",
       "4a86127ee94a ## Removal",
       "bb8f8ea9a9a7 ## Known limitations",
       "a62ec2f5a2e5 ## How it works",
       "507bf4afc503 ## Reporting a unit, contributing",
-      "a6dbc30856e8 ## License"
+      "7bc70d1bad93 ## License"
     ],
     "docs/README.de.md": [
       "12b65ec8814e (top)",
@@ -1577,7 +1577,7 @@
       "9471dc5f9be7 ### The passcode of a newer module",
       "a4c2eb4cc595 ### A unit that is not on WiFi yet — over Bluetooth",
       "d3ad31dea92e ### Behind a router",
-      "4e5dee2ce021 ## If a unit cannot be added",
+      "be817224bd18 ## If a unit cannot be added",
       "1926259cec0e ## Options",
       "2166843d1ca3 ## Entities",
       "7c2bf9d1367c ### When a unit lacks a function",
@@ -1588,12 +1588,12 @@
       "d12c8ac3411a ### A dark display and a quiet fan for the night",
       "4c4446310383 ### Warn about a freezing coil",
       "d35d9f8c420a ### Count compressor starts per day",
-      "53b390708e03 ## Privacy and network",
+      "799ebc6fed16 ## Privacy and network",
       "4a86127ee94a ## Removal",
       "bb8f8ea9a9a7 ## Known limitations",
       "a62ec2f5a2e5 ## How it works",
       "507bf4afc503 ## Reporting a unit, contributing",
-      "a6dbc30856e8 ## License"
+      "7bc70d1bad93 ## License"
     ],
     "docs/README.es.md": [
       "12b65ec8814e (top)",
@@ -1609,7 +1609,7 @@
       "9471dc5f9be7 ### The passcode of a newer module",
       "a4c2eb4cc595 ### A unit that is not on WiFi yet — over Bluetooth",
       "d3ad31dea92e ### Behind a router",
-      "4e5dee2ce021 ## If a unit cannot be added",
+      "be817224bd18 ## If a unit cannot be added",
       "1926259cec0e ## Options",
       "2166843d1ca3 ## Entities",
       "7c2bf9d1367c ### When a unit lacks a function",
@@ -1620,12 +1620,12 @@
       "d12c8ac3411a ### A dark display and a quiet fan for the night",
       "4c4446310383 ### Warn about a freezing coil",
       "d35d9f8c420a ### Count compressor starts per day",
-      "53b390708e03 ## Privacy and network",
+      "799ebc6fed16 ## Privacy and network",
       "4a86127ee94a ## Removal",
       "bb8f8ea9a9a7 ## Known limitations",
       "a62ec2f5a2e5 ## How it works",
       "507bf4afc503 ## Reporting a unit, contributing",
-      "a6dbc30856e8 ## License"
+      "7bc70d1bad93 ## License"
     ],
     "docs/README.fr.md": [
       "12b65ec8814e (top)",
@@ -1641,7 +1641,7 @@
       "9471dc5f9be7 ### The passcode of a newer module",
       "a4c2eb4cc595 ### A unit that is not on WiFi yet — over Bluetooth",
       "d3ad31dea92e ### Behind a router",
-      "4e5dee2ce021 ## If a unit cannot be added",
+      "be817224bd18 ## If a unit cannot be added",
       "1926259cec0e ## Options",
       "2166843d1ca3 ## Entities",
       "7c2bf9d1367c ### When a unit lacks a function",
@@ -1652,12 +1652,12 @@
       "d12c8ac3411a ### A dark display and a quiet fan for the night",
       "4c4446310383 ### Warn about a freezing coil",
       "d35d9f8c420a ### Count compressor starts per day",
-      "53b390708e03 ## Privacy and network",
+      "799ebc6fed16 ## Privacy and network",
       "4a86127ee94a ## Removal",
       "bb8f8ea9a9a7 ## Known limitations",
       "a62ec2f5a2e5 ## How it works",
       "507bf4afc503 ## Reporting a unit, contributing",
-      "a6dbc30856e8 ## License"
+      "7bc70d1bad93 ## License"
     ],
     "docs/README.it.md": [
       "12b65ec8814e (top)",
@@ -1673,7 +1673,7 @@
       "9471dc5f9be7 ### The passcode of a newer module",
       "a4c2eb4cc595 ### A unit that is not on WiFi yet — over Bluetooth",
       "d3ad31dea92e ### Behind a router",
-      "4e5dee2ce021 ## If a unit cannot be added",
+      "be817224bd18 ## If a unit cannot be added",
       "1926259cec0e ## Options",
       "2166843d1ca3 ## Entities",
       "7c2bf9d1367c ### When a unit lacks a function",
@@ -1684,12 +1684,12 @@
       "d12c8ac3411a ### A dark display and a quiet fan for the night",
       "4c4446310383 ### Warn about a freezing coil",
       "d35d9f8c420a ### Count compressor starts per day",
-      "53b390708e03 ## Privacy and network",
+      "799ebc6fed16 ## Privacy and network",
       "4a86127ee94a ## Removal",
       "bb8f8ea9a9a7 ## Known limitations",
       "a62ec2f5a2e5 ## How it works",
       "507bf4afc503 ## Reporting a unit, contributing",
-      "a6dbc30856e8 ## License"
+      "7bc70d1bad93 ## License"
     ],
     "docs/README.nl.md": [
       "12b65ec8814e (top)",
@@ -1705,7 +1705,7 @@
       "9471dc5f9be7 ### The passcode of a newer module",
       "a4c2eb4cc595 ### A unit that is not on WiFi yet — over Bluetooth",
       "d3ad31dea92e ### Behind a router",
-      "4e5dee2ce021 ## If a unit cannot be added",
+      "be817224bd18 ## If a unit cannot be added",
       "1926259cec0e ## Options",
       "2166843d1ca3 ## Entities",
       "7c2bf9d1367c ### When a unit lacks a function",
@@ -1716,12 +1716,12 @@
       "d12c8ac3411a ### A dark display and a quiet fan for the night",
       "4c4446310383 ### Warn about a freezing coil",
       "d35d9f8c420a ### Count compressor starts per day",
-      "53b390708e03 ## Privacy and network",
+      "799ebc6fed16 ## Privacy and network",
       "4a86127ee94a ## Removal",
       "bb8f8ea9a9a7 ## Known limitations",
       "a62ec2f5a2e5 ## How it works",
       "507bf4afc503 ## Reporting a unit, contributing",
-      "a6dbc30856e8 ## License"
+      "7bc70d1bad93 ## License"
     ],
     "docs/README.pl.md": [
       "12b65ec8814e (top)",
@@ -1737,7 +1737,7 @@
       "9471dc5f9be7 ### The passcode of a newer module",
       "a4c2eb4cc595 ### A unit that is not on WiFi yet — over Bluetooth",
       "d3ad31dea92e ### Behind a router",
-      "4e5dee2ce021 ## If a unit cannot be added",
+      "be817224bd18 ## If a unit cannot be added",
       "1926259cec0e ## Options",
       "2166843d1ca3 ## Entities",
       "7c2bf9d1367c ### When a unit lacks a function",
@@ -1748,12 +1748,12 @@
       "d12c8ac3411a ### A dark display and a quiet fan for the night",
       "4c4446310383 ### Warn about a freezing coil",
       "d35d9f8c420a ### Count compressor starts per day",
-      "53b390708e03 ## Privacy and network",
+      "799ebc6fed16 ## Privacy and network",
       "4a86127ee94a ## Removal",
       "bb8f8ea9a9a7 ## Known limitations",
       "a62ec2f5a2e5 ## How it works",
       "507bf4afc503 ## Reporting a unit, contributing",
-      "a6dbc30856e8 ## License"
+      "7bc70d1bad93 ## License"
     ],
     "docs/README.pt-BR.md": [
       "12b65ec8814e (top)",
@@ -1769,7 +1769,7 @@
       "9471dc5f9be7 ### The passcode of a newer module",
       "a4c2eb4cc595 ### A unit that is not on WiFi yet — over Bluetooth",
       "d3ad31dea92e ### Behind a router",
-      "4e5dee2ce021 ## If a unit cannot be added",
+      "be817224bd18 ## If a unit cannot be added",
       "1926259cec0e ## Options",
       "2166843d1ca3 ## Entities",
       "7c2bf9d1367c ### When a unit lacks a function",
@@ -1780,12 +1780,12 @@
       "d12c8ac3411a ### A dark display and a quiet fan for the night",
       "4c4446310383 ### Warn about a freezing coil",
       "d35d9f8c420a ### Count compressor starts per day",
-      "53b390708e03 ## Privacy and network",
+      "799ebc6fed16 ## Privacy and network",
       "4a86127ee94a ## Removal",
       "bb8f8ea9a9a7 ## Known limitations",
       "a62ec2f5a2e5 ## How it works",
       "507bf4afc503 ## Reporting a unit, contributing",
-      "a6dbc30856e8 ## License"
+      "7bc70d1bad93 ## License"
     ],
     "docs/README.ru.md": [
       "12b65ec8814e (top)",
@@ -1801,7 +1801,7 @@
       "9471dc5f9be7 ### The passcode of a newer module",
       "a4c2eb4cc595 ### A unit that is not on WiFi yet — over Bluetooth",
       "d3ad31dea92e ### Behind a router",
-      "4e5dee2ce021 ## If a unit cannot be added",
+      "be817224bd18 ## If a unit cannot be added",
       "1926259cec0e ## Options",
       "2166843d1ca3 ## Entities",
       "7c2bf9d1367c ### When a unit lacks a function",
@@ -1812,12 +1812,12 @@
       "d12c8ac3411a ### A dark display and a quiet fan for the night",
       "4c4446310383 ### Warn about a freezing coil",
       "d35d9f8c420a ### Count compressor starts per day",
-      "53b390708e03 ## Privacy and network",
+      "799ebc6fed16 ## Privacy and network",
       "4a86127ee94a ## Removal",
       "bb8f8ea9a9a7 ## Known limitations",
       "a62ec2f5a2e5 ## How it works",
       "507bf4afc503 ## Reporting a unit, contributing",
-      "a6dbc30856e8 ## License"
+      "7bc70d1bad93 ## License"
     ],
     "docs/README.tr.md": [
       "12b65ec8814e (top)",
@@ -1833,7 +1833,7 @@
       "9471dc5f9be7 ### The passcode of a newer module",
       "a4c2eb4cc595 ### A unit that is not on WiFi yet — over Bluetooth",
       "d3ad31dea92e ### Behind a router",
-      "4e5dee2ce021 ## If a unit cannot be added",
+      "be817224bd18 ## If a unit cannot be added",
       "1926259cec0e ## Options",
       "2166843d1ca3 ## Entities",
       "7c2bf9d1367c ### When a unit lacks a function",
@@ -1844,12 +1844,12 @@
       "d12c8ac3411a ### A dark display and a quiet fan for the night",
       "4c4446310383 ### Warn about a freezing coil",
       "d35d9f8c420a ### Count compressor starts per day",
-      "53b390708e03 ## Privacy and network",
+      "799ebc6fed16 ## Privacy and network",
       "4a86127ee94a ## Removal",
       "bb8f8ea9a9a7 ## Known limitations",
       "a62ec2f5a2e5 ## How it works",
       "507bf4afc503 ## Reporting a unit, contributing",
-      "a6dbc30856e8 ## License"
+      "7bc70d1bad93 ## License"
     ],
     "docs/README.zh-Hans.md": [
       "12b65ec8814e (top)",
@@ -1865,7 +1865,7 @@
       "9471dc5f9be7 ### The passcode of a newer module",
       "a4c2eb4cc595 ### A unit that is not on WiFi yet — over Bluetooth",
       "d3ad31dea92e ### Behind a router",
-      "4e5dee2ce021 ## If a unit cannot be added",
+      "be817224bd18 ## If a unit cannot be added",
       "1926259cec0e ## Options",
       "2166843d1ca3 ## Entities",
       "7c2bf9d1367c ### When a unit lacks a function",
@@ -1876,12 +1876,12 @@
       "d12c8ac3411a ### A dark display and a quiet fan for the night",
       "4c4446310383 ### Warn about a freezing coil",
       "d35d9f8c420a ### Count compressor starts per day",
-      "53b390708e03 ## Privacy and network",
+      "799ebc6fed16 ## Privacy and network",
       "4a86127ee94a ## Removal",
       "bb8f8ea9a9a7 ## Known limitations",
       "a62ec2f5a2e5 ## How it works",
       "507bf4afc503 ## Reporting a unit, contributing",
-      "a6dbc30856e8 ## License"
+      "7bc70d1bad93 ## License"
     ]
   }
 }

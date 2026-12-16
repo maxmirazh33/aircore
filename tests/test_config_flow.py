@@ -37,7 +37,7 @@ from custom_components.aircore.const import (
     CONF_SCAN_INTERVAL_STATE,
     DOMAIN,
 )
-from custom_components.aircore.device import AcError, research
+from custom_components.aircore.device import AcError, AcLockedError, research
 
 from .data import HOST, MAC, NAME, STATE_SAMPLE
 from .fake_device import TCL_STATE, FakeAc
@@ -194,6 +194,28 @@ async def test_unreachable_device_reported(hass: HomeAssistant) -> None:
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"]["base"] == "cannot_connect"
+
+
+async def test_locked_module_is_told_apart(hass: HomeAssistant) -> None:
+    """A module locked in the vendor app gets its own error, with the way out."""
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=DISCOVERED[0]),
+        patch(
+            "custom_components.aircore.device.AcDevice.authenticate",
+            side_effect=AcLockedError("locked"),
+        ),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"],
+            {CONF_NAME: NAME, CONF_HOST: HOST},
+        )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"]["base"] == "module_locked"
 
 
 async def test_same_device_not_added_twice(

@@ -82,6 +82,7 @@
     },
     "error": {
       "cannot_connect": "Zařízení neodpovídá: zkontrolujte adresu, zda je online a zda je port UDP 80 z Home Assistant dostupný. Novější moduly AUX jsou místo toho dostupné na portu TCP 12416.",
+      "module_locked": "Modul odmítá místní ovládání: je zamčený v aplikaci výrobce. Zrušte zámek — v aplikaci BroadLink otevřete jednotku, klepněte na … vpravo nahoře a vypněte «Lock device» — nebo jednotku znovu přidejte do AC Freedom a nastavení přerušte, jakmile se připojí k síti. Pak to zkuste znovu.",
       "unsupported_device": "Na této adrese odpovědělo zařízení Broadlink, ale jeho typ {devtype} zatím není podporován. Jeho odpověď byla zapsána do protokolu Home Assistant, na řádek začínající „AirCore: device type“. Založte na GitHubu issue „Another device“ s tímto řádkem a modelem zařízení: podpora vzniká z takových hlášení.",
       "no_session": "Na této adrese odpovídá novější modul AUX, ale nedovolil integraci jednotku přečíst. Pokud jste MAC adresu zadali ručně, zkontrolujte ji. Jinak zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
       "invalid_mac": "Toto není MAC adresa: očekává se dvanáct šestnáctkových číslic, například 34:8e:89:00:00:00",
@@ -104,6 +105,7 @@
     "abort": {
       "already_configured": "Toto zařízení je již přidáno. Pokud se jeho adresa změnila, uloží se nová",
       "cannot_connect": "Zařízení neodpovídá",
+      "module_locked": "Modul odmítá místní ovládání: je zamčený v aplikaci výrobce. Zrušte zámek — v aplikaci BroadLink otevřete jednotku, klepněte na … vpravo nahoře a vypněte «Lock device» — nebo jednotku znovu přidejte do AC Freedom a nastavení přerušte, jakmile se připojí k síti. Pak to zkuste znovu.",
       "no_session": "Na této adrese odpovídá novější modul AUX, ale nedovolil integraci jednotku přečíst. Pokud jste MAC adresu zadali ručně, zkontrolujte ji. Jinak zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
       "not_supported": "Toto zařízení Broadlink není modul klimatizace",
       "bound_to_app": "Tato jednotka je nastavena v aplikaci AUX Home a místo toho bude nalezena v síti",

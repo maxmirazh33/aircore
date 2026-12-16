@@ -241,6 +241,7 @@ stránce integrace, zvolte **Přenastavit** a zadejte novou adresu: formulář o
 |---|---|
 | Zařízení neodpovídá | Na dotaz nic neodpovědělo. Mezi jednotkou a Home Assistant musí procházet port UDP 80 (starší modul) nebo TCP 12416 (novější); úspěšný ping to nedokazuje. |
 | …zatím není podporován | Odpovědělo zařízení Broadlink, ale AirCore jeho typ zatím neumí dekódovat. Co odpovědělo, je v protokolu, ve varování začínajícím `AirCore: device type`: založte prosím issue [„Another device“](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) s tímto řádkem a modelem. |
+| Modul odmítá místní ovládání: je zamčený v aplikaci výrobce | Aplikace, kterou byla jednotka nastavena, zamkla její modul a ten pak nikoho jiného nepustí. Zrušte zámek v aplikaci BroadLink (otevřete jednotku, … vpravo nahoře, «Lock device») nebo jednotku znovu přidejte do AC Freedom a nastavení přerušte, jakmile se připojí k síti. |
 | …nedovolil integraci jednotku přečíst | Novější modul přijal spojení a pak už nic neodpověděl. Pokud jste MAC zadali ručně, zkontrolujte ji; jinak prosím založte issue s ladicím protokolem. |
 | Modul tento přístupový kód nepřijal | Zadaný přístupový kód nepatří modulu: zkontrolujte ho a zkuste to znovu. |
 | Modul nepřijal přístupový kód z cloudu AUX Home · Jednotka nepřijala přístupový kód, který sama poskytla přes Bluetooth | Modul odmítl přístupový kód, který by měl znát: založte prosím issue s ladicím protokolem. |

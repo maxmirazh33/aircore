@@ -251,6 +251,7 @@ sprawdzi, czy odpowiada pod nim to samo urządzenie.
 |---|---|
 | Urządzenie nie odpowiada | Nic nie odpowiedziało na zapytanie. Między urządzeniem a Home Assistant musi przechodzić port UDP 80 (starszy moduł) lub TCP 12416 (nowszy); udany ping tego nie dowodzi. |
 | …nie jest jeszcze obsługiwany | Odpowiedziało urządzenie Broadlink, ale AirCore nie umie jeszcze dekodować jego typu. To, co odpowiedziało, jest w logu, w ostrzeżeniu zaczynającym się od `AirCore: device type`: otwórz zgłoszenie [„Another device”](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) z tym wierszem i modelem. |
+| Moduł odmawia sterowania lokalnego: jest zablokowany w aplikacji producenta | Aplikacja, którą skonfigurowano urządzenie, zablokowała jego moduł i odtąd nie wpuszcza on nikogo innego. Zdejmij blokadę w aplikacji BroadLink (otwórz urządzenie, … w prawym górnym rogu, «Lock device») albo dodaj urządzenie ponownie w AC Freedom i przerwij konfigurację, gdy tylko połączy się z siecią. |
 | …nie pozwolił integracji odczytać urządzenia | Nowszy moduł przyjął połączenie, a potem nic nie odpowiedział. Jeśli MAC został wpisany ręcznie, sprawdź go; w przeciwnym razie otwórz zgłoszenie z logiem debugowania. |
 | Moduł nie przyjął tego kodu dostępu | Wpisany kod dostępu nie należy do modułu: sprawdź go i spróbuj ponownie. |
 | Moduł nie przyjął kodu dostępu z chmury AUX Home · Urządzenie nie przyjęło kodu dostępu, który samo przekazało przez Bluetooth | Moduł odrzucił kod dostępu, który powinien znać: otwórz zgłoszenie z logiem debugowania. |

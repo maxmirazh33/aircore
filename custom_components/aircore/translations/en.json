@@ -82,6 +82,7 @@
     },
     "error": {
       "cannot_connect": "Device does not respond: check the address, that it is online and that UDP port 80 is reachable from Home Assistant. Newer AUX modules are reached on TCP port 12416 instead.",
+      "module_locked": "The module refuses local control: it is locked in the vendor app. Switch the lock off — in the BroadLink app, open the unit, tap … at the top right and turn «Lock device» off — or add the unit to AC Freedom again and stop the setup as soon as it has joined the network. Then try again.",
       "unsupported_device": "A Broadlink device answered at this address, but its type {devtype} is not supported yet. What it answered was written to the Home Assistant log, in a line that starts with «AirCore: device type». Open an issue «Another device» on GitHub with that line and the model of the device: support is built from such reports.",
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log in an issue.",
       "invalid_mac": "This is not a MAC address: twelve hexadecimal digits are expected, for example 34:8e:89:00:00:00",
@@ -104,6 +105,7 @@
     "abort": {
       "already_configured": "This device is already added. If its address has changed, the new one is saved",
       "cannot_connect": "Device does not respond",
+      "module_locked": "The module refuses local control: it is locked in the vendor app. Switch the lock off — in the BroadLink app, open the unit, tap … at the top right and turn «Lock device» off — or add the unit to AC Freedom again and stop the setup as soon as it has joined the network. Then try again.",
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log in an issue.",
       "not_supported": "This Broadlink device is not an air conditioner module",
       "bound_to_app": "This unit is set up in the AUX Home app and is found on the network instead",

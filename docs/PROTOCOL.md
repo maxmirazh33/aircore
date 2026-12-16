@@ -67,6 +67,12 @@ frame of the unit is carried with its length in front. Every packet carries the 
 type in its header (bytes `0x24`–`0x25`, little-endian); AirCore sends the type the unit
 answered the discovery with.
 
+**A locked module.** The app that set a unit up can lock its module. Byte `0x7F` of the
+discovery answer is then not zero, and the module answers the request for a session
+(`0x65`) with error `0xFFFF` and nothing else, to anyone but that app. AirCore reads the
+byte in every discovery, and takes `0xFFFF` to the session request for the lock: the form
+says so instead of «does not respond», and asking again is not tried.
+
 **Device types.** The product IDs of the AC Freedom cloud are the Broadlink types written
 backwards: `2a4e0000` is `0x4E2A`. The module is a bridge to the AUX board, so the types
 the cloud files as air conditioners are expected to carry the same frames:

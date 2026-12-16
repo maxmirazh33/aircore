@@ -155,6 +155,7 @@ AirCore 通过您自己的网络直接与空调通信：设备出厂自带的 Br
 |---|---|
 | 设备无响应 | 探测没有得到任何应答。设备与 Home Assistant 之间必须放行 UDP 端口 80（较旧模块）或 TCP 端口 12416（较新模块）；能 ping 通并不能证明端口畅通。 |
 | ……尚不受支持 | 有一台 Broadlink 设备应答了，但 AirCore 还无法解码其类型。它的应答记录在日志中一条以 `AirCore: device type` 开头的警告里：请提交 [“Another device”](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) issue，附上该行和型号。 |
+| 模块拒绝本地控制：它已在厂商应用中被锁定 | 设置该设备的应用锁定了它的模块，之后模块不再接受其他客户端。请在 BroadLink 应用中解除锁定（打开设备，点击右上角的 …，「Lock device」），或在 AC Freedom 中重新添加设备，并在其连上网络后立即停止设置。 |
 | ……不允许集成读取设备 | 较新的模块接受了连接，之后没有任何应答。如果 MAC 是手动输入的，请检查；否则请提交 issue 并附上调试日志。 |
 | 模块未接受此访问码 | 输入的访问码不是该模块的：请检查后重试。 |
 | 模块未接受来自 AUX Home 云端的访问码 · 设备未接受它自己通过 Bluetooth 提供的访问码 | 模块拒绝了它本应认识的访问码：请提交 issue 并附上调试日志。 |

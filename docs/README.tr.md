@@ -248,6 +248,7 @@ form, orada aynı cihazın yanıt verdiğini kontrol eder.
 |---|---|
 | Cihaz yanıt vermiyor | Sorguya hiçbir şey yanıt vermedi. Cihazla Home Assistant arasında UDP 80 portu (eski modül) veya TCP 12416 portu (yeni modül) geçebilmelidir; başarılı bir ping bunu kanıtlamaz. |
 | …henüz desteklenmiyor | Bir Broadlink cihazı yanıt verdi, ancak AirCore türünü henüz çözemiyor. Verdiği yanıt günlükte, `AirCore: device type` ile başlayan bir uyarıda yer alır: lütfen o satır ve modelle bir [“Another device”](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) issue'su açın. |
+| Modül yerel kontrolü reddediyor: üreticinin uygulamasında kilitli | Cihazın kurulduğu uygulama modülünü kilitlemiş; modül artık başka kimseyi içeri almıyor. Kilidi BroadLink uygulamasında kaldırın (cihazı açın, sağ üstte …, «Lock device») ya da cihazı AC Freedom'a yeniden ekleyin ve ağa bağlanır bağlanmaz kurulumu durdurun. |
 | …entegrasyonun cihazı okumasına izin vermedi | Yeni bir modül bağlantıyı kabul etti, sonra hiçbir yanıt vermedi. MAC'i elle girdiyseniz kontrol edin; aksi halde lütfen hata ayıklama günlüğüyle bir issue açın. |
 | Modül bu erişim kodunu kabul etmedi | Girilen erişim kodu modülün kodu değil: kontrol edip yeniden deneyin. |
 | Modül, AUX Home bulutundan gelen erişim kodunu kabul etmedi · Cihaz, Bluetooth üzerinden kendi verdiği erişim kodunu kabul etmedi | Modül bilmesi gereken bir erişim kodunu reddetti: lütfen hata ayıklama günlüğüyle bir issue açın. |

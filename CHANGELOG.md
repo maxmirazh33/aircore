@@ -17,6 +17,9 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   other regional servers are still asked.
 - AirCore says in the README that it is an independent project, and that AUX may change
   its cloud and so end the sign-in to AUX Home; the local control does not depend on it.
+- A module locked in the vendor app was reported as a unit that does not respond. Its
+  refusal of the session is now told apart: the form says the module is locked and how to
+  switch the lock off, and the discovery and the debug log tell whether a module is locked.
 - Setting up a unit over Bluetooth tells the module the AUX Home cloud of the region of the
   country of Home Assistant, in five fields. It was told the defaults of its firmware,
   which lead to the cloud in China.

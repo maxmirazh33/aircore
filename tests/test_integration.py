@@ -25,6 +25,7 @@ from custom_components.aircore.const import (
 from custom_components.aircore.device import (
     AcDevice,
     AcError,
+    AcLockedError,
     AcNoAnswerError,
     AcState,
     _aes,
@@ -220,7 +221,7 @@ def test_probe_finds_the_unit_by_address(unit) -> None:
     with patch("custom_components.aircore.device._local_ip", return_value="127.0.0.1"):
         found = asyncio.run(probe(unit.host, timeout=0.5, port=unit.port))
 
-    assert found == {"host": unit.host, "mac": MAC, "devtype": DEVICE_TYPE}
+    assert found == {"host": unit.host, "mac": MAC, "devtype": DEVICE_TYPE, "locked": False}
 
 
 def test_probe_names_a_device_of_another_type() -> None:
@@ -363,8 +364,8 @@ def test_research_of_a_locked_tcl_unit(caplog) -> None:
     line = _research_tcl(caplog, tcl)
 
     assert (
-        "locked: yes, state: no session, failed (device returned error 0xffff), "
-        "the module is locked — " in line
+        "locked: yes, state: no session, failed (device returned error 0xffff to the request "
+        "for a session: the module is locked in the vendor app) — " in line
     )
     assert tcl.commands == [COMMAND_HELLO, COMMAND_AUTH]
 
@@ -397,3 +398,19 @@ def test_research_of_a_device_that_refuses_a_session(caplog) -> None:
 
     line = _research_line(caplog)
     assert "settings: no session, failed (device returned error 0xfff9)," in line
+
+
+def test_module_locked_in_the_app_says_so_and_refuses_the_session(unit, device) -> None:
+    """The hello tells the lock, and the refused session is not taken for silence."""
+    unit.locked = True
+
+    async def story() -> None:
+        found = await probe(unit.host, timeout=0.5, port=unit.port)
+        assert found is not None
+        assert found["locked"] is True
+        with pytest.raises(AcLockedError, match="locked in the vendor app"):
+            await device.authenticate()
+
+    with patch("custom_components.aircore.device._local_ip", return_value="127.0.0.1"):
+        asyncio.run(story())
+    assert unit.commands == [COMMAND_HELLO, COMMAND_AUTH]

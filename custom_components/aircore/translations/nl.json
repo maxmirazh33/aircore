@@ -82,6 +82,7 @@
     },
     "error": {
       "cannot_connect": "Apparaat reageert niet: controleer het adres, of het online is en of UDP-poort 80 bereikbaar is vanaf Home Assistant. Nieuwere AUX-modules worden in plaats daarvan bereikt op TCP-poort 12416.",
+      "module_locked": "De module weigert lokale bediening: hij is vergrendeld in de app van de fabrikant. Hef de vergrendeling op — open het apparaat in de BroadLink-app, tik rechtsboven op … en zet «Lock device» uit — of voeg het apparaat opnieuw toe in AC Freedom en stop de installatie zodra het met het netwerk is verbonden. Probeer het daarna opnieuw.",
       "unsupported_device": "Er antwoordde een Broadlink-apparaat op dit adres, maar het type {devtype} wordt nog niet ondersteund. Het antwoord is in het logboek van Home Assistant geschreven, op een regel die begint met ‘AirCore: device type’. Open een issue ‘Another device’ op GitHub met die regel en het model van het apparaat: ondersteuning wordt gebouwd op basis van zulke meldingen.",
       "no_session": "Er antwoordt een nieuwere AUX-module op dit adres, maar hij liet de integratie het apparaat niet uitlezen. Als je het MAC-adres handmatig hebt ingevoerd, controleer het dan. Schakel anders debuglogging in voor de integratie, probeer het opnieuw en meld het logboek in een issue.",
       "invalid_mac": "Dit is geen MAC-adres: er worden twaalf hexadecimale cijfers verwacht, bijvoorbeeld 34:8e:89:00:00:00",
@@ -104,6 +105,7 @@
     "abort": {
       "already_configured": "Dit apparaat is al toegevoegd. Als het adres is gewijzigd, wordt het nieuwe opgeslagen",
       "cannot_connect": "Apparaat reageert niet",
+      "module_locked": "De module weigert lokale bediening: hij is vergrendeld in de app van de fabrikant. Hef de vergrendeling op — open het apparaat in de BroadLink-app, tik rechtsboven op … en zet «Lock device» uit — of voeg het apparaat opnieuw toe in AC Freedom en stop de installatie zodra het met het netwerk is verbonden. Probeer het daarna opnieuw.",
       "no_session": "Er antwoordt een nieuwere AUX-module op dit adres, maar hij liet de integratie het apparaat niet uitlezen. Als je het MAC-adres handmatig hebt ingevoerd, controleer het dan. Schakel anders debuglogging in voor de integratie, probeer het opnieuw en meld het logboek in een issue.",
       "not_supported": "Dit Broadlink-apparaat is geen aircomodule",
       "bound_to_app": "Dit apparaat is ingesteld in de AUX Home-app en wordt in plaats daarvan op het netwerk gevonden",

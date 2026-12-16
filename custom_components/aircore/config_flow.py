@@ -74,7 +74,7 @@ from .const import (
     SEARCH_QUIET,
     SEARCH_TIMEOUT,
 )
-from .device import AcError, Found, discover, probe, research
+from .device import AcError, AcLockedError, Found, discover, probe, research
 
 if TYPE_CHECKING:
     from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
@@ -547,7 +547,9 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             # A newer module that took the connection and then kept silent is a report
             # worth filing, not a wrong address; a passcode the module did not hand out
             # itself is the first suspect.
-            if port != APLUS_PORT:
+            if isinstance(err, AcLockedError):
+                reason = "module_locked"
+            elif port != APLUS_PORT:
                 reason = "cannot_connect"
             elif self._passcode_from is not None:
                 reason = f"{self._passcode_from}_passcode_refused"
@@ -713,7 +715,10 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                     await device.authenticate()
                 except AcError as err:
                     _LOGGER.debug("%s: address not changed: %s", host, err)
-                    errors["base"] = "no_session" if port == APLUS_PORT else "cannot_connect"
+                    if isinstance(err, AcLockedError):
+                        errors["base"] = "module_locked"
+                    else:
+                        errors["base"] = "no_session" if port == APLUS_PORT else "cannot_connect"
                 else:
                     self._move(entry, host)
                     return self.async_abort(reason="reconfigure_successful")

@@ -82,6 +82,7 @@
     },
     "error": {
       "cannot_connect": "设备无响应：请检查地址、设备是否在线，以及 Home Assistant 能否访问 UDP 端口 80。较新的 AUX 模块则通过 TCP 端口 12416 访问。",
+      "module_locked": "模块拒绝本地控制：它已在厂商应用中被锁定。请解除锁定——在 BroadLink 应用中打开该设备，点击右上角的 …，关闭「Lock device」——或在 AC Freedom 中重新添加设备，并在其连上网络后立即停止设置。然后重试。",
       "unsupported_device": "此地址上有一台 Broadlink 设备响应，但其类型 {devtype} 尚不受支持。其响应已写入 Home Assistant 日志中以“AirCore: device type”开头的一行。请在 GitHub 上提交“Another device” issue，附上该行和设备型号：支持正是基于此类报告开发的。",
       "no_session": "此地址上有一个较新的 AUX 模块响应，但它不允许集成读取设备。如果 MAC 地址是手动输入的，请检查。否则请为该集成启用调试日志，重试并在 issue 中提交日志。",
       "invalid_mac": "这不是 MAC 地址：需要十二位十六进制数字，例如 34:8e:89:00:00:00",
@@ -104,6 +105,7 @@
     "abort": {
       "already_configured": "此设备已添加。如果其地址已更改，将保存新地址",
       "cannot_connect": "设备无响应",
+      "module_locked": "模块拒绝本地控制：它已在厂商应用中被锁定。请解除锁定——在 BroadLink 应用中打开该设备，点击右上角的 …，关闭「Lock device」——或在 AC Freedom 中重新添加设备，并在其连上网络后立即停止设置。然后重试。",
       "no_session": "此地址上有一个较新的 AUX 模块响应，但它不允许集成读取设备。如果 MAC 地址是手动输入的，请检查。否则请为该集成启用调试日志，重试并在 issue 中提交日志。",
       "not_supported": "此 Broadlink 设备不是空调模块",
       "bound_to_app": "此设备已在 AUX Home 应用中设置，将改为在网络中被发现",

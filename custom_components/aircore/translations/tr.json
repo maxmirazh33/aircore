@@ -82,6 +82,7 @@
     },
     "error": {
       "cannot_connect": "Cihaz yanıt vermiyor: adresi, cihazın çevrimiçi olduğunu ve UDP 80 numaralı bağlantı noktasına Home Assistant'tan ulaşılabildiğini kontrol edin. Daha yeni AUX modüllerine bunun yerine TCP 12416 numaralı bağlantı noktasından ulaşılır.",
+      "module_locked": "Modül yerel kontrolü reddediyor: üreticinin uygulamasında kilitli. Kilidi kaldırın — BroadLink uygulamasında cihazı açın, sağ üstteki …'ya dokunun ve «Lock device»'ı kapatın — ya da cihazı AC Freedom'a yeniden ekleyin ve ağa bağlanır bağlanmaz kurulumu durdurun. Ardından yeniden deneyin.",
       "unsupported_device": "Bu adreste bir Broadlink cihazı yanıt verdi, ancak {devtype} türü henüz desteklenmiyor. Verdiği yanıt Home Assistant günlüğüne, “AirCore: device type” ile başlayan bir satıra yazıldı. GitHub'da bu satır ve cihazın modeliyle bir “Another device” issue'su açın: destek bu tür raporlardan oluşturulur.",
       "no_session": "Bu adreste daha yeni bir AUX modülü yanıt veriyor, ancak entegrasyonun cihazı okumasına izin vermedi. MAC adresini elle girdiyseniz kontrol edin. Aksi halde entegrasyon için hata ayıklama günlüğünü etkinleştirin, yeniden deneyin ve günlüğü bir issue ile bildirin.",
       "invalid_mac": "Bu bir MAC adresi değil: on iki onaltılık rakam bekleniyor, örneğin 34:8e:89:00:00:00",
@@ -104,6 +105,7 @@
     "abort": {
       "already_configured": "Bu cihaz zaten eklenmiş. Adresi değiştiyse yeni adres kaydedilir",
       "cannot_connect": "Cihaz yanıt vermiyor",
+      "module_locked": "Modül yerel kontrolü reddediyor: üreticinin uygulamasında kilitli. Kilidi kaldırın — BroadLink uygulamasında cihazı açın, sağ üstteki …'ya dokunun ve «Lock device»'ı kapatın — ya da cihazı AC Freedom'a yeniden ekleyin ve ağa bağlanır bağlanmaz kurulumu durdurun. Ardından yeniden deneyin.",
       "no_session": "Bu adreste daha yeni bir AUX modülü yanıt veriyor, ancak entegrasyonun cihazı okumasına izin vermedi. MAC adresini elle girdiyseniz kontrol edin. Aksi halde entegrasyon için hata ayıklama günlüğünü etkinleştirin, yeniden deneyin ve günlüğü bir issue ile bildirin.",
       "not_supported": "Bu Broadlink cihazı bir klima modülü değil",
       "bound_to_app": "Bu cihaz AUX Home uygulamasında kurulmuş; bunun yerine ağda bulunur",

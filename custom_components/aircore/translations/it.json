@@ -82,6 +82,7 @@
     },
     "error": {
       "cannot_connect": "Il dispositivo non risponde: controlla l'indirizzo, che sia online e che la porta UDP 80 sia raggiungibile da Home Assistant. I moduli AUX più recenti si raggiungono invece sulla porta TCP 12416.",
+      "module_locked": "Il modulo rifiuta il controllo locale: è bloccato nell'app del produttore. Togli il blocco — nell'app BroadLink apri l'unità, tocca … in alto a destra e disattiva «Lock device» — oppure aggiungi di nuovo l'unità in AC Freedom e interrompi la configurazione appena si è collegata alla rete. Poi riprova.",
       "unsupported_device": "A questo indirizzo ha risposto un dispositivo Broadlink, ma il suo tipo {devtype} non è ancora supportato. La sua risposta è stata scritta nel registro di Home Assistant, in una riga che inizia con «AirCore: device type». Apri su GitHub una issue «Another device» con quella riga e il modello del dispositivo: il supporto nasce da segnalazioni come questa.",
       "no_session": "A questo indirizzo risponde un modulo AUX più recente, ma non ha permesso all'integrazione di leggere l'unità. Se hai inserito l'indirizzo MAC a mano, controllalo. Altrimenti attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
       "invalid_mac": "Questo non è un indirizzo MAC: servono dodici cifre esadecimali, ad esempio 34:8e:89:00:00:00",
@@ -104,6 +105,7 @@
     "abort": {
       "already_configured": "Questo dispositivo è già stato aggiunto. Se il suo indirizzo è cambiato, viene salvato quello nuovo",
       "cannot_connect": "Il dispositivo non risponde",
+      "module_locked": "Il modulo rifiuta il controllo locale: è bloccato nell'app del produttore. Togli il blocco — nell'app BroadLink apri l'unità, tocca … in alto a destra e disattiva «Lock device» — oppure aggiungi di nuovo l'unità in AC Freedom e interrompi la configurazione appena si è collegata alla rete. Poi riprova.",
       "no_session": "A questo indirizzo risponde un modulo AUX più recente, ma non ha permesso all'integrazione di leggere l'unità. Se hai inserito l'indirizzo MAC a mano, controllalo. Altrimenti attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
       "not_supported": "Questo dispositivo Broadlink non è un modulo per condizionatori",
       "bound_to_app": "Questa unità è configurata nell'app AUX Home e viene invece trovata in rete",

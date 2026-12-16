@@ -306,8 +306,10 @@ class AplusAcDevice(AcDevice):
         That includes what the system already holds for the connection and the event
         loop has not read in yet: it is let through until a turn brings nothing more.
         """
+        thrown = bytearray(self._buffer)
         self._buffer = b""
         while self._link is not None:
+            thrown += self._link.received
             self._link.received.clear()
             # One turn of the loop learns that the connection has something to read,
             # the next one reads it.
@@ -315,6 +317,28 @@ class AplusAcDevice(AcDevice):
             await asyncio.sleep(0)
             if self._link is None or not self._link.received:
                 break
+        self._note_confirmation(bytes(thrown))
+
+    def _note_confirmation(self, data: bytes) -> None:
+        """Log a session confirmation among frames thrown away; the rest goes unread."""
+        while len(data) >= 4 and data[:2] == MAGIC:
+            length = int.from_bytes(data[2:4], "little")
+            if not 10 <= length <= MAX_MESSAGE or len(data) < length:
+                return
+            parsed = unpack(data[:length])
+            data = data[length:]
+            if parsed is not None and parsed[0] == REPLY + SESSION:
+                self._log_confirmation(parsed[2])
+
+    def _log_confirmation(self, payload: bytes) -> None:
+        # The module confirms a new session with "ok" under the session key; the session
+        # is proven by the answer to the request all the same.
+        confirmed = decrypt(self._session_key, payload) == b"ok"
+        _LOGGER.debug(
+            "%s: session %s by the module",
+            self.mac,
+            "confirmed" if confirmed else "answered without the confirmation",
+        )
 
     async def _ask_passcode(self) -> bytes:
         """Ask the module for its passcode; it answers once."""
@@ -470,14 +494,7 @@ class AplusAcDevice(AcDevice):
                 self._echoes_serial = False
                 return spare
             if kind == REPLY + SESSION:
-                # The module confirms a new session with "ok" under the session key; the
-                # session is proven by the answer to the request all the same.
-                confirmed = decrypt(self._session_key, payload) == b"ok"
-                _LOGGER.debug(
-                    "%s: session %s by the module",
-                    self.mac,
-                    "confirmed" if confirmed else "answered without the confirmation",
-                )
+                self._log_confirmation(payload)
                 continue
             if kind != REPLY + DATA:
                 # Only the type is logged: a message of another kind may carry the passcode.

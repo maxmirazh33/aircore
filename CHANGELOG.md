@@ -9,7 +9,9 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 - Signing in to AUX Home with an account of the Americas, Asia or Russia: AirCore asked
   only the European server and took its «account does not exist» for a wrong password.
-  It now asks the regional servers in turn and stays with the one that keeps the account.
+  It now asks the server of the chosen country first, as the AUX Home app does, then the
+  other regional servers, and stays with the one that keeps the account. A server that
+  cannot be reached no longer ends the sign-in.
 
 ## 1.2.0 — 2026-12-15
 

@@ -18,6 +18,7 @@ from custom_components.aircore.auxhome import (
     HOSTS,
     LOGIN_PATH,
     PUBLIC_KEY_PATH,
+    REGIONS,
     AuxHomeAuthError,
     AuxHomeClient,
     AuxHomeError,
@@ -111,7 +112,7 @@ class FakeCloud:
         self.hosts: list[str] = []
 
     def request(self, method: str, url: str, **kwargs) -> FakeResponse:
-        host = next(host for host in HOSTS if url.startswith(host + "/"))
+        host = next(host for host in HOSTS.values() if url.startswith(host + "/"))
         path = url.removeprefix(host)
         self.calls.append((method, path, kwargs))
         self.hosts.append(host)
@@ -185,18 +186,43 @@ def test_unit_without_a_passcode(devices, failure) -> None:
 
 MISSING = {"code": 60107, "message": "Account does not exist"}
 SIGNED_IN = {"code": 200, "data": {"token": {"token": "t0ken"}}}
+KEY_REPLY = {"code": 200, "data": PUBLIC}
+EU, US, SG, RU = HOSTS["eu"], HOSTS["us"], HOSTS["sg"], HOSTS["ru"]
 
 
-def test_account_is_looked_for_on_every_regional_server() -> None:
+def test_server_of_the_country_is_asked_first() -> None:
     cloud = _cloud(
-        {HOSTS[0]: MISSING, HOSTS[1]: MISSING, HOSTS[2]: SIGNED_IN},
+        {**dict.fromkeys(HOSTS.values(), MISSING), US: SIGNED_IN}, {"code": 200, "data": [UNIT]}
+    )
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+
+    # Peru is served from the Americas: neither the key nor the units are asked elsewhere.
+    assert set(cloud.hosts) == {US}
+
+
+def test_account_made_under_another_country_is_found() -> None:
+    cloud = _cloud(
+        {US: MISSING, EU: MISSING, SG: SIGNED_IN, RU: MISSING},
         {"code": 200, "data": [UNIT]},
     )
 
     assert _passcode(cloud) == b"Zx9Qw7Er5T"
 
     # The units are asked for on the server that kept the account.
-    assert cloud.hosts == [HOSTS[0]] * 2 + [HOSTS[1]] * 2 + [HOSTS[2]] * 3
+    assert cloud.hosts == [US] * 2 + [EU] * 2 + [SG] * 3
+
+
+def test_server_that_cannot_be_reached_is_passed_over() -> None:
+    cloud = _cloud(
+        {**dict.fromkeys(HOSTS.values(), MISSING), EU: SIGNED_IN}, {"code": 200, "data": [UNIT]}
+    )
+    cloud.replies[PUBLIC_KEY_PATH] = {
+        **dict.fromkeys(HOSTS.values(), KEY_REPLY),
+        US: aiohttp.ClientError("down"),
+    }
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
 
 
 def test_account_that_no_server_keeps() -> None:
@@ -205,7 +231,20 @@ def test_account_that_no_server_keeps() -> None:
     with pytest.raises(AuxHomeAuthError, match="no AUX Home server"):
         _passcode(cloud)
 
-    assert sorted(set(cloud.hosts)) == sorted(HOSTS)
+    assert set(cloud.hosts) == set(HOSTS.values())
+
+
+def test_server_that_cannot_be_reached_may_keep_the_account() -> None:
+    cloud = _cloud(MISSING)
+    cloud.replies[PUBLIC_KEY_PATH] = {
+        **dict.fromkeys(HOSTS.values(), KEY_REPLY),
+        US: aiohttp.ClientError("down"),
+    }
+
+    with pytest.raises(AuxHomeError) as failure:
+        _passcode(cloud)
+
+    assert not isinstance(failure.value, AuxHomeAuthError)
 
 
 def test_wrong_password_is_not_tried_on_other_servers() -> None:
@@ -214,7 +253,12 @@ def test_wrong_password_is_not_tried_on_other_servers() -> None:
     with pytest.raises(AuxHomeAuthError):
         _passcode(cloud)
 
-    assert set(cloud.hosts) == {HOSTS[0]}
+    assert set(cloud.hosts) == {US}
+
+
+def test_regions_name_countries_and_servers_that_exist() -> None:
+    assert set(REGIONS) <= set(COUNTRIES.values())
+    assert set(REGIONS.values()) <= set(HOSTS)
 
 
 def test_cloud_that_sends_no_key() -> None:

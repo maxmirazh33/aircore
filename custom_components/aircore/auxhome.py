@@ -8,9 +8,10 @@ talks to the module locally and the account is not kept.
 
 The sign-in is the one the AUX Home app makes: the server hands out an RSA key for the
 password, the email is scrambled with a key that ships inside the app, and the country
-of the account goes along with it. An account lives on one of several regional servers,
-which all speak the same API; the others answer that it does not exist, so the servers
-are asked in turn until one knows the account.
+of the account goes along with it. An account lives on one of four regional servers,
+which all speak the same API; the app picks the server by the country, and the others
+answer that the account does not exist. The server of the country is asked first, then
+the rest in turn, so an account made under another country is found as well.
 """
 
 from __future__ import annotations
@@ -30,13 +31,26 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 _LOGGER = logging.getLogger(__name__)
 
-# Europe, the Americas, Asia and Russia; the Chinese app has a cloud of its own.
-HOSTS = (
-    "https://eu-smthome-api.aux-global.com",
-    "https://us-smthome-api.aux-global.com",
-    "https://sg-smthome-api.aux-global.com",
-    "https://smthome-api.aux-global.com",
-)
+# The regions of the app and their servers; the Chinese app has a cloud of its own. The
+# app names ru-smthome-api for Russia, which does not resolve; the Russian server answers
+# without the prefix.
+HOSTS = {
+    "eu": "https://eu-smthome-api.aux-global.com",
+    "us": "https://us-smthome-api.aux-global.com",
+    "sg": "https://sg-smthome-api.aux-global.com",
+    "ru": "https://smthome-api.aux-global.com",
+}
+# The region of each country outside Europe, as the country list of the AUX Home app 2.5.3
+# gives it; every other country of the app is served from Europe.
+REGIONS = {
+    **dict.fromkeys(("USA", "CAN", "MEX", "BRA", "ARG", "COL", "PRY", "PER", "DOM", "PRI"), "us"),
+    **dict.fromkeys(
+        ("THA", "MMR", "KHM", "LAO", "VNM", "PHL", "MYS", "SGP", "BRN", "IDN", "TLS", "TWN"),
+        "sg",
+    ),
+    "CHN": "sg",
+    "RUS": "ru",
+}
 PUBLIC_KEY_PATH = "/app/auth/getPubkey"
 LOGIN_PATH = "/app/auth/login/pwd"
 DEVICES_PATH = "/app/user_device"
@@ -389,7 +403,7 @@ class AuxHomeClient:
     def __init__(self, session: aiohttp.ClientSession, country: str) -> None:
         self._session = session
         self._country = country
-        self._host = HOSTS[0]
+        self._host = HOSTS["eu"]
 
     async def _call(self, method: str, path: str, token: str = APP_TOKEN, **kwargs: Any) -> Any:
         headers = {
@@ -428,16 +442,35 @@ class AuxHomeClient:
                 raise AuxHomeAuthError(f"the email or the password was refused: {message}")
         raise AuxHomeError(f"{path} failed: HTTP {status}, code {code}, {message}")
 
+    def hosts(self) -> list[str]:
+        """The servers to ask: the one of the country first, then the others."""
+        own = HOSTS[REGIONS.get(self._country, "eu")]
+        return [own, *(host for host in HOSTS.values() if host != own)]
+
     async def sign_in(self, email: str, password: str) -> str:
-        """Sign in on the regional server that keeps the account, and stay with it."""
-        for host in HOSTS:
+        """Sign in on the regional server that keeps the account, and stay with it.
+
+        A server that cannot be reached is passed over, so that an account kept by
+        another one is still found; if none keeps the account, the unreachable server
+        may be the one, and that is what is reported.
+        """
+        unreachable: AuxHomeError | None = None
+        for host in self.hosts():
             self._host = host
             try:
                 token = await self._sign_in_here(email, password)
             except AuxHomeAccountMissing:
                 continue
+            except (AuxHomeAuthError, AuxHomeLockedError):
+                raise
+            except AuxHomeError as err:
+                _LOGGER.debug("AUX Home: %s is passed over: %s", host, err)
+                unreachable = err
+                continue
             _LOGGER.debug("AUX Home: the account is kept by %s", host)
             return token
+        if unreachable is not None:
+            raise unreachable
         raise AuxHomeAuthError("no AUX Home server keeps an account with this email")
 
     async def _sign_in_here(self, email: str, password: str) -> str:

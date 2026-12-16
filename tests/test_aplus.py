@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Coroutine
+import logging
 import socket
 import time
 from typing import Any
@@ -483,3 +484,25 @@ def test_port_tells_the_kind_of_module() -> None:
     assert type(make_device(HOST, MAC, DEFAULT_PORT)) is AcDevice
     assert type(make_device(HOST, MAC, APLUS_PORT)) is AplusAcDevice
     assert make_device(HOST, MAC).transport == "broadlink"
+
+
+def test_session_confirmed_by_the_module_is_logged(module, device, caplog) -> None:
+    module.confirm_session = True
+    caplog.set_level(logging.DEBUG, logger="custom_components.aircore.aplus")
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+
+    _run(story(), device)
+    assert "session confirmed by the module" in caplog.text
+
+
+def test_passcode_longer_than_ten_is_also_tried_cut_to_ten(module, device) -> None:
+    """The AUX Home app keys a session with at most ten characters of the passcode."""
+    device.passcode = module.passcode + b"XY"
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert module.sessions == 1
+
+    _run(story(), device)

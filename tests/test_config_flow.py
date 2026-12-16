@@ -18,6 +18,7 @@ from custom_components.aircore.auxhome import (
     AuxHomeError,
     AuxHomeLockedError,
     AuxHomeNoPasscode,
+    AuxHomeRefused,
     AuxHomeUnitMissing,
 )
 from custom_components.aircore.ble import AcBluetoothError, AcBluetoothNoPasscode
@@ -678,6 +679,7 @@ async def test_passcode_from_aux_home(hass: HomeAssistant, mock_setup, newer_mod
         (AuxHomeUnitMissing("missing"), "unit_not_on_account"),
         (AuxHomeNoPasscode("none"), "no_cloud_passcode"),
         (AuxHomeError("offline"), "cloud_unreachable"),
+        (AuxHomeRefused(60500, "no permission"), "cloud_refused"),
     ],
 )
 async def test_aux_home_that_gives_no_passcode(
@@ -693,6 +695,8 @@ async def test_aux_home_that_gives_no_passcode(
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "aux_home"
     assert result["errors"] == {"base": error}
+    if error == "cloud_refused":
+        assert result["description_placeholders"]["cloud_message"] == "no permission (code 60500)"
 
 
 async def test_passcode_from_aux_home_the_module_refuses(
@@ -928,6 +932,7 @@ async def test_module_in_setup_mode_is_set_up_over_bluetooth(
     hass: HomeAssistant, mock_setup, bluetooth
 ) -> None:
     """Network over Bluetooth, passcode back, then the unit is found and added."""
+    hass.config.country = "PE"
     result = await _heard(hass)
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "wifi"
@@ -959,7 +964,8 @@ async def test_module_in_setup_mode_is_set_up_over_bluetooth(
         CONF_NAME: NAME,
         CONF_PASSCODE: b"Zx9Qw7Er5T".hex(),
     }
-    assert sent.call_args.args[1:] == ("Home WiFi", "s3cret")
+    # The country of Home Assistant picks the cloud the module is told to use.
+    assert sent.call_args.args[1:] == ("Home WiFi", "s3cret", "PE")
 
 
 async def test_module_not_heard_on_the_network_is_asked_for_by_address(

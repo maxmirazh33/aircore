@@ -54,6 +54,9 @@ class FakeAplus:
         # answer to a passcode request back until the next message comes.
         self.details: bytes | None = None
         self.slow_passcode = False
+        # Whether a new session is confirmed with "ok" under its key, as the AUX Home app
+        # expects.
+        self.confirm_session = False
         self._passcode_owed = 0
         self.asked = 0
         self.sessions = 0
@@ -163,6 +166,8 @@ class FakeAplus:
             valid = key is not None and hashlib.md5(key).digest() == payload[32:48]
             self._key = key if valid else None
             self.sessions += valid
+            if valid and self.confirm_session:
+                client.sendall(pack(REPLY + SESSION, serial, encrypt(key, b"ok")))
         elif kind == DATA and self._key is not None:
             frame = decrypt(self._key, payload)
             if frame is None or not self._acceptable(frame):

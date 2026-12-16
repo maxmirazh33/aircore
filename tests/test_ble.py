@@ -7,8 +7,7 @@ import pytest
 
 from custom_components.aircore.aplus import REPLY, pack, unpack
 from custom_components.aircore.ble import (
-    CLOUD_HTTP,
-    CLOUD_M2M,
+    CLOUDS,
     NOTIFY_UUID,
     SETUP,
     WRITE_UUID,
@@ -36,19 +35,29 @@ def _fields(payload: bytes) -> list[bytes]:
     return fields
 
 
-def test_setup_message_carries_the_network_and_the_cloud_defaults() -> None:
-    kind, serial, payload = unpack(setup_message("Home WiFi", "s3cret", serial=7))
+def test_setup_message_carries_the_network_and_the_cloud_of_the_region() -> None:
+    kind, serial, payload = unpack(setup_message("Home WiFi", "s3cret", "PE", serial=7))
 
     assert (kind, serial) == (SETUP, 7)
+    # Five fields, as the AUX Home app sends them: no port, and the cloud of the region.
     assert _fields(payload) == [
         b"Home WiFi",
         b"s3cret",
         b"",
-        CLOUD_HTTP,
-        CLOUD_M2M,
-        b"",
-        (1885).to_bytes(2, "little"),
+        b"us-smthome-api.aux-global.com",
+        b"us-smthome-m2m.aux-global.com",
     ]
+
+
+@pytest.mark.parametrize(
+    ("country", "region"), [("DE", "eu"), ("", "eu"), ("XX", "eu"), ("TH", "sg"), ("RU", "ru")]
+)
+def test_cloud_of_the_region_of_the_country(country: str, region: str) -> None:
+    fields = _fields(unpack(setup_message("Home WiFi", "s3cret", country))[2])
+
+    assert tuple(fields[3:]) == CLOUDS[region]
+    # Nothing leads the module to the cloud of the Chinese app.
+    assert all(b"aux-home.com" not in field for field in fields)
 
 
 @pytest.mark.parametrize(("ssid", "password"), [("", "x"), ("n" * 33, "x"), ("net", "p" * 65)])
@@ -72,6 +81,8 @@ def test_setup_reply() -> None:
     mac = bytes.fromhex(MAC)
     assert read_setup_reply(b"\x00\x00\x06" + mac + b"\x0a" + PASSCODE) == (MAC, PASSCODE)
     assert read_setup_reply(b"\x00\x00\x06" + mac + b"\x00") == (MAC, None)
+    # The two bytes of result are logged, not judged: their meaning is not known for sure.
+    assert read_setup_reply(b"\x01\x00\x06" + mac + b"\x0a" + PASSCODE) == (MAC, PASSCODE)
     with pytest.raises(AcBluetoothError):
         read_setup_reply(b"\x00\x00\x05" + mac[:5] + b"\x00")
     with pytest.raises(AcBluetoothError):
@@ -130,9 +141,10 @@ def _set_up(module, **kwargs):
 def test_module_takes_the_network_and_hands_out_its_passcode() -> None:
     module = FakeModule()
 
-    assert _set_up(module) == (MAC, PASSCODE)
+    assert _set_up(module, country="RU") == (MAC, PASSCODE)
     assert len(module.written) == 1
     assert module.disconnected
+    assert _fields(unpack(module.written[0])[2])[3] == CLOUDS["ru"][0]
 
 
 def test_module_not_in_setup_mode_keeps_the_passcode() -> None:

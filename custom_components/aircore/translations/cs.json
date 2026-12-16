@@ -89,6 +89,7 @@
       "typed_passcode_refused": "Modul tento přístupový kód nepřijal. Zkontrolujte ho a zkuste to znovu.",
       "cloud_passcode_refused": "Modul nepřijal přístupový kód z cloudu AUX Home. Zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
       "invalid_auth": "AUX Home odmítl e-mail nebo heslo. Zkontrolujte, zda je zvolena země, ve které byl účet vytvořen.",
+      "cloud_refused": "AUX Home odmítl přihlášení: {cloud_message}. Účet vytvořený telefonním číslem, přes Google nebo Facebook nemá heslo, dokud ho nenastavíte v aplikaci AUX Home. Po neúspěšných pokusech může cloud vyžadovat ověření obrázkem: jednou se přihlaste v aplikaci a zkuste to znovu.",
       "account_locked": "AUX Home po příliš mnoha pokusech zablokoval účet. Chvíli počkejte a zkuste to znovu.",
       "unit_not_on_account": "Tento účet nemá žádnou klimatizaci s touto MAC adresou. Přihlaste se účtem, do kterého je jednotka přidána.",
       "no_cloud_passcode": "Jednotka v účtu je, ale cloud AUX Home pro ni neuvádí žádný přístupový kód. Nahlaste to prosím i s ladicím protokolem.",

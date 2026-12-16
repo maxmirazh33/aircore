@@ -320,6 +320,11 @@ ACCOUNT_MISSING = {60107}
 LOCKED = {9021, 9022}
 
 
+def region_of(country: str) -> str:
+    """The region of the AUX Home cloud that serves a country, named by two or three letters."""
+    return REGIONS.get(COUNTRIES.get(country, country), "eu")
+
+
 class AuxHomeError(Exception):
     """The cloud could not be asked."""
 
@@ -330,6 +335,20 @@ class AuxHomeAuthError(AuxHomeError):
 
 class AuxHomeAccountMissing(AuxHomeAuthError):
     """This server keeps no account with the email; another region may."""
+
+
+class AuxHomeRefused(AuxHomeError):
+    """The cloud refused the sign-in for another reason, which its message names.
+
+    A picture check after failed attempts, an account made with a phone number or a
+    social login and no password, or an account the server limits: the code and the
+    message of the server are kept to be shown.
+    """
+
+    def __init__(self, code: object, message: str) -> None:
+        super().__init__(f"the sign-in was refused: code {code}, {message}")
+        self.code = code
+        self.message = message
 
 
 class AuxHomeLockedError(AuxHomeError):
@@ -438,22 +457,26 @@ class AuxHomeClient:
                 raise AuxHomeAccountMissing(f"no account with this email: {message}")
             if code in LOCKED or status == 429:
                 raise AuxHomeLockedError(f"the account is locked for now: {message}")
-            if code in REFUSED or status in (401, 403) or (status < 500 and code is not None):
+            if code in REFUSED or status in (401, 403):
                 raise AuxHomeAuthError(f"the email or the password was refused: {message}")
+            if status < 500 and code is not None:
+                raise AuxHomeRefused(code, message)
         raise AuxHomeError(f"{path} failed: HTTP {status}, code {code}, {message}")
 
     def hosts(self) -> list[str]:
         """The servers to ask: the one of the country first, then the others."""
-        own = HOSTS[REGIONS.get(self._country, "eu")]
+        own = HOSTS[region_of(self._country)]
         return [own, *(host for host in HOSTS.values() if host != own)]
 
     async def sign_in(self, email: str, password: str) -> str:
         """Sign in on the regional server that keeps the account, and stay with it.
 
-        A server that cannot be reached is passed over, so that an account kept by
-        another one is still found; if none keeps the account, the unreachable server
-        may be the one, and that is what is reported.
+        A wrong password or a locked account ends the sign-in at once. A server that
+        cannot be reached, or that refuses for a reason of its own, is passed over, so
+        that an account kept by another one is still found; if none keeps the account,
+        the refusal is reported first, then the server that could not be reached.
         """
+        refused: AuxHomeRefused | None = None
         unreachable: AuxHomeError | None = None
         for host in self.hosts():
             self._host = host
@@ -463,12 +486,18 @@ class AuxHomeClient:
                 continue
             except (AuxHomeAuthError, AuxHomeLockedError):
                 raise
+            except AuxHomeRefused as err:
+                _LOGGER.debug("AUX Home: %s refused the sign-in: %s", host, err)
+                refused = refused or err
+                continue
             except AuxHomeError as err:
                 _LOGGER.debug("AUX Home: %s is passed over: %s", host, err)
                 unreachable = err
                 continue
             _LOGGER.debug("AUX Home: the account is kept by %s", host)
             return token
+        if refused is not None:
+            raise refused
         if unreachable is not None:
             raise unreachable
         raise AuxHomeAuthError("no AUX Home server keeps an account with this email")

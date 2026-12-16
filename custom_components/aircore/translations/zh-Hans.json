@@ -89,6 +89,7 @@
       "typed_passcode_refused": "模块未接受此访问码。请检查后重试。",
       "cloud_passcode_refused": "模块未接受来自 AUX Home 云端的访问码。请为该集成启用调试日志，重试并在 issue 中提交日志。",
       "invalid_auth": "AUX Home 拒绝了电子邮件或密码。请确认所选国家/地区与创建账户时的一致。",
+      "cloud_refused": "AUX Home 拒绝了登录：{cloud_message}。用手机号、Google 或 Facebook 创建的账户在 AUX Home 应用中设置密码之前没有密码。多次尝试失败后，云端可能要求图片验证：请先在应用中登录一次，然后重试。",
       "account_locked": "尝试次数过多，AUX Home 已锁定该账户。请稍后再试。",
       "unit_not_on_account": "此账户中没有该 MAC 地址的空调。请使用添加了该设备的账户登录。",
       "no_cloud_passcode": "设备在此账户中，但 AUX Home 云端没有列出它的访问码。请附上调试日志报告此问题。",

@@ -89,6 +89,7 @@
       "typed_passcode_refused": "Das Modul hat diesen Passcode nicht akzeptiert. Prüfe ihn und versuche es erneut.",
       "cloud_passcode_refused": "Das Modul hat den Passcode aus der AUX Home Cloud nicht akzeptiert. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und melde das Protokoll in einem Issue.",
       "invalid_auth": "AUX Home hat die E-Mail oder das Passwort abgelehnt. Prüfe, ob das Land dasjenige ist, in dem das Konto erstellt wurde.",
+      "cloud_refused": "AUX Home hat die Anmeldung abgelehnt: {cloud_message}. Ein Konto, das mit einer Telefonnummer, Google oder Facebook erstellt wurde, hat kein Passwort, bis eines in der AUX Home App festgelegt wird. Nach fehlgeschlagenen Versuchen kann die Cloud eine Bildprüfung verlangen: Melde dich einmal in der App an und versuche es dann erneut.",
       "account_locked": "AUX Home hat das Konto nach zu vielen Versuchen gesperrt. Warte eine Weile und versuche es erneut.",
       "unit_not_on_account": "In diesem Konto gibt es keine Klimaanlage mit dieser MAC-Adresse. Melde dich mit dem Konto an, zu dem das Gerät hinzugefügt ist.",
       "no_cloud_passcode": "Das Gerät ist im Konto, aber die AUX Home Cloud führt keinen Passcode dafür. Bitte melde das mit dem Debug-Protokoll.",

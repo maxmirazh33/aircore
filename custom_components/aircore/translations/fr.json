@@ -89,6 +89,7 @@
       "typed_passcode_refused": "Le module n'a pas accepté ce code d'accès. Vérifiez-le et réessayez.",
       "cloud_passcode_refused": "Le module n'a pas accepté le code d'accès du cloud AUX Home. Activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
       "invalid_auth": "AUX Home a refusé l'e-mail ou le mot de passe. Vérifiez que le pays est celui dans lequel le compte a été créé.",
+      "cloud_refused": "AUX Home a refusé la connexion : {cloud_message}. Un compte créé avec un numéro de téléphone, Google ou Facebook n'a pas de mot de passe tant qu'il n'en a pas été défini un dans l'application AUX Home. Après des tentatives échouées, le cloud peut demander une vérification par image : connectez-vous une fois dans l'application, puis réessayez.",
       "account_locked": "AUX Home a verrouillé le compte après trop de tentatives. Patientez un moment et réessayez.",
       "unit_not_on_account": "Ce compte n'a aucun climatiseur avec cette adresse MAC. Connectez-vous avec le compte auquel l'appareil est ajouté.",
       "no_cloud_passcode": "L'appareil figure sur le compte, mais le cloud AUX Home n'indique aucun code d'accès pour lui. Merci de le signaler avec le journal de débogage.",

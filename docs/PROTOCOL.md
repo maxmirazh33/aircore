@@ -143,8 +143,11 @@ there.
 **A session** (type 7): the client picks a random 16-byte key K and sends
 `AES-128-CBC(key1, zero IV, PKCS7(K)) + MD5(K)`, 48 bytes, where
 `key1 = MD5(passcode + MAC)`, the MAC in natural byte order (AirCore tries the reversed
-order as well and keeps whichever opens a session). Nothing confirms the session; it is
-proven by reading the settings through it. Type 11 then carries
+order as well and keeps whichever opens a session). The AUX Home app keys the session
+with at most ten characters of the passcode, so AirCore tries a longer one cut to ten as
+well. The module may confirm the session with type `0x1007` carrying `"ok"` encrypted
+with K, as the app expects; AirCore logs it, and proves the session by reading the
+settings through it all the same. Type 11 then carries
 `AES-128-CBC(K, zero IV, PKCS7(frame))`, and the answer comes back the same way. The
 module also sends frames of its own accord when the state of the unit changes; an answer
 is told from them by the serial number, and from a module that does not repeat it, the
@@ -167,26 +170,42 @@ notifies. Every write carries exactly one whole `a5 a5` frame, every notificatio
 frame; the link negotiates an MTU of up to 247.
 
 **Setting up the WiFi** is type 1, in clear, accepted while the module is not bound. Its
-payload is a row of length-prefixed fields:
+payload is a row of length-prefixed fields; the AUX Home app sends five:
 
 | # | field | note |
 |---|---|---|
 | 1 | network name | up to 32 bytes |
 | 2 | network password | up to 64 bytes |
 | 3 | access code | used by the vendor app; empty |
-| 4 | HTTP address of the cloud | written to flash for good: send `smthomeapi.aux-home.com` |
-| 5 | MQTT address of the cloud | written to flash for good: send `smthomem2m.aux-home.com` |
-| 6 | unused | empty |
-| 7 | MQTT port | `[02][LE16]`, 1885 |
+| 4 | HTTP address of the cloud | written to flash for good |
+| 5 | MQTT address of the cloud | written to flash for good |
+
+The cloud addresses are those of the region of the AUX Home app the module would be added
+with; AirCore takes the region from the country of Home Assistant, as the app does from the
+country of the account:
+
+| region | HTTP | MQTT |
+|---|---|---|
+| eu | `eu-smthome-api.aux-global.com` | `eu-smthome-m2m.aux-global.com` |
+| us | `us-smthome-api.aux-global.com` | `us-smthome-m2m.aux-global.com` |
+| sg | `sg-smthome-api.aux-global.com` | `sg-smthome-m2m.aux-global.com` |
+| ru | `ru-smthome.aux-global.com` | `ru-smthome.aux-global.com` |
+
+The defaults of the firmware, `smthomeapi.aux-home.com` and `smthomem2m.aux-home.com` with
+MQTT port 1885, lead to the cloud of the Chinese app. The firmware also takes a sixth
+(unused) and a seventh field, the MQTT port as `[02][LE16]`; the app leaves them out.
 
 The module answers three times, 100 ms apart, with type `0x1001`:
-`00 00 06 MAC(6) L passcode(L)` — L is 10 in setup mode and 0 otherwise. It then joins the
+`R E 06 MAC(6) L passcode(L)` — L is 10 in setup mode and 0 otherwise. R and E are a
+result and an error code in the logs of the AUX Home app, both zero on the units seen so
+far; AirCore logs them. It then joins the
 network; its passcode is the one TCP 12416 expects. The module stays unbound, so a vendor
 app can still add it.
 
 The module also has an encrypted channel over Bluetooth (type 7 with a key made of a
-fixed constant and the MAC, then type 5 to bind it to the client); AirCore does not use
-it.
+fixed constant and the MAC, then type 5 to bind it to the client). The AUX Home app seems
+to take that way — agree on a key, set up, bind — while AirCore sends type 1 in clear,
+which firmware 62031 accepts; neither has been confirmed on a real unit yet.
 
 ## Passcode from the AUX Home cloud
 

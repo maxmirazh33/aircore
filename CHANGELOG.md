@@ -12,6 +12,13 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   It now asks the server of the chosen country first, as the AUX Home app does, then the
   other regional servers, and stays with the one that keeps the account. A server that
   cannot be reached no longer ends the sign-in.
+- A refusal of AUX Home other than a wrong password — a picture check, an account made with
+  a phone number or a social login and no password, an account the server limits — is no
+  longer shown as a wrong password: the form shows the message of the server, and the
+  other regional servers are still asked.
+- Setting up a unit over Bluetooth tells the module the AUX Home cloud of the region of the
+  country of Home Assistant, in the five fields the AUX Home app sends. It was told the
+  defaults of its firmware, which lead to the cloud of the Chinese app.
 
 ## 1.2.0 — 2026-12-15
 

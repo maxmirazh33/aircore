@@ -89,6 +89,7 @@
       "typed_passcode_refused": "De module heeft deze toegangscode niet geaccepteerd. Controleer hem en probeer het opnieuw.",
       "cloud_passcode_refused": "De module heeft de toegangscode uit de AUX Home-cloud niet geaccepteerd. Schakel debuglogging in voor de integratie, probeer het opnieuw en meld het logboek in een issue.",
       "invalid_auth": "AUX Home heeft het e-mailadres of het wachtwoord geweigerd. Controleer of het land overeenkomt met het land waarin het account is aangemaakt.",
+      "cloud_refused": "AUX Home heeft het aanmelden geweigerd: {cloud_message}. Een account dat met een telefoonnummer, Google of Facebook is aangemaakt, heeft geen wachtwoord tot er een is ingesteld in de AUX Home-app. Na mislukte pogingen kan de cloud om een afbeeldingscontrole vragen: meld je één keer aan in de app en probeer het daarna opnieuw.",
       "account_locked": "AUX Home heeft het account geblokkeerd na te veel pogingen. Wacht even en probeer het opnieuw.",
       "unit_not_on_account": "Dit account heeft geen airco met dit MAC-adres. Log in met het account waaraan het apparaat is toegevoegd.",
       "no_cloud_passcode": "Het apparaat staat in het account, maar de AUX Home-cloud geeft er geen toegangscode voor. Meld dit alsjeblieft met het debuglogboek.",

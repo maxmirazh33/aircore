@@ -8,10 +8,12 @@ stays unbound from any vendor account, so the vendor app can still add it later.
 
 The messages are the frames of the local channel, ``a5 a5 | length | type | serial |
 payload | CRC-16``, one frame per write without response and one per notification.
-The setup message carries length-prefixed fields: network name, network password, an
-access code the vendor app uses (left empty), the two cloud addresses the module
-registers with and the port of the second. The addresses are written to the module for
-good, so its own defaults are sent rather than nothing.
+The setup message carries five length-prefixed fields, as the AUX Home app sends them:
+network name, network password, an access code the app uses (left empty) and the two
+addresses of the AUX Home cloud the module registers with. The addresses are written to
+the module for good, so those of the region of the country of Home Assistant are sent,
+the cloud the AUX Home app of that country uses; the defaults of the firmware lead to the
+cloud of the Chinese app.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from .aplus import REPLY, pack, unpack
+from .auxhome import region_of
 from .device import AcError
 
 if TYPE_CHECKING:
@@ -40,9 +43,15 @@ NOTIFY_UUID = _uuid(0xFED8)
 ADVERT_UUID = _uuid(0x2B61)
 
 SETUP = 1
-CLOUD_HTTP = b"smthomeapi.aux-home.com"
-CLOUD_M2M = b"smthomem2m.aux-home.com"
-CLOUD_M2M_PORT = 1885
+# The addresses of the AUX Home cloud per region of the app, as the module is to reach
+# them. Russia has a single address in the app that resolves; the -api and -m2m names
+# the app also carries for it do not.
+CLOUDS = {
+    "eu": (b"eu-smthome-api.aux-global.com", b"eu-smthome-m2m.aux-global.com"),
+    "us": (b"us-smthome-api.aux-global.com", b"us-smthome-m2m.aux-global.com"),
+    "sg": (b"sg-smthome-api.aux-global.com", b"sg-smthome-m2m.aux-global.com"),
+    "ru": (b"ru-smthome.aux-global.com", b"ru-smthome.aux-global.com"),
+}
 MAX_SSID = 32
 MAX_PASSWORD = 64
 # The module answers three times, 100 ms apart; the first answer is enough.
@@ -73,29 +82,26 @@ def _field(value: bytes) -> bytes:
     return bytes([len(value)]) + value
 
 
-def setup_message(ssid: str, password: str, serial: int = 1) -> bytes:
-    """The frame that tells the module which network to join."""
+def setup_message(ssid: str, password: str, country: str = "", serial: int = 0) -> bytes:
+    """The frame that tells the module which network to join and which cloud to use."""
     name, secret = ssid.encode(), password.encode()
     if not 0 < len(name) <= MAX_SSID or len(secret) > MAX_PASSWORD:
         raise ValueError("network name of 1-32 bytes and password of up to 64 bytes")
-    payload = (
-        _field(name)
-        + _field(secret)
-        + _field(b"")
-        + _field(CLOUD_HTTP)
-        + _field(CLOUD_M2M)
-        + _field(b"")
-        + _field(CLOUD_M2M_PORT.to_bytes(2, "little"))
-    )
+    http, m2m = CLOUDS[region_of(country)]
+    payload = _field(name) + _field(secret) + _field(b"") + _field(http) + _field(m2m)
     return pack(SETUP, serial, payload)
 
 
 def read_setup_reply(payload: bytes) -> tuple[str, bytes | None]:
     """MAC and passcode from the answer to the setup message.
 
-    Two bytes of status, the MAC preceded by its length, then the passcode preceded by
-    its length; a module that was not in setup mode sends a passcode of length 0.
+    Two bytes of result (the AUX Home app logs them as a result and an error code; both
+    are zero on the units seen so far), the MAC preceded by its length, then the passcode
+    preceded by its length; a module that was not in setup mode sends a passcode of
+    length 0.
     """
+    if len(payload) >= 2:
+        _LOGGER.debug("setup answer: result %02x, error code %02x", payload[0], payload[1])
     if len(payload) < 10 or payload[2] != 6:
         raise AcBluetoothError(f"setup answer not understood: {payload.hex()}")
     mac = payload[3:9].hex()
@@ -107,18 +113,21 @@ def read_setup_reply(payload: bytes) -> tuple[str, bytes | None]:
     return mac, payload[10 : 10 + size]
 
 
-async def set_up(device: BLEDevice, ssid: str, password: str) -> tuple[str, bytes]:
+async def set_up(
+    device: BLEDevice, ssid: str, password: str, country: str = ""
+) -> tuple[str, bytes]:
     """Send the network to the module over Bluetooth and return its MAC and passcode.
 
-    ``device`` is the BLEDevice Home Assistant knows the module by. The module joins the
-    network after it has answered, so the answer is all that is waited for here.
+    ``device`` is the BLEDevice Home Assistant knows the module by; ``country`` picks the
+    region of the cloud the module is told to use. The module joins the network after it
+    has answered, so the answer is all that is waited for here.
     """
     # Imported here: Bluetooth comes with Home Assistant, the tests of the rest do not
     # need it.
     from bleak.exc import BleakError
     from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
 
-    frame = setup_message(ssid, password)
+    frame = setup_message(ssid, password, country)
     answers: asyncio.Queue[bytes] = asyncio.Queue()
     try:
         client = await establish_connection(

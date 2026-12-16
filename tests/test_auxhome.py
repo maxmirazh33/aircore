@@ -24,6 +24,7 @@ from custom_components.aircore.auxhome import (
     AuxHomeError,
     AuxHomeLockedError,
     AuxHomeNoPasscode,
+    AuxHomeRefused,
     AuxHomeUnitMissing,
     encrypt_password,
     find_unit,
@@ -245,6 +246,29 @@ def test_server_that_cannot_be_reached_may_keep_the_account() -> None:
         _passcode(cloud)
 
     assert not isinstance(failure.value, AuxHomeAuthError)
+
+
+NO_PERMISSION = {"code": 60500, "message": "没有权限"}
+
+
+def test_refusal_of_one_server_does_not_end_the_sign_in() -> None:
+    cloud = _cloud(
+        {US: NO_PERMISSION, EU: SIGNED_IN, SG: MISSING, RU: MISSING},
+        {"code": 200, "data": [UNIT]},
+    )
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+
+
+def test_refusal_is_told_with_the_words_of_the_server() -> None:
+    cloud = _cloud({**dict.fromkeys(HOSTS.values(), MISSING), US: NO_PERMISSION})
+
+    with pytest.raises(AuxHomeRefused) as failure:
+        _passcode(cloud)
+
+    # Not taken for a wrong password: the code and the message are kept for the form.
+    assert not isinstance(failure.value, AuxHomeAuthError)
+    assert (failure.value.code, failure.value.message) == (60500, "没有权限")
 
 
 def test_wrong_password_is_not_tried_on_other_servers() -> None:

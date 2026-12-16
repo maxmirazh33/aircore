@@ -34,6 +34,7 @@ from .auxhome import (
     AuxHomeError,
     AuxHomeLockedError,
     AuxHomeNoPasscode,
+    AuxHomeRefused,
     AuxHomeUnitMissing,
 )
 from .ble import (
@@ -118,6 +119,8 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         # survive until the attempt that succeeds.
         self._passcode: bytes | None = None
         self._passcode_from: str | None = None
+        # What the AUX Home cloud said when it refused the sign-in, for the error of the form.
+        self._cloud_message = ""
         # A module that is not on WiFi yet: its Bluetooth address and the search for it on
         # the network once it has been told which one to join.
         self._ble_found: dict[str, BluetoothServiceInfoBleak] = {}
@@ -234,7 +237,10 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 try:
                     mac, passcode = await set_up(
-                        device, user_input[CONF_SSID], user_input.get(CONF_WIFI_PASSWORD, "")
+                        device,
+                        user_input[CONF_SSID],
+                        user_input.get(CONF_WIFI_PASSWORD, ""),
+                        self.hass.config.country or "",
                     )
                 except ValueError:
                     errors["base"] = "invalid_wifi"
@@ -639,6 +645,9 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "unit_not_on_account"
             except AuxHomeNoPasscode:
                 errors["base"] = "no_cloud_passcode"
+            except AuxHomeRefused as err:
+                errors["base"] = "cloud_refused"
+                self._cloud_message = f"{err.message or 'no message'} (code {err.code})"
             except AuxHomeError as err:
                 _LOGGER.debug("AUX Home: %s", err)
                 errors["base"] = "cloud_unreachable"
@@ -667,7 +676,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="aux_home",
             data_schema=schema,
             errors=errors,
-            description_placeholders={"mac": self._mac},
+            description_placeholders={"mac": self._mac, "cloud_message": self._cloud_message},
         )
 
     async def async_step_reconfigure(

@@ -89,6 +89,7 @@
       "typed_passcode_refused": "El módulo no aceptó esta contraseña. Revísala e inténtalo de nuevo.",
       "cloud_passcode_refused": "El módulo no aceptó la contraseña de la nube de AUX Home. Activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro en un issue de GitHub.",
       "invalid_auth": "AUX Home rechazó el correo o la contraseña. Comprueba que el país sea aquel en el que se creó la cuenta.",
+      "cloud_refused": "AUX Home rechazó el inicio de sesión: {cloud_message}. Una cuenta creada con un número de teléfono, Google o Facebook no tiene contraseña hasta que se establece una en la app AUX Home. Tras intentos fallidos, la nube puede pedir una verificación con imagen: inicia sesión una vez en la app y vuelve a intentarlo.",
       "account_locked": "AUX Home bloqueó la cuenta tras demasiados intentos. Espera un rato e inténtalo de nuevo.",
       "unit_not_on_account": "Esta cuenta no tiene ningún aire acondicionado con esta dirección MAC. Inicia sesión con la cuenta a la que está añadido el equipo.",
       "no_cloud_passcode": "El equipo está en la cuenta, pero la nube de AUX Home no muestra ninguna contraseña para él. Por favor, repórtalo con el registro de depuración.",

@@ -68,6 +68,8 @@ MAX_MESSAGE = 4096
 # A session is confirmed by reading the settings, the same request the polling sends.
 SETTINGS_REQUEST = bytes.fromhex("bb0006800000020011012b7e")
 SESSION_TIMEOUT = 3.0
+# The longest passcode the AUX Home app keys a session with.
+MAX_PASSCODE = 10
 DISCOVERY_TIMEOUT = 3.0
 
 
@@ -402,7 +404,18 @@ class AplusAcDevice(AcDevice):
         )
 
     async def _open_session(self, passcode: bytes) -> bool:
-        """Try the passcode with the MAC in both byte orders."""
+        """Try the passcode with the MAC in both byte orders.
+
+        The AUX Home app keys the session with at most ten characters of the passcode,
+        so a longer one is also tried cut to ten.
+        """
+        if await self._open_session_with(passcode):
+            return True
+        return len(passcode) > MAX_PASSCODE and await self._open_session_with(
+            passcode[:MAX_PASSCODE]
+        )
+
+    async def _open_session_with(self, passcode: bytes) -> bool:
         wait = min(self.timeout, SESSION_TIMEOUT)
         for flipped in (self._mac_reversed, not self._mac_reversed):
             address = self._mac_bytes()[::-1] if flipped else self._mac_bytes()
@@ -457,6 +470,16 @@ class AplusAcDevice(AcDevice):
                 # repeat it, so from now on the first frame is taken for the answer.
                 self._echoes_serial = False
                 return spare
+            if kind == REPLY + SESSION:
+                # The module confirms a new session with "ok" under the session key; the
+                # session is proven by the answer to the request all the same.
+                confirmed = decrypt(self._session_key, payload) == b"ok"
+                _LOGGER.debug(
+                    "%s: session %s by the module",
+                    self.mac,
+                    "confirmed" if confirmed else "answered without the confirmation",
+                )
+                continue
             if kind != REPLY + DATA:
                 # Only the type is logged: a message of another kind may carry the passcode.
                 _LOGGER.debug(

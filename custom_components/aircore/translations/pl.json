@@ -82,7 +82,7 @@
     },
     "error": {
       "cannot_connect": "Urządzenie nie odpowiada: sprawdź adres, czy jest w sieci i czy port UDP 80 jest osiągalny z Home Assistant. Nowsze moduły AUX odpowiadają zamiast tego na porcie TCP 12416.",
-      "module_locked": "Moduł odmawia sterowania lokalnego: jest zablokowany w aplikacji producenta. Zdejmij blokadę — w aplikacji BroadLink otwórz urządzenie, stuknij … w prawym górnym rogu i wyłącz «Lock device» — albo dodaj urządzenie ponownie w AC Freedom i przerwij konfigurację, gdy tylko połączy się z siecią. Następnie spróbuj ponownie.",
+      "module_locked": "Moduł odmawia sterowania lokalnego: jest zablokowany w aplikacji producenta. Dodaj urządzenie ponownie w AC Freedom i przerwij konfigurację, gdy tylko połączy się z siecią, zanim aplikacja zapyta o pokój — albo w aplikacji BroadLink otwórz urządzenie, stuknij … w prawym górnym rogu i wyłącz «Lock device». Następnie spróbuj ponownie.",
       "unsupported_device": "Pod tym adresem odpowiedziało urządzenie Broadlink, ale jego typ {devtype} nie jest jeszcze obsługiwany. Jego odpowiedź zapisano w logu Home Assistant, w wierszu zaczynającym się od „AirCore: device type”. Otwórz na GitHubie zgłoszenie „Another device” z tym wierszem i modelem urządzenia: obsługa powstaje na podstawie takich zgłoszeń.",
       "no_session": "Pod tym adresem odpowiada nowszy moduł AUX, ale nie pozwolił integracji odczytać urządzenia. Jeśli adres MAC został wpisany ręcznie, sprawdź go. W przeciwnym razie włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
       "invalid_mac": "To nie jest adres MAC: oczekiwano dwunastu cyfr szesnastkowych, na przykład 34:8e:89:00:00:00",
@@ -105,7 +105,7 @@
     "abort": {
       "already_configured": "To urządzenie jest już dodane. Jeśli jego adres się zmienił, zapisano nowy",
       "cannot_connect": "Urządzenie nie odpowiada",
-      "module_locked": "Moduł odmawia sterowania lokalnego: jest zablokowany w aplikacji producenta. Zdejmij blokadę — w aplikacji BroadLink otwórz urządzenie, stuknij … w prawym górnym rogu i wyłącz «Lock device» — albo dodaj urządzenie ponownie w AC Freedom i przerwij konfigurację, gdy tylko połączy się z siecią. Następnie spróbuj ponownie.",
+      "module_locked": "Moduł odmawia sterowania lokalnego: jest zablokowany w aplikacji producenta. Dodaj urządzenie ponownie w AC Freedom i przerwij konfigurację, gdy tylko połączy się z siecią, zanim aplikacja zapyta o pokój — albo w aplikacji BroadLink otwórz urządzenie, stuknij … w prawym górnym rogu i wyłącz «Lock device». Następnie spróbuj ponownie.",
       "no_session": "Pod tym adresem odpowiada nowszy moduł AUX, ale nie pozwolił integracji odczytać urządzenia. Jeśli adres MAC został wpisany ręcznie, sprawdź go. W przeciwnym razie włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
       "not_supported": "To urządzenie Broadlink nie jest modułem klimatyzatora",
       "bound_to_app": "To urządzenie jest skonfigurowane w aplikacji AUX Home i zamiast tego zostanie znalezione w sieci",

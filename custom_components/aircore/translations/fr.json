@@ -82,7 +82,7 @@
     },
     "error": {
       "cannot_connect": "L'appareil ne répond pas : vérifiez l'adresse, qu'il est en ligne et que le port UDP 80 est joignable depuis Home Assistant. Les modules AUX récents sont joints sur le port TCP 12416 à la place.",
-      "module_locked": "Le module refuse le contrôle local : il est verrouillé dans l'application du fabricant. Levez le verrou — dans l'application BroadLink, ouvrez l'appareil, touchez … en haut à droite et désactivez « Lock device » — ou ajoutez de nouveau l'appareil dans AC Freedom et interrompez la configuration dès qu'il a rejoint le réseau. Réessayez ensuite.",
+      "module_locked": "Le module refuse le contrôle local : il est verrouillé dans l'application du fabricant. Ajoutez de nouveau l'appareil dans AC Freedom et interrompez la configuration dès qu'il a rejoint le réseau, avant que l'application ne demande une pièce — ou, dans l'application BroadLink, ouvrez l'appareil, touchez … en haut à droite et désactivez « Lock device ». Réessayez ensuite.",
       "unsupported_device": "Un appareil Broadlink a répondu à cette adresse, mais son type {devtype} n'est pas encore pris en charge. Sa réponse a été écrite dans le journal de Home Assistant, sur une ligne commençant par « AirCore: device type ». Ouvrez sur GitHub une issue « Another device » avec cette ligne et le modèle de l'appareil : la prise en charge se construit à partir de tels rapports.",
       "no_session": "Un module AUX récent répond à cette adresse, mais il n'a pas laissé l'intégration lire l'appareil. Si vous avez saisi l'adresse MAC à la main, vérifiez-la. Sinon, activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
       "invalid_mac": "Ce n'est pas une adresse MAC : douze chiffres hexadécimaux sont attendus, par exemple 34:8e:89:00:00:00",
@@ -105,7 +105,7 @@
     "abort": {
       "already_configured": "Cet appareil est déjà ajouté. Si son adresse a changé, la nouvelle est enregistrée",
       "cannot_connect": "L'appareil ne répond pas",
-      "module_locked": "Le module refuse le contrôle local : il est verrouillé dans l'application du fabricant. Levez le verrou — dans l'application BroadLink, ouvrez l'appareil, touchez … en haut à droite et désactivez « Lock device » — ou ajoutez de nouveau l'appareil dans AC Freedom et interrompez la configuration dès qu'il a rejoint le réseau. Réessayez ensuite.",
+      "module_locked": "Le module refuse le contrôle local : il est verrouillé dans l'application du fabricant. Ajoutez de nouveau l'appareil dans AC Freedom et interrompez la configuration dès qu'il a rejoint le réseau, avant que l'application ne demande une pièce — ou, dans l'application BroadLink, ouvrez l'appareil, touchez … en haut à droite et désactivez « Lock device ». Réessayez ensuite.",
       "no_session": "Un module AUX récent répond à cette adresse, mais il n'a pas laissé l'intégration lire l'appareil. Si vous avez saisi l'adresse MAC à la main, vérifiez-la. Sinon, activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
       "not_supported": "Cet appareil Broadlink n'est pas un module de climatiseur",
       "bound_to_app": "Cet appareil est configuré dans l'application AUX Home ; il est trouvé sur le réseau à la place",

@@ -82,7 +82,7 @@
     },
     "error": {
       "cannot_connect": "Das Gerät antwortet nicht: Prüfe die Adresse, ob es online ist und ob UDP-Port 80 von Home Assistant aus erreichbar ist. Neuere AUX-Module werden stattdessen über TCP-Port 12416 erreicht.",
-      "module_locked": "Das Modul verweigert die lokale Steuerung: Es ist in der App des Herstellers gesperrt. Hebe die Sperre auf – öffne das Gerät in der BroadLink App, tippe oben rechts auf … und schalte «Lock device» aus – oder füge das Gerät erneut in AC Freedom hinzu und brich die Einrichtung ab, sobald es mit dem Netzwerk verbunden ist. Versuche es dann erneut.",
+      "module_locked": "Das Modul verweigert die lokale Steuerung: Es ist in der App des Herstellers gesperrt. Füge das Gerät erneut in AC Freedom hinzu und brich die Einrichtung ab, sobald es mit dem Netzwerk verbunden ist, bevor die App nach einem Raum fragt – oder öffne das Gerät in der BroadLink App, tippe oben rechts auf … und schalte «Lock device» aus. Versuche es dann erneut.",
       "unsupported_device": "Unter dieser Adresse hat ein Broadlink-Gerät geantwortet, aber sein Typ {devtype} wird noch nicht unterstützt. Seine Antwort wurde in das Protokoll von Home Assistant geschrieben, in eine Zeile, die mit „AirCore: device type“ beginnt. Eröffne auf GitHub ein Issue „Another device“ mit dieser Zeile und dem Modell des Geräts: Die Unterstützung entsteht aus solchen Meldungen.",
       "no_session": "Unter dieser Adresse antwortet ein neueres AUX-Modul, aber es hat die Integration das Gerät nicht lesen lassen. Wenn du die MAC-Adresse von Hand eingegeben hast, prüfe sie. Andernfalls aktiviere die Debug-Protokollierung der Integration, versuche es erneut und melde das Protokoll in einem Issue.",
       "invalid_mac": "Das ist keine MAC-Adresse: Erwartet werden zwölf Hexadezimalziffern, zum Beispiel 34:8e:89:00:00:00",
@@ -105,7 +105,7 @@
     "abort": {
       "already_configured": "Dieses Gerät ist bereits hinzugefügt. Wenn sich seine Adresse geändert hat, wird die neue gespeichert",
       "cannot_connect": "Das Gerät antwortet nicht",
-      "module_locked": "Das Modul verweigert die lokale Steuerung: Es ist in der App des Herstellers gesperrt. Hebe die Sperre auf – öffne das Gerät in der BroadLink App, tippe oben rechts auf … und schalte «Lock device» aus – oder füge das Gerät erneut in AC Freedom hinzu und brich die Einrichtung ab, sobald es mit dem Netzwerk verbunden ist. Versuche es dann erneut.",
+      "module_locked": "Das Modul verweigert die lokale Steuerung: Es ist in der App des Herstellers gesperrt. Füge das Gerät erneut in AC Freedom hinzu und brich die Einrichtung ab, sobald es mit dem Netzwerk verbunden ist, bevor die App nach einem Raum fragt – oder öffne das Gerät in der BroadLink App, tippe oben rechts auf … und schalte «Lock device» aus. Versuche es dann erneut.",
       "no_session": "Unter dieser Adresse antwortet ein neueres AUX-Modul, aber es hat die Integration das Gerät nicht lesen lassen. Wenn du die MAC-Adresse von Hand eingegeben hast, prüfe sie. Andernfalls aktiviere die Debug-Protokollierung der Integration, versuche es erneut und melde das Protokoll in einem Issue.",
       "not_supported": "Dieses Broadlink-Gerät ist kein Klimaanlagenmodul",
       "bound_to_app": "Dieses Gerät ist in der AUX Home App eingerichtet und wird stattdessen im Netzwerk gefunden",

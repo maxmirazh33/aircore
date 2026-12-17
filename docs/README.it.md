@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Controllo locale dei condizionatori Broadlink con l'app AC Freedom o AUX Home in Home Assistant](images/banner-it.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · **Italiano** · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**Controllo locale dei condizionatori Broadlink con l'app AC Freedom o AUX Home in Home Assistant**
 
 AirCore parla direttamente con il condizionatore, sulla tua rete: il modulo Wi-Fi
 Broadlink di fabbrica dell'unità risponde a Home Assistant in prima persona. Niente cloud
@@ -31,7 +29,12 @@ saldare.
 
 Copre le unità AUX e le molte marche costruite su hardware AUX.
 
+<details>
+<summary>Screenshot: un'unità riscalda una camera da letto</summary>
+
 ![Un'unità che riscalda una camera da letto: letture reali di un pomeriggio d'inverno, con il compressore che si avvia, lavora alla massima potenza e si stabilizza.](images/dashboard-it.png)
+
+</details>
 
 - [La mia unità funzionerà?](#la-mia-unità-funzionerà)
 - [Cosa legge oltre alle impostazioni](#cosa-legge-oltre-alle-impostazioni)
@@ -187,6 +190,13 @@ nome. Se un'unità resta muta (sottorete diversa, router che filtra i broadcast)
 il suo indirizzo a mano: una richiesta diretta a un solo indirizzo passa, e il MAC viene
 letto dal dispositivo stesso.
 
+<details>
+<summary>Screenshot: aggiunta di un'unità</summary>
+
+![Il modulo di aggiunta elenca le unità trovate in rete; un'unità assente si aggiunge tramite il suo indirizzo.](images/add-it.png)
+
+</details>
+
 Una volta aggiunta un'unità, le altre non hanno bisogno della finestra di dialogo. A ogni
 avvio l'integrazione cerca in rete e mette le unità trovate sotto **Rilevato** nella
 pagina Dispositivi e servizi, dove a ciascuna basta un nome. Lì compare anche un'unità
@@ -328,7 +338,12 @@ Un dispositivo per condizionatore:
 - **pulsante** — verifica funzioni;
 - **numero** — livello del limite di potenza.
 
+<details>
+<summary>Screenshot: la pagina del dispositivo</summary>
+
 ![La pagina del dispositivo di un'unità.](images/device-it.png)
+
+</details>
 
 **I termometri dell'unità esterna** ci sono nelle unità inverter. Un'unità che non li ha
 non invia nulla al loro posto, e il sensore resta vuoto. Pochi minuti dopo lo spegnimento
@@ -393,6 +408,13 @@ restringe da sé:
   assente.
 - **Un sensore senza termometro dietro** resta vuoto o mostra un valore che non cambia
   mai. **Sbrinamento** resta spento su un'unità che non sbrina mai.
+
+<details>
+<summary>Screenshot: il risultato di «Verifica funzioni»</summary>
+
+![La notifica di «Verifica funzioni»: quali funzioni ha l'unità, quali le mancano e ora sono nascoste, e quali non sono state verificate in questa modalità.](images/check-it.png)
+
+</details>
 
 Un'entità che alla tua unità non serve si può disattivare nella pagina del dispositivo.
 Lasciata com'è, non fa danni.

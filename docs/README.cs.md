@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Místní ovládání klimatizací Broadlink s aplikací AC Freedom nebo AUX Home v Home Assistant](images/banner-cs.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · **Čeština** · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**Místní ovládání klimatizací Broadlink s aplikací AC Freedom nebo AUX Home v Home Assistant**
 
 AirCore komunikuje s klimatizací přímo, přes vaši vlastní síť: tovární modul Wi-Fi
 Broadlink v jednotce odpovídá přímo Home Assistant. Žádný cloud výrobce, žádný účet,
@@ -29,7 +27,12 @@ Broadlink v jednotce odpovídá přímo Home Assistant. Žádný cloud výrobce,
 
 Pokrývá jednotky AUX a mnoho značek postavených na hardwaru AUX.
 
+<details>
+<summary>Snímek obrazovky: jednotka vytápí ložnici</summary>
+
 ![Jednotka vytápí ložnici: skutečné hodnoty z jednoho zimního odpoledne — kompresor se rozbíhá, běží na plný výkon a ustaluje se.](images/dashboard-cs.png)
+
+</details>
 
 - [Bude moje jednotka fungovat?](#bude-moje-jednotka-fungovat)
 - [Co čte nad rámec nastavení](#co-čte-nad-rámec-nastavení)
@@ -175,6 +178,13 @@ Jednotky se v síti najdou automaticky: vyberte tu svou ze seznamu a pojmenujte 
 jednotka mlčí (jiná podsíť, router filtruje broadcasty), zadejte její adresu ručně:
 dotaz mířený na jedinou adresu projde a MAC se přečte přímo ze zařízení.
 
+<details>
+<summary>Snímek obrazovky: přidání jednotky</summary>
+
+![Formulář pro přidání ukazuje jednotky nalezené v síti; jednotku, která v seznamu chybí, přidáte podle adresy.](images/add-cs.png)
+
+</details>
+
 Jakmile je přidaná jedna jednotka, ostatní už dialog nepotřebují. Integrace při každém
 spuštění prohledá síť a nalezené jednotky zobrazí v části **Zjištěno** na stránce
 Zařízení a služby, kde stačí každou pojmenovat. Objeví se tam i jednotka, která se
@@ -307,7 +317,12 @@ Jedno zařízení na klimatizaci:
 - **tlačítko** — zkontrolovat funkce;
 - **číslo** — úroveň omezení výkonu.
 
+<details>
+<summary>Snímek obrazovky: stránka zařízení</summary>
+
 ![Stránka zařízení jednotky.](images/device-cs.png)
+
+</details>
 
 **Teploměry venkovní jednotky** mají invertorové jednotky. Jednotka, která je nemá, na
 jejich místě nic neposílá a senzor zůstává prázdný. Několik minut po vypnutí jednotky se
@@ -364,6 +379,13 @@ každá dostane všechny entity a AirCore je sám zužuje:
   nahlásila jako zapnutou, se nikdy nepovažuje za chybějící.
 - **Senzor bez teploměru** zůstává prázdný nebo ukazuje hodnotu, která se nikdy nemění.
   **Odmrazování** zůstává vypnuté u jednotky, která nikdy neodmrazuje.
+
+<details>
+<summary>Snímek obrazovky: výsledek „Zkontrolovat funkce“</summary>
+
+![Oznámení „Zkontrolovat funkce“: které funkce jednotka má, které jí chybí a jsou nyní skryté a které se v tomto režimu nekontrolovaly.](images/check-cs.png)
+
+</details>
 
 Entitu, kterou vaše jednotka nevyužije, můžete na stránce zařízení zakázat. Když ji
 necháte, nic nezkazí.

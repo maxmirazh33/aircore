@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Contrôle local des climatiseurs Broadlink pilotés par l'application AC Freedom ou AUX Home, dans Home Assistant](images/banner-fr.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Deutsch](README.de.md) · **Français** · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**Contrôle local des climatiseurs Broadlink pilotés par l'application AC Freedom ou AUX Home, dans Home Assistant**
 
 AirCore parle directement au climatiseur, sur votre propre réseau : le module Wi-Fi
 Broadlink d'origine de l'appareil répond lui-même à Home Assistant. Pas de cloud du
@@ -33,7 +31,12 @@ souder.
 Sont concernés les appareils AUX et les nombreuses marques construites sur du matériel
 AUX.
 
+<details>
+<summary>Capture d'écran : un appareil chauffe une chambre</summary>
+
 ![Un appareil chauffe une chambre : relevés réels d'un après-midi d'hiver, avec le compresseur qui démarre, tourne à pleine puissance puis se stabilise.](images/dashboard-fr.png)
+
+</details>
 
 - [Mon appareil fonctionnera-t-il ?](#mon-appareil-fonctionnera-t-il-)
 - [Ce qu'il lit en plus des réglages](#ce-quil-lit-en-plus-des-réglages)
@@ -192,6 +195,13 @@ liste et donnez-lui un nom. Si un appareil reste muet (autre sous-réseau, route
 filtre la diffusion), saisissez son adresse à la main : une requête adressée à une seule
 adresse passe, et l'adresse MAC est lue sur l'appareil lui-même.
 
+<details>
+<summary>Capture d'écran : ajout d'un appareil</summary>
+
+![Le formulaire d'ajout liste les appareils trouvés sur le réseau ; un appareil absent s'ajoute par son adresse.](images/add-fr.png)
+
+</details>
+
 Une fois un appareil ajouté, les autres n'ont plus besoin de la boîte de dialogue. À
 chaque démarrage, l'intégration cherche sur le réseau et place les appareils trouvés
 sous **Découvertes** sur la page Appareils et services, où il suffit de donner un nom à
@@ -334,7 +344,12 @@ Un appareil par climatiseur :
 - **bouton** — vérifier les fonctions ;
 - **nombre** — niveau de limitation de puissance.
 
+<details>
+<summary>Capture d'écran : la page de l'appareil</summary>
+
 ![La page d'un appareil.](images/device-fr.png)
+
+</details>
 
 **Les thermomètres de l'unité extérieure** existent sur les appareils inverter. Un
 appareil qui n'en a pas n'envoie rien à leur place, et le capteur reste vide. Quelques
@@ -402,6 +417,13 @@ entités, et AirCore les restreint lui-même :
   considérée comme absente.
 - **Un capteur sans thermomètre derrière** reste vide ou affiche une valeur qui ne change
   jamais. **Dégivrage** reste éteint sur un appareil qui ne dégivre jamais.
+
+<details>
+<summary>Capture d'écran : le résultat de « Vérifier les fonctions »</summary>
+
+![La notification de « Vérifier les fonctions » : les fonctions que l'appareil possède, celles qui lui manquent et sont désormais masquées, et celles non vérifiées dans ce mode.](images/check-fr.png)
+
+</details>
 
 Une entité dont votre appareil n'a pas l'usage peut être désactivée sur la page de
 l'appareil. Laissée telle quelle, elle ne gêne pas.

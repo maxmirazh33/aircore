@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![AC Freedom veya AUX Home uygulamasıyla kullanılan Broadlink klimaların Home Assistant'ta yerel kontrolü](images/banner-tr.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · **Türkçe** · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**AC Freedom veya AUX Home uygulamasıyla kullanılan Broadlink klimaların Home Assistant'ta yerel kontrolü**
 
 AirCore klimayla doğrudan, kendi ağınız üzerinden konuşur: cihazın fabrika çıkışlı
 Broadlink Wi-Fi modülü doğrudan Home Assistant'a yanıt verir. Üretici bulutu yok, hesap
@@ -30,7 +28,12 @@ yok, MQTT broker yok, köprü yok; yazılım yüklenecek ya da lehimlenecek hiç
 
 AUX cihazlarını ve AUX donanımı üzerine kurulu pek çok markayı kapsar.
 
+<details>
+<summary>Ekran görüntüsü: yatak odasını ısıtan bir cihaz</summary>
+
 ![Bir yatak odasını ısıtan cihaz: bir kış öğleden sonrasının gerçek ölçümleri; kompresör devreye giriyor, tam güçte çalışıyor ve dengeye oturuyor.](images/dashboard-tr.png)
+
+</details>
 
 - [Cihazım çalışır mı?](#cihazım-çalışır-mı)
 - [Ayarların ötesinde neler okunur](#ayarların-ötesinde-neler-okunur)
@@ -180,6 +183,13 @@ verin. Bir cihaz yanıt vermezse (farklı alt ağ, yayın paketlerini süzen yö
 adresini elle girin: tek bir adrese yöneltilen sorgu geçer ve MAC cihazın kendisinden
 okunur.
 
+<details>
+<summary>Ekran görüntüsü: cihaz ekleme</summary>
+
+![Ekleme formu ağda bulunan cihazları listeler; listede olmayan bir cihaz adresiyle eklenir.](images/add-tr.png)
+
+</details>
+
 Bir cihaz eklendikten sonra diğerleri için iletişim kutusuna gerek kalmaz. Entegrasyon
 her başladığında ağı tarar ve bulduğu cihazları Cihazlar ve hizmetler sayfasında
 **Keşfedilen** altına koyar; orada her birine yalnızca bir ad vermek yeterlidir. Wi-Fi
@@ -315,7 +325,12 @@ Her klima için bir cihaz:
 - **düğme** — işlevleri denetle;
 - **sayı** — güç sınırı seviyesi.
 
+<details>
+<summary>Ekran görüntüsü: cihaz sayfası</summary>
+
 ![Bir cihazın cihaz sayfası.](images/device-tr.png)
+
+</details>
 
 **Dış ünitenin termometreleri** inverter cihazlarda bulunur. Bunlara sahip olmayan bir
 cihaz onların yerine hiçbir şey göndermez ve sensör boş kalır. Cihaz kapatıldıktan
@@ -373,6 +388,13 @@ daraltır:
   sayılmaz.
 - **Arkasında termometre olmayan bir sensör** boş kalır ya da hiç değişmeyen bir değer
   gösterir. **Buz çözme**, hiç buz çözmeyen bir cihazda kapalı kalır.
+
+<details>
+<summary>Ekran görüntüsü: «İşlevleri denetle» sonucu</summary>
+
+![«İşlevleri denetle» bildirimi: cihazda hangi işlevlerin olduğu, hangilerinin olmadığı ve artık gizlendiği, hangilerinin bu modda denetlenmediği.](images/check-tr.png)
+
+</details>
 
 Cihazınızın işine yaramayan bir varlık cihaz sayfasında devre dışı bırakılabilir.
 Olduğu gibi bırakılırsa da zararı yoktur.

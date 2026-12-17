@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Lokalne sterowanie klimatyzatorami Broadlink z aplikacją AC Freedom lub AUX Home w Home Assistant](images/banner-pl.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · **Polski** · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**Lokalne sterowanie klimatyzatorami Broadlink z aplikacją AC Freedom lub AUX Home w Home Assistant**
 
 AirCore rozmawia z klimatyzatorem bezpośrednio, przez twoją własną sieć: fabryczny moduł
 Wi-Fi Broadlink w urządzeniu odpowiada samemu Home Assistant. Bez chmury producenta, bez
@@ -30,7 +28,12 @@ konta, bez brokera MQTT, bez mostka, bez wgrywania oprogramowania i lutowania.
 
 Obsługuje urządzenia AUX i wiele marek zbudowanych na sprzęcie AUX.
 
+<details>
+<summary>Zrzut ekranu: urządzenie ogrzewa sypialnię</summary>
+
 ![Urządzenie ogrzewa sypialnię: prawdziwe odczyty z jednego zimowego popołudnia — sprężarka startuje, pracuje na pełnej wydajności i się stabilizuje.](images/dashboard-pl.png)
+
+</details>
 
 - [Czy moje urządzenie zadziała?](#czy-moje-urządzenie-zadziała)
 - [Co odczytuje poza ustawieniami](#co-odczytuje-poza-ustawieniami)
@@ -182,6 +185,13 @@ Jeśli urządzenie milczy (inna podsieć, router filtruje rozgłoszenia), wpisz 
 ręcznie: zapytanie skierowane na jeden adres przechodzi, a MAC jest odczytywany z samego
 urządzenia.
 
+<details>
+<summary>Zrzut ekranu: dodawanie urządzenia</summary>
+
+![Formularz dodawania pokazuje urządzenia znalezione w sieci; urządzenie, którego brak na liście, dodaje się po adresie.](images/add-pl.png)
+
+</details>
+
 Gdy jedno urządzenie jest już dodane, pozostałe nie potrzebują okna dialogowego. Przy
 każdym starcie integracja przeszukuje sieć i umieszcza znalezione urządzenia w sekcji
 **Wykryte** na stronie Urządzenia oraz usługi, gdzie każdemu wystarczy nadać nazwę.
@@ -322,7 +332,12 @@ Jedno urządzenie na klimatyzator:
 - **przycisk** — sprawdź funkcje;
 - **liczba** — poziom ograniczenia mocy.
 
+<details>
+<summary>Zrzut ekranu: strona urządzenia</summary>
+
 ![Strona urządzenia.](images/device-pl.png)
+
+</details>
 
 **Termometry jednostki zewnętrznej** mają urządzenia inwerterowe. Urządzenie, które ich
 nie ma, nic w ich miejsce nie wysyła, a czujnik pozostaje pusty. Kilka minut po
@@ -383,6 +398,13 @@ funkcje ma urządzenie, więc każde dostaje wszystkie encje, a AirCore sam je z
 - **Czujnik bez termometru** pozostaje pusty lub pokazuje wartość, która nigdy się nie
   zmienia. **Odszranianie** pozostaje wyłączone w urządzeniu, które nigdy się nie
   odszrania.
+
+<details>
+<summary>Zrzut ekranu: wynik „Sprawdź funkcje”</summary>
+
+![Powiadomienie „Sprawdź funkcje”: jakie funkcje urządzenie ma, których nie ma i są teraz ukryte, a których nie sprawdzono w tym trybie.](images/check-pl.png)
+
+</details>
 
 Encję, która twojemu urządzeniu do niczego się nie przyda, możesz wyłączyć na stronie
 urządzenia. Pozostawiona nie szkodzi.

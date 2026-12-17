@@ -23,6 +23,9 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ### Changed
 
+- The README opens with a banner in its language. Its screenshots are taken anew with the
+  current interface, two more show adding a unit and the result of «Check functions»,
+  and all four are folded away until opened.
 - The device of a unit is looked up within its own entry, as Home Assistant 2027.8 will
   require: a lookup by identifier alone stops working there.
 - **Debug logging** in the options of the integration switches the whole debug log of

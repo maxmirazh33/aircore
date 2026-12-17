@@ -1,4 +1,4 @@
-<img src="custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Local control of Broadlink air conditioners with the AC Freedom or AUX Home app in Home Assistant](docs/images/banner-en.png)
 
 **English** · [Русский](docs/README.ru.md) · [Español](docs/README.es.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Nederlands](docs/README.nl.md) · [Italiano](docs/README.it.md) · [Polski](docs/README.pl.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Türkçe](docs/README.tr.md) · [Čeština](docs/README.cs.md) · [简体中文](docs/README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 # AirCore
-
-**Local control of Broadlink air conditioners with the AC Freedom or AUX Home app in Home Assistant**
 
 AirCore talks to the air conditioner directly, over your own network: the factory
 Broadlink WiFi module of the unit answers Home Assistant itself. No vendor cloud, no
@@ -30,7 +28,12 @@ account, no MQTT broker, no bridge, nothing to flash or solder.
 
 It covers AUX units and the many brands built on AUX hardware.
 
+<details>
+<summary>Screenshot: a unit heating a bedroom</summary>
+
 ![A unit heating a bedroom: real readings of one winter afternoon, with the compressor starting, running at full output and settling.](docs/images/dashboard-en.png)
+
+</details>
 
 - [Will my unit work?](#will-my-unit-work)
 - [What it reads beyond the settings](#what-it-reads-beyond-the-settings)
@@ -178,6 +181,13 @@ name. If a unit stays silent (different subnet, router filtering broadcasts), en
 address by hand: a probe aimed at a single address gets through, and the MAC is read from
 the device itself.
 
+<details>
+<summary>Screenshot: adding a unit</summary>
+
+![The form for adding a unit lists the units found on the network; a unit that is not there is added by its address.](docs/images/add-en.png)
+
+</details>
+
 Once one unit is added, the rest do not need the dialog. Every time it starts, the
 integration searches the network and puts the units it finds under **Discovered** on the
 Devices & services page, where each only needs a name. A unit that has just joined the
@@ -310,7 +320,12 @@ One device per air conditioner:
 - **button** — check functions;
 - **number** — power limit level.
 
+<details>
+<summary>Screenshot: the device page</summary>
+
 ![The device page of a unit.](docs/images/device-en.png)
+
+</details>
 
 **The thermometers of the outdoor unit** exist on inverter units. A unit that has none
 sends nothing in their place, and the sensor stays empty. A few minutes after the unit
@@ -369,6 +384,13 @@ so every unit gets the full set of entities, and AirCore narrows them down by it
   missing.
 - **A sensor with no thermometer behind it** stays empty or shows a value that never
   changes. **Defrost** stays off on a unit that never defrosts.
+
+<details>
+<summary>Screenshot: the result of «Check functions»</summary>
+
+![The notification of «Check functions»: which functions the unit has, which it lacks and are now hidden, and which were not checked in this mode.](docs/images/check-en.png)
+
+</details>
 
 An entity your unit has no use for can be disabled on the device page. Left as it is,
 it does no harm.

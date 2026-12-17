@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Lokale Steuerung von Broadlink-Klimaanlagen mit der App AC Freedom oder AUX Home in Home Assistant](images/banner-de.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · **Deutsch** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**Lokale Steuerung von Broadlink-Klimaanlagen mit der App AC Freedom oder AUX Home in Home Assistant**
 
 AirCore spricht direkt mit der Klimaanlage, über dein eigenes Netzwerk: Das werkseitige
 Broadlink-WLAN-Modul des Geräts antwortet Home Assistant selbst. Keine Hersteller-Cloud,
@@ -32,7 +30,12 @@ kein Konto, kein MQTT-Broker, keine Bridge, nichts zu flashen oder zu löten.
 Unterstützt werden Geräte von AUX und von den vielen Marken, die auf AUX-Hardware
 aufbauen.
 
+<details>
+<summary>Screenshot: ein Gerät heizt das Schlafzimmer</summary>
+
 ![Ein Gerät heizt ein Schlafzimmer: echte Messwerte eines Winternachmittags – der Kompressor startet, läuft mit voller Leistung und pendelt sich ein.](images/dashboard-de.png)
+
+</details>
 
 - [Funktioniert mein Gerät?](#funktioniert-mein-gerät)
 - [Was es über die Einstellungen hinaus liest](#was-es-über-die-einstellungen-hinaus-liest)
@@ -186,6 +189,13 @@ Namen. Bleibt ein Gerät stumm (anderes Subnetz, der Router filtert Broadcasts),
 Adresse von Hand ein: Eine Anfrage an eine einzelne Adresse kommt durch, und die MAC wird
 vom Gerät selbst gelesen.
 
+<details>
+<summary>Screenshot: ein Gerät hinzufügen</summary>
+
+![Das Formular zum Hinzufügen listet die im Netzwerk gefundenen Geräte auf; ein fehlendes Gerät wird über seine Adresse hinzugefügt.](images/add-de.png)
+
+</details>
+
 Ist ein Gerät hinzugefügt, brauchen die übrigen den Dialog nicht. Bei jedem Start sucht die
 Integration das Netzwerk ab und zeigt die gefundenen Geräte unter **Entdeckt** auf der
 Seite Geräte & Dienste, wo jedes nur noch einen Namen braucht. Ein Gerät, das gerade dem
@@ -326,7 +336,12 @@ Ein Gerät pro Klimaanlage:
 - **Taste** – Funktionen prüfen;
 - **Zahl** – Stufe der Leistungsbegrenzung.
 
+<details>
+<summary>Screenshot: die Geräteseite</summary>
+
 ![Die Geräteseite eines Geräts.](images/device-de.png)
+
+</details>
 
 **Die Thermometer des Außengeräts** gibt es bei Inverter-Geräten. Ein Gerät ohne sie
 schickt an ihrer Stelle nichts, und der Sensor bleibt leer. Ein paar Minuten nach dem
@@ -390,6 +405,13 @@ grenzt sie selbst ein:
   hat, gilt nie als fehlend.
 - **Ein Sensor ohne Thermometer dahinter** bleibt leer oder zeigt einen Wert, der sich nie
   ändert. **Abtauen** bleibt aus bei einem Gerät, das nie abtaut.
+
+<details>
+<summary>Screenshot: das Ergebnis von „Funktionen prüfen“</summary>
+
+![Die Meldung von „Funktionen prüfen“: welche Funktionen das Gerät hat, welche ihm fehlen und nun ausgeblendet sind und welche in diesem Modus nicht geprüft wurden.](images/check-de.png)
+
+</details>
 
 Eine Entität, die dein Gerät nicht braucht, kannst du auf der Geräteseite deaktivieren.
 Lässt du sie stehen, schadet sie nicht.

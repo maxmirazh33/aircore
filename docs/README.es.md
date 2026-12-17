@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Control local de aires acondicionados Broadlink con la app AC Freedom o AUX Home en Home Assistant](images/banner-es.png)
 
 [English](../README.md) · [Русский](README.ru.md) · **Español** · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**Control local de aires acondicionados Broadlink con la app AC Freedom o AUX Home en Home Assistant**
 
 AirCore se comunica con el aire acondicionado directamente, por tu propia red: el módulo
 WiFi Broadlink de fábrica del equipo le responde a Home Assistant. Sin la nube del
@@ -30,7 +28,12 @@ fabricante, sin cuenta, sin broker MQTT, sin puentes, sin nada que flashear ni s
 
 Sirve para equipos AUX y las muchas marcas construidas sobre hardware de AUX.
 
+<details>
+<summary>Captura de pantalla: un equipo calentando un dormitorio</summary>
+
 ![Un equipo calentando un dormitorio: lecturas reales de una tarde de invierno, con el compresor arrancando, funcionando a plena potencia y estabilizándose.](images/dashboard-es.png)
+
+</details>
 
 - [¿Funcionará mi equipo?](#funcionará-mi-equipo)
 - [Qué lee además de los ajustes](#qué-lee-además-de-los-ajustes)
@@ -183,6 +186,13 @@ nombre. Si un equipo permanece en silencio (otra subred, router que filtra broad
 introduce su dirección a mano: la sonda dirigida a una sola dirección sí pasa, y la MAC se
 lee del propio dispositivo.
 
+<details>
+<summary>Captura de pantalla: añadir un equipo</summary>
+
+![El formulario para añadir un equipo muestra los equipos encontrados en la red; uno que no aparece se añade por su dirección.](images/add-es.png)
+
+</details>
+
 Una vez añadido un equipo, los demás no necesitan el diálogo. Cada vez que se inicia, la
 integración busca en la red y coloca los equipos que encuentra en **Descubierto** en la
 página de Dispositivos y servicios, donde cada uno solo necesita un nombre. Un equipo que
@@ -322,7 +332,12 @@ Un dispositivo por cada aire acondicionado:
 - **botón**: comprobar funciones;
 - **número**: nivel del límite de potencia.
 
+<details>
+<summary>Captura de pantalla: la página del dispositivo</summary>
+
 ![La página del dispositivo de un equipo.](images/device-es.png)
+
+</details>
 
 **Los termómetros de la unidad exterior** existen en los equipos inverter. Un equipo que
 no los tiene no envía nada en su lugar, y el sensor queda vacío. Unos minutos después de
@@ -385,6 +400,13 @@ las acota por sí mismo:
   que el equipo ha informado activada nunca se toma por ausente.
 - **Un sensor sin termómetro detrás** queda vacío o muestra un valor que nunca cambia.
   **Desescarche** sigue apagado en un equipo que nunca desescarcha.
+
+<details>
+<summary>Captura de pantalla: el resultado de «Comprobar funciones»</summary>
+
+![La notificación de «Comprobar funciones»: qué funciones tiene el equipo, cuáles le faltan y quedan ocultas, y cuáles no se comprobaron en este modo.](images/check-es.png)
+
+</details>
 
 Una entidad que tu equipo no necesita puede desactivarse en la página del dispositivo.
 Si se deja como está, no hace daño.

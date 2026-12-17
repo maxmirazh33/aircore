@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Controle local de ares-condicionados Broadlink com o app AC Freedom ou AUX Home no Home Assistant](images/banner-pt-BR.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · **Português (Brasil)** · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**Controle local de ares-condicionados Broadlink com o app AC Freedom ou AUX Home no Home Assistant**
 
 O AirCore conversa com o ar-condicionado diretamente, pela sua própria rede: o módulo
 Wi-Fi Broadlink de fábrica do aparelho responde ao próprio Home Assistant. Sem nuvem do
@@ -31,7 +29,12 @@ fabricante, sem conta, sem broker MQTT, sem ponte, nada para regravar ou soldar.
 
 Atende aparelhos AUX e as muitas marcas construídas sobre o hardware da AUX.
 
+<details>
+<summary>Captura de tela: um aparelho aquecendo um quarto</summary>
+
 ![Um aparelho aquecendo um quarto: leituras reais de uma tarde de inverno, com o compressor partindo, trabalhando na potência máxima e se estabilizando.](images/dashboard-pt-BR.png)
+
+</details>
 
 - [Meu aparelho vai funcionar?](#meu-aparelho-vai-funcionar)
 - [O que ele lê além das configurações](#o-que-ele-lê-além-das-configurações)
@@ -183,6 +186,13 @@ nome a ele. Se um aparelho não responder (sub-rede diferente, roteador filtrand
 broadcasts), digite o endereço dele à mão: uma consulta direcionada a um único endereço
 passa, e o MAC é lido do próprio dispositivo.
 
+<details>
+<summary>Captura de tela: adicionando um aparelho</summary>
+
+![O formulário de adição lista os aparelhos encontrados na rede; um aparelho que não aparece é adicionado pelo endereço.](images/add-pt-BR.png)
+
+</details>
+
 Depois que um aparelho é adicionado, os outros não precisam do diálogo. Toda vez que
 inicia, a integração procura na rede e coloca os aparelhos encontrados em
 **Descoberto** na página Dispositivos e serviços, onde cada um só precisa de um nome. Um
@@ -323,7 +333,12 @@ Um dispositivo por ar-condicionado:
 - **botão** — verificar funções;
 - **número** — nível do limite de potência.
 
+<details>
+<summary>Captura de tela: a página do dispositivo</summary>
+
 ![A página do dispositivo de um aparelho.](images/device-pt-BR.png)
+
+</details>
 
 **Os termômetros da unidade externa** existem em aparelhos inverter. Um aparelho que não
 os tem não envia nada no lugar deles, e o sensor fica vazio. Alguns minutos depois que o
@@ -385,6 +400,13 @@ AirCore as restringe sozinho:
   o aparelho informou ligada nunca é tida como ausente.
 - **Um sensor sem termômetro por trás** fica vazio ou mostra um valor que nunca muda.
   **Degelo** fica desligado em um aparelho que nunca degela.
+
+<details>
+<summary>Captura de tela: o resultado de “Verificar funções”</summary>
+
+![A notificação de “Verificar funções”: quais funções o aparelho tem, quais faltam e agora ficam ocultas, e quais não foram verificadas neste modo.](images/check-pt-BR.png)
+
+</details>
 
 Uma entidade que não serve para o seu aparelho pode ser desativada na página do
 dispositivo. Se ficar como está, não faz mal nenhum.

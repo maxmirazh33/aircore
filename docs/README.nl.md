@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Lokale bediening van Broadlink-airco's met de app AC Freedom of AUX Home in Home Assistant](images/banner-nl.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Nederlands** · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**Lokale bediening van Broadlink-airco's met de app AC Freedom of AUX Home in Home Assistant**
 
 AirCore praat rechtstreeks met de airco, via je eigen netwerk: de originele
 Broadlink-wifimodule van het apparaat antwoordt Home Assistant zelf. Geen cloud van de
@@ -30,7 +28,12 @@ fabrikant, geen account, geen MQTT-broker, geen bridge, niets te flashen of te s
 
 Het ondersteunt apparaten van AUX en de vele merken die op AUX-hardware zijn gebouwd.
 
+<details>
+<summary>Schermafbeelding: een apparaat verwarmt een slaapkamer</summary>
+
 ![Een apparaat verwarmt een slaapkamer: echte metingen van één winterse middag, met de compressor die start, op vol vermogen draait en tot rust komt.](images/dashboard-nl.png)
+
+</details>
 
 - [Werkt mijn apparaat?](#werkt-mijn-apparaat)
 - [Wat het naast de instellingen uitleest](#wat-het-naast-de-instellingen-uitleest)
@@ -183,6 +186,13 @@ het een naam. Blijft een apparaat stil (ander subnet, router die broadcasts filt
 dan het adres handmatig in: een verzoek dat op één adres is gericht komt erdoor, en het
 MAC-adres wordt van het apparaat zelf gelezen.
 
+<details>
+<summary>Schermafbeelding: een apparaat toevoegen</summary>
+
+![Het formulier voor toevoegen toont de apparaten die op het netwerk zijn gevonden; een apparaat dat ontbreekt, voeg je toe via zijn adres.](images/add-nl.png)
+
+</details>
+
 Is er eenmaal één apparaat toegevoegd, dan hebben de andere het dialoogvenster niet nodig.
 Bij elke start doorzoekt de integratie het netwerk en zet de gevonden apparaten onder
 **Ontdekt** op de pagina Apparaten en diensten, waar elk alleen nog een naam nodig heeft.
@@ -324,7 +334,12 @@ Eén apparaat per airco:
 - **knop** – functies controleren;
 - **getal** – niveau vermogensbegrenzing.
 
+<details>
+<summary>Schermafbeelding: de apparaatpagina</summary>
+
 ![De apparaatpagina van een apparaat.](images/device-nl.png)
+
+</details>
 
 **De thermometers van de buitenunit** komen voor bij inverterapparaten. Een apparaat dat
 ze niet heeft, stuurt er niets voor in de plaats, en de sensor blijft leeg. Een paar
@@ -389,6 +404,13 @@ apparaat krijgt alle entiteiten en AirCore beperkt ze zelf:
   heeft gemeld, geldt nooit als ontbrekend.
 - **Een sensor zonder thermometer erachter** blijft leeg of toont een waarde die nooit
   verandert. **Ontdooien** blijft uit bij een apparaat dat nooit ontdooit.
+
+<details>
+<summary>Schermafbeelding: het resultaat van ‘Functies controleren’</summary>
+
+![De melding van ‘Functies controleren’: welke functies het apparaat heeft, welke ontbreken en nu verborgen zijn, en welke in deze modus niet zijn gecontroleerd.](images/check-nl.png)
+
+</details>
 
 Een entiteit waar je apparaat niets aan heeft, kun je op de apparaatpagina uitschakelen.
 Laat je hem staan, dan kan dat geen kwaad.

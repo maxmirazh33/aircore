@@ -18,8 +18,9 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 - When the passcode of a newer module opens no session — a module of the AUX Home app
   whose passcode from the cloud is turned down — AirCore also tries the fixed key that
   firmware 62xxx builds a session from without the passcode, with the MAC in both byte
-  orders. Before it, the fields AUX Home lists for the unit that look like a key are tried
-  too, and one that opens the session is kept in place of the passcode. The passcode is
+  orders. Before it, the password AUX Home lists for the unit, when it differs from the
+  passcode, and the fields that look like a key are tried too, and one that opens the
+  session is kept in place of the passcode. The passcode is
   still tried first, so the units that work stay as they are, and the debug log tells
   which key opened the session.
 - A function the unit lacks is found out at once: after a function is switched on, the

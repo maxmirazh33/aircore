@@ -371,19 +371,26 @@ def unit_keys(unit: dict[str, Any], passcode: str) -> tuple[tuple[str, bytes], .
     """Fields of a unit that may hold a key of its module, each with its name.
 
     A module the cloud has registered may build its session key from a key of its own
-    rather than from the passcode. Which field that would be is not known, so every
-    field named like a key is offered as it is, and also decoded when it is hex.
+    rather than from the passcode. Which field that would be is not known, so the
+    password of the unit comes first when it differs from the passcode, then every
+    field named like a key; each as it is and also decoded when it is hex.
     """
     found: list[tuple[str, bytes]] = []
-    for name, value in sorted(unit.items(), key=lambda item: str(item[0])):
-        if "key" not in str(name).lower() or not isinstance(value, str):
-            continue
-        if not value or len(value) > MAX_KEY_LENGTH or value == passcode:
-            continue
-        found.append((str(name), value.encode()))
+
+    def offer(name: str, value: Any) -> None:
+        if not isinstance(value, str) or not value or len(value) > MAX_KEY_LENGTH:
+            return
+        if value == passcode:
+            return
+        found.append((name, value.encode()))
         if len(value) % 2 == 0:
             with contextlib.suppress(ValueError):
                 found.append((f"{name} (hex)", bytes.fromhex(value)))
+
+    offer("password", unit.get("password"))
+    for name, value in sorted(unit.items(), key=lambda item: str(item[0])):
+        if "key" in str(name).lower():
+            offer(str(name), value)
     unique: dict[bytes, str] = {}
     for name, key in found:
         unique.setdefault(key, name)

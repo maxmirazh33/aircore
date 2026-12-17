@@ -370,6 +370,21 @@ def test_fields_named_like_a_key_are_offered_as_keys() -> None:
     )
 
 
+def test_password_that_differs_from_the_passcode_is_tried_first() -> None:
+    unit = {**UNIT, "password": "Pa55w0rdXY", "productKey": "abc"}
+
+    assert unit_keys(unit, "Zx9Qw7Er5T") == (
+        ("password", b"Pa55w0rdXY"),
+        ("productKey", b"abc"),
+    )
+    hex_password = {**UNIT, "password": "0a1b2c3d4e"}
+    assert unit_keys(hex_password, "Zx9Qw7Er5T") == (
+        ("password", b"0a1b2c3d4e"),
+        ("password (hex)", bytes.fromhex("0a1b2c3d4e")),
+    )
+    assert unit_keys({**UNIT, "password": "Zx9Qw7Er5T"}, "Zx9Qw7Er5T") == ()
+
+
 def test_keys_of_a_unit_are_handed_over_with_the_passcode(caplog) -> None:
     caplog.set_level("DEBUG", logger="custom_components.aircore")
     cloud = _cloud(

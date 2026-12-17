@@ -257,7 +257,7 @@ formulario comprueba que responde el mismo equipo.
 | …no dejó que la integración leyera el equipo | Un módulo más nuevo aceptó la conexión y luego no respondió nada. Si escribiste la MAC, revísala; si no, por favor abre un issue con el registro de depuración. |
 | El módulo no aceptó este código de acceso | El código de acceso escrito no es el del módulo: revísalo e inténtalo de nuevo. |
 | El módulo no aceptó el código de acceso de la nube de AUX Home · El equipo no aceptó el código de acceso que él mismo entregó por Bluetooth | El módulo rechazó un código de acceso que debería conocer: por favor, abre un issue con el registro de depuración. |
-| AUX Home rechazó el correo o la contraseña | Revísalos y comprueba que el país sea aquel en el que se creó la cuenta. |
+| AUX Home rechazó el correo o la contraseña | Compruébalos: son los mismos con los que inicias sesión en la app AUX Home. AirCore busca la cuenta en todos los servidores regionales; el país solo decide a cuál se pregunta primero. |
 | AUX Home rechazó el inicio de sesión: … | El formulario muestra el motivo que dio el servidor. Una cuenta creada con un número de teléfono, Google o Facebook necesita primero una contraseña establecida en la app AUX Home; tras intentos fallidos, inicia sesión una vez en la app y vuelve a intentarlo. |
 | Esta cuenta no tiene ningún aire acondicionado con esta dirección MAC | Inicia sesión con la cuenta a la que está añadido el equipo (un equipo compartido cuenta). |
 | El equipo aceptó la red pero no entregó su código de acceso | El equipo no estaba en modo de configuración. Restablece su WiFi con el control remoto e inténtalo de nuevo. |

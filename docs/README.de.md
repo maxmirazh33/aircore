@@ -263,7 +263,7 @@ ein: Das Formular prüft, dass dort dasselbe Gerät antwortet.
 | …hat der Integration nicht erlaubt, das Gerät auszulesen | Ein neueres Modul hat die Verbindung angenommen und dann nichts geantwortet. Wenn du die MAC eingegeben hast, prüfe sie; andernfalls eröffne bitte ein Issue mit dem Debug-Protokoll. |
 | Das Modul hat diesen Passcode nicht akzeptiert | Der eingegebene Passcode ist nicht der des Moduls: Prüfe ihn und versuche es erneut. |
 | Das Modul hat den Passcode aus der AUX Home Cloud nicht akzeptiert · Das Gerät hat den Passcode, den es über Bluetooth ausgegeben hat, nicht akzeptiert | Das Modul hat einen Passcode abgelehnt, den es kennen müsste: Bitte eröffne ein Issue mit dem Debug-Protokoll. |
-| AUX Home hat die E-Mail oder das Passwort abgelehnt | Prüfe beides und ob das Land dasjenige ist, in dem das Konto erstellt wurde. |
+| AUX Home hat die E-Mail oder das Passwort abgelehnt | Prüfe sie: Es sind dieselben, mit denen du dich in der AUX Home App anmeldest. AirCore sucht das Konto auf allen regionalen Servern; das Land bestimmt nur, welcher zuerst gefragt wird. |
 | AUX Home hat die Anmeldung abgelehnt: … | Das Formular zeigt den Grund, den der Server nennt. Ein Konto, das mit einer Telefonnummer, Google oder Facebook erstellt wurde, braucht zuerst ein Passwort in der AUX Home App; nach fehlgeschlagenen Versuchen melde dich einmal in der App an und versuche es dann erneut. |
 | In diesem Konto gibt es keine Klimaanlage mit dieser MAC-Adresse | Melde dich mit dem Konto an, zu dem das Gerät hinzugefügt ist (ein geteiltes Gerät zählt auch). |
 | Das Gerät hat das Netzwerk übernommen, aber seinen Passcode behalten | Das Gerät war nicht im Einrichtungsmodus. Setze sein WLAN mit der Fernbedienung zurück und versuche es erneut. |

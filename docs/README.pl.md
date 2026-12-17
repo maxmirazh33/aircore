@@ -257,7 +257,7 @@ sprawdzi, czy odpowiada pod nim to samo urządzenie.
 | …nie pozwolił integracji odczytać urządzenia | Nowszy moduł przyjął połączenie, a potem nic nie odpowiedział. Jeśli MAC został wpisany ręcznie, sprawdź go; w przeciwnym razie otwórz zgłoszenie z logiem debugowania. |
 | Moduł nie przyjął tego kodu dostępu | Wpisany kod dostępu nie należy do modułu: sprawdź go i spróbuj ponownie. |
 | Moduł nie przyjął kodu dostępu z chmury AUX Home · Urządzenie nie przyjęło kodu dostępu, który samo przekazało przez Bluetooth | Moduł odrzucił kod dostępu, który powinien znać: otwórz zgłoszenie z logiem debugowania. |
-| AUX Home odrzucił adres e-mail lub hasło | Sprawdź je oraz czy wybrany kraj to ten, w którym utworzono konto. |
+| AUX Home odrzucił adres e-mail lub hasło | Sprawdź je: to te same, którymi logujesz się w aplikacji AUX Home. AirCore szuka konta na wszystkich serwerach regionalnych; kraj decyduje tylko o tym, który zostanie zapytany jako pierwszy. |
 | AUX Home odrzucił logowanie: … | Formularz pokazuje powód podany przez serwer. Konto utworzone za pomocą numeru telefonu, Google lub Facebooka najpierw potrzebuje hasła ustawionego w aplikacji AUX Home; po nieudanych próbach zaloguj się raz w aplikacji i spróbuj ponownie. |
 | To konto nie ma klimatyzatora z tym adresem MAC | Zaloguj się na konto, do którego dodano urządzenie (urządzenie udostępnione też się liczy). |
 | Urządzenie przyjęło sieć, ale zachowało kod dostępu | Urządzenie nie było w trybie konfiguracji. Zresetuj jego Wi-Fi pilotem i spróbuj ponownie. |

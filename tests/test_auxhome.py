@@ -19,6 +19,7 @@ from custom_components.aircore.auxhome import (
     LOGIN_PATH,
     PUBLIC_KEY_PATH,
     REGIONS,
+    AuxHomeAccountMissing,
     AuxHomeAuthError,
     AuxHomeClient,
     AuxHomeError,
@@ -272,13 +273,46 @@ def test_refusal_is_told_with_the_words_of_the_server() -> None:
     assert (failure.value.code, failure.value.message) == (60500, "没有权限")
 
 
-def test_wrong_password_is_not_tried_on_other_servers() -> None:
-    cloud = _cloud({"code": 60009, "message": "wrong password"})
+WRONG = {"code": 60009, "message": "Incorrect account or password"}
 
-    with pytest.raises(AuxHomeAuthError):
+
+def test_account_kept_elsewhere_is_found_past_incorrect_account_or_password() -> None:
+    """Every server answers so for an account it does not keep, as for a wrong password."""
+    cloud = _cloud({US: WRONG, EU: WRONG, SG: WRONG, RU: SIGNED_IN}, {"code": 200, "data": [UNIT]})
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+
+
+def test_wrong_password_is_told_once_every_server_refused_it() -> None:
+    cloud = _cloud(WRONG)
+
+    with pytest.raises(AuxHomeAuthError) as failure:
+        _passcode(cloud)
+
+    assert not isinstance(failure.value, AuxHomeAccountMissing)
+    assert set(cloud.hosts) == set(HOSTS.values())
+
+
+def test_locked_account_is_not_tried_on_other_servers() -> None:
+    cloud = _cloud({"code": 9021, "message": "locked"})
+
+    with pytest.raises(AuxHomeLockedError):
         _passcode(cloud)
 
     assert set(cloud.hosts) == {US}
+
+
+def test_server_that_cannot_be_reached_comes_before_a_wrong_password() -> None:
+    cloud = _cloud(WRONG)
+    cloud.replies[PUBLIC_KEY_PATH] = {
+        **dict.fromkeys(HOSTS.values(), KEY_REPLY),
+        RU: aiohttp.ClientError("down"),
+    }
+
+    with pytest.raises(AuxHomeError) as failure:
+        _passcode(cloud)
+
+    assert not isinstance(failure.value, AuxHomeAuthError)
 
 
 def test_regions_name_countries_and_servers_that_exist() -> None:

@@ -89,7 +89,7 @@
       "invalid_passcode": "Questo non è un codice di accesso: servono dieci caratteri o venti cifre esadecimali",
       "typed_passcode_refused": "Il modulo non ha accettato questo codice di accesso. Controllalo e riprova.",
       "cloud_passcode_refused": "Il modulo non ha accettato il codice di accesso del cloud AUX Home. Attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
-      "invalid_auth": "AUX Home ha rifiutato l'email o la password. Verifica che il paese sia quello in cui è stato creato l'account.",
+      "invalid_auth": "AUX Home ha rifiutato l'email o la password. Controllali: sono gli stessi con cui accedi all'app AUX Home.",
       "cloud_refused": "AUX Home ha rifiutato l'accesso: {cloud_message}. Un account creato con un numero di telefono, Google o Facebook non ha una password finché non ne viene impostata una nell'app AUX Home. Dopo tentativi falliti il cloud può chiedere una verifica con immagine: accedi una volta nell'app, poi riprova.",
       "account_locked": "AUX Home ha bloccato l'account dopo troppi tentativi. Attendi un po' e riprova.",
       "unit_not_on_account": "Questo account non ha nessun condizionatore con questo indirizzo MAC. Accedi con l'account a cui è aggiunta l'unità.",

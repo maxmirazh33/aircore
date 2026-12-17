@@ -89,7 +89,7 @@
       "invalid_passcode": "To nie jest kod dostępu: oczekiwano dziesięciu znaków lub dwudziestu cyfr szesnastkowych",
       "typed_passcode_refused": "Moduł nie przyjął tego kodu dostępu. Sprawdź go i spróbuj ponownie.",
       "cloud_passcode_refused": "Moduł nie przyjął kodu dostępu z chmury AUX Home. Włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
-      "invalid_auth": "AUX Home odrzucił adres e-mail lub hasło. Sprawdź, czy wybrany kraj to ten, w którym utworzono konto.",
+      "invalid_auth": "AUX Home odrzucił adres e-mail lub hasło. Sprawdź je: to te same, którymi logujesz się w aplikacji AUX Home.",
       "cloud_refused": "AUX Home odrzucił logowanie: {cloud_message}. Konto utworzone za pomocą numeru telefonu, Google lub Facebooka nie ma hasła, dopóki nie zostanie ustawione w aplikacji AUX Home. Po nieudanych próbach chmura może wymagać weryfikacji captcha: zaloguj się raz w aplikacji i spróbuj ponownie.",
       "account_locked": "AUX Home zablokował konto po zbyt wielu próbach. Odczekaj chwilę i spróbuj ponownie.",
       "unit_not_on_account": "To konto nie ma klimatyzatora z tym adresem MAC. Zaloguj się na konto, do którego dodano urządzenie.",

@@ -269,7 +269,7 @@ adresse : le formulaire vérifie que c'est bien le même appareil qui y répond.
 | …n'a pas laissé l'intégration lire l'appareil | Un module récent a accepté la connexion puis n'a plus rien répondu. Si vous avez saisi l'adresse MAC, vérifiez-la ; sinon, merci d'ouvrir une issue avec le journal de débogage. |
 | Le module n'a pas accepté ce code d'accès | Le code saisi n'est pas celui du module : vérifiez-le et réessayez. |
 | Le module n'a pas accepté le code d'accès du cloud AUX Home · L'appareil n'a pas accepté le code d'accès qu'il a lui-même donné par Bluetooth | Le module a refusé un code qu'il devrait connaître : merci d'ouvrir une issue avec le journal de débogage. |
-| AUX Home a refusé l'e-mail ou le mot de passe | Vérifiez-les, ainsi que le pays : ce doit être celui dans lequel le compte a été créé. |
+| AUX Home a refusé l'e-mail ou le mot de passe | Vérifiez-les : ce sont ceux avec lesquels vous vous connectez à l'application AUX Home. AirCore cherche le compte sur tous les serveurs régionaux ; le pays décide seulement lequel est interrogé en premier. |
 | AUX Home a refusé la connexion : … | Le formulaire affiche la raison donnée par le serveur. Un compte créé avec un numéro de téléphone, Google ou Facebook doit d'abord recevoir un mot de passe dans l'application AUX Home ; après des tentatives échouées, connectez-vous une fois dans l'application, puis réessayez. |
 | Ce compte n'a aucun climatiseur avec cette adresse MAC | Connectez-vous avec le compte auquel l'appareil est ajouté (un appareil partagé compte aussi). |
 | L'appareil a accepté le réseau mais a gardé son code d'accès | L'appareil n'était pas en mode configuration. Réinitialisez son Wi-Fi avec la télécommande et réessayez. |

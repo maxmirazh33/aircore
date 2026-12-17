@@ -89,7 +89,7 @@
       "invalid_passcode": "Bu bir erişim kodu değil: on karakter veya yirmi onaltılık rakam bekleniyor",
       "typed_passcode_refused": "Modül bu erişim kodunu kabul etmedi. Kontrol edip yeniden deneyin.",
       "cloud_passcode_refused": "Modül, AUX Home bulutundan gelen erişim kodunu kabul etmedi. Entegrasyon için hata ayıklama günlüğünü etkinleştirin, yeniden deneyin ve günlüğü bir issue ile bildirin.",
-      "invalid_auth": "AUX Home e-postayı veya parolayı reddetti. Seçili ülkenin, hesabın oluşturulduğu ülke olduğunu kontrol edin.",
+      "invalid_auth": "AUX Home e-postayı veya parolayı reddetti. Bunları kontrol edin: AUX Home uygulamasına giriş yaptığınız bilgilerle aynı olmalıdır.",
       "cloud_refused": "AUX Home oturum açmayı reddetti: {cloud_message}. Telefon numarası, Google veya Facebook ile oluşturulan bir hesabın, AUX Home uygulamasında bir parola belirlenene kadar parolası yoktur. Başarısız denemelerden sonra bulut resimli doğrulama isteyebilir: uygulamada bir kez oturum açın, sonra yeniden deneyin.",
       "account_locked": "AUX Home çok fazla denemeden sonra hesabı kilitledi. Bir süre bekleyip yeniden deneyin.",
       "unit_not_on_account": "Bu hesapta bu MAC adresine sahip bir klima yok. Cihazın eklendiği hesapla oturum açın.",

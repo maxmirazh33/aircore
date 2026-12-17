@@ -38,10 +38,11 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 ### Fixed
 
 - Signing in to AUX Home with an account of the Americas, Asia or Russia: AirCore asked
-  only the European server and took its «account does not exist» for a wrong password.
-  It now asks the server of the chosen country first, then the other regional servers,
-  and stays with the one that keeps the account. A server that cannot be reached no
-  longer ends the sign-in.
+  only the European server, which answers «incorrect account or password» to an account
+  it does not keep just as to a wrong password. It now asks the server of the chosen
+  country first, then the other regional servers, and stays with the one that keeps the
+  account; the email or the password is called wrong only when no server takes them. A
+  server that cannot be reached no longer ends the sign-in.
 - A refusal of AUX Home other than a wrong password — a picture check, an account made with
   a phone number or a social login and no password, an account the server limits — is no
   longer shown as a wrong password: the form shows the message of the server, and the

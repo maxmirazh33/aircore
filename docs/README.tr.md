@@ -253,7 +253,7 @@ form, orada aynı cihazın yanıt verdiğini kontrol eder.
 | …entegrasyonun cihazı okumasına izin vermedi | Yeni bir modül bağlantıyı kabul etti, sonra hiçbir yanıt vermedi. MAC'i elle girdiyseniz kontrol edin; aksi halde lütfen hata ayıklama günlüğüyle bir issue açın. |
 | Modül bu erişim kodunu kabul etmedi | Girilen erişim kodu modülün kodu değil: kontrol edip yeniden deneyin. |
 | Modül, AUX Home bulutundan gelen erişim kodunu kabul etmedi · Cihaz, Bluetooth üzerinden kendi verdiği erişim kodunu kabul etmedi | Modül bilmesi gereken bir erişim kodunu reddetti: lütfen hata ayıklama günlüğüyle bir issue açın. |
-| AUX Home e-postayı veya parolayı reddetti | Bunları ve ülkenin, hesabın oluşturulduğu ülke olduğunu kontrol edin. |
+| AUX Home e-postayı veya parolayı reddetti | Bunları kontrol edin: AUX Home uygulamasına giriş yaptığınız bilgilerle aynı olmalıdır. AirCore hesabı tüm bölgesel sunucularda arar; ülke yalnızca ilk hangisine sorulacağını belirler. |
 | AUX Home oturum açmayı reddetti: … | Form, sunucunun verdiği nedeni gösterir. Telefon numarası, Google veya Facebook ile oluşturulan bir hesabın önce AUX Home uygulamasında bir parola belirlemesi gerekir; başarısız denemelerden sonra uygulamada bir kez oturum açın, sonra yeniden deneyin. |
 | Bu hesapta bu MAC adresine sahip bir klima yok | Cihazın eklendiği hesapla oturum açın (paylaşılan bir cihaz da sayılır). |
 | Cihaz ağ bilgilerini aldı ancak erişim kodunu vermedi | Cihaz kurulum modunda değildi. Wi-Fi ayarını kumandayla sıfırlayın ve yeniden deneyin. |

@@ -250,7 +250,7 @@ the same unit answers there.
 | …did not let the integration read the unit | A newer module took the connection and then answered nothing. If you typed the MAC, check it; otherwise please open an issue with the debug log. |
 | The module did not accept this passcode | The typed passcode is not the module's: check it and try again. |
 | The module did not accept the passcode from the AUX Home cloud · The unit did not accept the passcode it handed out over Bluetooth | The module refused a passcode it should know: please open an issue with the debug log. |
-| AUX Home refused the email or the password | Check them and that the country is the one the account was created in. |
+| AUX Home refused the email or the password | Check them: they are the ones you sign in to the AUX Home app with. AirCore looks for the account on every regional server; the country only decides which one is asked first. |
 | AUX Home refused the sign-in: … | The form shows the reason the server gave. An account made with a phone number, Google or Facebook needs a password set in the AUX Home app first; after failed attempts, sign in once in the app, then try again. |
 | This account has no air conditioner with this MAC address | Sign in with the account the unit is added to (a shared unit counts). |
 | The unit took the network but kept its passcode | The unit was not in setup mode. Reset its WiFi with the remote and try again. |

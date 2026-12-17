@@ -258,7 +258,7 @@ formulário verifica se o mesmo aparelho responde ali.
 | …não deixou a integração ler o aparelho | Um módulo mais novo aceitou a conexão e depois não respondeu nada. Se você digitou o MAC, confira; caso contrário, abra uma issue com o log de depuração. |
 | O módulo não aceitou este código de acesso | O código digitado não é o do módulo: confira e tente de novo. |
 | O módulo não aceitou o código de acesso da nuvem AUX Home · O aparelho não aceitou o código de acesso que ele mesmo entregou por Bluetooth | O módulo recusou um código que ele deveria conhecer: abra uma issue com o log de depuração. |
-| O AUX Home recusou o e-mail ou a senha | Confira os dois e se o país é aquele em que a conta foi criada. |
+| O AUX Home recusou o e-mail ou a senha | Confira-os: são os mesmos com que você entra no app AUX Home. O AirCore procura a conta em todos os servidores regionais; o país só decide qual é consultado primeiro. |
 | O AUX Home recusou o login: … | O formulário mostra o motivo dado pelo servidor. Uma conta criada com número de telefone, Google ou Facebook precisa primeiro de uma senha definida no app AUX Home; após tentativas sem sucesso, entre uma vez no app e tente novamente. |
 | Esta conta não tem nenhum ar-condicionado com este endereço MAC | Entre com a conta à qual o aparelho foi adicionado (um aparelho compartilhado também vale). |
 | O aparelho aceitou a rede, mas guardou seu código de acesso | O aparelho não estava no modo de configuração. Redefina o Wi-Fi dele com o controle remoto e tente de novo. |

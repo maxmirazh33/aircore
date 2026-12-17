@@ -246,7 +246,7 @@ stránce integrace, zvolte **Překonfigurovat** a zadejte novou adresu: formulá
 | …nedovolil integraci jednotku přečíst | Novější modul přijal spojení a pak už nic neodpověděl. Pokud jste MAC zadali ručně, zkontrolujte ji; jinak prosím založte issue s ladicím protokolem. |
 | Modul tento přístupový kód nepřijal | Zadaný přístupový kód nepatří modulu: zkontrolujte ho a zkuste to znovu. |
 | Modul nepřijal přístupový kód z cloudu AUX Home · Jednotka nepřijala přístupový kód, který sama poskytla přes Bluetooth | Modul odmítl přístupový kód, který by měl znát: založte prosím issue s ladicím protokolem. |
-| AUX Home odmítl e-mail nebo heslo | Zkontrolujte je a také, zda je zvolena země, ve které byl účet vytvořen. |
+| AUX Home odmítl e-mail nebo heslo | Zkontrolujte je: jsou to tytéž údaje, kterými se přihlašujete do aplikace AUX Home. AirCore hledá účet na všech regionálních serverech; země jen určuje, na který se obrátí jako první. |
 | AUX Home odmítl přihlášení: … | Formulář ukáže důvod, který uvedl server. Účet vytvořený telefonním číslem, přes Google nebo Facebook nejprve potřebuje heslo nastavené v aplikaci AUX Home; po neúspěšných pokusech se jednou přihlaste v aplikaci a zkuste to znovu. |
 | Tento účet nemá žádnou klimatizaci s touto MAC adresou | Přihlaste se účtem, do kterého je jednotka přidána (sdílená jednotka se počítá). |
 | Jednotka síť převzala, ale přístupový kód si nechala | Jednotka nebyla v režimu nastavení. Resetujte její Wi-Fi dálkovým ovladačem a zkuste to znovu. |

@@ -260,7 +260,7 @@ formulier controleert of daar hetzelfde apparaat antwoordt.
 | …liet de integratie het apparaat niet uitlezen | Een nieuwere module nam de verbinding aan en antwoordde daarna niets. Als je het MAC-adres hebt ingevoerd, controleer het; open anders een issue met het debuglogboek. |
 | De module heeft deze toegangscode niet geaccepteerd | De ingevoerde toegangscode is niet die van de module: controleer hem en probeer het opnieuw. |
 | De module heeft de toegangscode uit de AUX Home-cloud niet geaccepteerd · Het apparaat heeft de toegangscode die het zelf via Bluetooth afgaf niet geaccepteerd | De module weigerde een toegangscode die hij zou moeten kennen: open een issue met het debuglogboek. |
-| AUX Home heeft het e-mailadres of het wachtwoord geweigerd | Controleer ze, en of het land overeenkomt met het land waarin het account is aangemaakt. |
+| AUX Home heeft het e-mailadres of het wachtwoord geweigerd | Controleer ze: het zijn dezelfde waarmee je inlogt in de AUX Home-app. AirCore zoekt het account op alle regionale servers; het land bepaalt alleen welke als eerste wordt gevraagd. |
 | AUX Home heeft het aanmelden geweigerd: … | Het formulier toont de reden die de server gaf. Een account dat met een telefoonnummer, Google of Facebook is aangemaakt, heeft eerst een wachtwoord nodig dat in de AUX Home-app is ingesteld; meld je na mislukte pogingen één keer aan in de app en probeer het daarna opnieuw. |
 | Dit account heeft geen airco met dit MAC-adres | Log in met het account waaraan het apparaat is toegevoegd (een gedeeld apparaat telt ook). |
 | Het apparaat heeft het netwerk overgenomen, maar zijn toegangscode niet afgegeven | Het apparaat stond niet in de instelmodus. Reset de wifi met de afstandsbediening en probeer het opnieuw. |

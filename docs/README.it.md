@@ -263,7 +263,7 @@ indirizzo: la schermata controlla che lì risponda la stessa unità.
 | …non ha permesso all'integrazione di leggere l'unità | Un modulo più recente ha accettato la connessione e poi non ha risposto più nulla. Se hai inserito il MAC a mano, controllalo; altrimenti apri una issue con il log di debug. |
 | Il modulo non ha accettato questo codice di accesso | Il codice inserito non è quello del modulo: controllalo e riprova. |
 | Il modulo non ha accettato il codice di accesso del cloud AUX Home · L'unità non ha accettato il codice di accesso che lei stessa ha fornito tramite Bluetooth | Il modulo ha rifiutato un codice che dovrebbe conoscere: apri una issue con il log di debug. |
-| AUX Home ha rifiutato l'email o la password | Controllale, e controlla che il paese sia quello in cui è stato creato l'account. |
+| AUX Home ha rifiutato l'email o la password | Controllali: sono gli stessi con cui accedi all'app AUX Home. AirCore cerca l'account su tutti i server regionali; il paese decide solo quale interrogare per primo. |
 | AUX Home ha rifiutato l'accesso: … | La schermata mostra il motivo indicato dal server. Un account creato con un numero di telefono, Google o Facebook deve prima avere una password impostata nell'app AUX Home; dopo tentativi falliti, accedi una volta nell'app e poi riprova. |
 | Questo account non ha nessun condizionatore con questo indirizzo MAC | Accedi con l'account a cui è aggiunta l'unità (vale anche un'unità condivisa). |
 | L'unità ha accettato la rete ma ha tenuto per sé il codice di accesso | L'unità non era in modalità di configurazione. Reimposta il suo Wi-Fi con il telecomando e riprova. |

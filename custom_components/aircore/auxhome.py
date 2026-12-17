@@ -501,21 +501,27 @@ class AuxHomeClient:
     async def sign_in(self, email: str, password: str) -> str:
         """Sign in on the regional server that keeps the account, and stay with it.
 
-        A wrong password or a locked account ends the sign-in at once. A server that
-        cannot be reached, or that refuses for a reason of its own, is passed over, so
-        that an account kept by another one is still found; if none keeps the account,
-        the refusal is reported first, then the server that could not be reached.
+        A server answers «incorrect account or password» alike to a wrong password and
+        to an account it does not keep, so that answer is passed over too, and so is a
+        server that cannot be reached or refuses for a reason of its own: an account kept
+        by another server is still found. Only a locked account ends the sign-in at once.
+        If no server signs in, a refusal of its own is reported first, then a server that
+        could not be reached, as it may keep the account, then the wrong email or password.
         """
         refused: AuxHomeRefused | None = None
         unreachable: AuxHomeError | None = None
+        wrong: AuxHomeAuthError | None = None
         for host in self.hosts():
             self._host = host
             try:
                 token = await self._sign_in_here(email, password)
             except AuxHomeAccountMissing:
                 continue
-            except (AuxHomeAuthError, AuxHomeLockedError):
+            except AuxHomeLockedError:
                 raise
+            except AuxHomeAuthError as err:
+                wrong = wrong or err
+                continue
             except AuxHomeRefused as err:
                 _LOGGER.debug("AUX Home: %s refused the sign-in: %s", host, err)
                 refused = refused or err
@@ -530,6 +536,8 @@ class AuxHomeClient:
             raise refused
         if unreachable is not None:
             raise unreachable
+        if wrong is not None:
+            raise wrong
         raise AuxHomeAuthError("no AUX Home server keeps an account with this email")
 
     async def _sign_in_here(self, email: str, password: str) -> str:

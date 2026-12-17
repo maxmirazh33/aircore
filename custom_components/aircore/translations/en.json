@@ -89,7 +89,7 @@
       "invalid_passcode": "This is not a passcode: ten characters or twenty hex digits are expected",
       "typed_passcode_refused": "The module did not accept this passcode. Check it and try again.",
       "cloud_passcode_refused": "The module did not accept the passcode from the AUX Home cloud. Enable debug logging for the integration, try again and report the log in an issue.",
-      "invalid_auth": "AUX Home refused the email or the password. Check that the country is the one the account was created in.",
+      "invalid_auth": "AUX Home refused the email or the password. Check them: they are the ones you sign in to the AUX Home app with.",
       "cloud_refused": "AUX Home refused the sign-in: {cloud_message}. An account made with a phone number, Google or Facebook has no password until one is set in the AUX Home app. After failed attempts the cloud may want a picture check: sign in once in the app, then try again.",
       "account_locked": "AUX Home locked the account after too many attempts. Wait a while and try again.",
       "unit_not_on_account": "This account has no air conditioner with this MAC address. Sign in with the account the unit is added to.",

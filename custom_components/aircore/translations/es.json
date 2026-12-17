@@ -313,6 +313,30 @@
     },
     "check_running": {
       "message": "Ya hay una comprobación de funciones en curso."
+    },
+    "check_started": {
+      "message": "{name}: se están comprobando sus funciones. Cada función que encaja con el modo actual se activa y se apaga enseguida, y el equipo pita con cada orden. Tarda hasta dos minutos."
+    },
+    "check_finished": {
+      "message": "{name}: la comprobación ha terminado.\n\nTiene: {has}.\nNo tiene, ahora ocultas: {lacks}.\nSin comprobar en este modo: {unchecked}.\n\nPulsa «Comprobar funciones» de nuevo en otro modo para comprobar las funciones de ese modo. «Volver a ofrecer las funciones que el equipo rechazó», en las opciones de la integración, recupera las ocultas."
+    },
+    "check_failed": {
+      "message": "{name}: la comprobación se ha detenido, el equipo no respondió: {error}"
+    },
+    "function_refused": {
+      "message": "{name} no aceptó «{function}»: no tiene esa función, así que su interruptor queda oculto. Si es un error, «Volver a ofrecer las funciones que el equipo rechazó», en las opciones de la integración, lo recupera."
+    },
+    "needs_power_on": {
+      "message": "«{function}» solo funciona con el aire acondicionado encendido. Enciéndelo primero."
+    },
+    "needs_power_off": {
+      "message": "«{function}» solo funciona con el aire acondicionado apagado."
+    },
+    "needs_mode": {
+      "message": "«{function}» solo funciona en estos modos: {modes}."
+    },
+    "not_with": {
+      "message": "«{function}» no funciona mientras «{other}» está activado."
     }
   },
   "selector": {

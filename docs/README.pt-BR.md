@@ -354,21 +354,20 @@ um aparelho sem inverter não tem termômetros na unidade externa. O protocolo n
 quais funções um aparelho tem, então cada aparelho recebe todas as entidades, e o
 AirCore as restringe sozinho:
 
-- **Uma função que não combina com o estado do aparelho** fica indisponível: o modo
-  econômico fora da refrigeração ou com o limite de potência ligado, o limite de potência
-  com o modo econômico ligado, o aquecimento auxiliar fora do aquecimento, o modo noturno
-  em ventilação e no automático, o vento confortável no aquecimento e no automático, o
-  resfriamento sem corrente fora da refrigeração, a autolimpeza enquanto o aparelho
-  funciona, o ionizador, a trava infantil e a detecção de presença enquanto ele está
-  desligado, e tudo exceto a própria trava enquanto a trava infantil está ligada. Uma
-  função ligada fica disponível em qualquer estado, para sempre poder ser desligada. O
-  Home Assistant pula um comando para um interruptor indisponível, então uma automação
-  troca o modo primeiro: a função fica disponível junto com ele.
-- **Uma função que o aparelho recusa** — ligada em um estado adequado e informada de volta
-  como desligada duas vezes seguidas — é tida como ausente e fica indisponível de vez; o
-  registro diz qual. Se depois o aparelho a informar ligada, pelo controle remoto, por
-  exemplo, ela volta a ser oferecida. **Oferecer de novo as funções que o aparelho
-  recusou** nas opções esquece tudo isso.
+- **Uma função que não combina com o estado do aparelho** não pode ser ligada, e o
+  Home Assistant diz por quê: o modo econômico só na refrigeração e não junto com o
+  limite de potência, o aquecimento auxiliar só no aquecimento, o modo noturno só na
+  refrigeração, desumidificação e aquecimento, o vento confortável nem no aquecimento nem
+  no automático, o resfriamento sem corrente só na refrigeração, a autolimpeza só com o
+  aparelho desligado, o ionizador, o iFeel, a trava infantil e a detecção de presença só
+  com o aparelho funcionando e, com a trava infantil ligada, nada além dela. O interruptor
+  fica como está. Uma automação troca o modo primeiro, ou faz isso na mesma ação.
+- **Uma função que falta ao aparelho** é descoberta na hora: depois que uma função é
+  ligada, o AirCore lê o aparelho de novo duas vezes em poucos segundos, e uma função que
+  o aparelho descartou fica indisponível, com uma notificação que diz qual e em qual
+  aparelho. Se depois o aparelho a informar ligada, pelo controle remoto, por exemplo, ela
+  volta a ser oferecida; **Oferecer de novo as funções que o aparelho recusou** nas opções
+  esquece tudo isso.
 - **Verificar funções**, na página do dispositivo, descobre isso de uma vez: liga e
   desliga em seguida cada função que combina com o modo atual e guarda o que o aparelho
   mantém. A energia e o modo ficam como estão, então uma função de outro modo é

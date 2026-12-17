@@ -352,21 +352,20 @@ Urządzenia się różnią: jedno nie ma jonizatora, inne grzałki elektrycznej,
 bez inwertera nie ma termometrów w jednostce zewnętrznej. Protokół nie mówi, jakie
 funkcje ma urządzenie, więc każde dostaje wszystkie encje, a AirCore sam je zawęża:
 
-- **Funkcja, która nie pasuje do stanu urządzenia,** jest niedostępna: tryb ekonomiczny
-  poza chłodzeniem lub przy włączonym ograniczeniu mocy, ograniczenie mocy przy włączonym
-  trybie ekonomicznym, dogrzewanie poza grzaniem, tryb nocny w wentylacji i w trybie
-  automatycznym, komfortowy nawiew w grzaniu i w trybie automatycznym, chłodzenie bez
-  nawiewu poza chłodzeniem, samooczyszczanie, gdy urządzenie pracuje, jonizator, blokada
-  rodzicielska i wykrywanie obecności, gdy jest wyłączone, oraz wszystko poza samą
-  blokadą, gdy blokada rodzicielska jest włączona. Włączona funkcja jest dostępna w
-  każdym stanie, aby zawsze można ją było wyłączyć. Home Assistant pomija polecenie dla
-  niedostępnego przełącznika, więc automatyzacja najpierw zmienia tryb: funkcja staje się
-  dostępna razem z nim.
-- **Funkcja, którą urządzenie odrzuca** — włączona w odpowiednim stanie i dwa razy z rzędu
-  zgłoszona z powrotem jako wyłączona — uznawana jest za brakującą i staje się
-  niedostępna na stałe; dziennik podaje, która. Jeśli urządzenie później samo zgłosi ją
-  jako włączoną, na przykład z pilota, znów jest oferowana. **Ponownie oferować funkcje
-  odrzucone przez urządzenie** w opcjach zapomina to wszystko.
+- **Funkcji, która nie pasuje do stanu urządzenia,** nie da się włączyć, a Home
+  Assistant mówi dlaczego: tryb ekonomiczny tylko w chłodzeniu i nie razem z
+  ograniczeniem mocy, dogrzewanie tylko w grzaniu, tryb nocny tylko w chłodzeniu,
+  osuszaniu i grzaniu, komfortowy nawiew ani w grzaniu, ani w trybie automatycznym,
+  chłodzenie bez nawiewu tylko w chłodzeniu, samooczyszczanie tylko przy wyłączonym
+  urządzeniu, jonizator, iFeel, blokada rodzicielska i wykrywanie obecności tylko przy
+  pracującym, a przy włączonej blokadzie nic poza nią. Przełącznik zostaje, jak był.
+  Automatyzacja najpierw zmienia tryb albo robi to w tej samej akcji.
+- **Funkcję, której urządzenie nie ma,** AirCore wykrywa od razu: po włączeniu funkcji
+  dwa razy w ciągu kilku sekund odczytuje urządzenie, a funkcja, którą urządzenie
+  porzuciło, staje się niedostępna, z powiadomieniem, która i na którym urządzeniu. Jeśli
+  urządzenie później samo zgłosi ją jako włączoną, na przykład z pilota, znów jest
+  oferowana; **Ponownie oferować funkcje odrzucone przez urządzenie** w opcjach zapomina to
+  wszystko.
 - **Sprawdź funkcje** na stronie urządzenia ustala to od razu: włącza i zaraz wyłącza
   każdą funkcję pasującą do bieżącego trybu i zapamiętuje, co urządzenie zachowało.
   Zasilanie i tryb się nie zmieniają, więc funkcję innego trybu sprawdza się, naciskając

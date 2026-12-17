@@ -313,6 +313,30 @@
     },
     "check_running": {
       "message": "Sprawdzanie funkcji już trwa."
+    },
+    "check_started": {
+      "message": "{name}: trwa sprawdzanie funkcji. Każda funkcja pasująca do bieżącego trybu jest włączana i zaraz wyłączana, a urządzenie piszczy przy każdym poleceniu. Potrwa to do dwóch minut."
+    },
+    "check_finished": {
+      "message": "{name}: sprawdzanie zakończone.\n\nMa: {has}.\nNie ma, teraz ukryte: {lacks}.\nNiesprawdzone w tym trybie: {unchecked}.\n\nNaciśnij ponownie „Sprawdź funkcje” w innym trybie, aby sprawdzić funkcje tego trybu. „Ponownie oferować funkcje odrzucone przez urządzenie” w opcjach integracji przywraca ukryte."
+    },
+    "check_failed": {
+      "message": "{name}: sprawdzanie przerwane, urządzenie nie odpowiedziało: {error}"
+    },
+    "function_refused": {
+      "message": "{name} nie przyjął „{function}”: nie ma tej funkcji, więc jej przełącznik jest ukryty. Jeśli to błąd, „Ponownie oferować funkcje odrzucone przez urządzenie” w opcjach integracji ją przywróci."
+    },
+    "needs_power_on": {
+      "message": "„{function}” działa tylko przy włączonym klimatyzatorze. Najpierw go włącz."
+    },
+    "needs_power_off": {
+      "message": "„{function}” działa tylko przy wyłączonym klimatyzatorze."
+    },
+    "needs_mode": {
+      "message": "„{function}” działa tylko w trybach: {modes}."
+    },
+    "not_with": {
+      "message": "„{function}” nie działa, gdy włączone jest „{other}”."
     }
   },
   "selector": {

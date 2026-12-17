@@ -44,7 +44,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 import pytest
 
@@ -248,8 +248,15 @@ async def test_switch_toggles_feature(hass: HomeAssistant, setup_integration, mo
 async def test_auxiliary_heat_is_written(
     hass: HomeAssistant, setup_integration, mock_device
 ) -> None:
-    """The switch is there for every unit, offered while heating, and drives its own field."""
-    assert hass.states.get("switch.air_conditioner_auxiliary_heat").state == STATE_UNAVAILABLE
+    """The switch is there for every unit; outside heating it says why it cannot be on."""
+    assert hass.states.get("switch.air_conditioner_auxiliary_heat").state == STATE_OFF
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            SERVICE_TURN_ON,
+            {ATTR_ENTITY_ID: "switch.air_conditioner_auxiliary_heat"},
+            blocking=True,
+        )
 
     heating = bytearray(STATE_SAMPLE)
     heating[0x0F] = (heating[0x0F] & 0b00011111) | (4 << 5)

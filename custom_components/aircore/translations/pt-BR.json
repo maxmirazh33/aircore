@@ -313,6 +313,30 @@
     },
     "check_running": {
       "message": "Uma verificação de funções já está em andamento."
+    },
+    "check_started": {
+      "message": "{name}: verificando as funções. Cada função que combina com o modo atual é ligada e desligada em seguida, e o aparelho apita a cada comando. Isso leva até dois minutos."
+    },
+    "check_finished": {
+      "message": "{name}: a verificação terminou.\n\nTem: {has}.\nNão tem, agora ocultas: {lacks}.\nNão verificadas neste modo: {unchecked}.\n\nAperte «Verificar funções» de novo em outro modo para verificar as funções desse modo. «Oferecer de novo as funções que o aparelho recusou», nas opções da integração, traz de volta as ocultas."
+    },
+    "check_failed": {
+      "message": "{name}: a verificação parou, o aparelho não respondeu: {error}"
+    },
+    "function_refused": {
+      "message": "{name} não aceitou «{function}»: não tem essa função, então o interruptor dela fica oculto. Se estiver errado, «Oferecer de novo as funções que o aparelho recusou», nas opções da integração, a traz de volta."
+    },
+    "needs_power_on": {
+      "message": "«{function}» só funciona com o ar-condicionado ligado. Ligue-o primeiro."
+    },
+    "needs_power_off": {
+      "message": "«{function}» só funciona com o ar-condicionado desligado."
+    },
+    "needs_mode": {
+      "message": "«{function}» só funciona nestes modos: {modes}."
+    },
+    "not_with": {
+      "message": "«{function}» não funciona enquanto «{other}» está ligado."
     }
   },
   "selector": {

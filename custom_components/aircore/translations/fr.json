@@ -313,6 +313,30 @@
     },
     "check_running": {
       "message": "Une vérification des fonctions est déjà en cours."
+    },
+    "check_started": {
+      "message": "{name} : vérification des fonctions en cours. Chaque fonction qui convient au mode actuel est activée puis aussitôt éteinte, et l'appareil bipe à chaque commande. Cela prend jusqu'à deux minutes."
+    },
+    "check_finished": {
+      "message": "{name} : la vérification est terminée.\n\nPrésentes : {has}.\nAbsentes, désormais masquées : {lacks}.\nNon vérifiées dans ce mode : {unchecked}.\n\nAppuyez de nouveau sur « Vérifier les fonctions » dans un autre mode pour vérifier les fonctions de ce mode. « Proposer à nouveau les fonctions refusées par l'appareil », dans les options de l'intégration, fait revenir celles qui sont masquées."
+    },
+    "check_failed": {
+      "message": "{name} : la vérification s'est arrêtée, l'appareil n'a pas répondu : {error}"
+    },
+    "function_refused": {
+      "message": "{name} n'a pas accepté « {function} » : il n'a pas cette fonction, son interrupteur est donc masqué. Si c'est une erreur, « Proposer à nouveau les fonctions refusées par l'appareil », dans les options de l'intégration, le fait revenir."
+    },
+    "needs_power_on": {
+      "message": "« {function} » ne fonctionne que pendant que le climatiseur tourne. Allumez-le d'abord."
+    },
+    "needs_power_off": {
+      "message": "« {function} » ne fonctionne que lorsque le climatiseur est éteint."
+    },
+    "needs_mode": {
+      "message": "« {function} » ne fonctionne que dans ces modes : {modes}."
+    },
+    "not_with": {
+      "message": "« {function} » ne fonctionne pas tant que « {other} » est activé."
     }
   },
   "selector": {

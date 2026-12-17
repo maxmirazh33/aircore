@@ -313,6 +313,30 @@
     },
     "check_running": {
       "message": "A check of functions is already running."
+    },
+    "check_started": {
+      "message": "{name}: checking which functions it has. Each function that fits the current mode is switched on and back off, and the unit beeps at every command. This takes up to two minutes."
+    },
+    "check_finished": {
+      "message": "{name}: the check is done.\n\nHas: {has}.\nLacks, now hidden: {lacks}.\nNot checked in this mode: {unchecked}.\n\nPress «Check functions» again in another mode to check the functions of that mode. «Offer the functions the unit turned down again» in the options of the integration brings the hidden ones back."
+    },
+    "check_failed": {
+      "message": "{name}: the check stopped, the unit did not answer: {error}"
+    },
+    "function_refused": {
+      "message": "{name} did not take «{function}»: it has no such function, so its switch is hidden. If that is wrong, «Offer the functions the unit turned down again» in the options of the integration brings it back."
+    },
+    "needs_power_on": {
+      "message": "«{function}» works only while the air conditioner runs. Switch it on first."
+    },
+    "needs_power_off": {
+      "message": "«{function}» works only while the air conditioner is off."
+    },
+    "needs_mode": {
+      "message": "«{function}» works only in these modes: {modes}."
+    },
+    "not_with": {
+      "message": "«{function}» does not work while «{other}» is on."
     }
   },
   "selector": {

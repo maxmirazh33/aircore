@@ -38,5 +38,10 @@ class AcCheckFunctions(AcEntity, ButtonEntity):
     def unique_id(self) -> str:
         return f"{self.coordinator.device.mac}_check_functions"
 
+    @property
+    def available(self) -> bool:
+        """Unavailable while a check runs, which also shows that it runs."""
+        return super().available and not self.coordinator.checking
+
     async def async_press(self) -> None:
         await self.coordinator.async_check_functions()

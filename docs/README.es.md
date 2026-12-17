@@ -354,22 +354,21 @@ un equipo sin inverter no tiene termómetros en la unidad exterior. El protocolo
 qué funciones tiene un equipo, así que cada equipo recibe todas las entidades y AirCore
 las acota por sí mismo:
 
-- **Una función que no encaja con el estado del equipo** no está disponible: el modo
-  económico fuera de la refrigeración o con el límite de potencia activado, el límite de
-  potencia con el modo económico activado, la calefacción auxiliar fuera de la
-  calefacción, el modo noche en ventilación y en automático, el viento confortable en
-  calefacción y en automático, la refrigeración sin corriente fuera de la refrigeración,
-  la autolimpieza mientras el equipo funciona, el ionizador, el bloqueo infantil y la
-  detección de presencia mientras está apagado, y todo salvo el propio bloqueo mientras
-  el bloqueo infantil está activado. Una función activada sigue disponible en cualquier
-  estado, para poder apagarla siempre. Home Assistant omite una orden a un interruptor no
-  disponible, así que una automatización cambia primero el modo: la función pasa a estar
-  disponible con él.
-- **Una función que el equipo rechaza** —activada en un estado adecuado y devuelta como
-  apagada dos veces seguidas— se toma por ausente y queda no disponible de forma
-  permanente; el registro dice cuál. Si más tarde el equipo la informa activada, puesta
-  desde el mando, por ejemplo, vuelve a ofrecerse. **Volver a ofrecer las funciones que el
-  equipo rechazó** en las opciones lo olvida todo.
+- **Una función que no encaja con el estado del equipo** no se puede activar, y Home
+  Assistant dice por qué: el modo económico solo al refrigerar y no junto con el límite
+  de potencia, la calefacción auxiliar solo al calentar, el modo noche solo al
+  refrigerar, deshumidificar y calentar, el viento confortable ni al calentar ni en
+  automático, la refrigeración sin corriente solo al refrigerar, la autolimpieza solo con
+  el equipo apagado, el ionizador, iFeel, el bloqueo infantil y la detección de presencia
+  solo con el equipo en marcha y, con el bloqueo infantil activado, nada salvo el propio
+  bloqueo. El interruptor se queda como está. Una automatización cambia primero el modo,
+  o lo hace en la misma acción.
+- **Una función que le falta al equipo** se descubre enseguida: tras activar una
+  función, AirCore vuelve a leer el equipo dos veces en pocos segundos, y una función que
+  el equipo ha descartado deja de estar disponible, con una notificación que dice cuál y
+  en qué equipo. Si más tarde el equipo la informa activada, puesta desde el mando, por
+  ejemplo, vuelve a ofrecerse; **Volver a ofrecer las funciones que el equipo rechazó** en
+  las opciones lo olvida todo.
 - **Comprobar funciones**, en la página del dispositivo, lo averigua de una vez:
   activa y apaga enseguida cada función que encaja con el modo actual y guarda lo que el
   equipo conserva. El encendido y el modo no cambian, así que una función de otro modo

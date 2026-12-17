@@ -313,6 +313,30 @@
     },
     "check_running": {
       "message": "功能检查已在进行中。"
+    },
+    "check_started": {
+      "message": "{name}：正在检查功能。适合当前模式的每项功能会被打开后立即关闭，设备每收到一条命令都会蜂鸣。最多需要两分钟。"
+    },
+    "check_finished": {
+      "message": "{name}：检查完成。\n\n有：{has}。\n没有，现已隐藏：{lacks}。\n此模式下未检查：{unchecked}。\n\n要检查其他模式的功能，请在该模式下再次按“检查功能”。集成选项中的“重新提供设备拒绝的功能”可恢复已隐藏的功能。"
+    },
+    "check_failed": {
+      "message": "{name}：检查已停止，设备没有响应：{error}"
+    },
+    "function_refused": {
+      "message": "{name} 未接受“{function}”：它没有此功能，因此其开关已隐藏。如有误，集成选项中的“重新提供设备拒绝的功能”可将其恢复。"
+    },
+    "needs_power_on": {
+      "message": "“{function}”仅在空调运行时可用。请先开机。"
+    },
+    "needs_power_off": {
+      "message": "“{function}”仅在空调关机时可用。"
+    },
+    "needs_mode": {
+      "message": "“{function}”仅在以下模式可用：{modes}。"
+    },
+    "not_with": {
+      "message": "“{other}”开启时，“{function}”不可用。"
     }
   },
   "selector": {

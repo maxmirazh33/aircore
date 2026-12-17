@@ -361,22 +361,21 @@ un'unità senza inverter non ha termometri nell'unità esterna. Il protocollo no
 quali funzioni abbia un'unità, quindi ogni unità riceve tutte le entità e AirCore le
 restringe da sé:
 
-- **Una funzione che non si addice allo stato dell'unità** non è disponibile: la modalità
-  economica fuori dal raffrescamento o con il limite di potenza attivo, il limite di
-  potenza con la modalità economica attiva, il riscaldamento ausiliario fuori dal
-  riscaldamento, la modalità notte in ventilazione e in automatico, il vento comfort in
-  riscaldamento e in automatico, il raffrescamento senza getto fuori dal raffrescamento,
-  l'autopulizia mentre l'unità funziona, lo ionizzatore, il blocco bambini e il
-  rilevamento presenza mentre è spenta, e tutto tranne il blocco stesso mentre il blocco
-  bambini è attivo. Una funzione attiva resta disponibile in qualsiasi stato, così da
-  poterla sempre spegnere. Home Assistant salta un comando a un interruttore non
-  disponibile, quindi un'automazione cambia prima la modalità: la funzione diventa
-  disponibile con essa.
-- **Una funzione che l'unità rifiuta** — attivata in uno stato adatto e riportata spenta
-  due volte di fila — è considerata assente e diventa non disponibile in modo permanente;
-  il registro dice quale. Se in seguito l'unità la segnala attiva, impostata dal
-  telecomando per esempio, viene di nuovo offerta. **Offrire di nuovo le funzioni
-  rifiutate dall'unità** nelle opzioni dimentica tutto questo.
+- **Una funzione che non si addice allo stato dell'unità** non si può accendere, e
+  Home Assistant dice perché: la modalità economica solo in raffrescamento e non insieme
+  al limite di potenza, il riscaldamento ausiliario solo in riscaldamento, la modalità
+  notte solo in raffrescamento, deumidificazione e riscaldamento, il vento comfort né in
+  riscaldamento né in automatico, il raffrescamento senza getto solo in raffrescamento,
+  l'autopulizia solo a unità spenta, lo ionizzatore, iFeel, il blocco bambini e il
+  rilevamento presenza solo a unità accesa e, con il blocco bambini attivo, nient'altro che
+  il blocco. L'interruttore resta com'è. Un'automazione cambia prima la modalità, o lo fa
+  nella stessa azione.
+- **Una funzione che manca all'unità** si scopre subito: dopo l'accensione di una
+  funzione, AirCore rilegge l'unità due volte in pochi secondi, e una funzione che l'unità
+  ha scartato diventa non disponibile, con una notifica che dice quale e su quale unità.
+  Se in seguito l'unità la segnala attiva, impostata dal telecomando per esempio, viene di
+  nuovo offerta; **Offrire di nuovo le funzioni rifiutate dall'unità** nelle opzioni
+  dimentica tutto questo.
 - **Verifica funzioni**, nella pagina del dispositivo, lo scopre subito: accende e
   spegne subito ogni funzione adatta alla modalità attuale e ricorda ciò che l'unità
   mantiene. Accensione e modalità restano come sono, quindi una funzione di un'altra

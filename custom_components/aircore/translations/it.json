@@ -313,6 +313,30 @@
     },
     "check_running": {
       "message": "Una verifica delle funzioni è già in corso."
+    },
+    "check_started": {
+      "message": "{name}: verifica delle funzioni in corso. Ogni funzione adatta alla modalità attuale viene accesa e subito spenta, e l'unità emette un bip a ogni comando. Ci vogliono fino a due minuti."
+    },
+    "check_finished": {
+      "message": "{name}: la verifica è terminata.\n\nPresenti: {has}.\nAssenti, ora nascoste: {lacks}.\nNon verificate in questa modalità: {unchecked}.\n\nPremi di nuovo «Verifica funzioni» in un'altra modalità per verificare le funzioni di quella modalità. «Offrire di nuovo le funzioni rifiutate dall'unità», nelle opzioni dell'integrazione, riporta quelle nascoste."
+    },
+    "check_failed": {
+      "message": "{name}: la verifica si è interrotta, l'unità non ha risposto: {error}"
+    },
+    "function_refused": {
+      "message": "{name} non ha accettato «{function}»: non ha questa funzione, quindi il suo interruttore è nascosto. Se è un errore, «Offrire di nuovo le funzioni rifiutate dall'unità», nelle opzioni dell'integrazione, lo riporta."
+    },
+    "needs_power_on": {
+      "message": "«{function}» funziona solo con il condizionatore acceso. Accendilo prima."
+    },
+    "needs_power_off": {
+      "message": "«{function}» funziona solo con il condizionatore spento."
+    },
+    "needs_mode": {
+      "message": "«{function}» funziona solo in queste modalità: {modes}."
+    },
+    "not_with": {
+      "message": "«{function}» non funziona mentre «{other}» è attivo."
     }
   },
   "selector": {

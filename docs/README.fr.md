@@ -371,22 +371,21 @@ un appareil sans inverter n'a pas de thermomètres dans l'unité extérieure. Le
 ne dit pas quelles fonctions un appareil possède : chaque appareil reçoit donc toutes les
 entités, et AirCore les restreint lui-même :
 
-- **Une fonction qui ne convient pas à l'état de l'appareil** est indisponible : le mode
-  économique hors refroidissement ou avec la limite de puissance activée, la limite de
-  puissance avec le mode économique activé, le chauffage d'appoint hors chauffage, le
-  mode nuit en ventilation et en automatique, le vent confort en chauffage et en
-  automatique, le froid sans courant d'air hors refroidissement, l'autonettoyage tant
-  que l'appareil fonctionne, l'ioniseur, la sécurité enfant et la détection de présence
-  tant qu'il est éteint, et tout sauf le verrou lui-même tant que la sécurité enfant est
-  activée. Une fonction activée reste disponible dans tout état, pour pouvoir toujours
-  l'éteindre. Home Assistant ignore une commande envoyée à un interrupteur indisponible :
-  une automatisation change donc d'abord le mode, et la fonction devient disponible avec
-  lui.
-- **Une fonction que l'appareil refuse** — activée dans un état adapté et renvoyée éteinte
-  deux fois de suite — est considérée comme absente et devient indisponible durablement ;
-  le journal dit laquelle. Si l'appareil la signale plus tard comme activée, réglée depuis
-  la télécommande par exemple, elle est de nouveau proposée. **Proposer à nouveau les
-  fonctions refusées par l'appareil** dans les options oublie tout cela.
+- **Une fonction qui ne convient pas à l'état de l'appareil** ne peut pas être activée,
+  et Home Assistant dit pourquoi : le mode économique seulement en refroidissement et pas
+  avec la limite de puissance, le chauffage d'appoint seulement en chauffage, le mode nuit
+  seulement en refroidissement, déshumidification et chauffage, le vent confort ni en
+  chauffage ni en automatique, le froid sans courant d'air seulement en refroidissement,
+  l'autonettoyage seulement appareil éteint, l'ioniseur, iFeel, la sécurité enfant et la
+  détection de présence seulement appareil en marche et, sécurité enfant activée, rien
+  d'autre qu'elle. L'interrupteur reste tel quel. Une automatisation change d'abord le
+  mode, ou le fait dans la même action.
+- **Une fonction qui manque à l'appareil** se découvre aussitôt : après l'activation
+  d'une fonction, AirCore relit l'appareil deux fois en quelques secondes, et une fonction
+  que l'appareil a abandonnée devient indisponible, avec une notification qui dit
+  laquelle et sur quel appareil. Si l'appareil la signale plus tard comme activée, réglée
+  depuis la télécommande par exemple, elle est de nouveau proposée ; **Proposer à nouveau
+  les fonctions refusées par l'appareil** dans les options oublie tout cela.
 - **Vérifier les fonctions**, sur la page de l'appareil, le découvre d'un coup : il
   active puis éteint aussitôt chaque fonction qui convient au mode en cours et retient
   ce que l'appareil garde. L'alimentation et le mode restent tels quels : une fonction

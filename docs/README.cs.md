@@ -337,20 +337,18 @@ Jednotky se liší: jedna nemá ionizátor, jiná elektrické topení, jednotka 
 nemá teploměry ve venkovní jednotce. Protokol neříká, jaké funkce jednotka má, proto
 každá dostane všechny entity a AirCore je sám zužuje:
 
-- **Funkce, která neodpovídá stavu jednotky,** je nedostupná: úsporný režim mimo
-  chlazení nebo při zapnutém omezení výkonu, omezení výkonu při zapnutém úsporném režimu,
-  přídavné topení mimo topení, noční režim ve ventilaci a v automatickém režimu,
-  komfortní proudění při topení a v automatickém režimu, chlazení bez průvanu mimo
-  chlazení, samočištění, dokud jednotka běží, ionizátor, dětský zámek a detekce
-  přítomnosti, dokud je vypnutá, a vše kromě zámku samotného, dokud je dětský zámek
-  zapnutý. Zapnutá funkce zůstává dostupná v každém stavu, aby ji šlo vždy vypnout. Home
-  Assistant příkaz pro nedostupný vypínač přeskočí, proto automatizace nejprve přepne
-  režim: funkce se zpřístupní spolu s ním.
-- **Funkce, kterou jednotka odmítne** — zapnutá ve vhodném stavu a dvakrát po sobě
-  nahlášená zpět jako vypnutá — se považuje za chybějící a stane se trvale nedostupnou;
-  záznam říká, která. Pokud ji jednotka později sama nahlásí jako zapnutou, třeba z
-  dálkového ovladače, je znovu nabízena. **Znovu nabízet funkce, které jednotka odmítla**
-  v možnostech to vše zapomene.
+- **Funkci, která neodpovídá stavu jednotky,** nelze zapnout a Home Assistant řekne
+  proč: úsporný režim jen při chlazení a ne spolu s omezením výkonu, přídavné topení jen
+  při topení, noční režim jen při chlazení, odvlhčování a topení, komfortní proudění ne
+  při topení a ne v automatickém režimu, chlazení bez průvanu jen při chlazení,
+  samočištění jen u vypnuté jednotky, ionizátor, iFeel, dětský zámek a detekce přítomnosti
+  jen u běžící a se zapnutým dětským zámkem nic kromě něj. Vypínač zůstane, jak je.
+  Automatizace nejprve přepne režim, nebo to udělá ve stejné akci.
+- **Funkce, kterou jednotka nemá,** se pozná hned: po zapnutí funkce AirCore jednotku
+  během několika sekund dvakrát přečte a funkce, kterou jednotka zahodila, se stane
+  nedostupnou; oznámení řekne, která a na které jednotce. Pokud ji jednotka později sama
+  nahlásí jako zapnutou, třeba z dálkového ovladače, je znovu nabízena; **Znovu nabízet
+  funkce, které jednotka odmítla** v možnostech to vše zapomene.
 - **Zkontrolovat funkce** na stránce zařízení to zjistí najednou: zapne a hned vypne
   každou funkci, která odpovídá aktuálnímu režimu, a zapamatuje si, co jednotka
   podrží. Napájení a režim zůstanou, jak jsou, takže funkci jiného režimu zkontrolujete

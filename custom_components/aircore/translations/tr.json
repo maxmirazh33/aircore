@@ -313,6 +313,30 @@
     },
     "check_running": {
       "message": "Bir işlev denetimi zaten sürüyor."
+    },
+    "check_started": {
+      "message": "{name}: işlevler denetleniyor. Geçerli moda uyan her işlev açılıp hemen kapatılır ve cihaz her komutta bip sesi çıkarır. Bu iki dakikaya kadar sürer."
+    },
+    "check_finished": {
+      "message": "{name}: denetim bitti.\n\nVar: {has}.\nYok, artık gizli: {lacks}.\nBu modda denetlenmedi: {unchecked}.\n\nBaşka bir modun işlevlerini denetlemek için o modda «İşlevleri denetle»ye yeniden basın. Entegrasyon seçeneklerindeki «Cihazın reddettiği işlevleri yeniden sun» gizlenenleri geri getirir."
+    },
+    "check_failed": {
+      "message": "{name}: denetim durdu, cihaz yanıt vermedi: {error}"
+    },
+    "function_refused": {
+      "message": "{name} «{function}» işlevini kabul etmedi: bu işlevi yok, bu yüzden anahtarı gizlendi. Bu yanlışsa entegrasyon seçeneklerindeki «Cihazın reddettiği işlevleri yeniden sun» onu geri getirir."
+    },
+    "needs_power_on": {
+      "message": "«{function}» yalnızca klima çalışırken işler. Önce klimayı açın."
+    },
+    "needs_power_off": {
+      "message": "«{function}» yalnızca klima kapalıyken işler."
+    },
+    "needs_mode": {
+      "message": "«{function}» yalnızca şu modlarda işler: {modes}."
+    },
+    "not_with": {
+      "message": "«{other}» açıkken «{function}» işlemez."
     }
   },
   "selector": {

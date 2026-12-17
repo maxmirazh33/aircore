@@ -313,6 +313,30 @@
     },
     "check_running": {
       "message": "Kontrola funkcí už probíhá."
+    },
+    "check_started": {
+      "message": "{name}: probíhá kontrola funkcí. Každá funkce, která odpovídá aktuálnímu režimu, se zapne a hned vypne a jednotka při každém příkazu pípne. Trvá to až dvě minuty."
+    },
+    "check_finished": {
+      "message": "{name}: kontrola je hotová.\n\nMá: {has}.\nNemá, nyní skryté: {lacks}.\nV tomto režimu nekontrolováno: {unchecked}.\n\nChcete-li zkontrolovat funkce jiného režimu, stiskněte „Zkontrolovat funkce“ znovu v tom režimu. „Znovu nabízet funkce, které jednotka odmítla“ v možnostech integrace vrátí skryté funkce."
+    },
+    "check_failed": {
+      "message": "{name}: kontrola se zastavila, jednotka neodpověděla: {error}"
+    },
+    "function_refused": {
+      "message": "{name} nepřijala „{function}“: tuto funkci nemá, proto je její vypínač skrytý. Pokud je to chyba, vrátí ho „Znovu nabízet funkce, které jednotka odmítla“ v možnostech integrace."
+    },
+    "needs_power_on": {
+      "message": "„{function}“ funguje jen při zapnuté klimatizaci. Nejprve ji zapněte."
+    },
+    "needs_power_off": {
+      "message": "„{function}“ funguje jen při vypnuté klimatizaci."
+    },
+    "needs_mode": {
+      "message": "„{function}“ funguje jen v těchto režimech: {modes}."
+    },
+    "not_with": {
+      "message": "„{function}“ nefunguje, dokud je zapnuto „{other}“."
     }
   },
   "selector": {

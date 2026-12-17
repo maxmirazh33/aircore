@@ -13,20 +13,20 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   turns it down, and its switch becomes unavailable, see the next lines.
 - A «Check functions» button: it switches each function that fits the current mode on and
   back off and keeps what the unit keeps, so the functions the unit lacks become
-  unavailable at once. Power and mode stay as they are; self-clean is left out.
-- A function the unit turns down twice in a state where it works — switched on and
-  reported back off — is taken for one the unit lacks, and its control becomes
-  unavailable; the log says which. The unit undoes it by reporting the function on, and
-  an option of the integration offers all of them again. A function the unit has reported
-  on is never taken for missing.
+  unavailable at once. Power and mode stay as they are; self-clean is left out. A
+  notification says that the check runs and then what it found.
+- A function the unit lacks is found out at once: after a function is switched on, the
+  unit is read back twice within seconds, and a function it has dropped becomes
+  unavailable, with a notification that names it and the unit. The unit undoes it by
+  reporting the function on, and an option of the integration offers all of them again.
+  A function the unit has reported on is never taken for missing.
 
 ### Changed
 
-- A switch of a function that does not fit the state of the unit is unavailable instead
-  of throwing the command back: economy mode outside cooling, auxiliary heat outside
-  heating, sleep mode in fan and auto modes, self-clean while the unit runs, everything but
-  the child lock while it is on. A function that is on stays available, so it can always
-  be switched off.
+- Switching on a function that does not fit the state of the unit is refused with the
+  reason — economy mode outside cooling, auxiliary heat outside heating, sleep mode in fan
+  and auto modes, self-clean while the unit runs, anything but the lock while the child
+  lock is on — instead of being sent and thrown back by the unit.
 - The debug log of the sign-in to AUX Home shows what the cloud lists for the unit — its
   model and functions among the rest — with the passcode and anything naming the account,
   the network or a place left out.

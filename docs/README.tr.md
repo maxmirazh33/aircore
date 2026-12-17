@@ -347,19 +347,19 @@ bir cihazın dış ünitesinde termometre yoktur. Protokol bir cihazın hangi i�
 olduğunu söylemez; bu yüzden her cihaz tüm varlıkları alır ve AirCore bunları kendisi
 daraltır:
 
-- **Cihazın durumuna uymayan bir işlev** kullanılamaz: soğutma dışında ya da güç sınırı
-  açıkken ekonomi modu, ekonomi modu açıkken güç sınırı, ısıtma dışında ek ısıtıcı, fan
-  ve otomatik modda uyku modu, ısıtma ve otomatik modda konforlu üfleme, soğutma dışında
-  rüzgârsız soğutma, cihaz çalışırken kendi kendini temizleme, cihaz kapalıyken iyonizer,
-  çocuk kilidi ve varlık algılama, çocuk kilidi açıkken de kilidin kendisi dışındaki her
-  şey. Açık bir işlev her durumda kullanılabilir kalır, böylece her zaman kapatılabilir.
-  Home Assistant kullanılamayan bir anahtara giden komutu atlar; bu yüzden bir otomasyon
-  önce modu değiştirir: işlev onunla birlikte kullanılabilir hale gelir.
-- **Cihazın reddettiği bir işlev** — uygun bir durumda açılıp art arda iki kez kapalı
-  olarak geri bildirilen — eksik sayılır ve kalıcı olarak kullanılamaz hale gelir;
-  günlük hangisi olduğunu söyler. Cihaz daha sonra onu kendisi açık bildirirse, örneğin
-  kumandadan ayarlandığında, yeniden sunulur. Seçeneklerdeki **Cihazın reddettiği
-  işlevleri yeniden sun** bunların hepsini unutturur.
+- **Cihazın durumuna uymayan bir işlev** açılamaz ve Home Assistant nedenini söyler:
+  ekonomi modu yalnızca soğutmada ve güç sınırıyla birlikte değil, ek ısıtıcı yalnızca
+  ısıtmada, uyku modu yalnızca soğutma, nem alma ve ısıtmada, konforlu üfleme ısıtmada ve
+  otomatik modda değil, rüzgârsız soğutma yalnızca soğutmada, kendi kendini temizleme
+  yalnızca cihaz kapalıyken, iyonizer, iFeel, çocuk kilidi ve varlık algılama yalnızca
+  cihaz çalışırken, çocuk kilidi açıkken de kilidin kendisi dışında hiçbir şey. Anahtar
+  olduğu gibi kalır. Bir otomasyon önce modu değiştirir ya da bunu aynı eylemde yapar.
+- **Cihazda olmayan bir işlev** hemen anlaşılır: bir işlev açıldıktan sonra AirCore
+  cihazı birkaç saniye içinde iki kez yeniden okur; cihazın bıraktığı işlev kullanılamaz
+  hale gelir ve bir bildirim hangisi olduğunu ve hangi cihazda olduğunu söyler. Cihaz
+  daha sonra onu kendisi açık bildirirse, örneğin kumandadan ayarlandığında, yeniden
+  sunulur; seçeneklerdeki **Cihazın reddettiği işlevleri yeniden sun** bunların hepsini
+  unutturur.
 - Cihaz sayfasındaki **İşlevleri denetle** bunu bir kerede bulur: geçerli moda uyan her
   işlevi açıp hemen kapatır ve cihazın tuttuğunu hatırlar. Güç ve mod olduğu gibi
   kalır; başka bir modun işlevi o modda yeniden basılarak denetlenir. Kendi kendini

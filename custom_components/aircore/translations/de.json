@@ -313,6 +313,30 @@
     },
     "check_running": {
       "message": "Eine Prüfung der Funktionen läuft bereits."
+    },
+    "check_started": {
+      "message": "{name}: Die Funktionen werden geprüft. Jede Funktion, die zum aktuellen Modus passt, wird ein- und gleich wieder ausgeschaltet, und das Gerät piept bei jedem Befehl. Das dauert bis zu zwei Minuten."
+    },
+    "check_finished": {
+      "message": "{name}: Die Prüfung ist fertig.\n\nVorhanden: {has}.\nFehlt, jetzt ausgeblendet: {lacks}.\nIn diesem Modus nicht geprüft: {unchecked}.\n\nDrücke „Funktionen prüfen“ in einem anderen Modus erneut, um dessen Funktionen zu prüfen. „Abgelehnte Funktionen wieder anbieten“ in den Optionen der Integration holt die ausgeblendeten zurück."
+    },
+    "check_failed": {
+      "message": "{name}: Die Prüfung wurde abgebrochen, das Gerät hat nicht geantwortet: {error}"
+    },
+    "function_refused": {
+      "message": "{name} hat „{function}“ nicht angenommen: Es hat diese Funktion nicht, daher ist ihr Schalter ausgeblendet. Ist das falsch, holt „Abgelehnte Funktionen wieder anbieten“ in den Optionen der Integration ihn zurück."
+    },
+    "needs_power_on": {
+      "message": "„{function}“ funktioniert nur, während die Klimaanlage läuft. Schalte sie zuerst ein."
+    },
+    "needs_power_off": {
+      "message": "„{function}“ funktioniert nur, während die Klimaanlage aus ist."
+    },
+    "needs_mode": {
+      "message": "„{function}“ funktioniert nur in diesen Modi: {modes}."
+    },
+    "not_with": {
+      "message": "„{function}“ funktioniert nicht, solange „{other}“ an ist."
     }
   },
   "selector": {

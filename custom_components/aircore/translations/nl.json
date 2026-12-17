@@ -313,6 +313,30 @@
     },
     "check_running": {
       "message": "Er loopt al een controle van de functies."
+    },
+    "check_started": {
+      "message": "{name}: de functies worden gecontroleerd. Elke functie die bij de huidige stand past, wordt aan- en meteen weer uitgezet, en het apparaat piept bij elke opdracht. Dit duurt tot twee minuten."
+    },
+    "check_finished": {
+      "message": "{name}: de controle is klaar.\n\nAanwezig: {has}.\nOntbreekt, nu verborgen: {lacks}.\nNiet gecontroleerd in deze stand: {unchecked}.\n\nDruk in een andere stand opnieuw op „Functies controleren” om de functies van die stand te controleren. „Geweigerde functies opnieuw aanbieden” in de opties van de integratie haalt de verborgen functies terug."
+    },
+    "check_failed": {
+      "message": "{name}: de controle is gestopt, het apparaat antwoordde niet: {error}"
+    },
+    "function_refused": {
+      "message": "{name} nam „{function}” niet aan: het heeft deze functie niet, dus de schakelaar is verborgen. Klopt dat niet, dan haalt „Geweigerde functies opnieuw aanbieden” in de opties van de integratie hem terug."
+    },
+    "needs_power_on": {
+      "message": "„{function}” werkt alleen terwijl de airco draait. Zet hem eerst aan."
+    },
+    "needs_power_off": {
+      "message": "„{function}” werkt alleen terwijl de airco uit staat."
+    },
+    "needs_mode": {
+      "message": "„{function}” werkt alleen in deze standen: {modes}."
+    },
+    "not_with": {
+      "message": "„{function}” werkt niet zolang „{other}” aan staat."
     }
   },
   "selector": {

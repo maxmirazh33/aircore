@@ -355,21 +355,20 @@ verwarmingselement, een apparaat zonder inverter heeft geen thermometers in de
 buitenunit. Het protocol vertelt niet welke functies een apparaat heeft, dus elk
 apparaat krijgt alle entiteiten en AirCore beperkt ze zelf:
 
-- **Een functie die niet bij de toestand van het apparaat past** is niet beschikbaar: de
-  spaarstand buiten koelen of met de vermogensbegrenzing aan, de vermogensbegrenzing met
-  de spaarstand aan, de bijverwarming buiten verwarmen, de slaapstand in ventilatie en
-  automatisch, comfortwind bij verwarmen en automatisch, koelen zonder tocht buiten
-  koelen, zelfreiniging zolang het apparaat draait, de ionisator, het kinderslot en
-  aanwezigheidsdetectie zolang het uit staat, en alles behalve het slot zelf zolang het
-  kinderslot aan staat. Een functie die aan staat blijft in elke toestand beschikbaar,
-  zodat ze altijd uit te zetten is. Home Assistant slaat een opdracht aan een niet
-  beschikbare schakelaar over, dus een automatisering zet eerst de stand om: de functie
-  wordt er samen mee beschikbaar.
-- **Een functie die het apparaat weigert** — aangezet in een passende toestand en twee keer
-  achter elkaar uit teruggemeld — geldt als ontbrekend en wordt blijvend niet
-  beschikbaar; het logboek zegt welke. Meldt het apparaat haar later zelf als aan,
-  bijvoorbeeld ingesteld met de afstandsbediening, dan wordt ze weer aangeboden.
-  **Geweigerde functies opnieuw aanbieden** in de opties vergeet dit allemaal.
+- **Een functie die niet bij de toestand van het apparaat past** kan niet aan, en Home
+  Assistant zegt waarom: de spaarstand alleen bij koelen en niet samen met de
+  vermogensbegrenzing, de bijverwarming alleen bij verwarmen, de slaapstand alleen bij
+  koelen, ontvochtigen en verwarmen, comfortwind niet bij verwarmen en niet automatisch,
+  koelen zonder tocht alleen bij koelen, zelfreiniging alleen als het apparaat uit staat,
+  de ionisator, iFeel, het kinderslot en aanwezigheidsdetectie alleen als het draait en,
+  met het kinderslot aan, niets dan het slot zelf. De schakelaar blijft zoals hij is. Een
+  automatisering zet eerst de stand om, of doet dat in dezelfde actie.
+- **Een functie die het apparaat mist** komt meteen aan het licht: nadat een functie is
+  aangezet, leest AirCore het apparaat binnen enkele seconden twee keer terug, en een
+  functie die het apparaat heeft laten vallen wordt niet beschikbaar, met een melding die
+  zegt welke en op welk apparaat. Meldt het apparaat haar later zelf als aan, bijvoorbeeld
+  ingesteld met de afstandsbediening, dan wordt ze weer aangeboden; **Geweigerde functies
+  opnieuw aanbieden** in de opties vergeet dit allemaal.
 - **Functies controleren** op de apparaatpagina zoekt dit in één keer uit: het zet elke
   functie die bij de huidige stand past aan en meteen weer uit en onthoudt wat het
   apparaat vasthoudt. Aan/uit en stand blijven zoals ze zijn, dus een functie van een

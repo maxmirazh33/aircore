@@ -5,11 +5,10 @@ import logging
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 import pytest
 
 from custom_components.aircore.capabilities import (
-    ATTEMPTS_TO_MARK,
-    READS_TO_REFUSE,
     RULES,
     Capabilities,
     usable_now,
@@ -48,7 +47,7 @@ def _state(**changes) -> AcState:
         ("display", [_state(child_lock=False)], [_state(child_lock=True)]),
         ("health", [_state(mode=MODE_FAN)], [_state(power=False)]),
         ("display", [_state(), _state(power=False)], []),
-        ("ifeel", [_state(), _state(power=False)], []),
+        ("ifeel", [_state()], [_state(power=False)]),
     ],
 )
 def test_functions_follow_the_state(field, allowed, refused) -> None:
@@ -62,77 +61,13 @@ def test_a_field_without_a_rule_is_always_usable() -> None:
     assert usable_now("fan_speed", _state(power=False))
 
 
-def _refuse(capabilities: Capabilities, field: str, value, state: AcState) -> None:
-    """One attempt the unit throws back: the reading keeps the old value."""
-    capabilities.wrote({field: value}, replace(state, **{field: value}))
-    for _ in range(READS_TO_REFUSE):
-        capabilities.read(state)
-
-
-async def test_two_refused_attempts_mark_the_function(
-    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
-) -> None:
-    capabilities = Capabilities(hass, MAC)
-    state = _state()
-
-    _refuse(capabilities, "power_limit", True, state)
-    assert capabilities.has("power_limit")
-
-    with caplog.at_level(logging.WARNING):
-        _refuse(capabilities, "power_limit", True, state)
-    assert not capabilities.has("power_limit")
-    assert not capabilities.offered("power_limit", state)
-    assert capabilities.offered("eco", state)
-    assert "did not take power_limit = True twice" in caplog.text
-    assert ATTEMPTS_TO_MARK == 2
-
-
 async def test_a_function_that_is_on_is_always_offered(hass: HomeAssistant) -> None:
     capabilities = Capabilities(hass, MAC)
+    capabilities.checked("clean", kept=False)
     assert not capabilities.offered("clean", _state())
     assert capabilities.offered("clean", _state(clean=True))
-    assert capabilities.offered("eco", _state(mode=MODE_HEAT, eco=True))
-
-
-async def test_one_slow_read_is_not_a_refusal(hass: HomeAssistant) -> None:
-    """The first poll may come before the unit took the command."""
-    capabilities = Capabilities(hass, MAC)
-    state = _state()
-    for _ in range(ATTEMPTS_TO_MARK):
-        capabilities.wrote({"eco": True}, replace(state, eco=True))
-        capabilities.read(state)
-        capabilities.read(replace(state, eco=True))
-    assert capabilities.has("eco")
-
-
-async def test_a_taken_command_resets_the_count(hass: HomeAssistant) -> None:
-    capabilities = Capabilities(hass, MAC)
-    state = _state()
-    for _ in range(ATTEMPTS_TO_MARK - 1):
-        _refuse(capabilities, "eco", True, state)
-    capabilities.wrote({"eco": True}, replace(state, eco=True))
-    capabilities.read(replace(state, eco=True))
-    _refuse(capabilities, "eco", True, state)
-    assert capabilities.has("eco")
-
-
-async def test_a_change_of_mode_meanwhile_proves_nothing(hass: HomeAssistant) -> None:
-    capabilities = Capabilities(hass, MAC)
-    state = _state(mode=MODE_HEAT)
-    for _ in range(ATTEMPTS_TO_MARK):
-        capabilities.wrote({"aux_heat": True}, replace(state, aux_heat=True))
-        for _ in range(READS_TO_REFUSE):
-            capabilities.read(replace(state, mode=MODE_COOL))
-    assert capabilities.has("aux_heat")
-
-
-async def test_a_write_out_of_place_is_not_watched(hass: HomeAssistant) -> None:
-    """Economy mode while heating is dropped by every unit, not only by one without it."""
-    capabilities = Capabilities(hass, MAC)
-    state = _state(mode=MODE_HEAT)
-    for _ in range(ATTEMPTS_TO_MARK):
-        _refuse(capabilities, "eco", True, state)
-    assert capabilities.has("eco")
+    # Out of place, a function stays shown: switching it on says why it cannot be.
+    assert capabilities.offered("eco", _state(mode=MODE_HEAT))
 
 
 async def test_the_unit_takes_the_mark_back(
@@ -140,32 +75,32 @@ async def test_the_unit_takes_the_mark_back(
 ) -> None:
     """A function set from the remote proves the unit has it."""
     capabilities = Capabilities(hass, MAC)
-    state = _state()
-    for _ in range(ATTEMPTS_TO_MARK):
-        _refuse(capabilities, "power_limit", True, state)
+    assert capabilities.checked("power_limit", kept=False)
     assert not capabilities.has("power_limit")
 
     with caplog.at_level(logging.INFO):
-        capabilities.read(replace(state, power_limit=True))
+        capabilities.read(_state(power_limit=True))
     assert capabilities.has("power_limit")
+    assert "power_limit" in capabilities.confirmed
     assert "has the function after all" in caplog.text
 
 
 async def test_marks_survive_a_restart_and_can_be_forgotten(hass: HomeAssistant) -> None:
     capabilities = Capabilities(hass, MAC)
-    for _ in range(ATTEMPTS_TO_MARK):
-        _refuse(capabilities, "health", True, _state())
-    await hass.async_block_till_done()
-    await capabilities._store.async_save({"refused": dict(capabilities.refused)})
+    capabilities.checked("health", kept=False)
+    capabilities.checked("eco", kept=True)
+    await capabilities._store.async_save(capabilities._data())
 
     again = Capabilities(hass, MAC)
     await again.async_load()
     assert again.refused == {"health": True}
+    assert again.confirmed == {"eco"}
 
     await again.async_forget()
     after = Capabilities(hass, MAC)
     await after.async_load()
     assert after.refused == {}
+    assert after.confirmed == set()
 
     await after.async_remove()
 
@@ -203,6 +138,7 @@ def _checking(hass: HomeAssistant, unit: _Unit) -> AcCoordinator:
 async def test_the_check_finds_what_the_unit_has(
     hass: HomeAssistant, caplog: pytest.LogCaptureFixture
 ) -> None:
+    """It says when it starts and what it found, in a notification of its own."""
     unit = _Unit({"power_limit", "child_lock", "windless"}, health=True)
     coordinator = _checking(hass, unit)
 
@@ -223,15 +159,37 @@ async def test_the_check_finds_what_the_unit_has(
     assert unit.state == _state(health=True)
     assert all(write.power and write.mode == MODE_COOL for write in unit.writes)
     assert "lacks power_limit, child_lock, windless;" in caplog.text
+    notifications = hass.data["persistent_notification"]
+    (finished,) = [n for n in notifications.values() if "check is done" in n["message"]]
+    assert "Child lock" in finished["message"] and "Auxiliary heat" in finished["message"]
+    assert not coordinator.checking
 
 
 async def test_a_confirmed_function_is_never_marked(hass: HomeAssistant) -> None:
     """Shown on once, a drop later is something else — a remote, say."""
     capabilities = Capabilities(hass, MAC)
     capabilities.read(_state(eco=True))
-    for _ in range(ATTEMPTS_TO_MARK):
-        _refuse(capabilities, "eco", True, _state())
+    assert not capabilities.checked("eco", kept=False)
     assert capabilities.has("eco")
+
+
+async def test_a_function_switched_on_and_dropped_is_hidden_at_once(hass: HomeAssistant) -> None:
+    """The unit is read back within seconds, and a notification says what happened."""
+    unit = _Unit({"air_quality_light"}, power=False)
+    coordinator = _checking(hass, unit)
+
+    with patch("custom_components.aircore.coordinator.CHECK_PAUSE", 0):
+        await coordinator.async_write(air_quality_light=True)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    assert not coordinator.capabilities.has("air_quality_light")
+    notifications = hass.data["persistent_notification"]
+    assert any("Air quality light" in n["message"] for n in notifications.values())
+
+    with patch("custom_components.aircore.coordinator.CHECK_PAUSE", 0):
+        await coordinator.async_write(fresh_air=True)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert "fresh_air" in coordinator.capabilities.confirmed
 
 
 async def test_a_change_of_mode_during_the_check_proves_nothing(hass: HomeAssistant) -> None:
@@ -250,3 +208,46 @@ async def test_a_change_of_mode_during_the_check_proves_nothing(hass: HomeAssist
 
     assert "eco" in outcome["unchecked"]
     assert coordinator.capabilities.has("eco")
+
+
+@pytest.mark.parametrize(
+    ("state", "changes", "reason", "placeholders"),
+    [
+        ({"power": False}, {"sleep": True}, "needs_power_on", {"function": "Sleep mode"}),
+        ({}, {"clean": True}, "needs_power_off", {"function": "Self-clean"}),
+        (
+            {"mode": MODE_FAN},
+            {"sleep": True},
+            "needs_mode",
+            {"function": "Sleep mode", "modes": "Cool, Dry, Heat"},
+        ),
+        (
+            {"power_limit": True},
+            {"eco": True},
+            "not_with",
+            {"function": "Economy mode", "other": "Power limit"},
+        ),
+    ],
+)
+async def test_an_out_of_place_function_says_why(
+    hass: HomeAssistant, state, changes, reason, placeholders
+) -> None:
+    unit = _Unit(set(), **state)
+    coordinator = _checking(hass, unit)
+
+    with pytest.raises(ServiceValidationError) as raised:
+        await coordinator.async_write(**changes)
+
+    assert raised.value.translation_key == reason
+    assert raised.value.translation_placeholders == placeholders
+    assert unit.writes == []
+
+
+async def test_a_mode_and_its_function_go_together(hass: HomeAssistant) -> None:
+    """An automation that switches to heating and auxiliary heat at once is not refused."""
+    unit = _Unit(set())
+    coordinator = _checking(hass, unit)
+    with patch("custom_components.aircore.coordinator.CHECK_PAUSE", 0):
+        await coordinator.async_write(mode=MODE_HEAT, aux_heat=True)
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert unit.state.aux_heat

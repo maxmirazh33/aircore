@@ -358,22 +358,21 @@ ein Gerät ohne Inverter hat keine Thermometer im Außengerät. Das Protokoll ve
 welche Funktionen ein Gerät hat, daher bekommt jedes Gerät alle Entitäten, und AirCore
 grenzt sie selbst ein:
 
-- **Eine Funktion, die nicht zum Zustand des Geräts passt,** ist nicht verfügbar: der
-  Sparmodus außerhalb des Kühlens oder bei eingeschalteter Leistungsbegrenzung, die
-  Leistungsbegrenzung bei eingeschaltetem Sparmodus, die Zusatzheizung außerhalb des
-  Heizens, der Schlafmodus im Lüfter- und Automatikbetrieb, Komfortwind beim Heizen und im
-  Automatikbetrieb, Kühlen ohne Luftzug außerhalb des Kühlens, die Selbstreinigung,
-  solange das Gerät läuft, Ionisator, Kindersicherung und Anwesenheitserkennung, solange
-  es aus ist, und alles außer der Sperre selbst, solange die Kindersicherung an ist. Eine
-  eingeschaltete Funktion bleibt in jedem Zustand verfügbar, damit sie sich immer
-  ausschalten lässt. Home Assistant überspringt einen Befehl an einen nicht verfügbaren
-  Schalter, daher schaltet eine Automatisierung zuerst den Modus um: Die Funktion wird
-  mit ihm verfügbar.
-- **Eine Funktion, die das Gerät ablehnt** — in einem passenden Zustand eingeschaltet und
-  zweimal hintereinander als aus zurückgemeldet —, gilt als fehlend und wird dauerhaft
-  nicht verfügbar; das Protokoll nennt sie. Meldet das Gerät sie später selbst als an,
-  etwa von der Fernbedienung gesetzt, wird sie wieder angeboten. **Abgelehnte Funktionen
-  wieder anbieten** in den Optionen vergisst all das.
+- **Eine Funktion, die nicht zum Zustand des Geräts passt,** lässt sich nicht
+  einschalten, und Home Assistant sagt, warum: der Sparmodus nur beim Kühlen und nicht
+  zusammen mit der Leistungsbegrenzung, die Zusatzheizung nur beim Heizen, der
+  Schlafmodus nur beim Kühlen, Entfeuchten und Heizen, Komfortwind nicht beim Heizen und
+  nicht im Automatikbetrieb, Kühlen ohne Luftzug nur beim Kühlen, die Selbstreinigung nur
+  bei ausgeschaltetem Gerät, Ionisator, iFeel, Kindersicherung und Anwesenheitserkennung
+  nur bei laufendem Gerät, bei eingeschalteter Kindersicherung nichts außer ihr. Der
+  Schalter bleibt, wie er ist. Eine Automatisierung schaltet zuerst den Modus um oder tut
+  es in derselben Aktion.
+- **Eine Funktion, die dem Gerät fehlt,** zeigt sich sofort: Nach dem Einschalten einer
+  Funktion liest AirCore das Gerät binnen Sekunden zweimal zurück, und eine Funktion, die
+  das Gerät verworfen hat, wird nicht verfügbar; eine Benachrichtigung nennt sie und das
+  Gerät. Meldet das Gerät sie später selbst als an, etwa von der Fernbedienung gesetzt,
+  wird sie wieder angeboten; **Abgelehnte Funktionen wieder anbieten** in den Optionen
+  vergisst all das.
 - **Funktionen prüfen** auf der Geräteseite findet das sofort heraus: Es schaltet jede
   Funktion, die zum aktuellen Modus passt, ein und gleich wieder aus und merkt sich, was
   das Gerät behält. Stromzustand und Modus bleiben, wie sie sind; eine Funktion eines

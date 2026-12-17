@@ -342,20 +342,18 @@ Units differ: one has no ionizer, another no electric heater, an on-off unit has
 thermometers in its outdoor part. The protocol does not tell which functions a unit has,
 so every unit gets the full set of entities, and AirCore narrows them down by itself:
 
-- **A function that does not fit the state of the unit** is unavailable: economy mode
-  outside cooling or with the power limit on, the power limit with economy mode on,
-  auxiliary heat outside heating, sleep mode in fan and auto modes, comfortable wind in
-  heating and auto modes, windless cooling outside cooling, self-clean while the unit
-  runs, the ionizer, child lock and presence sensing while it is off, and everything but
-  the lock while the child lock is on. A function that is on stays available in any
-  state, so it can always be switched off. Home Assistant skips a command to an
-  unavailable switch, so an automation switches the mode first: the function becomes
-  available with it.
-- **A function the unit turns down** — switched on in a state where it works and reported
-  back off twice in a row — is taken for one the unit lacks and becomes unavailable for
-  good; the log says which. If the unit later reports it on, set from the remote, say,
-  it is offered again. **Offer the functions the unit turned down again** in the options
-  forgets all of it.
+- **A function that does not fit the state of the unit** cannot be switched on, and
+  Home Assistant says why: economy mode only while cooling and not with the power limit,
+  auxiliary heat only while heating, sleep mode only in cooling, drying and heating,
+  comfortable wind not in heating and auto modes, windless cooling only while cooling,
+  self-clean only while the unit is off, the ionizer, iFeel, child lock and presence
+  sensing only while it runs, nothing but the lock while the child lock is on. The switch
+  stays as it is. An automation switches the mode first, or in the same action.
+- **A function the unit lacks** is found out at once: after a function is switched on,
+  AirCore reads the unit back twice within seconds, and a function the unit has dropped
+  becomes unavailable, with a notification that says which and on which unit. If the
+  unit later reports it on, set from the remote, say, it is offered again; **Offer the
+  functions the unit turned down again** in the options forgets all of it.
 - **Check functions** on the device page finds this out at once: it switches each
   function that fits the current mode on and back off and keeps what the unit keeps.
   Power and mode stay as they are, so a function of another mode is checked by pressing

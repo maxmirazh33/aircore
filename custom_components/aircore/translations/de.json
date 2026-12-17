@@ -42,7 +42,7 @@
       },
       "passcode_typed": {
         "title": "Passcode des Moduls",
-        "description": "Der Passcode des Moduls mit der MAC {mac}: zehn Zeichen, wie die AUX Home Cloud ihn anzeigt, oder zwanzig Hex-Ziffern. Um einen anderen Weg zu wählen, sende das Formular mit leerem Feld ab.",
+        "description": "Der Passcode des Moduls mit der MAC {mac}: zehn Zeichen, wie die AUX Home Cloud ihn anzeigt, oder zwanzig Hexadezimalziffern. Um einen anderen Weg zu wählen, sende das Formular mit leerem Feld ab.",
         "data": {
           "passcode": "Passcode"
         }
@@ -67,7 +67,7 @@
       },
       "module_address": {
         "title": "Adresse des Geräts",
-        "description": "Das Gerät mit der MAC {mac} hat sein Netzwerk und seinen Passcode, aber Home Assistant hat es im Netzwerk nicht gehört: Es könnte hinter einem Router stehen. Gib die Adresse ein, die der Router ihm zugewiesen hat; sie steht in der Client-Liste des Routers.",
+        "description": "Das Gerät mit der MAC {mac} hat sein Netzwerk und seinen Passcode, aber Home Assistant hat es im Netzwerk nicht gefunden: Es könnte hinter einem Router stehen. Gib die Adresse ein, die der Router ihm zugewiesen hat; sie steht in der Client-Liste des Routers.",
         "data": {
           "host": "IP-Adresse"
         }
@@ -84,29 +84,29 @@
       "cannot_connect": "Das Gerät antwortet nicht: Prüfe die Adresse, ob es online ist und ob UDP-Port 80 von Home Assistant aus erreichbar ist. Neuere AUX-Module werden stattdessen über TCP-Port 12416 erreicht.",
       "module_locked": "Das Modul verweigert die lokale Steuerung: Es ist in der App des Herstellers gesperrt. Füge das Gerät erneut in AC Freedom hinzu und brich die Einrichtung ab, sobald es mit dem Netzwerk verbunden ist, bevor die App nach einem Raum fragt – oder öffne das Gerät in der BroadLink App, tippe oben rechts auf … und schalte «Lock device» aus. Versuche es dann erneut.",
       "unsupported_device": "Unter dieser Adresse hat ein Broadlink-Gerät geantwortet, aber sein Typ {devtype} wird noch nicht unterstützt. Seine Antwort wurde in das Protokoll von Home Assistant geschrieben, in eine Zeile, die mit „AirCore: device type“ beginnt. Eröffne auf GitHub ein Issue „Another device“ mit dieser Zeile und dem Modell des Geräts: Die Unterstützung entsteht aus solchen Meldungen.",
-      "no_session": "Unter dieser Adresse antwortet ein neueres AUX-Modul, aber es hat die Integration das Gerät nicht lesen lassen. Wenn du die MAC-Adresse von Hand eingegeben hast, prüfe sie. Andernfalls aktiviere die Debug-Protokollierung der Integration, versuche es erneut und melde das Protokoll in einem Issue.",
+      "no_session": "Unter dieser Adresse antwortet ein neueres AUX-Modul, aber es hat der Integration nicht erlaubt, das Gerät auszulesen. Wenn du die MAC-Adresse von Hand eingegeben hast, prüfe sie. Andernfalls aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
       "invalid_mac": "Das ist keine MAC-Adresse: Erwartet werden zwölf Hexadezimalziffern, zum Beispiel 34:8e:89:00:00:00",
-      "invalid_passcode": "Das ist kein Passcode: Erwartet werden zehn Zeichen oder zwanzig Hex-Ziffern",
+      "invalid_passcode": "Das ist kein Passcode: Erwartet werden zehn Zeichen oder zwanzig Hexadezimalziffern",
       "typed_passcode_refused": "Das Modul hat diesen Passcode nicht akzeptiert. Prüfe ihn und versuche es erneut.",
-      "cloud_passcode_refused": "Das Modul hat den Passcode aus der AUX Home Cloud nicht akzeptiert. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und melde das Protokoll in einem Issue.",
-      "invalid_auth": "AUX Home hat die E-Mail oder das Passwort abgelehnt. Prüfe, ob das Land dasjenige ist, in dem das Konto erstellt wurde.",
-      "cloud_refused": "AUX Home hat die Anmeldung abgelehnt: {cloud_message}. Ein Konto, das mit einer Telefonnummer, Google oder Facebook erstellt wurde, hat kein Passwort, bis eines in der AUX Home App festgelegt wird. Nach fehlgeschlagenen Versuchen kann die Cloud eine Bildprüfung verlangen: Melde dich einmal in der App an und versuche es dann erneut.",
+      "cloud_passcode_refused": "Das Modul hat den Passcode aus der AUX Home Cloud nicht akzeptiert. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
+      "invalid_auth": "AUX Home hat die E-Mail oder das Passwort abgelehnt. Prüfe, ob das gewählte Land das Land ist, in dem das Konto erstellt wurde.",
+      "cloud_refused": "AUX Home hat die Anmeldung abgelehnt: {cloud_message}. Ein Konto, das mit einer Telefonnummer, Google oder Facebook erstellt wurde, hat kein Passwort, bis eines in der AUX Home App festgelegt wird. Nach fehlgeschlagenen Versuchen kann die Cloud eine Captcha-Abfrage verlangen: Melde dich einmal in der App an und versuche es dann erneut.",
       "account_locked": "AUX Home hat das Konto nach zu vielen Versuchen gesperrt. Warte eine Weile und versuche es erneut.",
       "unit_not_on_account": "In diesem Konto gibt es keine Klimaanlage mit dieser MAC-Adresse. Melde dich mit dem Konto an, zu dem das Gerät hinzugefügt ist.",
-      "no_cloud_passcode": "Das Gerät ist im Konto, aber die AUX Home Cloud führt keinen Passcode dafür. Bitte melde das mit dem Debug-Protokoll.",
+      "no_cloud_passcode": "Das Gerät ist im Konto, aber die AUX Home Cloud nennt dafür keinen Passcode. Bitte melde das mit dem Debug-Protokoll.",
       "cloud_unreachable": "Die AUX Home Cloud ist nicht erreichbar. Prüfe die Internetverbindung von Home Assistant und versuche es erneut.",
       "invalid_wifi": "Der Netzwerkname muss 1 bis 32 Zeichen lang sein, das Passwort höchstens 64",
-      "bluetooth_unreachable": "Home Assistant hört das Gerät über Bluetooth nicht mehr. Bring den Bluetooth-Adapter oder -Proxy näher heran, versetze das Gerät erneut in den Einrichtungsmodus und versuche es noch einmal.",
+      "bluetooth_unreachable": "Home Assistant empfängt das Gerät über Bluetooth nicht mehr. Bring den Bluetooth-Adapter oder -Proxy näher heran, versetze das Gerät erneut in den Einrichtungsmodus und versuche es noch einmal.",
       "bluetooth_failed": "Das Gerät hat das Netzwerk über Bluetooth nicht übernommen. Versetze es erneut in den Einrichtungsmodus und versuche es noch einmal; aktiviere die Debug-Protokollierung der Integration, wenn es weiterhin fehlschlägt.",
       "bluetooth_no_passcode": "Das Gerät hat das Netzwerk übernommen, aber seinen Passcode behalten: Es war nicht im Einrichtungsmodus. Setze sein WLAN mit der Fernbedienung zurück, so wie es die AUX Home App beim Hinzufügen eines Geräts verlangt, und versuche es erneut.",
-      "bluetooth_passcode_refused": "Das Gerät hat den Passcode, den es über Bluetooth ausgegeben hat, nicht akzeptiert. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und melde das Protokoll in einem Issue.",
-      "another_unit": "Unter dieser Adresse antwortet eine andere Klimaanlage. Gib die Adresse dieser hier ein."
+      "bluetooth_passcode_refused": "Das Gerät hat den Passcode, den es über Bluetooth ausgegeben hat, nicht akzeptiert. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
+      "another_unit": "Unter dieser Adresse antwortet eine andere Klimaanlage. Gib die Adresse dieser Klimaanlage ein."
     },
     "abort": {
       "already_configured": "Dieses Gerät ist bereits hinzugefügt. Wenn sich seine Adresse geändert hat, wird die neue gespeichert",
       "cannot_connect": "Das Gerät antwortet nicht",
       "module_locked": "Das Modul verweigert die lokale Steuerung: Es ist in der App des Herstellers gesperrt. Füge das Gerät erneut in AC Freedom hinzu und brich die Einrichtung ab, sobald es mit dem Netzwerk verbunden ist, bevor die App nach einem Raum fragt – oder öffne das Gerät in der BroadLink App, tippe oben rechts auf … und schalte «Lock device» aus. Versuche es dann erneut.",
-      "no_session": "Unter dieser Adresse antwortet ein neueres AUX-Modul, aber es hat die Integration das Gerät nicht lesen lassen. Wenn du die MAC-Adresse von Hand eingegeben hast, prüfe sie. Andernfalls aktiviere die Debug-Protokollierung der Integration, versuche es erneut und melde das Protokoll in einem Issue.",
+      "no_session": "Unter dieser Adresse antwortet ein neueres AUX-Modul, aber es hat der Integration nicht erlaubt, das Gerät auszulesen. Wenn du die MAC-Adresse von Hand eingegeben hast, prüfe sie. Andernfalls aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
       "not_supported": "Dieses Broadlink-Gerät ist kein Klimaanlagenmodul",
       "bound_to_app": "Dieses Gerät ist in der AUX Home App eingerichtet und wird stattdessen im Netzwerk gefunden",
       "reconfigure_successful": "Die Adresse wurde geändert."
@@ -120,8 +120,8 @@
       "init": {
         "title": "Abfrageeinstellungen",
         "data": {
-          "scan_interval_state": "Abfrage der Einstellungen, Sekunden",
-          "scan_interval_sensor": "Abfrage der Sensoren, Sekunden",
+          "scan_interval_state": "Abfrageintervall der Einstellungen, Sekunden",
+          "scan_interval_sensor": "Abfrageintervall der Sensoren, Sekunden",
           "extra_sensors": "Sensoren, Schalter und Leistungsbegrenzung",
           "debug_packets": "Debug-Modus (Rohpakete protokollieren)",
           "timeout": "Antwort-Timeout, Sekunden",
@@ -161,10 +161,10 @@
         "state": {
           "off": "Aus",
           "auto": "Auto",
-          "cool": "Kühlen",
-          "dry": "Entfeuchten",
-          "heat": "Heizen",
-          "fan_only": "Ventilator"
+          "cool": "Kühlbetrieb",
+          "dry": "Entfeuchtung",
+          "heat": "Heizbetrieb",
+          "fan_only": "Nur Lüftung"
         }
       },
       "fan_speed": {
@@ -182,9 +182,9 @@
         "name": "Vertikales Schwenken",
         "state": {
           "top": "Oben",
-          "middle1": "Oben Mitte",
+          "middle1": "Mitte oben",
           "middle2": "Mitte",
-          "middle3": "Unten Mitte",
+          "middle3": "Mitte unten",
           "bottom": "Unten",
           "swing": "Schwenken",
           "auto": "Auto"
@@ -239,7 +239,7 @@
         "name": "Kindersicherung"
       },
       "comfort_wind": {
-        "name": "Komfortwind"
+        "name": "Komfort-Luftstrom"
       },
       "windless": {
         "name": "Kühlen ohne Luftzug"
@@ -272,9 +272,9 @@
             "name": "Vertikales Schwenken",
             "state": {
               "top": "Oben",
-              "middle1": "Oben Mitte",
+              "middle1": "Mitte oben",
               "middle2": "Mitte",
-              "middle3": "Unten Mitte",
+              "middle3": "Mitte unten",
               "bottom": "Unten",
               "swing": "Schwenken",
               "auto": "Auto"

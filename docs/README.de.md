@@ -140,7 +140,8 @@ Neben Modus, Temperatur und Lüfter meldet die Integration den Zustand des Kält
 - **Temperatur des Innenwärmetauschers, des Außenwärmetauschers und des Kompressors**;
 - **Außentemperatur**, vom Thermometer des Außengeräts;
 - **Abtauen** – die Heizpause, während das Außengerät sein Eis abtaut;
-- **Fehlercode** — der Code, den das Gerät bei einer Störung meldet, 0 solange alles in Ordnung ist.
+- **Fehlercode** – der Code, den das Gerät bei einer Störung meldet, 0 solange alles in
+  Ordnung ist.
 
 So werden echte Kompressorstarts sichtbar. Die Starts sind es, die das Gerät verschleißen
 und den Stromverbrauch treiben, doch anhand der Lufttemperatur allein kann man nur über
@@ -207,10 +208,10 @@ an die App, mit der es eingerichtet wurde. Das Formular bietet dann zwei Wege an
 - **Bei AUX Home anmelden und ihn von dort abrufen** – die Integration meldet sich einmal
   an, findet das Gerät an seiner MAC und holt den Passcode, den die AUX Home Cloud dafür
   aufbewahrt. E-Mail und Passwort werden nur für diese eine Anfrage verwendet und nicht
-  gespeichert; danach wird das Gerät lokal erreicht. Ein AUX Home Konto bleibt immer nur
+  gespeichert; danach wird das Gerät lokal erreicht. Ein AUX-Home-Konto bleibt immer nur
   auf einem Gerät angemeldet, deshalb wird die App auf dem Handy abgemeldet und du musst
   dich dort erneut anmelden.
-- **Passcode eingeben** – zehn Zeichen, wie die AUX Home Cloud ihn führt, oder zwanzig
+- **Passcode eingeben** – zehn Zeichen, wie die AUX Home Cloud ihn auflistet, oder zwanzig
   Hexadezimalziffern.
 
 Mit Firmware 52xxx geht es auch so: das Gerät für eine Minute vom Strom trennen und erneut
@@ -223,14 +224,14 @@ Assistant selbst einrichten, ganz ohne App des Herstellers:
 
 1. Versetze das Gerät mit seiner Fernbedienung in den WLAN-Einrichtungsmodus, so wie es die
    App des Herstellers beim Hinzufügen eines Geräts verlangt.
-2. Home Assistant hört es über seinen Bluetooth-Adapter oder einen Bluetooth-Proxy und
+2. Home Assistant empfängt es über seinen Bluetooth-Adapter oder einen Bluetooth-Proxy und
    bietet es unter **Entdeckt** an – oder wähle es in der Liste des Formulars, markiert mit
    „Bluetooth: noch nicht im WLAN“.
 3. Gib einen Namen, das 2,4-GHz-Netzwerk und sein Passwort ein.
 
 Das Modul antwortet mit seinem Passcode, tritt dem Netzwerk bei, und die Integration fügt es
 hinzu, sobald es dort auftaucht – oder fragt nach seiner Adresse, wenn Home Assistant es
-hinter einem Router nicht hört. Das Modul bleibt frei von jedem Herstellerkonto und kann
+hinter einem Router nicht findet. Das Modul bleibt frei von jedem Herstellerkonto und kann
 später trotzdem zur App AUX Home hinzugefügt werden. Manche Firmware gibt dem Modul einen
 neuen Passcode, wenn die App es einrichtet; AirCore fragt das Modul dann danach, und wenn
 die App ihn zuerst geholt hat, wird das Gerät erneut mit **Bei AUX Home anmelden und ihn
@@ -259,7 +260,7 @@ ein: Das Formular prüft, dass dort dasselbe Gerät antwortet.
 | Das Gerät antwortet nicht | Auf die Anfrage hat nichts geantwortet. UDP-Port 80 (älteres Modul) oder TCP-Port 12416 (neueres) muss zwischen dem Gerät und Home Assistant durchgehen; ein erfolgreicher Ping beweist das nicht. |
 | …wird noch nicht unterstützt | Ein Broadlink-Gerät hat geantwortet, aber AirCore kann seinen Typ noch nicht dekodieren. Was es geantwortet hat, steht im Protokoll, in einer Warnung, die mit `AirCore: device type` beginnt: Bitte eröffne ein Issue [„Another device“](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) mit dieser Zeile und dem Modell. |
 | Das Modul verweigert die lokale Steuerung: Es ist in der App des Herstellers gesperrt | Die App, mit der das Gerät eingerichtet wurde, hat sein Modul gesperrt; danach lässt es niemand anderen herein. Füge das Gerät erneut in AC Freedom hinzu und brich die Einrichtung ab, sobald es mit dem Netzwerk verbunden ist, bevor die App nach einem Raum fragt; oder hebe die Sperre in der BroadLink App auf (Gerät öffnen, … oben rechts, «Lock device»). |
-| …hat die Integration das Gerät nicht lesen lassen | Ein neueres Modul hat die Verbindung angenommen und dann nichts geantwortet. Wenn du die MAC eingegeben hast, prüfe sie; andernfalls eröffne bitte ein Issue mit dem Debug-Protokoll. |
+| …hat der Integration nicht erlaubt, das Gerät auszulesen | Ein neueres Modul hat die Verbindung angenommen und dann nichts geantwortet. Wenn du die MAC eingegeben hast, prüfe sie; andernfalls eröffne bitte ein Issue mit dem Debug-Protokoll. |
 | Das Modul hat diesen Passcode nicht akzeptiert | Der eingegebene Passcode ist nicht der des Moduls: Prüfe ihn und versuche es erneut. |
 | Das Modul hat den Passcode aus der AUX Home Cloud nicht akzeptiert · Das Gerät hat den Passcode, den es über Bluetooth ausgegeben hat, nicht akzeptiert | Das Modul hat einen Passcode abgelehnt, den es kennen müsste: Bitte eröffne ein Issue mit dem Debug-Protokoll. |
 | AUX Home hat die E-Mail oder das Passwort abgelehnt | Prüfe beides und ob das Land dasjenige ist, in dem das Konto erstellt wurde. |
@@ -291,8 +292,8 @@ Die Schaltfläche „Konfigurieren“ der Integration:
 
 | Option | Standard | Wozu |
 |---|---|---|
-| Abfrage der Einstellungen, Sekunden | 30 | Modus, Sollwert und Lüfter ändern sich selten |
-| Abfrage der Sensoren, Sekunden | 30 | Temperatur und Kompressor kommen in einer eigenen Anfrage |
+| Abfrageintervall der Einstellungen, Sekunden | 30 | Modus, Sollwert und Lüfter ändern sich selten |
+| Abfrageintervall der Sensoren, Sekunden | 30 | Temperatur und Kompressor kommen in einer eigenen Anfrage |
 | Sensoren, Schalter und Leistungsbegrenzung | an | aus lässt nur die Climate-Entität übrig |
 | Antwort-Timeout, Sekunden | 5 | erhöhen, wenn das Gerät weit vom Access Point entfernt steht |
 | Debug-Modus (Rohpakete protokollieren) | aus | schreibt die Rohdaten jeder Abfrage ins Protokoll, ohne dass die Debug-Protokollierung nötig ist |
@@ -302,19 +303,19 @@ Die Schaltfläche „Konfigurieren“ der Integration:
 
 Ein Gerät pro Klimaanlage:
 
-- **climate** – Modi (Kühlen, Heizen, Entfeuchten, Ventilator, Auto), Solltemperatur in
+- **climate** – Modi (Kühlen, Heizen, Entfeuchten, Nur Lüfter, Auto), Solltemperatur in
   0,5°-Schritten, Lüfterstufen (Auto, Niedrig, Mittel, Hoch, Leise, Turbo), vertikale
   Lamellen (Schwenken, Auto und fünf feste Positionen) und horizontales Schwenken (an/aus);
 - **Sensoren** – Lufttemperatur, Temperatur des Innenwärmetauschers, Kompressorleistung,
   Außentemperatur, Temperatur des Außenwärmetauschers, Kompressortemperatur sowie Modus,
   Solltemperatur, Lüfterstufe und beide Schwenkfunktionen für den Verlauf;
 - **Binärsensoren** – Kompressor läuft, Abtauen;
-- **Diagnosesensor** — Fehlercode;
+- **Diagnosesensor** – Fehlercode;
 - **Schalter** – Display, Schlafmodus, Sparmodus, Ionisator, Selbstreinigung, Trocknen
   nach dem Ausschalten, Thermometer in der Fernbedienung (iFeel), Zusatzheizung,
   Leistungsbegrenzung;
 - **Schalter für Funktionen, die nur wenige Modelle haben** – Kindersicherung,
-  Komfortwind, Kühlen ohne Luftzug, Frischluft, Anwesenheitserkennung,
+  Komfort-Luftstrom, Kühlen ohne Luftzug, Frischluft, Anwesenheitserkennung,
   Luftqualitätsanzeige (die Leuchte eines Modells mit Frischluftmodul, die zeigt, wie
   sauber die Luft ist); ein Gerät ohne eine davon lehnt sie ab, siehe unten;
 - **Taste** – Funktionen prüfen;
@@ -350,7 +351,8 @@ Geräts und der Rest – bleiben so, wie Fernbedienung oder App sie eingestellt 
 Befehl aus Home Assistant sendet die Bits, für die es hier keinen Namen gibt, unverändert
 zurück.
 
-Die Geräteseite zeigt auch die Firmware-Version des WLAN-Moduls, wenn das Modul eine meldet.
+Die Geräteseite zeigt auch die Firmware-Version des WLAN-Moduls, wenn das Modul eine
+meldet.
 
 ### Wenn einem Gerät eine Funktion fehlt
 
@@ -362,7 +364,7 @@ grenzt sie selbst ein:
 - **Eine Funktion, die nicht zum Zustand des Geräts passt,** lässt sich nicht einschalten,
   und Home Assistant sagt, warum: der Sparmodus nur beim Kühlen und nicht zusammen mit der
   Leistungsbegrenzung, die Zusatzheizung nur beim Heizen, der Schlafmodus nur beim Kühlen,
-  Entfeuchten und Heizen, Komfortwind nicht beim Heizen und nicht im Automatikbetrieb,
+  Entfeuchten und Heizen, Komfort-Luftstrom nicht beim Heizen und nicht im Automatikbetrieb,
   Kühlen ohne Luftzug nur beim Kühlen, die Selbstreinigung nur bei ausgeschaltetem Gerät,
   Ionisator, iFeel, Kindersicherung und Anwesenheitserkennung nur bei laufendem Gerät, bei
   eingeschalteter Kindersicherung nichts außer ihr. Die Luftqualitätsanzeige funktioniert
@@ -376,7 +378,7 @@ grenzt sie selbst ein:
   vergisst all das.
 - **Funktionen prüfen** auf der Geräteseite findet das sofort heraus: Es schaltet jede
   Funktion, die zum aktuellen Modus passt, ein und gleich wieder aus und merkt sich, was
-  das Gerät behält. Stromzustand und Modus bleiben, wie sie sind; eine Funktion eines
+  das Gerät behält. Ein/Aus-Zustand und Modus bleiben, wie sie sind; eine Funktion eines
   anderen Modus prüft man mit einem weiteren Druck in diesem Modus. Die Selbstreinigung
   bleibt außen vor, weil sie einen Zyklus startet, der den Innenwärmetauscher vereist.
   Das Gerät piept bei jedem Befehl. Eine Funktion, die das Gerät einmal als an gemeldet
@@ -670,8 +672,8 @@ in HACS oder im Marketplace) und starte Home Assistant neu.
 ## Bekannte Einschränkungen
 
 **Timer** werden nicht angeboten. Der Einstellungsrahmen enthält zwar den Timer der
-Fernbedienung – Stunden, Minuten und ein Bit, das ihn scharf schaltet –, aber ihn
-zurückzuschicken würde ihn mit jedem Befehl erneut scharf schalten, deshalb lässt AirCore
+Fernbedienung – Stunden, Minuten und ein Bit, das ihn aktiviert –, aber ihn
+zurückzuschicken würde ihn mit jedem Befehl erneut aktivieren, deshalb lässt AirCore
 ihn bei dem, was es schreibt, weg.
 
 **iFeel** lässt sich ein- und ausschalten, aber dem Gerät die Werte deines eigenen Sensors

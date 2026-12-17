@@ -162,9 +162,9 @@
           "off": "Kapalı",
           "auto": "Otomatik",
           "cool": "Soğutma",
-          "dry": "Nem alma",
+          "dry": "Kuru",
           "heat": "Isıtma",
-          "fan_only": "Fan"
+          "fan_only": "Sadece fan"
         }
       },
       "fan_speed": {
@@ -230,7 +230,7 @@
         "name": "Kumandadaki termometre"
       },
       "aux_heat": {
-        "name": "Yardımcı ısıtma"
+        "name": "Yardımcı elektrikli ısıtıcı"
       },
       "power_limit": {
         "name": "Güç sınırı"
@@ -239,7 +239,7 @@
         "name": "Çocuk kilidi"
       },
       "comfort_wind": {
-        "name": "Konforlu üfleme"
+        "name": "Konforlu hava akışı"
       },
       "windless": {
         "name": "Rüzgârsız soğutma"
@@ -248,7 +248,7 @@
         "name": "Taze hava"
       },
       "presence": {
-        "name": "Varlık algılama"
+        "name": "Kişi algılama"
       },
       "air_quality_light": {
         "name": "Hava kalitesi göstergesi"
@@ -327,19 +327,19 @@
       "message": "{name} «{function}» işlevini kabul etmedi: bu işlevi yok, bu yüzden anahtarı gizlendi. Bu yanlışsa entegrasyon seçeneklerindeki «Cihazın reddettiği işlevleri yeniden sun» onu geri getirir."
     },
     "needs_power_on": {
-      "message": "«{function}» yalnızca klima çalışırken işler. Önce klimayı açın."
+      "message": "«{function}» yalnızca klima çalışırken kullanılabilir. Önce klimayı açın."
     },
     "needs_power_off": {
-      "message": "«{function}» yalnızca klima kapalıyken işler."
+      "message": "«{function}» yalnızca klima kapalıyken kullanılabilir."
     },
     "needs_mode": {
-      "message": "«{function}» yalnızca şu modlarda işler: {modes}."
+      "message": "«{function}» yalnızca şu modlarda kullanılabilir: {modes}."
     },
     "not_with": {
-      "message": "«{other}» açıkken «{function}» işlemez."
+      "message": "«{other}» açıkken «{function}» kullanılamaz."
     },
     "needs_other": {
-      "message": "«{function}» yalnızca «{other}» açıkken işler."
+      "message": "«{function}» yalnızca «{other}» açıkken kullanılabilir."
     }
   },
   "selector": {

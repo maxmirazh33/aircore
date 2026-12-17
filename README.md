@@ -298,7 +298,7 @@ One device per air conditioner:
 - **diagnostic sensor** — fault code;
 - **switches** — display, sleep mode, economy mode, ionizer, self-clean, dry after
   shutdown, remote thermometer (iFeel), auxiliary heat, power limit;
-- **switches of functions few models have** — child lock, comfortable wind, windless
+- **switches of functions few models have** — child lock, comfort airflow, windless
   cooling, fresh air, presence sensing, air quality indicator (the light of a model with a
   fresh air module that shows how clean the air is); a unit without one turns it down, see
   below;
@@ -346,7 +346,7 @@ so every unit gets the full set of entities, and AirCore narrows them down by it
 - **A function that does not fit the state of the unit** cannot be switched on, and Home
   Assistant says why: economy mode only while cooling and not with the power limit,
   auxiliary heat only while heating, sleep mode only in cooling, drying and heating,
-  comfortable wind not in heating and auto modes, windless cooling only while cooling,
+  comfort airflow not in heating and auto modes, windless cooling only while cooling,
   self-clean only while the unit is off, the ionizer, iFeel, child lock and presence
   sensing only while it runs, nothing but the lock while the child lock is on. The air
   quality indicator works only with fresh air on. The switch stays as it is. An automation
@@ -356,12 +356,12 @@ so every unit gets the full set of entities, and AirCore narrows them down by it
   becomes unavailable, with a notification that says which and on which unit. If the
   unit later reports it on, set from the remote, say, it is offered again; **Offer the
   functions the unit turned down again** in the options forgets all of it.
-- **Check functions** on the device page finds this out at once: it switches each
-  function that fits the current mode on and back off and keeps what the unit keeps.
-  Power and mode stay as they are, so a function of another mode is checked by pressing
-  again in that mode; self-clean is left out, as it starts a cycle that freezes the
-  indoor coil. The unit beeps at every command. A function the unit has reported on is
-  never taken for missing.
+- **Check functions** on the device page finds this out at once: it switches each function
+  that fits the current mode on and back off and remembers which ones the unit kept. Power
+  and mode stay as they are, so a function of another mode is checked by pressing again in
+  that mode; self-clean is left out, as it starts a cycle that freezes the indoor coil.
+  The unit beeps at every command. A function the unit has reported on is never taken for
+  missing.
 - **A sensor with no thermometer behind it** stays empty or shows a value that never
   changes. **Defrost** stays off on a unit that never defrosts.
 

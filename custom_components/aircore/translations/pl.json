@@ -67,7 +67,7 @@
       },
       "module_address": {
         "title": "Adres urządzenia",
-        "description": "Urządzenie o adresie MAC {mac} ma już sieć i kod dostępu, ale Home Assistant nie usłyszał go w sieci: może znajdować się za routerem. Wprowadź adres, który przydzielił mu router; pokazuje go lista klientów routera.",
+        "description": "Urządzenie o adresie MAC {mac} ma już sieć i kod dostępu, ale Home Assistant nie wykrył go w sieci: może znajdować się za routerem. Wprowadź adres, który przydzielił mu router; pokazuje go lista klientów routera.",
         "data": {
           "host": "Adres IP"
         }
@@ -90,17 +90,17 @@
       "typed_passcode_refused": "Moduł nie przyjął tego kodu dostępu. Sprawdź go i spróbuj ponownie.",
       "cloud_passcode_refused": "Moduł nie przyjął kodu dostępu z chmury AUX Home. Włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
       "invalid_auth": "AUX Home odrzucił adres e-mail lub hasło. Sprawdź, czy wybrany kraj to ten, w którym utworzono konto.",
-      "cloud_refused": "AUX Home odrzucił logowanie: {cloud_message}. Konto utworzone numerem telefonu, przez Google lub Facebook nie ma hasła, dopóki nie zostanie ustawione w aplikacji AUX Home. Po nieudanych próbach chmura może żądać weryfikacji obrazkiem: zaloguj się raz w aplikacji i spróbuj ponownie.",
+      "cloud_refused": "AUX Home odrzucił logowanie: {cloud_message}. Konto utworzone za pomocą numeru telefonu, Google lub Facebooka nie ma hasła, dopóki nie zostanie ustawione w aplikacji AUX Home. Po nieudanych próbach chmura może wymagać weryfikacji captcha: zaloguj się raz w aplikacji i spróbuj ponownie.",
       "account_locked": "AUX Home zablokował konto po zbyt wielu próbach. Odczekaj chwilę i spróbuj ponownie.",
       "unit_not_on_account": "To konto nie ma klimatyzatora z tym adresem MAC. Zaloguj się na konto, do którego dodano urządzenie.",
       "no_cloud_passcode": "Urządzenie jest na koncie, ale chmura AUX Home nie podaje dla niego kodu dostępu. Zgłoś to, dołączając log debugowania.",
       "cloud_unreachable": "Chmura AUX Home jest nieosiągalna. Sprawdź połączenie Home Assistant z internetem i spróbuj ponownie.",
       "invalid_wifi": "Nazwa sieci musi mieć od 1 do 32 znaków, a hasło do 64",
-      "bluetooth_unreachable": "Home Assistant nie słyszy już urządzenia przez Bluetooth. Przybliż adapter lub proxy Bluetooth, ponownie przełącz urządzenie w tryb konfiguracji i spróbuj jeszcze raz.",
+      "bluetooth_unreachable": "Home Assistant nie odbiera już sygnału urządzenia przez Bluetooth. Przybliż adapter lub proxy Bluetooth, ponownie przełącz urządzenie w tryb konfiguracji i spróbuj jeszcze raz.",
       "bluetooth_failed": "Urządzenie nie przyjęło sieci przez Bluetooth. Ponownie przełącz je w tryb konfiguracji i spróbuj jeszcze raz; jeśli nadal się nie udaje, włącz logowanie debugowania integracji.",
       "bluetooth_no_passcode": "Urządzenie przyjęło sieć, ale zachowało kod dostępu: nie było w trybie konfiguracji. Zresetuj jego Wi-Fi pilotem, tak jak prosi aplikacja AUX Home przy dodawaniu urządzenia, i spróbuj ponownie.",
       "bluetooth_passcode_refused": "Urządzenie nie przyjęło kodu dostępu, który samo przekazało przez Bluetooth. Włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
-      "another_unit": "Pod tym adresem odpowiada inny klimatyzator. Wprowadź adres tego."
+      "another_unit": "Pod tym adresem odpowiada inny klimatyzator. Wprowadź adres tego klimatyzatora."
     },
     "abort": {
       "already_configured": "To urządzenie jest już dodane. Jeśli jego adres się zmienił, zapisano nowy",
@@ -120,8 +120,8 @@
       "init": {
         "title": "Ustawienia odpytywania",
         "data": {
-          "scan_interval_state": "Odpytywanie ustawień, sekundy",
-          "scan_interval_sensor": "Odpytywanie czujników, sekundy",
+          "scan_interval_state": "Interwał odpytywania ustawień, sekundy",
+          "scan_interval_sensor": "Interwał odpytywania czujników, sekundy",
           "extra_sensors": "Czujniki, przełączniki i ograniczenie mocy",
           "debug_packets": "Tryb debugowania (surowe pakiety w logu)",
           "timeout": "Limit czasu odpowiedzi, sekundy",
@@ -159,12 +159,12 @@
       "mode": {
         "name": "Tryb",
         "state": {
-          "off": "Wyłączony",
-          "auto": "Auto",
-          "cool": "Chłodzenie",
-          "dry": "Osuszanie",
-          "heat": "Grzanie",
-          "fan_only": "Wentylacja"
+          "off": "wyłączono",
+          "auto": "auto",
+          "cool": "chłodzenie",
+          "dry": "osuszanie",
+          "heat": "grzanie",
+          "fan_only": "tylko wentylator"
         }
       },
       "fan_speed": {
@@ -182,9 +182,9 @@
         "name": "Wahanie w pionie",
         "state": {
           "top": "Góra",
-          "middle1": "Środek-góra",
+          "middle1": "Górny środek",
           "middle2": "Środek",
-          "middle3": "Środek-dół",
+          "middle3": "Dolny środek",
           "bottom": "Dół",
           "swing": "Wahanie",
           "auto": "Auto"
@@ -239,7 +239,7 @@
         "name": "Blokada rodzicielska"
       },
       "comfort_wind": {
-        "name": "Komfortowy nawiew"
+        "name": "Komfortowy przepływ powietrza"
       },
       "windless": {
         "name": "Chłodzenie bez nawiewu"
@@ -272,9 +272,9 @@
             "name": "Wahanie w pionie",
             "state": {
               "top": "Góra",
-              "middle1": "Środek-góra",
+              "middle1": "Górny środek",
               "middle2": "Środek",
-              "middle3": "Środek-dół",
+              "middle3": "Dolny środek",
               "bottom": "Dół",
               "swing": "Wahanie",
               "auto": "Auto"
@@ -324,7 +324,7 @@
       "message": "{name}: sprawdzanie przerwane, urządzenie nie odpowiedziało: {error}"
     },
     "function_refused": {
-      "message": "{name} nie przyjął „{function}”: nie ma tej funkcji, więc jej przełącznik jest ukryty. Jeśli to błąd, „Ponownie oferować funkcje odrzucone przez urządzenie” w opcjach integracji ją przywróci."
+      "message": "{name}: urządzenie nie przyjęło „{function}”: nie ma tej funkcji, więc jej przełącznik jest ukryty. Jeśli to błąd, „Ponownie oferować funkcje odrzucone przez urządzenie” w opcjach integracji ją przywróci."
     },
     "needs_power_on": {
       "message": "„{function}” działa tylko przy włączonym klimatyzatorze. Najpierw go włącz."

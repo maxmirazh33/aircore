@@ -67,7 +67,7 @@
       },
       "module_address": {
         "title": "Adresse de l'appareil",
-        "description": "L'appareil de MAC {mac} a reçu son réseau et son code d'accès, mais Home Assistant ne l'a pas entendu sur le réseau : il se trouve peut-être derrière un routeur. Saisissez l'adresse que le routeur lui a attribuée ; la liste des clients du routeur l'indique.",
+        "description": "L'appareil de MAC {mac} a reçu son réseau et son code d'accès, mais Home Assistant ne l'a pas détecté sur le réseau : il se trouve peut-être derrière un routeur. Saisissez l'adresse que le routeur lui a attribuée ; la liste des clients du routeur l'indique.",
         "data": {
           "host": "Adresse IP"
         }
@@ -96,7 +96,7 @@
       "no_cloud_passcode": "L'appareil figure sur le compte, mais le cloud AUX Home n'indique aucun code d'accès pour lui. Merci de le signaler avec le journal de débogage.",
       "cloud_unreachable": "Le cloud AUX Home est injoignable. Vérifiez la connexion Internet de Home Assistant et réessayez.",
       "invalid_wifi": "Le nom du réseau doit compter de 1 à 32 caractères et le mot de passe au plus 64",
-      "bluetooth_unreachable": "Home Assistant n'entend plus l'appareil par Bluetooth. Rapprochez l'adaptateur ou le proxy Bluetooth, remettez l'appareil en mode configuration et réessayez.",
+      "bluetooth_unreachable": "Home Assistant ne détecte plus l'appareil par Bluetooth. Rapprochez l'adaptateur ou le proxy Bluetooth, remettez l'appareil en mode configuration et réessayez.",
       "bluetooth_failed": "L'appareil n'a pas accepté le réseau par Bluetooth. Remettez-le en mode configuration et réessayez ; activez la journalisation de débogage de l'intégration si l'échec persiste.",
       "bluetooth_no_passcode": "L'appareil a accepté le réseau mais a gardé son code d'accès : il n'était pas en mode configuration. Réinitialisez son Wi-Fi avec la télécommande, comme le demande l'application AUX Home lors de l'ajout d'un appareil, et réessayez.",
       "bluetooth_passcode_refused": "L'appareil n'a pas accepté le code d'accès qu'il a lui-même donné par Bluetooth. Activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
@@ -159,12 +159,12 @@
       "mode": {
         "name": "Mode",
         "state": {
-          "off": "Arrêt",
+          "off": "Éteint",
           "auto": "Auto",
-          "cool": "Refroidissement",
+          "cool": "Climatisation",
           "dry": "Déshumidification",
           "heat": "Chauffage",
-          "fan_only": "Ventilation"
+          "fan_only": "Ventilation uniquement"
         }
       },
       "fan_speed": {
@@ -239,7 +239,7 @@
         "name": "Sécurité enfant"
       },
       "comfort_wind": {
-        "name": "Vent confort"
+        "name": "Flux d'air confort"
       },
       "windless": {
         "name": "Froid sans courant d'air"

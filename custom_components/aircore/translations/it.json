@@ -67,7 +67,7 @@
       },
       "module_address": {
         "title": "Indirizzo dell'unità",
-        "description": "L'unità con MAC {mac} ha ricevuto la rete e il codice di accesso, ma Home Assistant non l'ha sentita in rete: potrebbe trovarsi dietro un router. Inserisci l'indirizzo che il router le ha assegnato; lo mostra l'elenco dei client del router.",
+        "description": "L'unità con MAC {mac} ha ricevuto la rete e il codice di accesso, ma Home Assistant non l'ha rilevata in rete: potrebbe trovarsi dietro un router. Inserisci l'indirizzo che il router le ha assegnato; lo mostra l'elenco dei client del router.",
         "data": {
           "host": "Indirizzo IP"
         }
@@ -96,7 +96,7 @@
       "no_cloud_passcode": "L'unità è nell'account, ma il cloud AUX Home non riporta alcun codice di accesso per essa. Segnalalo allegando il log di debug.",
       "cloud_unreachable": "Il cloud AUX Home non è raggiungibile. Controlla la connessione a Internet di Home Assistant e riprova.",
       "invalid_wifi": "Il nome della rete deve avere da 1 a 32 caratteri e la password al massimo 64",
-      "bluetooth_unreachable": "Home Assistant non sente più l'unità tramite Bluetooth. Avvicina l'adattatore o il proxy Bluetooth, rimetti l'unità in modalità di configurazione e riprova.",
+      "bluetooth_unreachable": "Home Assistant non rileva più l'unità tramite Bluetooth. Avvicina l'adattatore o il proxy Bluetooth, rimetti l'unità in modalità di configurazione e riprova.",
       "bluetooth_failed": "L'unità non ha accettato la rete tramite Bluetooth. Rimettila in modalità di configurazione e riprova; se continua a non riuscire, attiva il log di debug dell'integrazione.",
       "bluetooth_no_passcode": "L'unità ha accettato la rete ma ha tenuto per sé il codice di accesso: non era in modalità di configurazione. Reimposta il suo Wi-Fi con il telecomando, come chiede l'app AUX Home quando si aggiunge un'unità, e riprova.",
       "bluetooth_passcode_refused": "L'unità non ha accettato il codice di accesso che lei stessa ha fornito tramite Bluetooth. Attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
@@ -160,8 +160,8 @@
         "name": "Modalità",
         "state": {
           "off": "Spento",
-          "auto": "Auto",
-          "cool": "Raffreddamento",
+          "auto": "Automatico",
+          "cool": "Freddo",
           "dry": "Deumidificazione",
           "heat": "Riscaldamento",
           "fan_only": "Ventilazione"
@@ -239,10 +239,10 @@
         "name": "Blocco bambini"
       },
       "comfort_wind": {
-        "name": "Vento comfort"
+        "name": "Flusso d'aria comfort"
       },
       "windless": {
-        "name": "Raffrescamento senza getto"
+        "name": "Raffrescamento senza correnti d'aria"
       },
       "fresh_air": {
         "name": "Aria fresca"

@@ -161,10 +161,10 @@
         "state": {
           "off": "Off",
           "auto": "Auto",
-          "cool": "Cooling",
-          "dry": "Drying",
-          "heat": "Heating",
-          "fan_only": "Fan"
+          "cool": "Cool",
+          "dry": "Dry",
+          "heat": "Heat",
+          "fan_only": "Fan only"
         }
       },
       "fan_speed": {
@@ -239,7 +239,7 @@
         "name": "Child lock"
       },
       "comfort_wind": {
-        "name": "Comfortable wind"
+        "name": "Comfort airflow"
       },
       "windless": {
         "name": "Windless cooling"

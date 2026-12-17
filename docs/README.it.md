@@ -142,7 +142,8 @@ frigorifero:
 - **la temperatura esterna**, dal termometro dell'unità esterna;
 - **lo sbrinamento** — la pausa nel riscaldamento mentre l'unità esterna scioglie il suo
   ghiaccio;
-- **codice di guasto** — il codice che l'unità segnala quando qualcosa non va, 0 finché è tutto a posto.
+- **codice di guasto** — il codice che l'unità segnala quando qualcosa non va, 0 finché è
+  tutto a posto.
 
 Così si vedono gli avvii reali del compressore. Sono gli avvii a usurare l'unità e a far
 salire il consumo di elettricità, eppure dalla sola temperatura dell'aria si possono solo
@@ -223,13 +224,13 @@ configurato da Home Assistant stesso, senza alcuna app del produttore:
 
 1. Metti l'unità in modalità di configurazione Wi-Fi con il telecomando, come chiede l'app
    del produttore quando si aggiunge un'unità.
-2. Home Assistant la sente tramite il suo adattatore Bluetooth o un proxy Bluetooth e la
+2. Home Assistant la rileva tramite il suo adattatore Bluetooth o un proxy Bluetooth e la
    propone sotto **Rilevato** — oppure sceglila nell'elenco della schermata, dove è indicata
    come «Bluetooth: non ancora sul Wi-Fi».
 3. Inserisci un nome, la rete a 2,4 GHz e la sua password.
 
 Il modulo risponde con il suo codice di accesso, entra nella rete, e l'integrazione lo
-aggiunge appena compare — oppure chiede il suo indirizzo quando Home Assistant non lo sente
+aggiunge appena compare — oppure chiede il suo indirizzo quando Home Assistant non lo rileva
 dietro un router. Il modulo resta libero da qualsiasi account del produttore e può essere
 aggiunto all'app AUX Home anche in seguito. Alcuni firmware danno al modulo un nuovo codice
 di accesso quando l'app lo configura; AirCore lo chiede allora al modulo, e se l'app lo ha
@@ -263,7 +264,7 @@ indirizzo: la schermata controlla che lì risponda la stessa unità.
 | Il modulo non ha accettato questo codice di accesso | Il codice inserito non è quello del modulo: controllalo e riprova. |
 | Il modulo non ha accettato il codice di accesso del cloud AUX Home · L'unità non ha accettato il codice di accesso che lei stessa ha fornito tramite Bluetooth | Il modulo ha rifiutato un codice che dovrebbe conoscere: apri una issue con il log di debug. |
 | AUX Home ha rifiutato l'email o la password | Controllale, e controlla che il paese sia quello in cui è stato creato l'account. |
-| AUX Home ha rifiutato l'accesso: … | Il modulo mostra il motivo indicato dal server. Un account creato con un numero di telefono, Google o Facebook deve prima avere una password impostata nell'app AUX Home; dopo tentativi falliti, accedi una volta nell'app e poi riprova. |
+| AUX Home ha rifiutato l'accesso: … | La schermata mostra il motivo indicato dal server. Un account creato con un numero di telefono, Google o Facebook deve prima avere una password impostata nell'app AUX Home; dopo tentativi falliti, accedi una volta nell'app e poi riprova. |
 | Questo account non ha nessun condizionatore con questo indirizzo MAC | Accedi con l'account a cui è aggiunta l'unità (vale anche un'unità condivisa). |
 | L'unità ha accettato la rete ma ha tenuto per sé il codice di accesso | L'unità non era in modalità di configurazione. Reimposta il suo Wi-Fi con il telecomando e riprova. |
 
@@ -315,10 +316,10 @@ Un dispositivo per condizionatore:
 - **interruttori** — display, modalità notte, modalità risparmio, ionizzatore,
   autopulizia, asciugatura dopo lo spegnimento, termometro del telecomando (iFeel),
   riscaldamento ausiliario, limite di potenza;
-- **interruttori di funzioni che hanno pochi modelli** — blocco bambini, vento comfort,
-  raffrescamento senza getto, aria fresca, rilevamento presenza, indicatore qualità
-  dell'aria (la spia di un modello con modulo di aria fresca che mostra quanto è pulita
-  l'aria); un'unità che non ne ha una la rifiuta, vedi sotto;
+- **interruttori di funzioni che hanno pochi modelli** — blocco bambini, flusso d'aria comfort,
+  raffrescamento senza correnti d'aria, aria fresca, rilevamento presenza, indicatore
+  qualità dell'aria (la spia di un modello con modulo di aria fresca che mostra quanto è
+  pulita l'aria); un'unità che non ne ha una la rifiuta, vedi sotto;
 - **pulsante** — verifica funzioni;
 - **numero** — livello del limite di potenza.
 
@@ -363,15 +364,15 @@ quali funzioni abbia un'unità, quindi ogni unità riceve tutte le entità e Air
 restringe da sé:
 
 - **Una funzione che non si addice allo stato dell'unità** non si può accendere, e Home
-  Assistant dice perché: la modalità economica solo in raffrescamento e non insieme al
+  Assistant dice perché: la modalità risparmio solo in raffrescamento e non insieme al
   limite di potenza, il riscaldamento ausiliario solo in riscaldamento, la modalità notte
-  solo in raffrescamento, deumidificazione e riscaldamento, il vento comfort né in
-  riscaldamento né in automatico, il raffrescamento senza getto solo in raffrescamento,
-  l'autopulizia solo a unità spenta, lo ionizzatore, iFeel, il blocco bambini e il
-  rilevamento presenza solo a unità accesa e, con il blocco bambini attivo, nient'altro
-  che il blocco. L'indicatore qualità dell'aria funziona solo con l'aria fresca attiva.
-  L'interruttore resta com'è. Un'automazione cambia prima la modalità, o lo fa nella
-  stessa azione.
+  solo in raffrescamento, deumidificazione e riscaldamento, il flusso d'aria comfort né in
+  riscaldamento né in automatico, il raffrescamento senza correnti d'aria solo in
+  raffrescamento, l'autopulizia solo a unità spenta, lo ionizzatore, iFeel, il blocco
+  bambini e il rilevamento presenza solo a unità accesa e, con il blocco bambini attivo,
+  nient'altro che il blocco. L'indicatore qualità dell'aria funziona solo con l'aria
+  fresca attiva. L'interruttore resta com'è. Un'automazione cambia prima la modalità, o lo
+  fa nella stessa azione.
 - **Una funzione che manca all'unità** si scopre subito: dopo l'accensione di una
   funzione, AirCore rilegge l'unità due volte in pochi secondi, e una funzione che l'unità
   ha scartato diventa non disponibile, con una notifica che dice quale e su quale unità.
@@ -382,7 +383,7 @@ restringe da sé:
   spegne subito ogni funzione adatta alla modalità attuale e ricorda ciò che l'unità
   mantiene. Accensione e modalità restano come sono, quindi una funzione di un'altra
   modalità si verifica premendo di nuovo in quella modalità; l'autopulizia è esclusa,
-  perché avvia un ciclo che congela la batteria interna. L'unità emette un bip a ogni
+  perché avvia un ciclo che congela lo scambiatore interno. L'unità emette un bip a ogni
   comando. Una funzione che l'unità ha segnalato attiva non viene mai considerata
   assente.
 - **Un sensore senza termometro dietro** resta vuoto o mostra un valore che non cambia

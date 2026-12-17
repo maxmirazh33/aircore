@@ -33,23 +33,23 @@
         }
       },
       "passcode": {
-        "title": "Contraseña del módulo",
-        "description": "El módulo AUX más nuevo en {host} (MAC {mac}) no entrega su contraseña: la da una sola vez, durante la configuración, y un equipo añadido a la app AUX Home ya se la dio a la app. La app la guarda en la nube de AUX Home, así que se puede tomar de ahí.",
+        "title": "Código de acceso del módulo",
+        "description": "El módulo AUX más nuevo en {host} (MAC {mac}) no entrega su código de acceso: lo da una sola vez, durante la configuración, y un equipo añadido a la app AUX Home ya se lo dio a la app. La app lo guarda en la nube de AUX Home, así que se puede obtener de ahí.",
         "menu_options": {
-          "passcode_typed": "Introducir la contraseña",
-          "aux_home": "Iniciar sesión en AUX Home y tomarla de ahí"
+          "passcode_typed": "Introducir el código de acceso",
+          "aux_home": "Iniciar sesión en AUX Home y obtenerlo de ahí"
         }
       },
       "passcode_typed": {
-        "title": "Contraseña del módulo",
-        "description": "La contraseña del módulo con la MAC {mac}: diez caracteres, como la muestra la nube de AUX Home, o veinte dígitos hexadecimales. Para elegir otro camino, envía el formulario con el campo vacío.",
+        "title": "Código de acceso del módulo",
+        "description": "El código de acceso del módulo con la MAC {mac}: diez caracteres, como los muestra la nube de AUX Home, o veinte dígitos hexadecimales. Para elegir otro camino, envía el formulario con el campo vacío.",
         "data": {
-          "passcode": "Contraseña"
+          "passcode": "Código de acceso"
         }
       },
       "aux_home": {
         "title": "Iniciar sesión en AUX Home",
-        "description": "La cuenta a la que está añadido el equipo con la MAC {mac}. Se usa una sola vez, para leer la contraseña del módulo, y no se guarda: a partir de ahí el equipo se controla por la red local. Iniciar sesión aquí cierra la sesión de la cuenta en la app del celular; vuelve a iniciarla allí después. Para elegir otro camino, envía el formulario con el correo y la contraseña vacíos.",
+        "description": "La cuenta a la que está añadido el equipo con la MAC {mac}. Se usa una sola vez, para leer el código de acceso del módulo, y no se guarda: a partir de ahí el equipo se controla por la red local. Iniciar sesión aquí cierra la sesión de la cuenta en la app del teléfono; vuelve a iniciarla allí después. Para elegir otro camino, envía el formulario con el correo y la contraseña vacíos.",
         "data": {
           "email": "Correo electrónico",
           "password": "Contraseña",
@@ -58,7 +58,7 @@
       },
       "wifi": {
         "title": "Configurar el WiFi del equipo",
-        "description": "El equipo con la MAC {mac} está en modo de configuración y espera una red. Home Assistant le envía la red por Bluetooth y toma su contraseña; luego el equipo se une a la red y se controla localmente. Más adelante también se puede añadir a la app AUX Home. La red tiene que ser de 2,4 GHz.",
+        "description": "El equipo con la MAC {mac} está en modo de configuración y espera una red. Home Assistant le envía la red por Bluetooth y toma su código de acceso; luego el equipo se une a la red y se controla localmente. Más adelante también se puede añadir a la app AUX Home. La red tiene que ser de 2,4 GHz.",
         "data": {
           "name": "Nombre",
           "ssid": "Nombre de la red (SSID)",
@@ -67,7 +67,7 @@
       },
       "module_address": {
         "title": "Dirección del equipo",
-        "description": "El equipo con la MAC {mac} ya tiene su red y su contraseña, pero Home Assistant no lo detectó en la red: puede estar detrás de un router. Introduce la dirección que le dio el router; aparece en la lista de clientes del router.",
+        "description": "El equipo con la MAC {mac} ya tiene su red y su código de acceso, pero Home Assistant no lo detectó en la red: puede estar detrás de un router. Introduce la dirección que le dio el router; aparece en la lista de clientes del router.",
         "data": {
           "host": "Dirección IP"
         }
@@ -81,25 +81,25 @@
       }
     },
     "error": {
-      "cannot_connect": "El dispositivo no responde: comprueba la dirección, que esté conectado y que el puerto UDP 80 sea accesible desde Home Assistant. A los módulos AUX más nuevos se llega por el puerto TCP 12416.",
+      "cannot_connect": "El dispositivo no responde: comprueba la dirección, que esté conectado y que el puerto UDP 80 sea accesible desde Home Assistant. Los módulos AUX más nuevos usan el puerto TCP 12416.",
       "module_locked": "El módulo rechaza el control local: está bloqueado en la app del fabricante. Vuelve a añadir el equipo en AC Freedom y detén la configuración en cuanto se conecte a la red, antes de que la app pida una habitación, o bien, en la app BroadLink, abre el equipo, toca … arriba a la derecha y desactiva «Lock device». Luego inténtalo de nuevo.",
-      "unsupported_device": "En esta dirección respondió un dispositivo Broadlink, pero su tipo {devtype} todavía no es compatible. Lo que respondió quedó en el registro de Home Assistant, en una línea que empieza con «AirCore: device type». Abre en GitHub un issue «Another device» con esa línea y el modelo del dispositivo: la compatibilidad se construye a partir de esos reportes.",
+      "unsupported_device": "En esta dirección respondió un dispositivo Broadlink, pero su tipo {devtype} todavía no es compatible. Lo que respondió quedó en el registro de Home Assistant, en una línea que empieza con «AirCore: device type». Abre en GitHub un issue «Another device» con esa línea y el modelo del dispositivo: la compatibilidad se construye a partir de esos informes.",
       "no_session": "En esta dirección responde un módulo AUX más nuevo, pero no dejó que la integración leyera el equipo. Si escribiste la dirección MAC a mano, revísala. Si no, activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro en un issue de GitHub.",
       "invalid_mac": "Esto no es una dirección MAC: se esperan doce dígitos hexadecimales, por ejemplo 34:8e:89:00:00:00",
-      "invalid_passcode": "Esto no es una contraseña: se esperan diez caracteres o veinte dígitos hexadecimales",
-      "typed_passcode_refused": "El módulo no aceptó esta contraseña. Revísala e inténtalo de nuevo.",
-      "cloud_passcode_refused": "El módulo no aceptó la contraseña de la nube de AUX Home. Activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro en un issue de GitHub.",
+      "invalid_passcode": "Esto no es un código de acceso: se esperan diez caracteres o veinte dígitos hexadecimales",
+      "typed_passcode_refused": "El módulo no aceptó este código de acceso. Revísalo e inténtalo de nuevo.",
+      "cloud_passcode_refused": "El módulo no aceptó el código de acceso de la nube de AUX Home. Activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro en un issue de GitHub.",
       "invalid_auth": "AUX Home rechazó el correo o la contraseña. Comprueba que el país sea aquel en el que se creó la cuenta.",
       "cloud_refused": "AUX Home rechazó el inicio de sesión: {cloud_message}. Una cuenta creada con un número de teléfono, Google o Facebook no tiene contraseña hasta que se establece una en la app AUX Home. Tras intentos fallidos, la nube puede pedir una verificación con imagen: inicia sesión una vez en la app y vuelve a intentarlo.",
       "account_locked": "AUX Home bloqueó la cuenta tras demasiados intentos. Espera un rato e inténtalo de nuevo.",
       "unit_not_on_account": "Esta cuenta no tiene ningún aire acondicionado con esta dirección MAC. Inicia sesión con la cuenta a la que está añadido el equipo.",
-      "no_cloud_passcode": "El equipo está en la cuenta, pero la nube de AUX Home no muestra ninguna contraseña para él. Por favor, repórtalo con el registro de depuración.",
+      "no_cloud_passcode": "El equipo está en la cuenta, pero la nube de AUX Home no muestra ningún código de acceso para él. Por favor, infórmalo con el registro de depuración.",
       "cloud_unreachable": "No se puede conectar con la nube de AUX Home. Comprueba la conexión a internet de Home Assistant e inténtalo de nuevo.",
       "invalid_wifi": "El nombre de la red debe tener de 1 a 32 caracteres y la contraseña hasta 64",
       "bluetooth_unreachable": "Home Assistant ya no detecta el equipo por Bluetooth. Acerca el adaptador o el proxy Bluetooth, vuelve a poner el equipo en modo de configuración e inténtalo de nuevo.",
       "bluetooth_failed": "El equipo no aceptó la red por Bluetooth. Vuelve a ponerlo en modo de configuración e inténtalo de nuevo; si sigue fallando, activa el registro de depuración de la integración.",
-      "bluetooth_no_passcode": "El equipo aceptó la red pero no entregó su contraseña: no estaba en modo de configuración. Restablece su WiFi con el control remoto, como lo pide la app AUX Home al añadir un equipo, e inténtalo de nuevo.",
-      "bluetooth_passcode_refused": "El equipo no aceptó la contraseña que él mismo entregó por Bluetooth. Activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro en un issue de GitHub.",
+      "bluetooth_no_passcode": "El equipo aceptó la red pero no entregó su código de acceso: no estaba en modo de configuración. Restablece su WiFi con el control remoto, como lo pide la app AUX Home al añadir un equipo, e inténtalo de nuevo.",
+      "bluetooth_passcode_refused": "El equipo no aceptó el código de acceso que él mismo entregó por Bluetooth. Activa el registro de depuración de la integración, vuelve a intentarlo y envía el registro en un issue de GitHub.",
       "another_unit": "En esta dirección responde otro aire acondicionado. Introduce la dirección de este."
     },
     "abort": {
@@ -137,7 +137,7 @@
         "name": "Compresor"
       },
       "defrost": {
-        "name": "Descongelación"
+        "name": "Desescarche"
       }
     },
     "sensor": {
@@ -160,11 +160,11 @@
         "name": "Modo",
         "state": {
           "off": "Apagado",
-          "auto": "Automático",
-          "cool": "Refrigeración",
-          "dry": "Deshumidificación",
-          "heat": "Calefacción",
-          "fan_only": "Ventilación"
+          "auto": "Auto",
+          "cool": "Frío",
+          "dry": "Deshumidificar",
+          "heat": "Calor",
+          "fan_only": "Solo ventilador"
         }
       },
       "fan_speed": {
@@ -239,10 +239,10 @@
         "name": "Bloqueo infantil"
       },
       "comfort_wind": {
-        "name": "Viento confortable"
+        "name": "Flujo de aire confortable"
       },
       "windless": {
-        "name": "Refrigeración sin corriente"
+        "name": "Refrigeración sin corrientes de aire"
       },
       "fresh_air": {
         "name": "Aire fresco"

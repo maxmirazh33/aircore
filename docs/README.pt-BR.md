@@ -138,7 +138,8 @@ refrigeração:
 - **temperatura da serpentina interna, da serpentina externa e do compressor**;
 - **temperatura externa**, pelo termômetro da unidade externa;
 - **degelo** — a pausa no aquecimento enquanto a unidade externa derrete o gelo;
-- **código de falha** — o código que o aparelho informa quando algo dá errado, 0 enquanto está tudo bem.
+- **código de falha** — o código que o aparelho informa quando algo dá errado, 0 enquanto
+  está tudo bem.
 
 Isso deixa visíveis as partidas reais do compressor. São as partidas que desgastam o
 aparelho e puxam o consumo de energia, mas só pela temperatura do ar dá apenas para
@@ -193,7 +194,7 @@ que o roteador mudou para outro endereço — ele é reconhecido pelo MAC e o no
 
 Um módulo mais novo protege a conexão com um código de acesso e entrega esse código só
 uma vez: o firmware 52xxx depois de cada vez que é ligado na energia, firmwares
-posteriores só enquanto o módulo está sendo configurado. A integração pega o código
+posteriores só enquanto o módulo está sendo configurado. A integração obtém o código
 quando o aparelho é adicionado e o guarda. Um aparelho configurado no AC Freedom
 normalmente é adicionado na hora: segundo o relato de um dono, o app chega ao aparelho
 pela nuvem e não mexe no código de acesso.
@@ -202,7 +203,7 @@ Um módulo que não entrega o código de acesso já o entregou antes, muito prov
 app que o configurou. O formulário então oferece dois caminhos:
 
 - **Entrar no AUX Home e obtê-lo de lá** — a integração entra uma vez, encontra o
-  aparelho pelo MAC e pega o código de acesso que a nuvem AUX Home guarda para ele. O
+  aparelho pelo MAC e obtém o código de acesso que a nuvem AUX Home guarda para ele. O
   e-mail e a senha são usados só nessa consulta e não são armazenados; daí em diante o
   aparelho é acessado localmente. Uma conta AUX Home fica conectada em um dispositivo de
   cada vez, então o app no celular é desconectado e você precisa entrar nele de novo.
@@ -229,7 +230,7 @@ assim que ele aparece lá — ou pede o endereço dele quando o Home Assistant n
 atrás de um roteador. O módulo fica livre de qualquer conta de fabricante e ainda pode
 ser adicionado ao app AUX Home depois. Alguns firmwares dão ao módulo um novo código de
 acesso quando o app o configura; o AirCore então pede o código ao módulo e, se o app o
-tiver pegado primeiro, o aparelho é adicionado de novo com **Entrar no AUX Home e obtê-lo
+tiver obtido primeiro, o aparelho é adicionado de novo com **Entrar no AUX Home e obtê-lo
 de lá**.
 
 A configuração por Bluetooth ainda não foi confirmada em um aparelho real: funcionando ou
@@ -296,7 +297,7 @@ O botão “Configurar” da integração:
 
 Um dispositivo por ar-condicionado:
 
-- **climate** — modos (resfriamento, aquecimento, desumidificação, ventilação, auto),
+- **climate** — modos (resfriar, aquecer, desumidificar, ventilador, automático),
   temperatura desejada em passos de 0,5°, velocidades do ventilador (auto, baixa, média,
   alta, silencioso, turbo), aletas verticais (oscilação, auto e cinco posições fixas) e
   oscilação horizontal (liga/desliga);
@@ -309,10 +310,10 @@ Um dispositivo por ar-condicionado:
 - **interruptores** — display, modo noturno, modo econômico, ionizador, autolimpeza,
   secagem após desligar, termômetro do controle remoto (iFeel), aquecimento auxiliar,
   limite de potência;
-- **interruptores de funções que poucos modelos têm** — trava infantil, vento confortável,
-  resfriamento sem corrente, ar fresco, detecção de presença, indicador de qualidade do ar
-  (a luz de um modelo com módulo de ar fresco que mostra quão limpo está o ar); um
-  aparelho sem alguma delas a recusa, veja abaixo;
+- **interruptores de funções que poucos modelos têm** — trava infantil, fluxo de ar
+  confortável, resfriamento sem vento, ar fresco, detecção de presença, indicador de
+  qualidade do ar (a luz de um modelo com módulo de ar fresco que mostra quão limpo está o
+  ar); um aparelho sem alguma delas a recusa, veja abaixo;
 - **botão** — verificar funções;
 - **número** — nível do limite de potência.
 
@@ -358,8 +359,8 @@ AirCore as restringe sozinho:
 - **Uma função que não combina com o estado do aparelho** não pode ser ligada, e o Home
   Assistant diz por quê: o modo econômico só na refrigeração e não junto com o limite de
   potência, o aquecimento auxiliar só no aquecimento, o modo noturno só na refrigeração,
-  desumidificação e aquecimento, o vento confortável nem no aquecimento nem no automático,
-  o resfriamento sem corrente só na refrigeração, a autolimpeza só com o aparelho
+  desumidificação e aquecimento, o fluxo de ar confortável nem no aquecimento nem no
+  automático, o resfriamento sem vento só na refrigeração, a autolimpeza só com o aparelho
   desligado, o ionizador, o iFeel, a trava infantil e a detecção de presença só com o
   aparelho funcionando e, com a trava infantil ligada, nada além dela. O indicador de
   qualidade do ar só funciona com o ar fresco ligado. O interruptor fica como está. Uma

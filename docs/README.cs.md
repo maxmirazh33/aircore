@@ -15,7 +15,7 @@
 
 AirCore komunikuje s klimatizací přímo, přes vaši vlastní síť: tovární modul Wi-Fi
 Broadlink v jednotce odpovídá přímo Home Assistant. Žádný cloud výrobce, žádný účet,
-žádný broker MQTT, žádný most, nic se nepřeflashovává ani nepájí.
+žádný broker MQTT, žádný most, nic k přeprogramování ani k pájení.
 
 - **Funguje bez internetu.** Když cloud výrobce nefunguje, je pomalý nebo nadobro
   skončil, nebo když vypadne internet, jednotka dál dělá, co jí Home Assistant řekne.
@@ -209,13 +209,13 @@ Assistant, bez jakékoli aplikace výrobce:
 
 1. Přepněte jednotku dálkovým ovladačem do režimu nastavení Wi-Fi, tak jak o to žádá
    aplikace výrobce při přidávání jednotky.
-2. Home Assistant ji zaslechne přes svůj adaptér Bluetooth nebo Bluetooth proxy a nabídne
+2. Home Assistant ji zachytí přes svůj adaptér Bluetooth nebo Bluetooth proxy a nabídne
    ji v části **Zjištěno** — nebo ji vyberte v seznamu formuláře, kde je označená
    „Bluetooth: zatím není ve Wi-Fi“.
 3. Zadejte název, síť 2,4 GHz a její heslo.
 
 Modul odpoví svým přístupovým kódem, připojí se k síti a integrace ho přidá, jakmile se
-v ní objeví — nebo se zeptá na jeho adresu, když ho Home Assistant za routerem neslyší.
+v ní objeví — nebo se zeptá na jeho adresu, když ho Home Assistant za routerem nezachytí.
 Modul zůstává bez jakéhokoli účtu výrobce a později ho lze přidat i do aplikace AUX Home.
 Některý firmware dá modulu nový přístupový kód, když ho nastavuje aplikace; AirCore si
 ho pak od modulu vyžádá, a pokud si ho aplikace vzala dřív, jednotka se přidá znovu přes
@@ -233,7 +233,7 @@ novějšího modulu se ptá i na MAC adresu: klíč spojení se z ní odvozuje a
 nic neprozradí. Najdete ji v seznamu klientů routeru.
 
 Když se adresa takové jednotky změní, nic ji nenajde. Otevřete tři tečky vedle ní na
-stránce integrace, zvolte **Přenastavit** a zadejte novou adresu: formulář ověří,
+stránce integrace, zvolte **Překonfigurovat** a zadejte novou adresu: formulář ověří,
 že na ní odpovídá stejná jednotka.
 
 ## Když jednotku nelze přidat
@@ -242,7 +242,7 @@ stránce integrace, zvolte **Přenastavit** a zadejte novou adresu: formulář o
 |---|---|
 | Zařízení neodpovídá | Na dotaz nic neodpovědělo. Mezi jednotkou a Home Assistant musí procházet port UDP 80 (starší modul) nebo TCP 12416 (novější); úspěšný ping to nedokazuje. |
 | …zatím není podporován | Odpovědělo zařízení Broadlink, ale AirCore jeho typ zatím neumí dekódovat. Co odpovědělo, je v protokolu, ve varování začínajícím `AirCore: device type`: založte prosím issue [„Another device“](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) s tímto řádkem a modelem. |
-| Modul odmítá místní ovládání: je zamčený v aplikaci výrobce | Aplikace, kterou byla jednotka nastavena, zamkla její modul a ten pak nikoho jiného nepustí. Znovu přidejte jednotku do AC Freedom a nastavení přerušte, jakmile se připojí k síti, dřív než se aplikace zeptá na místnost; nebo zrušte zámek v aplikaci BroadLink (otevřete jednotku, … vpravo nahoře, «Lock device»). |
+| Modul odmítá místní ovládání: je zamčený v aplikaci výrobce | Aplikace, ve které byla jednotka nastavena, zamkla její modul a ten pak nikoho jiného nepustí. Znovu přidejte jednotku do AC Freedom a nastavení přerušte, jakmile se připojí k síti, dřív než se aplikace zeptá na místnost; nebo zrušte zámek v aplikaci BroadLink (otevřete jednotku, … vpravo nahoře, «Lock device»). |
 | …nedovolil integraci jednotku přečíst | Novější modul přijal spojení a pak už nic neodpověděl. Pokud jste MAC zadali ručně, zkontrolujte ji; jinak prosím založte issue s ladicím protokolem. |
 | Modul tento přístupový kód nepřijal | Zadaný přístupový kód nepatří modulu: zkontrolujte ho a zkuste to znovu. |
 | Modul nepřijal přístupový kód z cloudu AUX Home · Jednotka nepřijala přístupový kód, který sama poskytla přes Bluetooth | Modul odmítl přístupový kód, který by měl znát: založte prosím issue s ladicím protokolem. |
@@ -270,32 +270,33 @@ protokol zveřejňujete.
 
 ## Možnosti
 
-Tlačítko „Nastavit“ u integrace:
+Tlačítko „Konfigurovat“ u integrace:
 
 | Možnost | Výchozí | Proč |
 |---|---|---|
-| Dotazování nastavení, sekundy | 30 | režim, cílová teplota a ventilátor se mění zřídka |
-| Dotazování senzorů, sekundy | 30 | teplota a kompresor přicházejí v samostatném požadavku |
+| Interval dotazování nastavení, sekundy | 30 | režim, cílová teplota a ventilátor se mění zřídka |
+| Interval dotazování senzorů, sekundy | 30 | teplota a kompresor přicházejí v samostatném požadavku |
 | Senzory, spínače a omezení výkonu | zapnuto | vypnutí ponechá jen entitu climate |
 | Časový limit odpovědi, sekundy | 5 | zvyšte ho, pokud je jednotka daleko od přístupového bodu |
-| Ladicí režim (zapisovat surové pakety) | vypnuto | zapisuje do protokolu surové rámce každého dotazování, bez potřeby ladicího protokolování |
+| Ladicí režim (zapisovat nezpracované pakety) | vypnuto | zapisuje do protokolu nezpracované rámce každého dotazování, bez potřeby ladicího protokolování |
 | Znovu nabízet funkce, které jednotka odmítla | vypnuto | objeví se, jakmile jednotka odmítla funkci, viz níže |
 
 ## Entity
 
 Jedno zařízení na klimatizaci:
 
-- **climate** — režimy (chlazení, topení, odvlhčování, ventilátor, auto), cílová teplota s
-  krokem 0,5°, rychlosti ventilátoru (auto, nízká, střední, vysoká, tichá, turbo), svislé
-  lamely (kmitání, auto a pět pevných poloh) a vodorovné kmitání (zap./vyp.);
+- **climate** — režimy (chlazení, topení, odvlhčování, pouze ventilátor, auto), cílová
+  teplota s krokem 0,5°, rychlosti ventilátoru (auto, nízká, střední, vysoká, tichá,
+  turbo), svislé lamely (kmitání, auto a pět pevných poloh) a vodorovné kmitání
+  (zap./vyp.);
 - **senzory** — teplota vzduchu, teplota vnitřního výměníku, výkon kompresoru, venkovní
   teplota, teplota venkovního výměníku, teplota kompresoru a pro historii také režim,
   cílová teplota, rychlost ventilátoru a obě kmitání;
 - **binární senzory** — chod kompresoru, odmrazování;
 - **diagnostický senzor** — kód poruchy;
-- **spínače** — displej, noční režim, úsporný režim, ionizátor, samočištění, vysušení po
+- **spínače** — displej, noční režim, úsporný režim, ionizátor, samočištění, dosušení po
   vypnutí, teploměr v ovladači (iFeel), přídavné topení, omezení výkonu;
-- **vypínače funkcí, které má jen málo modelů** — dětský zámek, komfortní proudění,
+- **spínače funkcí, které má jen málo modelů** — dětský zámek, komfortní proudění,
   chlazení bez průvanu, čerstvý vzduch, detekce přítomnosti, ukazatel kvality vzduchu
   (kontrolka modelu s modulem čerstvého vzduchu, která ukazuje, jak čistý je vzduch);
   jednotka bez některé z nich ji odmítne, viz níže;
@@ -314,7 +315,7 @@ stoupá; dvě místnosti se mohou lišit o deset stupňů, protože každý senz
 hodnotu své jednotky.
 
 **Úsporný režim** je tlačítko ECO na dálkovém ovladači. Jednotka ho přijme při chlazení;
-při topení a v režimu ventilátoru spínač sama zase vypne.
+při topení a v režimu pouze ventilátor spínač sama zase vypne.
 
 **Přídavné topení** je elektrický ohřívač, který mají některé jednotky vedle tepelného
 čerpadla. Jednotka ho drží zapnutý jen v režimu topení: v jakémkoli jiném režimu nebo ve
@@ -344,7 +345,7 @@ každá dostane všechny entity a AirCore je sám zužuje:
   topení a ne v automatickém režimu, chlazení bez průvanu jen při chlazení, samočištění
   jen u vypnuté jednotky, ionizátor, iFeel, dětský zámek a detekce přítomnosti jen u
   běžící a se zapnutým dětským zámkem nic kromě něj. Ukazatel kvality vzduchu funguje jen
-  se zapnutým čerstvým vzduchem. Vypínač zůstane, jak je. Automatizace nejprve přepne
+  se zapnutým čerstvým vzduchem. Spínač zůstane, jak je. Automatizace nejprve přepne
   režim, nebo to udělá ve stejné akci.
 - **Funkce, kterou jednotka nemá,** se pozná hned: po zapnutí funkce AirCore jednotku
   během několika sekund dvakrát přečte a funkce, kterou jednotka zahodila, se stane
@@ -352,8 +353,8 @@ každá dostane všechny entity a AirCore je sám zužuje:
   nahlásí jako zapnutou, třeba z dálkového ovladače, je znovu nabízena; **Znovu nabízet
   funkce, které jednotka odmítla** v možnostech to vše zapomene.
 - **Zkontrolovat funkce** na stránce zařízení to zjistí najednou: zapne a hned vypne
-  každou funkci, která odpovídá aktuálnímu režimu, a zapamatuje si, co jednotka
-  podrží. Napájení a režim zůstanou, jak jsou, takže funkci jiného režimu zkontrolujete
+  každou funkci, která odpovídá aktuálnímu režimu, a zapamatuje si, co jednotka podrží.
+  Zapnutí/vypnutí a režim zůstanou, jak jsou, takže funkci jiného režimu zkontrolujete
   dalším stiskem v tom režimu; samočištění se vynechává, protože spouští cyklus, který
   zamrazí vnitřní výměník. Jednotka při každém příkazu pípne. Funkce, kterou jednotka
   nahlásila jako zapnutou, se nikdy nepovažuje za chybějící.
@@ -612,11 +613,11 @@ Stejný pomocník v režimu `time` ukáže, kolik hodin kompresor dnes běžel.
 
 - **Běžný provoz je místní.** Dotazování a příkazy jdou jen mezi Home Assistant a
   jednotkou, přes místní síť. Nic se neposílá do žádného cloudu.
-- **Na cloud AUX Home se integrace obrátí jednou**, a jen pokud se sami rozhodnete přihlásit, když
-  novější modul přístupový kód nevydá. E-mail a heslo jdou na server AUX kvůli tomuto
-  jednomu požadavku a neukládají se.
-  AirCore není produkt AUX: AUX může svůj cloud kdykoli změnit a tento způsob pak může
-  přestat fungovat. Místní ovládání na něm nezávisí.
+- **Na cloud AUX Home se integrace obrátí jednou**, a jen pokud se sami rozhodnete
+  přihlásit, když novější modul přístupový kód nevydá. E-mail a heslo jdou na server AUX
+  kvůli tomuto jednomu požadavku a neukládají se. AirCore není produkt AUX: AUX může svůj
+  cloud kdykoli změnit a tento způsob pak může přestat fungovat. Místní ovládání na něm
+  nezávisí.
 - **Bluetooth se používá jen během nastavování jednotky** přes něj. Síť Wi-Fi a její
   heslo jdou do modulu přes Bluetooth; Home Assistant neuchovává ani jedno. Modul
   dostane také adresy cloudu AUX Home, které by stejně používal.
@@ -628,7 +629,7 @@ ji ovládat, s touto integrací i bez ní. Viz [SECURITY.md](../SECURITY.md).
 
 ## Odebrání
 
-Nastavení → Zařízení a služby → **AirCore** → tři tečky vedle jednotky → „Smazat“.
+Nastavení → Zařízení a služby → **AirCore** → tři tečky vedle jednotky → „Odstranit“.
 Entity a zařízení zmizí spolu s položkou. Jednotka sama nic neztratí: integrace na ní
 neukládá žádná nastavení a nevyžaduje žádné odpárování.
 

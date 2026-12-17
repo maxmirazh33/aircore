@@ -137,7 +137,7 @@ retours.
 
 ## Ce qu'il lit en plus des réglages
 
-En plus du mode, de la température et de la ventilation, l'intégration rapporte l'état du
+En plus du mode, de la température et du ventilateur, l'intégration rapporte l'état du
 circuit frigorifique :
 
 - **si le compresseur tourne réellement** — et non « l'appareil est-il allumé » ;
@@ -146,14 +146,15 @@ circuit frigorifique :
   compresseur** ;
 - **la température extérieure**, mesurée par le thermomètre de l'unité extérieure ;
 - **le dégivrage** — la pause du chauffage pendant que l'unité extérieure fait fondre
-  son givre;
-- **code de panne** — le code que l'appareil signale en cas de problème, 0 tant que tout va bien.
+  son givre ;
+- **code de panne** — le code que l'appareil signale en cas de problème, 0 tant que tout
+  va bien.
 
 Les vrais démarrages du compresseur deviennent ainsi visibles. Ce sont eux qui usent
 l'appareil et font la consommation d'électricité, alors qu'à partir de la seule
 température de l'air on ne peut que les deviner.
 
-Le mode, la consigne, la vitesse de ventilation et les deux oscillations sont aussi
+Le mode, la consigne, la vitesse du ventilateur et les deux oscillations sont aussi
 exposés comme capteurs en plus de l'entité climate, car Home Assistant ne trace pas
 d'historique pour les attributs de climate autres que la température.
 
@@ -229,14 +230,14 @@ configuré par Home Assistant lui-même, sans application du fabricant :
 
 1. Mettez l'appareil en mode de configuration Wi-Fi avec sa télécommande, comme
    l'application du fabricant le demande lors de l'ajout d'un appareil.
-2. Home Assistant l'entend par son adaptateur Bluetooth ou un proxy Bluetooth et le
+2. Home Assistant le détecte par son adaptateur Bluetooth ou un proxy Bluetooth et le
    propose sous **Découvertes** — ou choisissez-le dans la liste du formulaire, où il est
    marqué « Bluetooth : pas encore en Wi-Fi ».
 3. Saisissez un nom, le réseau 2,4 GHz et son mot de passe.
 
 Le module répond avec son code d'accès, rejoint le réseau, et l'intégration l'ajoute dès
-qu'il y apparaît — ou demande son adresse quand Home Assistant ne l'entend pas derrière un
-routeur. Le module reste libre de tout compte de fabricant et peut encore être ajouté à
+qu'il y apparaît — ou demande son adresse quand Home Assistant ne le détecte pas derrière
+un routeur. Le module reste libre de tout compte de fabricant et peut encore être ajouté à
 l'application AUX Home plus tard. Certains firmwares donnent au module un nouveau code
 d'accès quand l'application le configure ; AirCore le demande alors au module, et si
 l'application l'a pris la première, l'appareil est ajouté à nouveau avec **Se connecter à
@@ -298,7 +299,7 @@ Le bouton « Configurer » de l'intégration :
 
 | Option | Par défaut | Pourquoi |
 |---|---|---|
-| Interrogation des réglages, secondes | 30 | le mode, la consigne et la ventilation changent rarement |
+| Interrogation des réglages, secondes | 30 | le mode, la consigne et le ventilateur changent rarement |
 | Interrogation des capteurs, secondes | 30 | la température et le compresseur arrivent dans une requête séparée |
 | Capteurs, interrupteurs et limitation de puissance | activé | désactivé, il ne reste que l'entité climate |
 | Délai de réponse, secondes | 5 | augmentez-le si l'appareil est loin du point d'accès |
@@ -310,7 +311,7 @@ Le bouton « Configurer » de l'intégration :
 Un appareil par climatiseur :
 
 - **climate** — modes (refroidissement, chauffage, déshumidification, ventilation, auto),
-  consigne par pas de 0,5°, vitesses de ventilation (auto, basse, moyenne, haute,
+  consigne par pas de 0,5°, vitesses du ventilateur (auto, basse, moyenne, haute,
   silencieux, turbo), volets verticaux (oscillation, auto et cinq positions fixes) et
   oscillation horizontale (marche/arrêt) ;
 - **capteurs** — température de l'air, température de l'échangeur intérieur, puissance du
@@ -322,8 +323,7 @@ Un appareil par climatiseur :
 - **interrupteurs** — affichage, mode nuit, mode économie, ioniseur, autonettoyage, séchage
   après arrêt, thermomètre de la télécommande (iFeel), chauffage d'appoint, limitation de
   puissance ;
-- **interrupteurs de fonctions que peu de modèles possèdent** — sécurité enfant, vent
-  confort, froid sans courant d'air, air frais, détection de présence, indicateur de
+- **interrupteurs de fonctions que peu de modèles possèdent** — sécurité enfant, flux d'air confort, froid sans courant d'air, air frais, détection de présence, indicateur de
   qualité de l'air (le voyant d'un modèle à module d'air frais qui montre la propreté de
   l'air) ; un appareil qui n'en a pas une la refuse, voir plus bas ;
 - **bouton** — vérifier les fonctions ;
@@ -373,9 +373,9 @@ ne dit pas quelles fonctions un appareil possède : chaque appareil reçoit donc
 entités, et AirCore les restreint lui-même :
 
 - **Une fonction qui ne convient pas à l'état de l'appareil** ne peut pas être activée, et
-  Home Assistant dit pourquoi : le mode économique seulement en refroidissement et pas
+  Home Assistant dit pourquoi : le mode économie seulement en refroidissement et pas
   avec la limite de puissance, le chauffage d'appoint seulement en chauffage, le mode nuit
-  seulement en refroidissement, déshumidification et chauffage, le vent confort ni en
+  seulement en refroidissement, déshumidification et chauffage, le flux d'air confort ni en
   chauffage ni en automatique, le froid sans courant d'air seulement en refroidissement,
   l'autonettoyage seulement appareil éteint, l'ioniseur, iFeel, la sécurité enfant et la
   détection de présence seulement appareil en marche et, sécurité enfant activée, rien
@@ -561,11 +561,11 @@ Compter d'après « l'appareil est en mode refroidissement » serait faux : un t
 garde un appareil en refroidissement pendant des heures avec le compresseur à l'arrêt. Le
 capteur du compresseur montre la réalité.
 
-### Écran éteint et ventilateur silencieux pour la nuit
+### Affichage éteint et ventilateur silencieux pour la nuit
 
-L'affichage de l'appareil éclaire une chambre sombre, et chaque changement de ventilation
-bipe. La nuit, éteignez l'affichage et passez la ventilation en silencieux, le matin
-revenez en arrière :
+L'affichage de l'appareil éclaire une chambre sombre, et chaque changement de vitesse du
+ventilateur bipe. La nuit, éteignez l'affichage et passez le ventilateur en silencieux, le
+matin revenez en arrière :
 
 ```yaml
 automation:

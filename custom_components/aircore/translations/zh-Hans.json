@@ -58,7 +58,7 @@
       },
       "wifi": {
         "title": "设置设备的 Wi-Fi",
-        "description": "MAC 为 {mac} 的设备处于配置模式，正在等待网络。Home Assistant 通过 Bluetooth 将网络发送给它并获取其访问码；随后设备加入网络，通过本地网络访问。之后仍可将其添加到 AUX Home 应用。网络必须为 2.4 GHz。",
+        "description": "MAC 为 {mac} 的设备处于配网模式，正在等待网络。Home Assistant 通过蓝牙将网络发送给它并获取其访问码；随后设备加入网络，通过本地网络访问。之后仍可将其添加到 AUX Home 应用。网络必须为 2.4 GHz。",
         "data": {
           "name": "名称",
           "ssid": "网络名称（SSID）",
@@ -96,10 +96,10 @@
       "no_cloud_passcode": "设备在此账户中，但 AUX Home 云端没有列出它的访问码。请附上调试日志报告此问题。",
       "cloud_unreachable": "无法访问 AUX Home 云端。请检查 Home Assistant 的互联网连接后重试。",
       "invalid_wifi": "网络名称须为 1 到 32 个字符，密码最多 64 个字符",
-      "bluetooth_unreachable": "Home Assistant 已无法通过 Bluetooth 检测到该设备。请将 Bluetooth 适配器或代理移近，重新让设备进入配置模式后重试。",
-      "bluetooth_failed": "设备未通过 Bluetooth 接收网络。请重新让设备进入配置模式后重试；如果仍然失败，请为该集成启用调试日志。",
-      "bluetooth_no_passcode": "设备已接收网络，但未提供访问码：它当时不在配置模式。请按照 AUX Home 应用添加设备时的要求，用遥控器重置其 Wi-Fi，然后重试。",
-      "bluetooth_passcode_refused": "设备未接受它自己通过 Bluetooth 提供的访问码。请为该集成启用调试日志，重试并在 issue 中提交日志。",
+      "bluetooth_unreachable": "Home Assistant 已无法通过蓝牙检测到该设备。请将蓝牙适配器或代理移近，重新让设备进入配网模式后重试。",
+      "bluetooth_failed": "设备未通过蓝牙接收网络。请重新让设备进入配网模式后重试；如果仍然失败，请为该集成启用调试日志。",
+      "bluetooth_no_passcode": "设备已接收网络，但未提供访问码：它当时不在配网模式。请按照 AUX Home 应用添加设备时的要求，用遥控器重置其 Wi-Fi，然后重试。",
+      "bluetooth_passcode_refused": "设备未接受它自己通过蓝牙提供的访问码。请为该集成启用调试日志，重试并在 issue 中提交日志。",
       "another_unit": "此地址上响应的是另一台空调。请输入这台空调的地址。"
     },
     "abort": {
@@ -164,7 +164,7 @@
           "cool": "制冷",
           "dry": "除湿",
           "heat": "制热",
-          "fan_only": "送风"
+          "fan_only": "仅送风"
         }
       },
       "fan_speed": {
@@ -218,16 +218,16 @@
         "name": "节能模式"
       },
       "health": {
-        "name": "负离子"
+        "name": "健康（负离子）"
       },
       "clean": {
         "name": "自清洁"
       },
       "mildew": {
-        "name": "关机后干燥"
+        "name": "防霉干燥"
       },
       "ifeel": {
-        "name": "遥控器温度计"
+        "name": "iFeel（遥控器测温）"
       },
       "aux_heat": {
         "name": "电辅热"
@@ -251,7 +251,7 @@
         "name": "人体感应"
       },
       "air_quality_light": {
-        "name": "空气质量指示灯"
+        "name": "空气质量灯"
       }
     },
     "climate": {
@@ -346,7 +346,7 @@
     "unit_list": {
       "options": {
         "manual": "手动输入地址",
-        "not_on_wifi": "Bluetooth：尚未连接 Wi-Fi"
+        "not_on_wifi": "蓝牙：尚未连接 Wi-Fi"
       }
     }
   }

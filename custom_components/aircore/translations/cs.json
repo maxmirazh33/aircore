@@ -67,7 +67,7 @@
       },
       "module_address": {
         "title": "Adresa jednotky",
-        "description": "Jednotka s MAC {mac} má svou síť i přístupový kód, ale Home Assistant ji v síti nezaslechl: možná je za routerem. Zadejte adresu, kterou jí router přidělil; najdete ji v seznamu klientů routeru.",
+        "description": "Jednotka s MAC {mac} má svou síť i přístupový kód, ale Home Assistant ji v síti nezjistil: možná je za routerem. Zadejte adresu, kterou jí router přidělil; najdete ji v seznamu klientů routeru.",
         "data": {
           "host": "IP adresa"
         }
@@ -90,17 +90,17 @@
       "typed_passcode_refused": "Modul tento přístupový kód nepřijal. Zkontrolujte ho a zkuste to znovu.",
       "cloud_passcode_refused": "Modul nepřijal přístupový kód z cloudu AUX Home. Zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
       "invalid_auth": "AUX Home odmítl e-mail nebo heslo. Zkontrolujte, zda je zvolena země, ve které byl účet vytvořen.",
-      "cloud_refused": "AUX Home odmítl přihlášení: {cloud_message}. Účet vytvořený telefonním číslem, přes Google nebo Facebook nemá heslo, dokud ho nenastavíte v aplikaci AUX Home. Po neúspěšných pokusech může cloud vyžadovat ověření obrázkem: jednou se přihlaste v aplikaci a zkuste to znovu.",
+      "cloud_refused": "AUX Home odmítl přihlášení: {cloud_message}. Účet vytvořený telefonním číslem, přes Google nebo Facebook nemá heslo, dokud ho nenastavíte v aplikaci AUX Home. Po neúspěšných pokusech může cloud vyžadovat ověření captcha: jednou se přihlaste v aplikaci a zkuste to znovu.",
       "account_locked": "AUX Home po příliš mnoha pokusech zablokoval účet. Chvíli počkejte a zkuste to znovu.",
       "unit_not_on_account": "Tento účet nemá žádnou klimatizaci s touto MAC adresou. Přihlaste se účtem, do kterého je jednotka přidána.",
       "no_cloud_passcode": "Jednotka v účtu je, ale cloud AUX Home pro ni neuvádí žádný přístupový kód. Nahlaste to prosím i s ladicím protokolem.",
       "cloud_unreachable": "Cloud AUX Home není dostupný. Zkontrolujte připojení Home Assistant k internetu a zkuste to znovu.",
       "invalid_wifi": "Název sítě musí mít 1 až 32 znaků a heslo nejvýše 64",
-      "bluetooth_unreachable": "Home Assistant už jednotku přes Bluetooth neslyší. Přibližte Bluetooth adaptér nebo proxy, znovu přepněte jednotku do režimu nastavení a zkuste to znovu.",
+      "bluetooth_unreachable": "Home Assistant už jednotku přes Bluetooth nezachytává. Přibližte Bluetooth adaptér nebo proxy, znovu přepněte jednotku do režimu nastavení a zkuste to znovu.",
       "bluetooth_failed": "Jednotka nepřevzala síť přes Bluetooth. Znovu ji přepněte do režimu nastavení a zkuste to znovu; pokud se to stále nedaří, zapněte ladicí protokolování integrace.",
       "bluetooth_no_passcode": "Jednotka síť převzala, ale přístupový kód si nechala: nebyla v režimu nastavení. Resetujte její Wi-Fi dálkovým ovladačem, tak jak o to žádá aplikace AUX Home při přidávání jednotky, a zkuste to znovu.",
       "bluetooth_passcode_refused": "Jednotka nepřijala přístupový kód, který sama poskytla přes Bluetooth. Zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
-      "another_unit": "Na této adrese odpovídá jiná klimatizace. Zadejte adresu této."
+      "another_unit": "Na této adrese odpovídá jiná klimatizace. Zadejte adresu této klimatizace."
     },
     "abort": {
       "already_configured": "Toto zařízení je již přidáno. Pokud se jeho adresa změnila, uloží se nová",
@@ -120,10 +120,10 @@
       "init": {
         "title": "Nastavení dotazování",
         "data": {
-          "scan_interval_state": "Dotazování nastavení, sekundy",
-          "scan_interval_sensor": "Dotazování senzorů, sekundy",
+          "scan_interval_state": "Interval dotazování nastavení, sekundy",
+          "scan_interval_sensor": "Interval dotazování senzorů, sekundy",
           "extra_sensors": "Senzory, spínače a omezení výkonu",
-          "debug_packets": "Ladicí režim (zapisovat surové pakety)",
+          "debug_packets": "Ladicí režim (zapisovat nezpracované pakety)",
           "timeout": "Časový limit odpovědi, sekundy",
           "forget_refused": "Znovu nabízet funkce, které jednotka odmítla"
         },
@@ -160,11 +160,11 @@
         "name": "Režim",
         "state": {
           "off": "Vypnuto",
-          "auto": "Auto",
+          "auto": "Automaticky",
           "cool": "Chlazení",
-          "dry": "Odvlhčování",
-          "heat": "Topení",
-          "fan_only": "Ventilátor"
+          "dry": "Vysoušení",
+          "heat": "Vytápění",
+          "fan_only": "Jen ventilátor"
         }
       },
       "fan_speed": {
@@ -224,7 +224,7 @@
         "name": "Samočištění"
       },
       "mildew": {
-        "name": "Vysušení po vypnutí"
+        "name": "Dosušení po vypnutí"
       },
       "ifeel": {
         "name": "Teploměr v ovladači"
@@ -324,7 +324,7 @@
       "message": "{name}: kontrola se zastavila, jednotka neodpověděla: {error}"
     },
     "function_refused": {
-      "message": "{name} nepřijala „{function}“: tuto funkci nemá, proto je její vypínač skrytý. Pokud je to chyba, vrátí ho „Znovu nabízet funkce, které jednotka odmítla“ v možnostech integrace."
+      "message": "{name}: jednotka nepřijala „{function}“: tuto funkci nemá, proto je její spínač skrytý. Pokud je to chyba, vrátí ho „Znovu nabízet funkce, které jednotka odmítla“ v možnostech integrace."
     },
     "needs_power_on": {
       "message": "„{function}“ funguje jen při zapnuté klimatizaci. Nejprve ji zapněte."

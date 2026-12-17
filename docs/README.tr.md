@@ -133,7 +133,7 @@ Mod, sıcaklık ve fanın yanı sıra entegrasyon soğutma devresinin durumunu d
 
 - **kompresörün gerçekten çalışıp çalışmadığı** — “cihaz açık mı” değil;
 - yüzde olarak **kompresör gücü**;
-- **iç ünite serpantininin, dış ünite serpantininin ve kompresörün sıcaklığı**;
+- **iç ünite eşanjörünün, dış ünite eşanjörünün ve kompresörün sıcaklığı**;
 - dış ünitenin termometresinden **dış sıcaklık**;
 - **buz çözme** — dış ünite buzunu eritirken ısıtmadaki duraklama;
 - **arıza kodu** — bir sorun olduğunda cihazın bildirdiği kod; her şey yolundayken 0.
@@ -182,7 +182,7 @@ okunur.
 
 Bir cihaz eklendikten sonra diğerleri için iletişim kutusuna gerek kalmaz. Entegrasyon
 her başladığında ağı tarar ve bulduğu cihazları Cihazlar ve hizmetler sayfasında
-**Bulundu** altına koyar; orada her birine yalnızca bir ad vermek yeterlidir. Wi-Fi
+**Keşfedilen** altına koyar; orada her birine yalnızca bir ad vermek yeterlidir. Wi-Fi
 ağına yeni katılan bir cihaz da orada görünür; yönlendiricinin başka bir adrese taşıdığı
 cihaz da öyle — MAC'inden tanınır ve yeni adres kaydedilir.
 
@@ -209,7 +209,7 @@ uygulamaya. Form bu durumda iki yol sunar:
 52xxx yazılımında cihazın elektriğini bir dakikalığına kesip yeniden eklemek de işe
 yarar.
 
-### Henüz Wi-Fi'a bağlı olmayan bir cihaz — Bluetooth ile
+### Henüz Wi-Fi'ye bağlı olmayan bir cihaz — Bluetooth ile
 
 Bluetooth'lu yeni bir modül (62xxx yazılımı ve AUX Home modülleri) hiçbir üretici
 uygulaması olmadan doğrudan Home Assistant tarafından kurulabilir:
@@ -217,7 +217,7 @@ uygulaması olmadan doğrudan Home Assistant tarafından kurulabilir:
 1. Cihazı, üretici uygulamasının cihaz eklerken istediği şekilde, kumandasıyla Wi-Fi
    kurulum moduna alın.
 2. Home Assistant onu Bluetooth adaptörü ya da bir Bluetooth proxy'si üzerinden duyar ve
-   **Bulundu** altında sunar — ya da formun listesinden “Bluetooth: henüz Wi-Fi'da
+   **Keşfedilen** altında sunar — ya da formun listesinden “Bluetooth: henüz Wi-Fi'da
    değil” işaretli olanı seçin.
 3. Bir ad, 2,4 GHz ağı ve parolasını girin.
 
@@ -235,9 +235,9 @@ bildirin.
 ### Yönlendiricinin arkasında
 
 Home Assistant bir cihaza yönlendirici üzerinden (başka bir VLAN veya alt ağ) ulaşıyorsa
-modülün portu iki yönde de geçebilmelidir: eski modül için UDP 80, yeni modül için
-TCP 12416. Yeni modül için MAC adresi de sorulur: bağlantı onunla şifrelenir ve
-yönlendirici üzerinden hiçbir şey onu ortaya çıkarmaz. Yönlendiricinin istemci listesi onu gösterir.
+modülün portu iki yönde de geçebilmelidir: eski modül için UDP 80, yeni modül için TCP
+12416. Yeni modül için MAC adresi de sorulur: bağlantı onunla şifrelenir ve yönlendirici
+üzerinden hiçbir şey onu ortaya çıkarmaz. Yönlendiricinin istemci listesi onu gösterir.
 
 Böyle bir cihazın adresi değiştiğinde onu hiçbir şey bulamaz. Entegrasyon sayfasında
 cihazın yanındaki üç noktayı açın, **Yeniden Yapılandır**'ı seçin ve yeni adresi girin:
@@ -296,16 +296,16 @@ Her klima için bir cihaz:
 - **climate** — modlar (soğutma, ısıtma, nem alma, fan, otomatik), 0,5° adımlarla ayar
   sıcaklığı, fan hızları (otomatik, düşük, orta, yüksek, sessiz, turbo), dikey
   panjurlar (salınım, otomatik ve beş sabit konum) ve yatay salınım (açık/kapalı);
-- **sensörler** — hava sıcaklığı, iç ünite serpantin sıcaklığı, kompresör gücü, dış
-  sıcaklık, dış ünite serpantin sıcaklığı, kompresör sıcaklığı ve geçmiş için mod, ayar
+- **sensörler** — hava sıcaklığı, iç ünite eşanjör sıcaklığı, kompresör gücü, dış
+  sıcaklık, dış ünite eşanjör sıcaklığı, kompresör sıcaklığı ve geçmiş için mod, ayar
   sıcaklığı, fan hızı ve iki salınım;
 - **ikili sensörler** — kompresör çalışıyor, buz çözme;
 - **tanı sensörü** — arıza kodu;
 - **anahtarlar** — ekran, uyku modu, ekonomi modu, iyonizer, kendi kendini temizleme,
-  kapandıktan sonra kurutma, kumandadaki termometre (iFeel), yardımcı ısıtma, güç
-  sınırı;
-- **az sayıda modelde bulunan işlevlerin anahtarları** — çocuk kilidi, konforlu üfleme,
-  rüzgârsız soğutma, taze hava, varlık algılama, hava kalitesi göstergesi (taze hava
+  kapandıktan sonra kurutma, kumandadaki termometre (iFeel), yardımcı elektrikli ısıtıcı,
+  güç sınırı;
+- **az sayıda modelde bulunan işlevlerin anahtarları** — çocuk kilidi, konforlu hava akışı,
+  rüzgârsız soğutma, taze hava, kişi algılama, hava kalitesi göstergesi (taze hava
   modüllü bir modelde havanın ne kadar temiz olduğunu gösteren ışık); bunlardan biri
   olmayan cihaz onu reddeder, aşağıya bakın;
 - **düğme** — işlevleri denetle;
@@ -324,7 +324,7 @@ derece fark olabilir, çünkü her sensör kendi ünitesinin son ölçümünü t
 **Ekonomi modu** kumandanın ECO düğmesidir. Cihaz onu soğutmada kabul eder; ısıtmada ve
 fan modunda anahtarı kendisi tekrar kapatır.
 
-**Yardımcı ısıtma**, bazı cihazların ısı pompasının yanında taşıdığı elektrikli
+**Yardımcı elektrikli ısıtıcı**, bazı cihazların ısı pompasının yanında taşıdığı ek
 ısıtıcıdır. Cihaz onu yalnızca ısıtma modunda açık tutar: başka herhangi bir modda ya da
 kapalıyken anahtarı kendisi tekrar kapatır.
 
@@ -349,13 +349,12 @@ olduğunu söylemez; bu yüzden her cihaz tüm varlıkları alır ve AirCore bun
 daraltır:
 
 - **Cihazın durumuna uymayan bir işlev** açılamaz ve Home Assistant nedenini söyler:
-  ekonomi modu yalnızca soğutmada ve güç sınırıyla birlikte değil, ek ısıtıcı yalnızca
-  ısıtmada, uyku modu yalnızca soğutma, nem alma ve ısıtmada, konforlu üfleme ısıtmada ve
-  otomatik modda değil, rüzgârsız soğutma yalnızca soğutmada, kendi kendini temizleme
-  yalnızca cihaz kapalıyken, iyonizer, iFeel, çocuk kilidi ve varlık algılama yalnızca
-  cihaz çalışırken, çocuk kilidi açıkken de kilidin kendisi dışında hiçbir şey. Hava
-  kalitesi göstergesi yalnızca taze hava açıkken işler. Anahtar olduğu gibi kalır. Bir
-  otomasyon önce modu değiştirir ya da bunu aynı eylemde yapar.
+  ekonomi modu yalnızca soğutmada ve güç sınırıyla birlikte değil, yardımcı elektrikli
+  ısıtıcı yalnızca ısıtmada, uyku modu yalnızca soğutma, nem alma ve ısıtmada, konforlu hava akışı ısıtmada ve otomatik modda değil, rüzgârsız soğutma yalnızca soğutmada, kendi
+  kendini temizleme yalnızca cihaz kapalıyken, iyonizer, iFeel, çocuk kilidi ve kişi
+  algılama yalnızca cihaz çalışırken, çocuk kilidi açıkken de kilidin kendisi dışında
+  hiçbir şey. Hava kalitesi göstergesi yalnızca taze hava açıkken çalışır. Anahtar olduğu
+  gibi kalır. Bir otomasyon önce modu değiştirir ya da bunu aynı eylemde yapar.
 - **Cihazda olmayan bir işlev** hemen anlaşılır: bir işlev açıldıktan sonra AirCore
   cihazı birkaç saniye içinde iki kez yeniden okur; cihazın bıraktığı işlev kullanılamaz
   hale gelir ve bir bildirim hangisi olduğunu ve hangi cihazda olduğunu söyler. Cihaz
@@ -382,9 +381,9 @@ cihaza verdiğiniz addan oluşturur, bu yüzden tam adlar için varlık listesin
 
 ### Odada biri varken odayı soğutmak
 
-Bir varlık sensörü, bir odanın ne zaman soğutulması gerektiğini bir programdan daha iyi
-bilir. Varlık iki dakika sürdüğünde ve oda sıcakken açın, herkes çıktıktan beş dakika
-sonra kapatın:
+Bir kişi algılama sensörü, bir odanın ne zaman soğutulması gerektiğini bir programdan daha
+iyi bilir. Algılama iki dakika sürdüğünde ve oda sıcakken açın, herkes çıktıktan beş
+dakika sonra kapatın:
 
 ```yaml
 automation:
@@ -463,7 +462,7 @@ automation:
 
 ### Takvime göre değil, kompresör saatlerine göre kendi kendini temizleme
 
-Kendi kendini temizleme döngüsü iç ünite serpantinini dondurup çözer ve tozu yıkar.
+Kendi kendini temizleme döngüsü iç ünite eşanjörünü dondurup çözer ve tozu yıkar.
 Gürültülüdür ve odayı soğutur; gerçek bir çalışmadan sonra çalıştırmaya değer — kışın
 yalnızca ısıtan bir cihazın buna her ay ihtiyacı yoktur. Kompresörün gerçekten çalıştığı
 saatleri sayın ve döngüyü, cihaz kapalıyken ve oda boşken ılık bir öğleden sonra başlatın:
@@ -579,9 +578,9 @@ automation:
 
 Varsa kapanan bir perde ya da “uyuyoruz” anahtarı, saatten daha iyi bir tetikleyicidir.
 
-### Donan serpantin için uyarı
+### Donan eşanjör için uyarı
 
-Sıfırın altında kalan bir serpantin, tıkalı bir filtre ya da az soğutucu akışkan
+Sıfırın altında kalan bir eşanjör, tıkalı bir filtre ya da az soğutucu akışkan
 demektir:
 
 ```yaml
@@ -657,11 +656,11 @@ yeniden kurardı, bu yüzden AirCore onu yazdıklarının dışında bırakır.
 mümkün değildir — protokolde dış sıcaklık yazmak için bir komut yoktur. iFeel açıkken
 cihaz sıcaklığı kumandasından alır.
 
-**Parçanın ulaşabileceğinin üzerindeki ölçümler** (80 °C üzerinde serpantin, 70 °C
+**Parçanın ulaşabileceğinin üzerindeki ölçümler** (80 °C üzerinde eşanjör, 70 °C
 üzerinde dış hava, 95 °C üzerinde kompresör) atılır: cihaz ara sıra birkaç değerin aynı
 anda sıçrayıp bir saniye sonra geri döndüğü bozuk bir paket gönderir. Sınırlar bilerek
-geniş tutulmuştur: ısıtma bir serpantini ellinin üzerine çıkarır, alttan ise hiçbir şey
-kesilmez, çünkü donan bir serpantin gerçekten sıfırın altına iner.
+geniş tutulmuştur: ısıtma bir eşanjörü ellinin üzerine çıkarır, alttan ise hiçbir şey
+kesilmez, çünkü donan bir eşanjör gerçekten sıfırın altına iner.
 
 **Yatay panjurların** yalnızca iki durumu vardır — salınıyor ya da salınmıyor. Kumanda
 onları herhangi bir noktada durdurabilse de ara konumlar bildirilmez.

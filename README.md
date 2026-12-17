@@ -299,8 +299,9 @@ One device per air conditioner:
 - **switches** — display, sleep mode, economy mode, ionizer, self-clean, dry after
   shutdown, remote thermometer (iFeel), auxiliary heat, power limit;
 - **switches of functions few models have** — child lock, comfortable wind, windless
-  cooling, fresh air, presence sensing, air quality light; a unit without one turns it
-  down, see below;
+  cooling, fresh air, presence sensing, air quality indicator (the light of a model with a
+  fresh air module that shows how clean the air is); a unit without one turns it down, see
+  below;
 - **button** — check functions;
 - **number** — power limit level.
 
@@ -342,13 +343,14 @@ Units differ: one has no ionizer, another no electric heater, an on-off unit has
 thermometers in its outdoor part. The protocol does not tell which functions a unit has,
 so every unit gets the full set of entities, and AirCore narrows them down by itself:
 
-- **A function that does not fit the state of the unit** cannot be switched on, and
-  Home Assistant says why: economy mode only while cooling and not with the power limit,
+- **A function that does not fit the state of the unit** cannot be switched on, and Home
+  Assistant says why: economy mode only while cooling and not with the power limit,
   auxiliary heat only while heating, sleep mode only in cooling, drying and heating,
   comfortable wind not in heating and auto modes, windless cooling only while cooling,
   self-clean only while the unit is off, the ionizer, iFeel, child lock and presence
-  sensing only while it runs, nothing but the lock while the child lock is on. The switch
-  stays as it is. An automation switches the mode first, or in the same action.
+  sensing only while it runs, nothing but the lock while the child lock is on. The air
+  quality indicator works only with fresh air on. The switch stays as it is. An automation
+  switches the mode first, or in the same action.
 - **A function the unit lacks** is found out at once: after a function is switched on,
   AirCore reads the unit back twice within seconds, and a function the unit has dropped
   becomes unavailable, with a notification that says which and on which unit. If the

@@ -251,7 +251,7 @@
         "name": "Varlık algılama"
       },
       "air_quality_light": {
-        "name": "Hava kalitesi ışığı"
+        "name": "Hava kalitesi göstergesi"
       }
     },
     "climate": {
@@ -337,6 +337,9 @@
     },
     "not_with": {
       "message": "«{other}» açıkken «{function}» işlemez."
+    },
+    "needs_other": {
+      "message": "«{function}» yalnızca «{other}» açıkken işler."
     }
   },
   "selector": {

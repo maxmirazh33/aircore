@@ -323,8 +323,9 @@ Un appareil par climatiseur :
   après arrêt, thermomètre de la télécommande (iFeel), chauffage d'appoint, limitation de
   puissance ;
 - **interrupteurs de fonctions que peu de modèles possèdent** — sécurité enfant, vent
-  confort, froid sans courant d'air, air frais, détection de présence, voyant de qualité
-  de l'air ; un appareil qui n'en a pas une la refuse, voir plus bas ;
+  confort, froid sans courant d'air, air frais, détection de présence, indicateur de
+  qualité de l'air (le voyant d'un modèle à module d'air frais qui montre la propreté de
+  l'air) ; un appareil qui n'en a pas une la refuse, voir plus bas ;
 - **bouton** — vérifier les fonctions ;
 - **nombre** — niveau de limitation de puissance.
 
@@ -371,15 +372,16 @@ un appareil sans inverter n'a pas de thermomètres dans l'unité extérieure. Le
 ne dit pas quelles fonctions un appareil possède : chaque appareil reçoit donc toutes les
 entités, et AirCore les restreint lui-même :
 
-- **Une fonction qui ne convient pas à l'état de l'appareil** ne peut pas être activée,
-  et Home Assistant dit pourquoi : le mode économique seulement en refroidissement et pas
+- **Une fonction qui ne convient pas à l'état de l'appareil** ne peut pas être activée, et
+  Home Assistant dit pourquoi : le mode économique seulement en refroidissement et pas
   avec la limite de puissance, le chauffage d'appoint seulement en chauffage, le mode nuit
   seulement en refroidissement, déshumidification et chauffage, le vent confort ni en
   chauffage ni en automatique, le froid sans courant d'air seulement en refroidissement,
   l'autonettoyage seulement appareil éteint, l'ioniseur, iFeel, la sécurité enfant et la
   détection de présence seulement appareil en marche et, sécurité enfant activée, rien
-  d'autre qu'elle. L'interrupteur reste tel quel. Une automatisation change d'abord le
-  mode, ou le fait dans la même action.
+  d'autre qu'elle. L'indicateur de qualité de l'air ne fonctionne qu'avec l'air frais
+  activé. L'interrupteur reste tel quel. Une automatisation change d'abord le mode, ou le
+  fait dans la même action.
 - **Une fonction qui manque à l'appareil** se découvre aussitôt : après l'activation
   d'une fonction, AirCore relit l'appareil deux fois en quelques secondes, et une fonction
   que l'appareil a abandonnée devient indisponible, avec une notification qui dit

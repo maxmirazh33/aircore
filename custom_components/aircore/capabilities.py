@@ -44,19 +44,21 @@ class Rule:
     ``power``: True while the unit is on, False while it is off, None either way.
     ``modes``: the modes it works in while the unit is on; None for all of them.
     ``not_with``: functions that rule it out while they are on.
+    ``needs``: functions it works only with.
     """
 
     power: bool | None = True
     modes: frozenset[int] | None = None
     not_with: tuple[str, ...] = ()
+    needs: tuple[str, ...] = ()
 
 
 class Obstacle(NamedTuple):
     """Why a function cannot be switched on now.
 
-    ``reason``: needs_power_on, needs_power_off, needs_mode or not_with.
+    ``reason``: needs_power_on, needs_power_off, needs_mode, not_with or needs_other.
     ``modes``: the modes it works in, for needs_mode.
-    ``other``: the function in the way, for not_with.
+    ``other``: the function in the way, for not_with, or the one it needs, for needs_other.
     """
 
     reason: str
@@ -80,9 +82,10 @@ RULES: dict[str, Rule] = {
     "child_lock": Rule(),
     "comfort_wind": Rule(modes=frozenset({MODE_COOL, MODE_DRY, MODE_FAN})),
     "windless": Rule(modes=frozenset({MODE_COOL})),
-    "fresh_air": Rule(power=None),
+    "fresh_air": Rule(power=None, not_with=("clean",)),
     "presence": Rule(),
-    "air_quality_light": Rule(power=None),
+    # The light of a model with a fresh air module, which shows how clean the air is.
+    "air_quality_light": Rule(power=None, needs=("fresh_air",)),
 }
 
 
@@ -103,6 +106,9 @@ def obstacle(field: str, state: AcState) -> Obstacle | None:
     for other in rule.not_with:
         if getattr(state, other):
             return Obstacle("not_with", other=other)
+    for other in rule.needs:
+        if not getattr(state, other):
+            return Obstacle("needs_other", other=other)
     return None
 
 

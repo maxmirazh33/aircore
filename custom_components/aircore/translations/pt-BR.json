@@ -251,7 +251,7 @@
         "name": "Detecção de presença"
       },
       "air_quality_light": {
-        "name": "Luz de qualidade do ar"
+        "name": "Indicador de qualidade do ar"
       }
     },
     "climate": {
@@ -337,6 +337,9 @@
     },
     "not_with": {
       "message": "«{function}» não funciona enquanto «{other}» está ligado."
+    },
+    "needs_other": {
+      "message": "«{function}» só funciona com «{other}» ligado."
     }
   },
   "selector": {

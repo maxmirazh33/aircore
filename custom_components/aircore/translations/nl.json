@@ -251,7 +251,7 @@
         "name": "Aanwezigheidsdetectie"
       },
       "air_quality_light": {
-        "name": "Luchtkwaliteitslampje"
+        "name": "Luchtkwaliteitsindicator"
       }
     },
     "climate": {
@@ -337,6 +337,9 @@
     },
     "not_with": {
       "message": "„{function}” werkt niet zolang „{other}” aan staat."
+    },
+    "needs_other": {
+      "message": "„{function}” werkt alleen als „{other}” aan staat."
     }
   },
   "selector": {

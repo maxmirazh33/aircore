@@ -315,7 +315,8 @@ Ein Gerät pro Klimaanlage:
   Leistungsbegrenzung;
 - **Schalter für Funktionen, die nur wenige Modelle haben** – Kindersicherung,
   Komfortwind, Kühlen ohne Luftzug, Frischluft, Anwesenheitserkennung,
-  Luftqualitätsleuchte; ein Gerät ohne eine davon lehnt sie ab, siehe unten;
+  Luftqualitätsanzeige (die Leuchte eines Modells mit Frischluftmodul, die zeigt, wie
+  sauber die Luft ist); ein Gerät ohne eine davon lehnt sie ab, siehe unten;
 - **Taste** – Funktionen prüfen;
 - **Zahl** – Stufe der Leistungsbegrenzung.
 
@@ -358,15 +359,15 @@ ein Gerät ohne Inverter hat keine Thermometer im Außengerät. Das Protokoll ve
 welche Funktionen ein Gerät hat, daher bekommt jedes Gerät alle Entitäten, und AirCore
 grenzt sie selbst ein:
 
-- **Eine Funktion, die nicht zum Zustand des Geräts passt,** lässt sich nicht
-  einschalten, und Home Assistant sagt, warum: der Sparmodus nur beim Kühlen und nicht
-  zusammen mit der Leistungsbegrenzung, die Zusatzheizung nur beim Heizen, der
-  Schlafmodus nur beim Kühlen, Entfeuchten und Heizen, Komfortwind nicht beim Heizen und
-  nicht im Automatikbetrieb, Kühlen ohne Luftzug nur beim Kühlen, die Selbstreinigung nur
-  bei ausgeschaltetem Gerät, Ionisator, iFeel, Kindersicherung und Anwesenheitserkennung
-  nur bei laufendem Gerät, bei eingeschalteter Kindersicherung nichts außer ihr. Der
-  Schalter bleibt, wie er ist. Eine Automatisierung schaltet zuerst den Modus um oder tut
-  es in derselben Aktion.
+- **Eine Funktion, die nicht zum Zustand des Geräts passt,** lässt sich nicht einschalten,
+  und Home Assistant sagt, warum: der Sparmodus nur beim Kühlen und nicht zusammen mit der
+  Leistungsbegrenzung, die Zusatzheizung nur beim Heizen, der Schlafmodus nur beim Kühlen,
+  Entfeuchten und Heizen, Komfortwind nicht beim Heizen und nicht im Automatikbetrieb,
+  Kühlen ohne Luftzug nur beim Kühlen, die Selbstreinigung nur bei ausgeschaltetem Gerät,
+  Ionisator, iFeel, Kindersicherung und Anwesenheitserkennung nur bei laufendem Gerät, bei
+  eingeschalteter Kindersicherung nichts außer ihr. Die Luftqualitätsanzeige funktioniert
+  nur bei eingeschalteter Frischluft. Der Schalter bleibt, wie er ist. Eine
+  Automatisierung schaltet zuerst den Modus um oder tut es in derselben Aktion.
 - **Eine Funktion, die dem Gerät fehlt,** zeigt sich sofort: Nach dem Einschalten einer
   Funktion liest AirCore das Gerät binnen Sekunden zweimal zurück, und eine Funktion, die
   das Gerät verworfen hat, wird nicht verfügbar; eine Benachrichtigung nennt sie und das

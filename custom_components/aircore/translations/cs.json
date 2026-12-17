@@ -251,7 +251,7 @@
         "name": "Detekce přítomnosti"
       },
       "air_quality_light": {
-        "name": "Kontrolka kvality vzduchu"
+        "name": "Ukazatel kvality vzduchu"
       }
     },
     "climate": {
@@ -337,6 +337,9 @@
     },
     "not_with": {
       "message": "„{function}“ nefunguje, dokud je zapnuto „{other}“."
+    },
+    "needs_other": {
+      "message": "„{function}“ funguje jen se zapnutým „{other}“."
     }
   },
   "selector": {

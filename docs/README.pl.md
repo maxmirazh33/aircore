@@ -309,9 +309,10 @@ Jedno urządzenie na klimatyzator:
 - **przełączniki** — wyświetlacz, tryb nocny, tryb ekonomiczny, jonizator,
   samoczyszczenie, osuszanie po wyłączeniu, termometr w pilocie (iFeel), dogrzewanie,
   ograniczenie mocy;
-- **przełączniki funkcji, które ma niewiele modeli** — blokada rodzicielska,
-  komfortowy nawiew, chłodzenie bez nawiewu, świeże powietrze, wykrywanie obecności,
-  wskaźnik jakości powietrza; urządzenie bez którejś z nich ją odrzuca, patrz niżej;
+- **przełączniki funkcji, które ma niewiele modeli** — blokada rodzicielska, komfortowy
+  nawiew, chłodzenie bez nawiewu, świeże powietrze, wykrywanie obecności, wskaźnik jakości
+  powietrza (lampka modelu z modułem świeżego powietrza, która pokazuje, jak czyste jest
+  powietrze); urządzenie bez którejś z nich ją odrzuca, patrz niżej;
 - **przycisk** — sprawdź funkcje;
 - **liczba** — poziom ograniczenia mocy.
 
@@ -352,14 +353,15 @@ Urządzenia się różnią: jedno nie ma jonizatora, inne grzałki elektrycznej,
 bez inwertera nie ma termometrów w jednostce zewnętrznej. Protokół nie mówi, jakie
 funkcje ma urządzenie, więc każde dostaje wszystkie encje, a AirCore sam je zawęża:
 
-- **Funkcji, która nie pasuje do stanu urządzenia,** nie da się włączyć, a Home
-  Assistant mówi dlaczego: tryb ekonomiczny tylko w chłodzeniu i nie razem z
-  ograniczeniem mocy, dogrzewanie tylko w grzaniu, tryb nocny tylko w chłodzeniu,
-  osuszaniu i grzaniu, komfortowy nawiew ani w grzaniu, ani w trybie automatycznym,
-  chłodzenie bez nawiewu tylko w chłodzeniu, samooczyszczanie tylko przy wyłączonym
-  urządzeniu, jonizator, iFeel, blokada rodzicielska i wykrywanie obecności tylko przy
-  pracującym, a przy włączonej blokadzie nic poza nią. Przełącznik zostaje, jak był.
-  Automatyzacja najpierw zmienia tryb albo robi to w tej samej akcji.
+- **Funkcji, która nie pasuje do stanu urządzenia,** nie da się włączyć, a Home Assistant
+  mówi dlaczego: tryb ekonomiczny tylko w chłodzeniu i nie razem z ograniczeniem mocy,
+  dogrzewanie tylko w grzaniu, tryb nocny tylko w chłodzeniu, osuszaniu i grzaniu,
+  komfortowy nawiew ani w grzaniu, ani w trybie automatycznym, chłodzenie bez nawiewu
+  tylko w chłodzeniu, samooczyszczanie tylko przy wyłączonym urządzeniu, jonizator, iFeel,
+  blokada rodzicielska i wykrywanie obecności tylko przy pracującym, a przy włączonej
+  blokadzie nic poza nią. Wskaźnik jakości powietrza działa tylko przy włączonym świeżym
+  powietrzu. Przełącznik zostaje, jak był. Automatyzacja najpierw zmienia tryb albo robi
+  to w tej samej akcji.
 - **Funkcję, której urządzenie nie ma,** AirCore wykrywa od razu: po włączeniu funkcji
   dwa razy w ciągu kilku sekund odczytuje urządzenie, a funkcja, którą urządzenie
   porzuciło, staje się niedostępna, z powiadomieniem, która i na którym urządzeniu. Jeśli

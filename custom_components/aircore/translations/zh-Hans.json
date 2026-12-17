@@ -251,7 +251,7 @@
         "name": "人体感应"
       },
       "air_quality_light": {
-        "name": "空气质量灯"
+        "name": "空气质量指示灯"
       }
     },
     "climate": {
@@ -337,6 +337,9 @@
     },
     "not_with": {
       "message": "“{other}”开启时，“{function}”不可用。"
+    },
+    "needs_other": {
+      "message": "“{function}”仅在“{other}”开启时可用。"
     }
   },
   "selector": {

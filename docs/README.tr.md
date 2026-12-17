@@ -305,7 +305,8 @@ Her klima için bir cihaz:
   kapandıktan sonra kurutma, kumandadaki termometre (iFeel), yardımcı ısıtma, güç
   sınırı;
 - **az sayıda modelde bulunan işlevlerin anahtarları** — çocuk kilidi, konforlu üfleme,
-  rüzgârsız soğutma, taze hava, varlık algılama, hava kalitesi ışığı; bunlardan biri
+  rüzgârsız soğutma, taze hava, varlık algılama, hava kalitesi göstergesi (taze hava
+  modüllü bir modelde havanın ne kadar temiz olduğunu gösteren ışık); bunlardan biri
   olmayan cihaz onu reddeder, aşağıya bakın;
 - **düğme** — işlevleri denetle;
 - **sayı** — güç sınırı seviyesi.
@@ -352,8 +353,9 @@ daraltır:
   ısıtmada, uyku modu yalnızca soğutma, nem alma ve ısıtmada, konforlu üfleme ısıtmada ve
   otomatik modda değil, rüzgârsız soğutma yalnızca soğutmada, kendi kendini temizleme
   yalnızca cihaz kapalıyken, iyonizer, iFeel, çocuk kilidi ve varlık algılama yalnızca
-  cihaz çalışırken, çocuk kilidi açıkken de kilidin kendisi dışında hiçbir şey. Anahtar
-  olduğu gibi kalır. Bir otomasyon önce modu değiştirir ya da bunu aynı eylemde yapar.
+  cihaz çalışırken, çocuk kilidi açıkken de kilidin kendisi dışında hiçbir şey. Hava
+  kalitesi göstergesi yalnızca taze hava açıkken işler. Anahtar olduğu gibi kalır. Bir
+  otomasyon önce modu değiştirir ya da bunu aynı eylemde yapar.
 - **Cihazda olmayan bir işlev** hemen anlaşılır: bir işlev açıldıktan sonra AirCore
   cihazı birkaç saniye içinde iki kez yeniden okur; cihazın bıraktığı işlev kullanılamaz
   hale gelir ve bir bildirim hangisi olduğunu ve hangi cihazda olduğunu söyler. Cihaz

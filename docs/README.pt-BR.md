@@ -309,9 +309,10 @@ Um dispositivo por ar-condicionado:
 - **interruptores** — display, modo noturno, modo econômico, ionizador, autolimpeza,
   secagem após desligar, termômetro do controle remoto (iFeel), aquecimento auxiliar,
   limite de potência;
-- **interruptores de funções que poucos modelos têm** — trava infantil, vento
-  confortável, resfriamento sem corrente, ar fresco, detecção de presença, luz de
-  qualidade do ar; um aparelho sem alguma delas a recusa, veja abaixo;
+- **interruptores de funções que poucos modelos têm** — trava infantil, vento confortável,
+  resfriamento sem corrente, ar fresco, detecção de presença, indicador de qualidade do ar
+  (a luz de um modelo com módulo de ar fresco que mostra quão limpo está o ar); um
+  aparelho sem alguma delas a recusa, veja abaixo;
 - **botão** — verificar funções;
 - **número** — nível do limite de potência.
 
@@ -354,14 +355,15 @@ um aparelho sem inverter não tem termômetros na unidade externa. O protocolo n
 quais funções um aparelho tem, então cada aparelho recebe todas as entidades, e o
 AirCore as restringe sozinho:
 
-- **Uma função que não combina com o estado do aparelho** não pode ser ligada, e o
-  Home Assistant diz por quê: o modo econômico só na refrigeração e não junto com o
-  limite de potência, o aquecimento auxiliar só no aquecimento, o modo noturno só na
-  refrigeração, desumidificação e aquecimento, o vento confortável nem no aquecimento nem
-  no automático, o resfriamento sem corrente só na refrigeração, a autolimpeza só com o
-  aparelho desligado, o ionizador, o iFeel, a trava infantil e a detecção de presença só
-  com o aparelho funcionando e, com a trava infantil ligada, nada além dela. O interruptor
-  fica como está. Uma automação troca o modo primeiro, ou faz isso na mesma ação.
+- **Uma função que não combina com o estado do aparelho** não pode ser ligada, e o Home
+  Assistant diz por quê: o modo econômico só na refrigeração e não junto com o limite de
+  potência, o aquecimento auxiliar só no aquecimento, o modo noturno só na refrigeração,
+  desumidificação e aquecimento, o vento confortável nem no aquecimento nem no automático,
+  o resfriamento sem corrente só na refrigeração, a autolimpeza só com o aparelho
+  desligado, o ionizador, o iFeel, a trava infantil e a detecção de presença só com o
+  aparelho funcionando e, com a trava infantil ligada, nada além dela. O indicador de
+  qualidade do ar só funciona com o ar fresco ligado. O interruptor fica como está. Uma
+  automação troca o modo primeiro, ou faz isso na mesma ação.
 - **Uma função que falta ao aparelho** é descoberta na hora: depois que uma função é
   ligada, o AirCore lê o aparelho de novo duas vezes em poucos segundos, e uma função que
   o aparelho descartou fica indisponível, com uma notificação que diz qual e em qual

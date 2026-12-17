@@ -253,7 +253,7 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
             placeholders = {"function": await self._names([field])}
             if found.reason == "needs_mode":
                 placeholders["modes"] = await self._modes(found.modes)
-            if found.reason == "not_with":
+            if found.reason in ("not_with", "needs_other"):
                 placeholders["other"] = await self._names([found.other])
             raise ServiceValidationError(
                 translation_domain=DOMAIN,

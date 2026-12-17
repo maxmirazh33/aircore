@@ -310,8 +310,9 @@ Un dispositivo por cada aire acondicionado:
   secado tras apagar, termómetro del control remoto (iFeel), calefacción auxiliar, límite
   de potencia;
 - **interruptores de funciones que tienen pocos modelos**: bloqueo infantil, viento
-  confortable, refrigeración sin corriente, aire fresco, detección de presencia, luz de
-  calidad del aire; un equipo sin alguna de ellas la rechaza, ver abajo;
+  confortable, refrigeración sin corriente, aire fresco, detección de presencia, indicador
+  de calidad del aire (la luz de un modelo con módulo de aire fresco que muestra lo limpio
+  que está el aire); un equipo sin alguna de ellas la rechaza, ver abajo;
 - **botón**: comprobar funciones;
 - **número**: nivel del límite de potencia.
 
@@ -355,14 +356,15 @@ qué funciones tiene un equipo, así que cada equipo recibe todas las entidades 
 las acota por sí mismo:
 
 - **Una función que no encaja con el estado del equipo** no se puede activar, y Home
-  Assistant dice por qué: el modo económico solo al refrigerar y no junto con el límite
-  de potencia, la calefacción auxiliar solo al calentar, el modo noche solo al
-  refrigerar, deshumidificar y calentar, el viento confortable ni al calentar ni en
-  automático, la refrigeración sin corriente solo al refrigerar, la autolimpieza solo con
-  el equipo apagado, el ionizador, iFeel, el bloqueo infantil y la detección de presencia
-  solo con el equipo en marcha y, con el bloqueo infantil activado, nada salvo el propio
-  bloqueo. El interruptor se queda como está. Una automatización cambia primero el modo,
-  o lo hace en la misma acción.
+  Assistant dice por qué: el modo económico solo al refrigerar y no junto con el límite de
+  potencia, la calefacción auxiliar solo al calentar, el modo noche solo al refrigerar,
+  deshumidificar y calentar, el viento confortable ni al calentar ni en automático, la
+  refrigeración sin corriente solo al refrigerar, la autolimpieza solo con el equipo
+  apagado, el ionizador, iFeel, el bloqueo infantil y la detección de presencia solo con
+  el equipo en marcha y, con el bloqueo infantil activado, nada salvo el propio bloqueo.
+  El indicador de calidad del aire solo funciona con el aire fresco activado. El
+  interruptor se queda como está. Una automatización cambia primero el modo, o lo hace en
+  la misma acción.
 - **Una función que le falta al equipo** se descubre enseguida: tras activar una
   función, AirCore vuelve a leer el equipo dos veces en pocos segundos, y una función que
   el equipo ha descartado deja de estar disponible, con una notificación que dice cuál y

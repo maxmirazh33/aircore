@@ -46,10 +46,10 @@ time and refuses concurrent ones, so the integration retries.
 | 18 | bit 5 — power; bit 4 — auxiliary heat; bit 3 — economy mode; bit 2 — self-clean; bit 1 — ionizer; bit 0 — windless cooling; bits 6–7 — the timer is armed |
 | 20 | bit 7 — comfortable wind; bit 6 — display dims by itself; bit 5 — child lock; bit 4 — display; bit 3 — dry after shutdown; bit 2 — sleep curve |
 | 21 | power limit: bit 7 on, lower bits the percentage (30–100) |
-| 22 | bit 4 — air quality light; lower 4 bits — tenths of the target temperature |
+| 22 | bit 4 — air quality indicator, works with fresh air on; lower 4 bits — tenths of the target temperature |
 
 The units at hand drop child lock, comfortable wind, windless cooling, fresh air,
-presence sensing, the air quality light and the other unnamed functions of bytes 15–22,
+presence sensing, the air quality indicator and the other unnamed functions of bytes 15–22,
 switched on or off: they are functions of other models.
 
 **Sensor frame** (reply to `0x21`): every thermometer is «byte − 32» °C — 15 air (tenths

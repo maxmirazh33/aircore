@@ -251,7 +251,7 @@
         "name": "Presence sensing"
       },
       "air_quality_light": {
-        "name": "Air quality light"
+        "name": "Air quality indicator"
       }
     },
     "climate": {
@@ -337,6 +337,9 @@
     },
     "not_with": {
       "message": "«{function}» does not work while «{other}» is on."
+    },
+    "needs_other": {
+      "message": "«{function}» works only while «{other}» is on."
     }
   },
   "selector": {

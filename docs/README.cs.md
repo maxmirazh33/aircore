@@ -296,7 +296,8 @@ Jedno zařízení na klimatizaci:
 - **spínače** — displej, noční režim, úsporný režim, ionizátor, samočištění, vysušení po
   vypnutí, teploměr v ovladači (iFeel), přídavné topení, omezení výkonu;
 - **vypínače funkcí, které má jen málo modelů** — dětský zámek, komfortní proudění,
-  chlazení bez průvanu, čerstvý vzduch, detekce přítomnosti, kontrolka kvality vzduchu;
+  chlazení bez průvanu, čerstvý vzduch, detekce přítomnosti, ukazatel kvality vzduchu
+  (kontrolka modelu s modulem čerstvého vzduchu, která ukazuje, jak čistý je vzduch);
   jednotka bez některé z nich ji odmítne, viz níže;
 - **tlačítko** — zkontrolovat funkce;
 - **číslo** — úroveň omezení výkonu.
@@ -337,13 +338,14 @@ Jednotky se liší: jedna nemá ionizátor, jiná elektrické topení, jednotka 
 nemá teploměry ve venkovní jednotce. Protokol neříká, jaké funkce jednotka má, proto
 každá dostane všechny entity a AirCore je sám zužuje:
 
-- **Funkci, která neodpovídá stavu jednotky,** nelze zapnout a Home Assistant řekne
-  proč: úsporný režim jen při chlazení a ne spolu s omezením výkonu, přídavné topení jen
-  při topení, noční režim jen při chlazení, odvlhčování a topení, komfortní proudění ne
-  při topení a ne v automatickém režimu, chlazení bez průvanu jen při chlazení,
-  samočištění jen u vypnuté jednotky, ionizátor, iFeel, dětský zámek a detekce přítomnosti
-  jen u běžící a se zapnutým dětským zámkem nic kromě něj. Vypínač zůstane, jak je.
-  Automatizace nejprve přepne režim, nebo to udělá ve stejné akci.
+- **Funkci, která neodpovídá stavu jednotky,** nelze zapnout a Home Assistant řekne proč:
+  úsporný režim jen při chlazení a ne spolu s omezením výkonu, přídavné topení jen při
+  topení, noční režim jen při chlazení, odvlhčování a topení, komfortní proudění ne při
+  topení a ne v automatickém režimu, chlazení bez průvanu jen při chlazení, samočištění
+  jen u vypnuté jednotky, ionizátor, iFeel, dětský zámek a detekce přítomnosti jen u
+  běžící a se zapnutým dětským zámkem nic kromě něj. Ukazatel kvality vzduchu funguje jen
+  se zapnutým čerstvým vzduchem. Vypínač zůstane, jak je. Automatizace nejprve přepne
+  režim, nebo to udělá ve stejné akci.
 - **Funkce, kterou jednotka nemá,** se pozná hned: po zapnutí funkce AirCore jednotku
   během několika sekund dvakrát přečte a funkce, kterou jednotka zahodila, se stane
   nedostupnou; oznámení řekne, která a na které jednotce. Pokud ji jednotka později sama

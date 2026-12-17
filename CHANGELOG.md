@@ -9,7 +9,7 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 - A diagnostic sensor with the fault code the unit reports, 0 while all is well.
 - Switches for functions few models have — child lock, comfortable wind, windless
-  cooling, fresh air, presence sensing, air quality light. A unit without the function
+  cooling, fresh air, presence sensing, air quality indicator. A unit without the function
   turns it down, and its switch becomes unavailable, see the next lines.
 - A «Check functions» button: it switches each function that fits the current mode on and
   back off and keeps what the unit keeps, so the functions the unit lacks become

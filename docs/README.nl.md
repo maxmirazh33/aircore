@@ -311,7 +311,8 @@ Eén apparaat per airco:
   uitschakelen, thermometer in afstandsbediening (iFeel), bijverwarming,
   vermogensbegrenzing;
 - **schakelaars voor functies die weinig modellen hebben** — kinderslot, comfortwind,
-  koelen zonder tocht, verse lucht, aanwezigheidsdetectie, luchtkwaliteitslampje; een
+  koelen zonder tocht, verse lucht, aanwezigheidsdetectie, luchtkwaliteitsindicator (het
+  lampje van een model met een verseluchtmodule dat laat zien hoe schoon de lucht is); een
   apparaat zonder een ervan weigert die, zie hieronder;
 - **knop** — functies controleren;
 - **getal** – niveau vermogensbegrenzing.
@@ -361,8 +362,9 @@ apparaat krijgt alle entiteiten en AirCore beperkt ze zelf:
   koelen, ontvochtigen en verwarmen, comfortwind niet bij verwarmen en niet automatisch,
   koelen zonder tocht alleen bij koelen, zelfreiniging alleen als het apparaat uit staat,
   de ionisator, iFeel, het kinderslot en aanwezigheidsdetectie alleen als het draait en,
-  met het kinderslot aan, niets dan het slot zelf. De schakelaar blijft zoals hij is. Een
-  automatisering zet eerst de stand om, of doet dat in dezelfde actie.
+  met het kinderslot aan, niets dan het slot zelf. De luchtkwaliteitsindicator werkt
+  alleen als verse lucht aan staat. De schakelaar blijft zoals hij is. Een automatisering
+  zet eerst de stand om, of doet dat in dezelfde actie.
 - **Een functie die het apparaat mist** komt meteen aan het licht: nadat een functie is
   aangezet, leest AirCore het apparaat binnen enkele seconden twee keer terug, en een
   functie die het apparaat heeft laten vallen wordt niet beschikbaar, met een melding die

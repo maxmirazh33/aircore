@@ -251,7 +251,7 @@
         "name": "Rilevamento presenza"
       },
       "air_quality_light": {
-        "name": "Spia qualità dell'aria"
+        "name": "Indicatore qualità dell'aria"
       }
     },
     "climate": {
@@ -337,6 +337,9 @@
     },
     "not_with": {
       "message": "«{function}» non funziona mentre «{other}» è attivo."
+    },
+    "needs_other": {
+      "message": "«{function}» funziona solo con «{other}» attivo."
     }
   },
   "selector": {

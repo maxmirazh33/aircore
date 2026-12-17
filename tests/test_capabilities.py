@@ -45,6 +45,12 @@ def _state(**changes) -> AcState:
         ("windless", [_state()], [_state(mode=MODE_DRY), _state(power=False)]),
         ("child_lock", [_state()], [_state(power=False)]),
         ("display", [_state(child_lock=False)], [_state(child_lock=True)]),
+        (
+            "air_quality_light",
+            [_state(fresh_air=True), _state(power=False, fresh_air=True)],
+            [_state(), _state(power=False)],
+        ),
+        ("fresh_air", [_state(), _state(power=False)], [_state(power=False, clean=True)]),
         ("health", [_state(mode=MODE_FAN)], [_state(power=False)]),
         ("display", [_state(), _state(power=False)], []),
         ("ifeel", [_state()], [_state(power=False)]),
@@ -175,7 +181,7 @@ async def test_a_confirmed_function_is_never_marked(hass: HomeAssistant) -> None
 
 async def test_a_function_switched_on_and_dropped_is_hidden_at_once(hass: HomeAssistant) -> None:
     """The unit is read back within seconds, and a notification says what happened."""
-    unit = _Unit({"air_quality_light"}, power=False)
+    unit = _Unit({"air_quality_light"}, power=False, fresh_air=True)
     coordinator = _checking(hass, unit)
 
     with patch("custom_components.aircore.coordinator.CHECK_PAUSE", 0):
@@ -184,7 +190,7 @@ async def test_a_function_switched_on_and_dropped_is_hidden_at_once(hass: HomeAs
 
     assert not coordinator.capabilities.has("air_quality_light")
     notifications = hass.data["persistent_notification"]
-    assert any("Air quality light" in n["message"] for n in notifications.values())
+    assert any("Air quality indicator" in n["message"] for n in notifications.values())
 
     with patch("custom_components.aircore.coordinator.CHECK_PAUSE", 0):
         await coordinator.async_write(fresh_air=True)
@@ -226,6 +232,12 @@ async def test_a_change_of_mode_during_the_check_proves_nothing(hass: HomeAssist
             {"eco": True},
             "not_with",
             {"function": "Economy mode", "other": "Power limit"},
+        ),
+        (
+            {},
+            {"air_quality_light": True},
+            "needs_other",
+            {"function": "Air quality indicator", "other": "Fresh air"},
         ),
     ],
 )

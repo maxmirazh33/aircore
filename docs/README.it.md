@@ -315,9 +315,10 @@ Un dispositivo per condizionatore:
 - **interruttori** — display, modalità notte, modalità risparmio, ionizzatore,
   autopulizia, asciugatura dopo lo spegnimento, termometro del telecomando (iFeel),
   riscaldamento ausiliario, limite di potenza;
-- **interruttori di funzioni che hanno pochi modelli** — blocco bambini, vento
-  comfort, raffrescamento senza getto, aria fresca, rilevamento presenza, spia qualità
-  dell'aria; un'unità che non ne ha una la rifiuta, vedi sotto;
+- **interruttori di funzioni che hanno pochi modelli** — blocco bambini, vento comfort,
+  raffrescamento senza getto, aria fresca, rilevamento presenza, indicatore qualità
+  dell'aria (la spia di un modello con modulo di aria fresca che mostra quanto è pulita
+  l'aria); un'unità che non ne ha una la rifiuta, vedi sotto;
 - **pulsante** — verifica funzioni;
 - **numero** — livello del limite di potenza.
 
@@ -361,15 +362,16 @@ un'unità senza inverter non ha termometri nell'unità esterna. Il protocollo no
 quali funzioni abbia un'unità, quindi ogni unità riceve tutte le entità e AirCore le
 restringe da sé:
 
-- **Una funzione che non si addice allo stato dell'unità** non si può accendere, e
-  Home Assistant dice perché: la modalità economica solo in raffrescamento e non insieme
-  al limite di potenza, il riscaldamento ausiliario solo in riscaldamento, la modalità
-  notte solo in raffrescamento, deumidificazione e riscaldamento, il vento comfort né in
+- **Una funzione che non si addice allo stato dell'unità** non si può accendere, e Home
+  Assistant dice perché: la modalità economica solo in raffrescamento e non insieme al
+  limite di potenza, il riscaldamento ausiliario solo in riscaldamento, la modalità notte
+  solo in raffrescamento, deumidificazione e riscaldamento, il vento comfort né in
   riscaldamento né in automatico, il raffrescamento senza getto solo in raffrescamento,
   l'autopulizia solo a unità spenta, lo ionizzatore, iFeel, il blocco bambini e il
-  rilevamento presenza solo a unità accesa e, con il blocco bambini attivo, nient'altro che
-  il blocco. L'interruttore resta com'è. Un'automazione cambia prima la modalità, o lo fa
-  nella stessa azione.
+  rilevamento presenza solo a unità accesa e, con il blocco bambini attivo, nient'altro
+  che il blocco. L'indicatore qualità dell'aria funziona solo con l'aria fresca attiva.
+  L'interruttore resta com'è. Un'automazione cambia prima la modalità, o lo fa nella
+  stessa azione.
 - **Una funzione che manca all'unità** si scopre subito: dopo l'accensione di una
   funzione, AirCore rilegge l'unità due volte in pochi secondi, e una funzione che l'unità
   ha scartato diventa non disponibile, con una notifica che dice quale e su quale unità.

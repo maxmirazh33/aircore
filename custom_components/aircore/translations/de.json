@@ -251,7 +251,7 @@
         "name": "Anwesenheitserkennung"
       },
       "air_quality_light": {
-        "name": "Luftqualitätsleuchte"
+        "name": "Luftqualitätsanzeige"
       }
     },
     "climate": {
@@ -337,6 +337,9 @@
     },
     "not_with": {
       "message": "„{function}“ funktioniert nicht, solange „{other}“ an ist."
+    },
+    "needs_other": {
+      "message": "„{function}“ funktioniert nur, solange „{other}“ an ist."
     }
   },
   "selector": {

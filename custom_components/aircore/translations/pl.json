@@ -139,6 +139,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "name": "Kod usterki"
+      },
       "compressor_load": {
         "name": "Wydajność sprężarki"
       },

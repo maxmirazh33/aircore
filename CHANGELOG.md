@@ -5,30 +5,40 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ## Unreleased
 
-### Fixed
+### Added
 
-- Signing in to AUX Home with an account of the Americas, Asia or Russia: AirCore asked
-  only the European server and took its «account does not exist» for a wrong password.
-  It now asks the server of the chosen country first, then the other regional servers, and stays with the one that keeps the account. A server that
-  cannot be reached no longer ends the sign-in.
-- A refusal of AUX Home other than a wrong password — a picture check, an account made with
-  a phone number or a social login and no password, an account the server limits — is no
-  longer shown as a wrong password: the form shows the message of the server, and the
-  other regional servers are still asked.
-- AirCore says in the README that it is an independent project, and that AUX may change
-  its cloud and so end the sign-in to AUX Home; the local control does not depend on it.
-- A module locked in the vendor app was reported as a unit that does not respond. Its
-  refusal of the session is now told apart: the form says the module is locked and how to
-  switch the lock off, and the discovery and the debug log tell whether a module is locked.
-- Setting up a unit over Bluetooth tells the module the AUX Home cloud of the region of the
-  country of Home Assistant, in five fields. It was told the defaults of its firmware,
-  which lead to the cloud in China.
+- A diagnostic sensor with the fault code the unit reports, 0 while all is well.
 
 ### Changed
 
 - The debug log of the sign-in to AUX Home shows what the cloud lists for the unit — its
   model and functions among the rest — with the passcode and anything naming the account,
   the network or a place left out.
+
+### Fixed
+
+- Signing in to AUX Home with an account of the Americas, Asia or Russia: AirCore asked
+  only the European server and took its «account does not exist» for a wrong password.
+  It now asks the server of the chosen country first, then the other regional servers,
+  and stays with the one that keeps the account. A server that cannot be reached no
+  longer ends the sign-in.
+- A refusal of AUX Home other than a wrong password — a picture check, an account made with
+  a phone number or a social login and no password, an account the server limits — is no
+  longer shown as a wrong password: the form shows the message of the server, and the
+  other regional servers are still asked.
+- AirCore says in the README that it is an independent project, and that AUX may change
+  its cloud and so end the sign-in to AUX Home; the local control does not depend on it.
+- A command from Home Assistant set the clock of the unit to 0:15: the bytes taken for a
+  part of the timer hold the clock. They are now sent back as the unit reported them; the
+  timer itself is still left out.
+- Defrosting was also read from a bit that tells the indoor fan runs, so on some units the
+  defrost sensor came on outside defrosting. Only the defrost bit is read now.
+- A module locked in the vendor app was reported as a unit that does not respond. Its
+  refusal of the session is now told apart: the form says the module is locked and how to
+  switch the lock off, and the discovery and the debug log tell whether a module is locked.
+- Setting up a unit over Bluetooth tells the module the AUX Home cloud of the region of the
+  country of Home Assistant, in five fields. It was told the defaults of its firmware,
+  which lead to the cloud in China.
 
 ## 1.2.0 — 2026-12-15
 

@@ -85,9 +85,9 @@ COIL_TEMP_MAX = 80.0
 OUTDOOR_TEMP_MAX = 70.0
 COMPRESSOR_TEMP_MAX = 95.0
 
-# Bits of byte 12 of the sensor frame that are raised while the outdoor unit defrosts:
-# bit 5 on most units, bit 3 on some.
-DEFROST_BITS = 0b00101000
+# Bit of byte 12 of the sensor frame that is raised while the outdoor unit defrosts. Bit 3
+# of the same byte tells that the indoor fan runs, which it also does outside defrosting.
+DEFROST_BITS = 0b00100000
 
 COMPRESSOR_LOAD_FULL = 70
 
@@ -96,9 +96,12 @@ POWER_LIMIT_MIN = 30
 POWER_LIMIT_MAX = 100
 
 # Bits of the settings frame that have no name here, by byte. A write sends them back
-# the way the unit reported them. The timer is left out on purpose: bytes 0x0B to 0x0E
-# hold its hours and minutes and bit 6 of byte 0x12 arms it.
+# the way the unit reported them. Bytes 0x0B and 0x0C carry the clock of the unit, hours
+# and minutes, which a write must not move. The timer is left out on purpose: its hours
+# and minutes are in bytes 0x0D and 0x0E, and bits 6-7 of byte 0x12 arm it.
 UNNAMED_SETTINGS = {
+    0x0B: 0b00011111,
+    0x0C: 0b01111111,
     0x0F: 0b00010011,
     0x10: 0xFF,
     0x11: 0xFF,

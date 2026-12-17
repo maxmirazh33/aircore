@@ -141,7 +141,8 @@ frigorifero:
   compressore**;
 - **la temperatura esterna**, dal termometro dell'unità esterna;
 - **lo sbrinamento** — la pausa nel riscaldamento mentre l'unità esterna scioglie il suo
-  ghiaccio.
+  ghiaccio;
+- **codice di guasto** — il codice che l'unità segnala quando qualcosa non va, 0 finché è tutto a posto.
 
 Così si vedono gli avvii reali del compressore. Sono gli avvii a usurare l'unità e a far
 salire il consumo di elettricità, eppure dalla sola temperatura dell'aria si possono solo
@@ -309,6 +310,7 @@ Un dispositivo per condizionatore:
   del compressore, e inoltre modalità, temperatura impostata, velocità della ventola ed
   entrambe le oscillazioni per lo storico;
 - **sensori binari** — compressore in funzione, sbrinamento;
+- **sensore diagnostico** — codice di guasto;
 - **interruttori** — display, modalità notte, modalità risparmio, ionizzatore,
   autopulizia, asciugatura dopo lo spegnimento, termometro del telecomando (iFeel),
   riscaldamento ausiliario, limite di potenza;

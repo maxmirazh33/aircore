@@ -139,6 +139,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "name": "Kód poruchy"
+      },
       "compressor_load": {
         "name": "Výkon kompresoru"
       },

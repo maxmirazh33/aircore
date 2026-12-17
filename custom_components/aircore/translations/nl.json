@@ -139,6 +139,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "name": "Storingscode"
+      },
       "compressor_load": {
         "name": "Compressorvermogen"
       },

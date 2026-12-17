@@ -37,26 +37,35 @@ time and refuses concurrent ones, so the integration retries.
 | byte | meaning |
 |---|---|
 | 10 | target temperature, upper 5 bits + 8 °C; lower 3 bits — position of the vertical louvres |
-| 11 | upper 3 bits — horizontal swing; lower 5 bits — part of the timer, see below |
-| 12 | bit 7 — half degree |
-| 13 | fan speed, upper 3 bits |
-| 15 | mode, upper 3 bits; bit 3 — iFeel; bit 2 — sleep mode; bit 1 — degrees Fahrenheit on the display |
-| 18 | bit 5 — power; bit 4 — auxiliary heat; bit 3 — economy mode |
+| 11 | upper 3 bits — horizontal swing; lower 5 bits — hours of the clock of the unit |
+| 12 | bit 7 — half degree; lower 6 bits — minutes of the clock |
+| 13 | fan speed, upper 3 bits; lower 5 bits — hours of the timer |
+| 14 | bit 7 — mute; bit 6 — turbo; lower 6 bits — minutes of the timer |
+| 15 | mode, upper 3 bits; bit 4 — fresh air; bit 3 — iFeel; bit 2 — sleep mode; bit 1 — degrees Fahrenheit on the display; bit 0 — presence sensing |
+| 16 | upper 2 bits — breeze |
+| 18 | bit 5 — power; bit 4 — auxiliary heat; bit 3 — economy mode; bit 2 — self-clean; bit 1 — ionizer; bit 0 — no direct airflow; bits 6–7 — the timer is armed |
+| 20 | bit 7 — comfortable wind; bit 6 — display dims by itself; bit 5 — child lock; bit 4 — display; bit 3 — dry after shutdown; bit 2 — sleep curve |
 | 21 | power limit: bit 7 on, lower bits the percentage (30–100) |
+| 22 | lower 4 bits — tenths of the target temperature |
 
-The timer of the remote sits in bytes 11–14 (its hours and minutes), and bit 6 of byte 18
-arms it.
+The units at hand drop child lock and comfortable wind while switched off; whether they
+keep them while running is not checked yet.
 
 **Sensor frame** (reply to `0x21`): every thermometer is «byte − 32» °C — 15 air (tenths
 in byte 31), 16–18 indoor coil, 20 outdoor air, 21 outdoor coil, 22 compressor (lower 7
-bits); byte 24 — compressor output, 70 meaning full and 0 stopped; byte 12 bit 5 (bit 3
-on some units) — defrosting. The outdoor readings freeze a few minutes after the unit is
+bits); byte 24 — compressor output, 70 meaning full and 0 stopped; byte 12 bit 5 —
+defrosting (bit 3 of the same byte is the indoor fan running, bit 4 the oil return);
+byte 29 — the fault code, 0 while all is well. Byte 23 is the suction pipe, 25 and 26
+the current and the supply voltage of the compressor, 19 and 27 the expansion valves,
+30 an energy counter; their scales are not checked on a running unit yet, and AirCore
+does not show them. The outdoor readings freeze a few minutes after the unit is
 switched off.
 
 A write sends the whole settings block back. Bits the integration has no name for —
 child lock, comfortable wind and the like — are carried over from the last read, so the
-remote's settings survive a command from Home Assistant. The timer is the exception: sent
-back, it would be armed again with every command, so a write leaves it out.
+remote's settings survive a command from Home Assistant, and so is the clock of the unit.
+The timer is the exception: sent back, it would be armed again with every command, so a
+write leaves it out.
 
 ## Older module: Broadlink protocol, UDP 80
 

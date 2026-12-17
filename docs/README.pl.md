@@ -136,7 +136,8 @@ Oprócz trybu, temperatury i wentylatora integracja podaje stan obiegu chłodnic
 - **wydajność sprężarki** w procentach;
 - **temperatura wymiennika wewnętrznego, wymiennika zewnętrznego i sprężarki**;
 - **temperatura na zewnątrz**, z termometru jednostki zewnętrznej;
-- **odszranianie** — przerwa w grzaniu, gdy jednostka zewnętrzna roztapia lód.
+- **odszranianie** — przerwa w grzaniu, gdy jednostka zewnętrzna roztapia lód;
+- **kod usterki** — kod, który urządzenie zgłasza przy awarii, 0 dopóki wszystko jest w porządku.
 
 Dzięki temu widać prawdziwe uruchomienia sprężarki. To one zużywają urządzenie i napędzają
 zużycie prądu, a z samej temperatury powietrza można się ich tylko domyślać.
@@ -303,6 +304,7 @@ Jedno urządzenie na klimatyzator:
   sprężarki oraz tryb, temperatura zadana, prędkość wentylatora i oba wahania dla
   historii;
 - **czujniki binarne** — praca sprężarki, odszranianie;
+- **czujnik diagnostyczny** — kod usterki;
 - **przełączniki** — wyświetlacz, tryb nocny, tryb ekonomiczny, jonizator,
   samoczyszczenie, osuszanie po wyłączeniu, termometr w pilocie (iFeel), dogrzewanie,
   ograniczenie mocy;

@@ -135,7 +135,8 @@ Mod, sıcaklık ve fanın yanı sıra entegrasyon soğutma devresinin durumunu d
 - yüzde olarak **kompresör gücü**;
 - **iç ünite serpantininin, dış ünite serpantininin ve kompresörün sıcaklığı**;
 - dış ünitenin termometresinden **dış sıcaklık**;
-- **buz çözme** — dış ünite buzunu eritirken ısıtmadaki duraklama.
+- **buz çözme** — dış ünite buzunu eritirken ısıtmadaki duraklama;
+- **arıza kodu** — bir sorun olduğunda cihazın bildirdiği kod; her şey yolundayken 0.
 
 Böylece kompresörün gerçek devreye girişleri görünür olur. Cihazı yıpratan ve elektrik
 tüketimini artıran bu devreye girişlerdir; yalnızca hava sıcaklığına bakarak bunlar
@@ -298,6 +299,7 @@ Her klima için bir cihaz:
   sıcaklık, dış ünite serpantin sıcaklığı, kompresör sıcaklığı ve geçmiş için mod, ayar
   sıcaklığı, fan hızı ve iki salınım;
 - **ikili sensörler** — kompresör çalışıyor, buz çözme;
+- **tanı sensörü** — arıza kodu;
 - **anahtarlar** — ekran, uyku modu, ekonomi modu, iyonizer, kendi kendini temizleme,
   kapandıktan sonra kurutma, kumandadaki termometre (iFeel), yardımcı ısıtma, güç
   sınırı;

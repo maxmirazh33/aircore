@@ -139,7 +139,8 @@ Neben Modus, Temperatur und Lüfter meldet die Integration den Zustand des Kält
 - **Kompressorleistung** in Prozent;
 - **Temperatur des Innenwärmetauschers, des Außenwärmetauschers und des Kompressors**;
 - **Außentemperatur**, vom Thermometer des Außengeräts;
-- **Abtauen** – die Heizpause, während das Außengerät sein Eis abtaut.
+- **Abtauen** – die Heizpause, während das Außengerät sein Eis abtaut;
+- **Fehlercode** — der Code, den das Gerät bei einer Störung meldet, 0 solange alles in Ordnung ist.
 
 So werden echte Kompressorstarts sichtbar. Die Starts sind es, die das Gerät verschleißen
 und den Stromverbrauch treiben, doch anhand der Lufttemperatur allein kann man nur über
@@ -307,6 +308,7 @@ Ein Gerät pro Klimaanlage:
   Außentemperatur, Temperatur des Außenwärmetauschers, Kompressortemperatur sowie Modus,
   Solltemperatur, Lüfterstufe und beide Schwenkfunktionen für den Verlauf;
 - **Binärsensoren** – Kompressor läuft, Abtauen;
+- **Diagnosesensor** — Fehlercode;
 - **Schalter** – Display, Schlafmodus, Sparmodus, Ionisator, Selbstreinigung, Trocknen
   nach dem Ausschalten, Thermometer in der Fernbedienung (iFeel), Zusatzheizung,
   Leistungsbegrenzung;

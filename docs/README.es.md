@@ -138,7 +138,8 @@ circuito de refrigeración:
 - **temperatura del serpentín interior, del serpentín exterior y del compresor**;
 - **temperatura exterior**, tomada del termómetro de la unidad exterior;
 - **descongelación**: la pausa en la calefacción mientras la unidad exterior derrite su
-  hielo.
+  hielo;
+- **código de avería** — el código que el equipo informa cuando algo falla, 0 mientras todo va bien.
 
 Esto hace visibles los arranques reales del compresor. Los arranques son lo que desgasta
 el equipo e impulsa el consumo de electricidad, y sin embargo, con solo la temperatura del
@@ -303,6 +304,7 @@ Un dispositivo por cada aire acondicionado:
   compresor, y modo, temperatura objetivo, velocidad del ventilador y ambas oscilaciones
   para el historial;
 - **sensores binarios**: compresor en marcha, descongelación;
+- **sensor de diagnóstico** — código de avería;
 - **interruptores**: pantalla, modo nocturno, modo económico, ionizador, autolimpieza,
   secado tras apagar, termómetro del control remoto (iFeel), calefacción auxiliar, límite
   de potencia;

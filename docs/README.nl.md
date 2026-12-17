@@ -137,7 +137,8 @@ koelcircuit:
 - **temperatuur van de binnenwarmtewisselaar, van de buitenwarmtewisselaar en van de
   compressor**;
 - **buitentemperatuur**, van de thermometer van de buitenunit;
-- **ontdooien** – de pauze in het verwarmen terwijl de buitenunit zijn ijs laat smelten.
+- **ontdooien** – de pauze in het verwarmen terwijl de buitenunit zijn ijs laat smelten;
+- **storingscode** — de code die het apparaat meldt als er iets mis is, 0 zolang alles in orde is.
 
 Zo worden echte compressorstarts zichtbaar. Juist de starts verslijten het apparaat en
 drijven het stroomverbruik op, terwijl je er op basis van alleen de luchttemperatuur
@@ -304,6 +305,7 @@ Eén apparaat per airco:
   buitentemperatuur, temperatuur buitenwarmtewisselaar, compressortemperatuur, en modus,
   doeltemperatuur, ventilatorsnelheid en beide swings voor de geschiedenis;
 - **binaire sensoren** – compressor draait, ontdooien;
+- **diagnosesensor** — storingscode;
 - **schakelaars** – display, slaapmodus, spaarstand, ionisator, zelfreiniging, drogen na
   uitschakelen, thermometer in afstandsbediening (iFeel), bijverwarming,
   vermogensbegrenzing;

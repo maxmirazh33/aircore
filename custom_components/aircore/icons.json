@@ -54,6 +54,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "default": "mdi:alert-circle-outline"
+      },
       "ambient_temperature": {
         "default": "mdi:home-thermometer"
       },

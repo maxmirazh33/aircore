@@ -132,6 +132,8 @@ class AcState:
     outdoor_coil_temperature: float | None = None
     compressor_temperature: float | None = None
     defrost: bool = False
+    # The fault code the unit reports, 0 when there is none.
+    fault_code: int | None = None
     raw_state: bytes | None = field(default=None, repr=False)
     raw_sensor: bytes | None = field(default=None, repr=False)
 
@@ -465,7 +467,7 @@ class AcDevice:
         reported = state.raw_state
         if reported is not None and len(reported) >= len(payload):
             for index, mask in UNNAMED_SETTINGS.items():
-                payload[index] |= reported[index] & mask
+                payload[index] = (payload[index] & ~mask) | (reported[index] & mask)
 
         async with self._busy:
             await self._attempt(self._wrap(bytes(payload)), "settings write")
@@ -527,6 +529,7 @@ class AcDevice:
             )
 
         state.defrost = bool(data[0x0C] & DEFROST_BITS)
+        state.fault_code = data[0x1D]
 
         if not self.answered_first_time:
             _LOGGER.debug(

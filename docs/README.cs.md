@@ -131,7 +131,8 @@ Kromě režimu, teploty a ventilátoru integrace hlásí stav chladicího okruhu
 - **výkon kompresoru** v procentech;
 - **teplota vnitřního výměníku, venkovního výměníku a kompresoru**;
 - **teplota venku**, z teploměru venkovní jednotky;
-- **odmrazování** — přestávka v topení, zatímco venkovní jednotka rozpouští led.
+- **odmrazování** — přestávka v topení, zatímco venkovní jednotka rozpouští led;
+- **kód poruchy** — kód, který jednotka hlásí při poruše, 0, dokud je vše v pořádku.
 
 Díky tomu jsou vidět skutečné starty kompresoru. Právě starty jednotku opotřebovávají a
 zvyšují spotřebu elektřiny, a přitom z teploty vzduchu se o nich dá jen hádat.
@@ -290,6 +291,7 @@ Jedno zařízení na klimatizaci:
   teplota, teplota venkovního výměníku, teplota kompresoru a pro historii také režim,
   cílová teplota, rychlost ventilátoru a obě kmitání;
 - **binární senzory** — chod kompresoru, odmrazování;
+- **diagnostický senzor** — kód poruchy;
 - **spínače** — displej, noční režim, úsporný režim, ionizátor, samočištění, vysušení po
   vypnutí, teploměr v ovladači (iFeel), přídavné topení, omezení výkonu;
 - **číslo** — úroveň omezení výkonu.

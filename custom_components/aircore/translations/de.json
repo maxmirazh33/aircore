@@ -139,6 +139,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "name": "Fehlercode"
+      },
       "compressor_load": {
         "name": "Kompressorleistung"
       },

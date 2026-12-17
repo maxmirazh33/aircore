@@ -146,7 +146,8 @@ circuit frigorifique :
   compresseur** ;
 - **la température extérieure**, mesurée par le thermomètre de l'unité extérieure ;
 - **le dégivrage** — la pause du chauffage pendant que l'unité extérieure fait fondre
-  son givre.
+  son givre;
+- **code de panne** — le code que l'appareil signale en cas de problème, 0 tant que tout va bien.
 
 Les vrais démarrages du compresseur deviennent ainsi visibles. Ce sont eux qui usent
 l'appareil et font la consommation d'électricité, alors qu'à partir de la seule
@@ -316,6 +317,7 @@ Un appareil par climatiseur :
   du compresseur, ainsi que le mode, la température de consigne, la vitesse du ventilateur
   et les deux oscillations pour l'historique ;
 - **capteurs binaires** — compresseur en marche, dégivrage ;
+- **capteur de diagnostic** — code de panne ;
 - **interrupteurs** — affichage, mode nuit, mode économie, ioniseur, autonettoyage, séchage
   après arrêt, thermomètre de la télécommande (iFeel), chauffage d'appoint, limitation de
   puissance ;

@@ -137,7 +137,8 @@ refrigeração:
 - **potência do compressor** em porcentagem;
 - **temperatura da serpentina interna, da serpentina externa e do compressor**;
 - **temperatura externa**, pelo termômetro da unidade externa;
-- **degelo** — a pausa no aquecimento enquanto a unidade externa derrete o gelo.
+- **degelo** — a pausa no aquecimento enquanto a unidade externa derrete o gelo;
+- **código de falha** — o código que o aparelho informa quando algo dá errado, 0 enquanto está tudo bem.
 
 Isso deixa visíveis as partidas reais do compressor. São as partidas que desgastam o
 aparelho e puxam o consumo de energia, mas só pela temperatura do ar dá apenas para
@@ -303,6 +304,7 @@ Um dispositivo por ar-condicionado:
   compressor, além de modo, temperatura desejada, velocidade do ventilador e as duas
   oscilações para o histórico;
 - **sensores binários** — compressor funcionando, degelo;
+- **sensor de diagnóstico** — código de falha;
 - **interruptores** — display, modo noturno, modo econômico, ionizador, autolimpeza,
   secagem após desligar, termômetro do controle remoto (iFeel), aquecimento auxiliar,
   limite de potência;

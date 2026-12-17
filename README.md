@@ -134,7 +134,8 @@ refrigeration circuit:
 - **compressor output** as a percentage;
 - **temperature of the indoor coil, of the outdoor coil and of the compressor**;
 - **temperature outside**, from the thermometer of the outdoor unit;
-- **defrosting** — the pause in heating while the outdoor unit melts its ice.
+- **defrosting** — the pause in heating while the outdoor unit melts its ice;
+- **fault code** — the code the unit reports when something is wrong, 0 while all is well.
 
 That makes real compressor starts visible. Starts are what wears the unit down and drives
 electricity consumption, yet from air temperature alone you can only guess about them.
@@ -293,6 +294,7 @@ One device per air conditioner:
   temperature, outdoor coil temperature, compressor temperature, and mode, target
   temperature, fan speed and both swings for history;
 - **binary sensors** — compressor running, defrost;
+- **diagnostic sensor** — fault code;
 - **switches** — display, sleep mode, economy mode, ionizer, self-clean, dry after
   shutdown, remote thermometer (iFeel), auxiliary heat, power limit;
 - **number** — power limit level.

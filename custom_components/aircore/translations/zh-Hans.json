@@ -139,6 +139,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "name": "故障代码"
+      },
       "compressor_load": {
         "name": "压缩机输出"
       },

@@ -26,6 +26,7 @@ from custom_components.aircore.auxhome import (
     AuxHomeNoPasscode,
     AuxHomeRefused,
     AuxHomeUnitMissing,
+    describe_unit,
     encrypt_password,
     find_unit,
     scramble_account,
@@ -290,3 +291,24 @@ def test_cloud_that_sends_no_key() -> None:
 
     with pytest.raises(AuxHomeError, match="no sign-in key"):
         asyncio.run(AuxHomeClient(cloud, "PER").sign_in("owner@example.com", "secret"))
+
+
+def test_unit_is_described_without_what_is_private() -> None:
+    unit = {
+        **UNIT,
+        "deviceSupport": [34, 38],
+        "modelId": "KFR-35GW",
+        "description": "kept",
+        "ssid": "Home WiFi",
+        "userId": "u1",
+        "deviceIp": "192.168.1.5",
+        "lat": 1.5,
+    }
+
+    described = json.loads(describe_unit(unit))
+
+    assert described["deviceSupport"] == [34, 38]
+    assert described["modelId"] == "KFR-35GW"
+    assert described["description"] == "kept"
+    for private in ("passcode", "ssid", "userId", "deviceIp", "lat"):
+        assert private not in described

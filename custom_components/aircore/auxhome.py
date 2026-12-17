@@ -318,6 +318,38 @@ ACCOUNT_MISSING = {60107}
 LOCKED = {9021, 9022}
 
 
+# Fields of a unit in the device list that are not written to the log: the passcode
+# and anything naming the account, the network or a place.
+PRIVATE_WORDS = (
+    "pass",
+    "pwd",
+    "key",
+    "token",
+    "secret",
+    "ssid",
+    "email",
+    "phone",
+    "user",
+    "owner",
+    "account",
+    "address",
+    "city",
+    "location",
+)
+PRIVATE_ENDINGS = ("ip", "lat", "lng", "lon", "latitude", "longitude")
+
+
+def _private(key: str) -> bool:
+    name = key.lower()
+    return any(word in name for word in PRIVATE_WORDS) or name.endswith(PRIVATE_ENDINGS)
+
+
+def describe_unit(unit: dict[str, Any]) -> str:
+    """The fields of a unit in the device list, private ones left out, for the log."""
+    kept = {key: value for key, value in unit.items() if not _private(str(key))}
+    return json.dumps(kept, ensure_ascii=False, sort_keys=True, default=str)[:4000]
+
+
 def region_of(country: str) -> str:
     """The region of the AUX Home cloud that serves a country, named by two or three letters."""
     return REGIONS.get(COUNTRIES.get(country, country), "eu")
@@ -536,4 +568,7 @@ class AuxHomeClient:
             len(passcode),
             unit.get("wifi_soft_version"),
         )
+        # What the cloud tells about the unit besides the passcode — its model and the
+        # functions it has — is not read yet; the log keeps it for building that.
+        _LOGGER.debug("%s: AUX Home lists the unit as %s", mac, describe_unit(unit))
         return passcode.encode()

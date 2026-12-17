@@ -24,6 +24,12 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   country of Home Assistant, in five fields. It was told the defaults of its firmware,
   which lead to the cloud in China.
 
+### Changed
+
+- The debug log of the sign-in to AUX Home shows what the cloud lists for the unit — its
+  model and functions among the rest — with the passcode and anything naming the account,
+  the network or a place left out.
+
 ## 1.2.0 — 2026-12-15
 
 ### Added

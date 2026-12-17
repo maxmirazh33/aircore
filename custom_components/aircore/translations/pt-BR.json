@@ -124,8 +124,10 @@
           "scan_interval_sensor": "Consulta dos sensores, segundos",
           "extra_sensors": "Sensores, interruptores e limite de potência",
           "debug_packets": "Modo de depuração (registrar pacotes brutos)",
-          "timeout": "Tempo limite de resposta, segundos"
-        }
+          "timeout": "Tempo limite de resposta, segundos",
+          "forget_refused": "Oferecer de novo as funções que o aparelho recusou"
+        },
+        "description": "Funções que o aparelho recusou, mostradas como indisponíveis: {refused}."
       }
     }
   },
@@ -232,6 +234,24 @@
       },
       "power_limit": {
         "name": "Limite de potência"
+      },
+      "child_lock": {
+        "name": "Trava infantil"
+      },
+      "comfort_wind": {
+        "name": "Vento confortável"
+      },
+      "windless": {
+        "name": "Resfriamento sem corrente"
+      },
+      "fresh_air": {
+        "name": "Ar fresco"
+      },
+      "presence": {
+        "name": "Detecção de presença"
+      },
+      "air_quality_light": {
+        "name": "Luz de qualidade do ar"
       }
     },
     "climate": {

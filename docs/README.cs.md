@@ -279,6 +279,7 @@ Tlačítko „Nastavit“ u integrace:
 | Senzory, spínače a omezení výkonu | zapnuto | vypnutí ponechá jen entitu climate |
 | Časový limit odpovědi, sekundy | 5 | zvyšte ho, pokud je jednotka daleko od přístupového bodu |
 | Ladicí režim (zapisovat surové pakety) | vypnuto | zapisuje do protokolu surové rámce každého dotazování, bez potřeby ladicího protokolování |
+| Znovu nabízet funkce, které jednotka odmítla | vypnuto | objeví se, jakmile jednotka odmítla funkci, viz níže |
 
 ## Entity
 
@@ -294,6 +295,9 @@ Jedno zařízení na klimatizaci:
 - **diagnostický senzor** — kód poruchy;
 - **spínače** — displej, noční režim, úsporný režim, ionizátor, samočištění, vysušení po
   vypnutí, teploměr v ovladači (iFeel), přídavné topení, omezení výkonu;
+- **vypínače funkcí, které má jen málo modelů**, vypnuté, dokud je nezapnete na stránce
+  zařízení — dětský zámek, komfortní proudění, chlazení bez průvanu, čerstvý vzduch,
+  detekce přítomnosti, kontrolka kvality vzduchu;
 - **číslo** — úroveň omezení výkonu.
 
 ![Stránka zařízení jednotky.](images/device-cs.png)
@@ -320,27 +324,34 @@ plného výkonu, od 30 do 100 %. Volba úrovně omezení zapne; po vypnutí omez
 teploty. Ne každá invertorová jednotka ho má: z jednotek, na kterých se zkoušelo,
 jednotka AUX omezení drží a jednotky Zanussi ho zahodí a spínač zase vypnou.
 
-**Funkce bez vlastního ovládacího prvku** — dětský zámek, komfortní proudění, stupně
-Fahrenheita na displeji — zůstávají tak, jak je nastavil ovladač nebo aplikace: příkaz z
-Home Assistant posílá bity, pro které nemá název, zpět beze změny.
+**Funkce bez vlastního ovládání** — stupně Fahrenheita na displeji, hodiny jednotky a
+ostatní — zůstávají tak, jak je nastavil ovladač nebo aplikace: příkaz z Home Assistant
+posílá bity, které zde nemají jméno, zpět beze změny.
 
 Stránka zařízení ukazuje i verzi firmwaru modulu Wi-Fi, pokud ji modul hlásí.
 
 ### Když jednotce chybí funkce
 
-Jednotky se liší: jedna nemá ionizátor, jiná elektrický ohřívač, neinvertorová jednotka
-nemá ve venkovní části teploměry. Protokol neříká, které funkce jednotka má, proto každá
-jednotka dostane úplnou sadu entit a chybějící funkce se projeví takto:
+Jednotky se liší: jedna nemá ionizátor, jiná elektrické topení, jednotka bez invertoru
+nemá teploměry ve venkovní jednotce. Protokol neříká, jaké funkce jednotka má, proto
+každá dostane všechny entity a AirCore je sám zužuje:
 
-- **Spínač** příkaz přijme a během několika sekund, nejpozději při dalším dotazování
-  nastavení, se vrátí do vypnuto: jednotka zahodí, co neumí, a integrace ukazuje, co
-  jednotka hlásí. **Úroveň omezení výkonu** pak ukazuje „Neznámý“. Žádná chyba se
-  nezobrazí, protože jednotka odpověděla, a nic jiného se na ní nezmění.
-- **Funkce, která se nehodí k aktuálnímu režimu,** vypadá stejně: úsporný režim při
-  topení, přídavné topení mimo topení, noční režim v režimu ventilátoru nebo odvlhčování.
-  Než usoudíte, že ji jednotka nemá, vyzkoušejte ji v jejím vlastním režimu.
-- **Senzor, za kterým není teploměr,** zůstává prázdný nebo ukazuje hodnotu, která se
-  nikdy nemění. **Odmrazování** zůstává vypnuté u jednotky, která nikdy neodmrazuje.
+- **Funkce, která neodpovídá stavu jednotky,** je nedostupná: úsporný režim mimo
+  chlazení nebo při zapnutém omezení výkonu, omezení výkonu při zapnutém úsporném režimu,
+  přídavné topení mimo topení, noční režim ve ventilaci a v automatickém režimu,
+  komfortní proudění při topení a v automatickém režimu, chlazení bez průvanu mimo
+  chlazení, samočištění, dokud jednotka běží, ionizátor, dětský zámek a detekce
+  přítomnosti, dokud je vypnutá, a vše kromě zámku samotného, dokud je dětský zámek
+  zapnutý. Zapnutá funkce zůstává dostupná v každém stavu, aby ji šlo vždy vypnout. Home
+  Assistant příkaz pro nedostupný vypínač přeskočí, proto automatizace nejprve přepne
+  režim: funkce se zpřístupní spolu s ním.
+- **Funkce, kterou jednotka odmítne** — zapnutá ve vhodném stavu a dvakrát po sobě
+  nahlášená zpět jako vypnutá — se považuje za chybějící a stane se trvale nedostupnou;
+  záznam říká, která. Pokud ji jednotka později sama nahlásí jako zapnutou, třeba z
+  dálkového ovladače, je znovu nabízena. **Znovu nabízet funkce, které jednotka odmítla**
+  v možnostech to vše zapomene.
+- **Senzor bez teploměru** zůstává prázdný nebo ukazuje hodnotu, která se nikdy nemění.
+  **Odmrazování** zůstává vypnuté u jednotky, která nikdy neodmrazuje.
 
 Entitu, kterou vaše jednotka nevyužije, můžete na stránce zařízení zakázat. Když ji
 necháte, nic nezkazí.

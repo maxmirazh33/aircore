@@ -124,8 +124,10 @@
           "scan_interval_sensor": "Sensörlerin sorgulanması, saniye",
           "extra_sensors": "Sensörler, anahtarlar ve güç sınırı",
           "debug_packets": "Hata ayıklama modu (ham paketleri günlüğe yaz)",
-          "timeout": "Yanıt zaman aşımı, saniye"
-        }
+          "timeout": "Yanıt zaman aşımı, saniye",
+          "forget_refused": "Cihazın reddettiği işlevleri yeniden sun"
+        },
+        "description": "Cihazın reddettiği işlevler kullanılamaz olarak gösterilir: {refused}."
       }
     }
   },
@@ -232,6 +234,24 @@
       },
       "power_limit": {
         "name": "Güç sınırı"
+      },
+      "child_lock": {
+        "name": "Çocuk kilidi"
+      },
+      "comfort_wind": {
+        "name": "Konforlu üfleme"
+      },
+      "windless": {
+        "name": "Rüzgârsız soğutma"
+      },
+      "fresh_air": {
+        "name": "Taze hava"
+      },
+      "presence": {
+        "name": "Varlık algılama"
+      },
+      "air_quality_light": {
+        "name": "Hava kalitesi ışığı"
       }
     },
     "climate": {

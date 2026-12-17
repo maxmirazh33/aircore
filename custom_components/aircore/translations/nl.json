@@ -124,8 +124,10 @@
           "scan_interval_sensor": "Sensoren uitlezen, seconden",
           "extra_sensors": "Sensoren, schakelaars en vermogensbegrenzing",
           "debug_packets": "Debugmodus (ruwe pakketten loggen)",
-          "timeout": "Time-out voor antwoord, seconden"
-        }
+          "timeout": "Time-out voor antwoord, seconden",
+          "forget_refused": "Geweigerde functies opnieuw aanbieden"
+        },
+        "description": "Functies die het apparaat weigerde, getoond als niet beschikbaar: {refused}."
       }
     }
   },
@@ -232,6 +234,24 @@
       },
       "power_limit": {
         "name": "Vermogensbegrenzing"
+      },
+      "child_lock": {
+        "name": "Kinderslot"
+      },
+      "comfort_wind": {
+        "name": "Comfortwind"
+      },
+      "windless": {
+        "name": "Koelen zonder tocht"
+      },
+      "fresh_air": {
+        "name": "Verse lucht"
+      },
+      "presence": {
+        "name": "Aanwezigheidsdetectie"
+      },
+      "air_quality_light": {
+        "name": "Luchtkwaliteitslampje"
       }
     },
     "climate": {

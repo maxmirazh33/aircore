@@ -14,7 +14,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import CONF_NAME, POWER_LIMIT_MAX, POWER_LIMIT_MIN
 from .coordinator import AcCoordinator
 from .device import AcState
-from .entity import AcEntity
+from .entity import AcFunctionEntity
 
 # The unit serves one command at a time.
 PARALLEL_UPDATES = 1
@@ -26,6 +26,10 @@ class AcSwitchDescription(SwitchEntityDescription):
 
     field: str
     value: Callable[[AcState], bool]
+
+
+def _flag(field: str) -> Callable[[AcState], bool]:
+    return lambda state: bool(getattr(state, field))
 
 
 SWITCHES: tuple[AcSwitchDescription, ...] = (
@@ -83,6 +87,24 @@ SWITCHES: tuple[AcSwitchDescription, ...] = (
         field="power_limit",
         value=lambda state: state.power_limit,
     ),
+    # Functions few models have: disabled until the owner of such a unit turns them on.
+    *(
+        AcSwitchDescription(
+            key=key,
+            translation_key=key,
+            field=key,
+            value=_flag(key),
+            entity_registry_enabled_default=False,
+        )
+        for key in (
+            "child_lock",
+            "comfort_wind",
+            "windless",
+            "fresh_air",
+            "presence",
+            "air_quality_light",
+        )
+    ),
 )
 
 
@@ -96,7 +118,7 @@ async def async_setup_entry(
     )
 
 
-class AcSwitch(AcEntity, SwitchEntity):
+class AcSwitch(AcFunctionEntity, SwitchEntity):
     """A single device feature."""
 
     entity_description: AcSwitchDescription
@@ -110,6 +132,7 @@ class AcSwitch(AcEntity, SwitchEntity):
     ) -> None:
         super().__init__(coordinator, entry_id, name)
         self.entity_description = description
+        self._function = description.field
 
     @property
     def unique_id(self) -> str:

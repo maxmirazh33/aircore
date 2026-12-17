@@ -282,6 +282,7 @@ The «Configure» button on the integration:
 | Sensors, switches and power limit | on | off leaves only the climate entity |
 | Response timeout, seconds | 5 | raise it if the unit sits far from the access point |
 | Debug mode (log raw packets) | off | writes the raw frames of every poll to the log, no debug logging needed |
+| Offer the functions the unit turned down again | off | shown once the unit has turned a function down, see below |
 
 ## Entities
 
@@ -297,6 +298,9 @@ One device per air conditioner:
 - **diagnostic sensor** — fault code;
 - **switches** — display, sleep mode, economy mode, ionizer, self-clean, dry after
   shutdown, remote thermometer (iFeel), auxiliary heat, power limit;
+- **switches of functions few models have**, disabled until you enable them on the
+  device page — child lock, comfortable wind, windless cooling, fresh air, presence
+  sensing, air quality light;
 - **number** — power limit level.
 
 ![The device page of a unit.](docs/images/device-en.png)
@@ -324,9 +328,9 @@ the setpoint in hard frost or heat. Not every inverter unit has it: of the units
 tried on, an AUX one keeps the limit, and Zanussi ones drop it and turn the switch back
 off.
 
-**Functions without a control of their own** — child lock, comfortable wind, degrees
-Fahrenheit on the display — stay the way the remote or the app set them: a command from
-Home Assistant sends the bits it has no name for back unchanged.
+**Functions without a control of their own** — degrees Fahrenheit on the display, the
+clock of the unit and the rest — stay the way the remote or the app set them: a command
+from Home Assistant sends the bits it has no name for back unchanged.
 
 The device page also shows the firmware version of the WiFi module, when the module
 reports one.
@@ -335,16 +339,22 @@ reports one.
 
 Units differ: one has no ionizer, another no electric heater, an on-off unit has no
 thermometers in its outdoor part. The protocol does not tell which functions a unit has,
-so every unit gets the full set of entities, and a missing function shows itself like
-this:
+so every unit gets the full set of entities, and AirCore narrows them down by itself:
 
-- **A switch** takes the command and goes back to off within seconds, at the latest
-  with the next settings poll: the unit drops what it cannot do, and the integration
-  shows what the unit reports. **Power limit level** then reads «Unknown». No error is
-  raised, because the unit did answer, and nothing else about it changes.
-- **A function that does not fit the current mode** looks the same: economy mode in
-  heating, auxiliary heat outside heating, sleep mode in fan or dry mode. Try it in its
-  own mode before deciding that the unit lacks it.
+- **A function that does not fit the state of the unit** is unavailable: economy mode
+  outside cooling or with the power limit on, the power limit with economy mode on,
+  auxiliary heat outside heating, sleep mode in fan and auto modes, comfortable wind in
+  heating and auto modes, windless cooling outside cooling, self-clean while the unit
+  runs, the ionizer, child lock and presence sensing while it is off, and everything but
+  the lock while the child lock is on. A function that is on stays available in any
+  state, so it can always be switched off. Home Assistant skips a command to an
+  unavailable switch, so an automation switches the mode first: the function becomes
+  available with it.
+- **A function the unit turns down** — switched on in a state where it works and reported
+  back off twice in a row — is taken for one the unit lacks and becomes unavailable for
+  good; the log says which. If the unit later reports it on, set from the remote, say,
+  it is offered again. **Offer the functions the unit turned down again** in the options
+  forgets all of it.
 - **A sensor with no thermometer behind it** stays empty or shows a value that never
   changes. **Defrost** stays off on a unit that never defrosts.
 

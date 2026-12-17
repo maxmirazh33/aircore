@@ -287,6 +287,7 @@ Entegrasyondaki “Yapılandır” düğmesi:
 | Sensörler, anahtarlar ve güç sınırı | açık | kapalıyken yalnızca climate varlığı kalır |
 | Yanıt zaman aşımı, saniye | 5 | cihaz erişim noktasından uzaksa artırın |
 | Hata ayıklama modu (ham paketleri günlüğe yaz) | kapalı | her sorgunun ham çerçevelerini günlüğe yazar, hata ayıklama günlüğü gerekmez |
+| Cihazın reddettiği işlevleri yeniden sun | kapalı | cihaz bir işlevi reddettiğinde görünür, aşağıya bakın |
 
 ## Varlıklar
 
@@ -303,6 +304,9 @@ Her klima için bir cihaz:
 - **anahtarlar** — ekran, uyku modu, ekonomi modu, iyonizer, kendi kendini temizleme,
   kapandıktan sonra kurutma, kumandadaki termometre (iFeel), yardımcı ısıtma, güç
   sınırı;
+- **az sayıda modelde bulunan işlevlerin anahtarları**, cihaz sayfasında
+  etkinleştirene kadar devre dışı — çocuk kilidi, konforlu üfleme, rüzgârsız soğutma,
+  taze hava, varlık algılama, hava kalitesi ışığı;
 - **sayı** — güç sınırı seviyesi.
 
 ![Bir cihazın cihaz sayfası.](images/device-tr.png)
@@ -329,26 +333,32 @@ ayar sıcaklığına ulaşamayabilir. Her inverter cihazda bu özellik yoktur: d
 cihazlardan bir AUX sınırı korur, Zanussi cihazları ise onu bırakıp anahtarı tekrar
 kapatır.
 
-**Kendi kontrolü olmayan işlevler** — çocuk kilidi, konforlu hava akışı, ekranda
-Fahrenheit derece — kumandanın ya da uygulamanın ayarladığı gibi kalır: Home
-Assistant'tan gelen bir komut, adını bilmediği bitleri değiştirmeden geri gönderir.
+**Kendi kontrolü olmayan işlevler** — ekrandaki Fahrenheit derece, cihazın saati ve
+geri kalanlar — kumandanın ya da uygulamanın ayarladığı gibi kalır: Home Assistant'tan
+gelen bir komut, burada adı olmayan bitleri değiştirmeden geri gönderir.
 
 Cihaz sayfası, modül bildiriyorsa Wi-Fi modülünün yazılım sürümünü de gösterir.
 
 ### Cihazda bir işlev eksikse
 
-Cihazlar farklıdır: birinde iyonizer yoktur, diğerinde elektrikli ısıtıcı; inverter
-olmayan bir cihazın dış ünitesinde termometre yoktur. Protokol bir cihazın hangi
-işlevlere sahip olduğunu söylemez, bu yüzden her cihaz varlıkların tamamını alır ve eksik
-bir işlev kendini şöyle gösterir:
+Cihazlar farklıdır: birinde iyonizer, diğerinde elektrikli ısıtıcı yoktur; invertersiz
+bir cihazın dış ünitesinde termometre yoktur. Protokol bir cihazın hangi işlevlere sahip
+olduğunu söylemez; bu yüzden her cihaz tüm varlıkları alır ve AirCore bunları kendisi
+daraltır:
 
-- **Bir anahtar** komutu alır ve birkaç saniye içinde, en geç bir sonraki ayar
-  sorgusunda kapalıya döner: cihaz yapamadığı şeyi bırakır, entegrasyon da cihazın
-  bildirdiğini gösterir. **Güç sınırı seviyesi** bu durumda “Bilinmeyen” gösterir. Hata
-  verilmez, çünkü cihaz yanıt vermiştir ve cihazda başka hiçbir şey değişmez.
-- **Geçerli moda uymayan bir işlev** de aynı görünür: ısıtmada ekonomi modu, ısıtma
-  dışında yardımcı ısıtma, fan ya da nem alma modunda uyku modu. Cihazda olmadığına
-  karar vermeden önce onu kendi modunda deneyin.
+- **Cihazın durumuna uymayan bir işlev** kullanılamaz: soğutma dışında ya da güç sınırı
+  açıkken ekonomi modu, ekonomi modu açıkken güç sınırı, ısıtma dışında ek ısıtıcı, fan
+  ve otomatik modda uyku modu, ısıtma ve otomatik modda konforlu üfleme, soğutma dışında
+  rüzgârsız soğutma, cihaz çalışırken kendi kendini temizleme, cihaz kapalıyken iyonizer,
+  çocuk kilidi ve varlık algılama, çocuk kilidi açıkken de kilidin kendisi dışındaki her
+  şey. Açık bir işlev her durumda kullanılabilir kalır, böylece her zaman kapatılabilir.
+  Home Assistant kullanılamayan bir anahtara giden komutu atlar; bu yüzden bir otomasyon
+  önce modu değiştirir: işlev onunla birlikte kullanılabilir hale gelir.
+- **Cihazın reddettiği bir işlev** — uygun bir durumda açılıp art arda iki kez kapalı
+  olarak geri bildirilen — eksik sayılır ve kalıcı olarak kullanılamaz hale gelir;
+  günlük hangisi olduğunu söyler. Cihaz daha sonra onu kendisi açık bildirirse, örneğin
+  kumandadan ayarlandığında, yeniden sunulur. Seçeneklerdeki **Cihazın reddettiği
+  işlevleri yeniden sun** bunların hepsini unutturur.
 - **Arkasında termometre olmayan bir sensör** boş kalır ya da hiç değişmeyen bir değer
   gösterir. **Buz çözme**, hiç buz çözmeyen bir cihazda kapalı kalır.
 

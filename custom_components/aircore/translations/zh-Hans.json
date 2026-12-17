@@ -124,8 +124,10 @@
           "scan_interval_sensor": "传感器轮询间隔（秒）",
           "extra_sensors": "传感器、开关和功率限制",
           "debug_packets": "调试模式（记录原始数据包）",
-          "timeout": "响应超时（秒）"
-        }
+          "timeout": "响应超时（秒）",
+          "forget_refused": "重新提供设备拒绝的功能"
+        },
+        "description": "设备拒绝的功能显示为不可用：{refused}。"
       }
     }
   },
@@ -232,6 +234,24 @@
       },
       "power_limit": {
         "name": "功率限制"
+      },
+      "child_lock": {
+        "name": "童锁"
+      },
+      "comfort_wind": {
+        "name": "舒适风"
+      },
+      "windless": {
+        "name": "无风感制冷"
+      },
+      "fresh_air": {
+        "name": "新风"
+      },
+      "presence": {
+        "name": "人体感应"
+      },
+      "air_quality_light": {
+        "name": "空气质量灯"
       }
     },
     "climate": {

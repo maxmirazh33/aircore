@@ -296,6 +296,7 @@ Il pulsante «Configura» dell'integrazione:
 | Sensori, interruttori e limite di potenza | attivo | disattivato lascia solo l'entità climate |
 | Timeout di risposta, secondi | 5 | aumentalo se l'unità è lontana dall'access point |
 | Modalità debug (registra i pacchetti grezzi) | disattivo | scrive nel registro i frame grezzi di ogni lettura, senza bisogno del log di debug |
+| Offrire di nuovo le funzioni rifiutate dall'unità | disattivato | compare quando l'unità ha rifiutato una funzione, vedi sotto |
 
 ## Entità
 
@@ -314,6 +315,9 @@ Un dispositivo per condizionatore:
 - **interruttori** — display, modalità notte, modalità risparmio, ionizzatore,
   autopulizia, asciugatura dopo lo spegnimento, termometro del telecomando (iFeel),
   riscaldamento ausiliario, limite di potenza;
+- **interruttori di funzioni che hanno pochi modelli**, disattivati finché non li attivi
+  nella pagina del dispositivo — blocco bambini, vento comfort, raffrescamento senza
+  getto, aria fresca, rilevamento presenza, spia qualità dell'aria;
 - **numero** — livello del limite di potenza.
 
 ![La pagina del dispositivo di un'unità.](images/device-it.png)
@@ -342,30 +346,37 @@ può non raggiungere la temperatura impostata con un gelo o un caldo forti. Non 
 unità inverter ce l'hanno: tra quelle su cui è stato provato, un'unità AUX mantiene il
 limite, mentre quelle Zanussi lo lasciano cadere e riportano l'interruttore su spento.
 
-**Le funzioni senza un comando proprio** — blocco bambini, flusso d'aria confortevole,
-gradi Fahrenheit sul display — restano come le hanno impostate il telecomando o l'app: un
-comando da Home Assistant rimanda invariati i bit a cui non sa dare un nome.
+**Le funzioni senza un comando proprio** — gradi Fahrenheit sul display, l'orologio
+dell'unità e il resto — restano come le hanno impostate il telecomando o l'app: un
+comando da Home Assistant rimanda invariati i bit che qui non hanno un nome.
 
 La pagina del dispositivo mostra anche la versione del firmware del modulo Wi-Fi, quando
 il modulo la comunica.
 
 ### Quando all'unità manca una funzione
 
-Le unità sono diverse: una non ha lo ionizzatore, un'altra non ha la resistenza elettrica,
-un'unità on-off non ha termometri nella parte esterna. Il protocollo non dice quali
-funzioni ha un'unità, quindi ogni unità riceve il set completo di entità, e una funzione
-mancante si manifesta così:
+Le unità sono diverse: a una manca lo ionizzatore, a un'altra la resistenza elettrica,
+un'unità senza inverter non ha termometri nell'unità esterna. Il protocollo non dice
+quali funzioni abbia un'unità, quindi ogni unità riceve tutte le entità e AirCore le
+restringe da sé:
 
-- **Un interruttore** accetta il comando e torna su spento nel giro di pochi secondi, al
-  più tardi con la lettura successiva delle impostazioni: l'unità lascia cadere ciò che non
-  sa fare, e l'integrazione mostra ciò che l'unità riporta. **Livello del limite di
-  potenza** in quel caso indica «Sconosciuto». Non viene segnalato nessun errore, perché
-  l'unità ha risposto, e nient'altro cambia in lei.
-- **Una funzione che non si adatta alla modalità attuale** si comporta allo stesso modo:
-  la modalità risparmio in riscaldamento, il riscaldamento ausiliario fuori dal
-  riscaldamento, la modalità notte in ventilazione o deumidificazione. Provala nella sua
-  modalità prima di concludere che l'unità non ce l'ha.
-- **Un sensore senza un termometro dietro** resta vuoto o mostra un valore che non cambia
+- **Una funzione che non si addice allo stato dell'unità** non è disponibile: la modalità
+  economica fuori dal raffrescamento o con il limite di potenza attivo, il limite di
+  potenza con la modalità economica attiva, il riscaldamento ausiliario fuori dal
+  riscaldamento, la modalità notte in ventilazione e in automatico, il vento comfort in
+  riscaldamento e in automatico, il raffrescamento senza getto fuori dal raffrescamento,
+  l'autopulizia mentre l'unità funziona, lo ionizzatore, il blocco bambini e il
+  rilevamento presenza mentre è spenta, e tutto tranne il blocco stesso mentre il blocco
+  bambini è attivo. Una funzione attiva resta disponibile in qualsiasi stato, così da
+  poterla sempre spegnere. Home Assistant salta un comando a un interruttore non
+  disponibile, quindi un'automazione cambia prima la modalità: la funzione diventa
+  disponibile con essa.
+- **Una funzione che l'unità rifiuta** — attivata in uno stato adatto e riportata spenta
+  due volte di fila — è considerata assente e diventa non disponibile in modo permanente;
+  il registro dice quale. Se in seguito l'unità la segnala attiva, impostata dal
+  telecomando per esempio, viene di nuovo offerta. **Offrire di nuovo le funzioni
+  rifiutate dall'unità** nelle opzioni dimentica tutto questo.
+- **Un sensore senza termometro dietro** resta vuoto o mostra un valore che non cambia
   mai. **Sbrinamento** resta spento su un'unità che non sbrina mai.
 
 Un'entità che alla tua unità non serve si può disattivare nella pagina del dispositivo.

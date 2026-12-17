@@ -122,6 +122,13 @@ class AcState:
     mildew: bool = False
     power_limit: bool = False
     power_limit_value: int = 0
+    # Functions of some models only; a unit without them drops the bit.
+    child_lock: bool = False
+    comfort_wind: bool = False
+    windless: bool = False
+    fresh_air: bool = False
+    presence: bool = False
+    air_quality_light: bool = False
     fixation_vertical: int = 0
     fixation_horizontal: int = 0
     ambient_temperature: float | None = None
@@ -450,7 +457,11 @@ class AcDevice:
         payload[0x0D] = (state.fan_speed & 0x07) << 5
         payload[0x0E] = (int(state.mute) << 7) | (int(state.turbo) << 6)
         payload[0x0F] = (
-            ((state.mode & 0x07) << 5) | (int(state.sleep) << 2) | (int(state.ifeel) << 3)
+            ((state.mode & 0x07) << 5)
+            | (int(state.fresh_air) << 4)
+            | (int(state.ifeel) << 3)
+            | (int(state.sleep) << 2)
+            | int(state.presence)
         )
         payload[0x12] = (
             (int(state.power) << 5)
@@ -458,8 +469,15 @@ class AcDevice:
             | (int(state.eco) << 3)
             | (int(state.clean) << 2)
             | (int(state.health) << 1)
+            | int(state.windless)
         )
-        payload[0x14] = (int(state.display) << 4) | (int(state.mildew) << 3)
+        payload[0x14] = (
+            (int(state.comfort_wind) << 7)
+            | (int(state.child_lock) << 5)
+            | (int(state.display) << 4)
+            | (int(state.mildew) << 3)
+        )
+        payload[0x16] = int(state.air_quality_light) << 4
         if state.power_limit:
             limit = min(max(state.power_limit_value, POWER_LIMIT_MIN), POWER_LIMIT_MAX)
             payload[0x15] = 0x80 | limit
@@ -488,6 +506,12 @@ class AcDevice:
         state.clean = bool(data[0x12] >> 2 & 1)
         state.eco = bool(data[0x12] >> 3 & 1)
         state.aux_heat = bool(data[0x12] >> 4 & 1)
+        state.windless = bool(data[0x12] & 1)
+        state.presence = bool(data[0x0F] & 1)
+        state.fresh_air = bool(data[0x0F] >> 4 & 1)
+        state.child_lock = bool(data[0x14] >> 5 & 1)
+        state.comfort_wind = bool(data[0x14] >> 7 & 1)
+        state.air_quality_light = bool(len(data) > 0x16 and data[0x16] >> 4 & 1)
         # The shortest reply that is still taken ends one byte before the limit.
         limit = data[0x15] if len(data) > 0x15 else 0
         state.power_limit = bool(limit >> 7 & 1)

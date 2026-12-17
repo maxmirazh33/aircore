@@ -124,8 +124,10 @@
           "scan_interval_sensor": "Sensor poll, seconds",
           "extra_sensors": "Sensors, switches and power limit",
           "debug_packets": "Debug mode (log raw packets)",
-          "timeout": "Response timeout, seconds"
-        }
+          "timeout": "Response timeout, seconds",
+          "forget_refused": "Offer the functions the unit turned down again"
+        },
+        "description": "Functions the unit turned down, shown as unavailable: {refused}."
       }
     }
   },
@@ -232,6 +234,24 @@
       },
       "power_limit": {
         "name": "Power limit"
+      },
+      "child_lock": {
+        "name": "Child lock"
+      },
+      "comfort_wind": {
+        "name": "Comfortable wind"
+      },
+      "windless": {
+        "name": "Windless cooling"
+      },
+      "fresh_air": {
+        "name": "Fresh air"
+      },
+      "presence": {
+        "name": "Presence sensing"
+      },
+      "air_quality_light": {
+        "name": "Air quality light"
       }
     },
     "climate": {

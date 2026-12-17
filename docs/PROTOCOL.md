@@ -43,13 +43,14 @@ time and refuses concurrent ones, so the integration retries.
 | 14 | bit 7 — mute; bit 6 — turbo; lower 6 bits — minutes of the timer |
 | 15 | mode, upper 3 bits; bit 4 — fresh air; bit 3 — iFeel; bit 2 — sleep mode; bit 1 — degrees Fahrenheit on the display; bit 0 — presence sensing |
 | 16 | upper 2 bits — breeze |
-| 18 | bit 5 — power; bit 4 — auxiliary heat; bit 3 — economy mode; bit 2 — self-clean; bit 1 — ionizer; bit 0 — no direct airflow; bits 6–7 — the timer is armed |
+| 18 | bit 5 — power; bit 4 — auxiliary heat; bit 3 — economy mode; bit 2 — self-clean; bit 1 — ionizer; bit 0 — windless cooling; bits 6–7 — the timer is armed |
 | 20 | bit 7 — comfortable wind; bit 6 — display dims by itself; bit 5 — child lock; bit 4 — display; bit 3 — dry after shutdown; bit 2 — sleep curve |
 | 21 | power limit: bit 7 on, lower bits the percentage (30–100) |
-| 22 | lower 4 bits — tenths of the target temperature |
+| 22 | bit 4 — air quality light; lower 4 bits — tenths of the target temperature |
 
-The units at hand drop child lock and comfortable wind while switched off; whether they
-keep them while running is not checked yet.
+The units at hand drop child lock, comfortable wind, windless cooling, fresh air,
+presence sensing, the air quality light and the other unnamed functions of bytes 15–22,
+switched on or off: they are functions of other models.
 
 **Sensor frame** (reply to `0x21`): every thermometer is «byte − 32» °C — 15 air (tenths
 in byte 31), 16–18 indoor coil, 20 outdoor air, 21 outdoor coil, 22 compressor (lower 7

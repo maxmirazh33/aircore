@@ -12,6 +12,7 @@ from homeassistant.helpers import discovery_flow
 
 from .aplus import discover as discover_aplus
 from .aplus import make_device
+from .capabilities import Capabilities
 from .const import (
     CONF_DEBUG_PACKETS,
     CONF_DEVTYPE,
@@ -65,6 +66,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
         entry.data.get(CONF_DEVTYPE, DEVICE_TYPE),
     )
     _note_experimental(hass, entry, device.devtype)
+    capabilities = Capabilities(hass, device.mac)
+    await capabilities.async_load()
 
     coordinator = AcCoordinator(
         hass,
@@ -73,6 +76,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
         entry.options.get(CONF_SCAN_INTERVAL_STATE, DEFAULT_SCAN_INTERVAL_STATE),
         entry.options.get(CONF_SCAN_INTERVAL_SENSOR, DEFAULT_SCAN_INTERVAL_SENSOR),
         entry.options.get(CONF_DEBUG_PACKETS, DEFAULT_DEBUG_PACKETS),
+        capabilities,
     )
 
     @callback
@@ -158,6 +162,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
     if unloaded:
         entry.runtime_data.device.close()
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: AcConfigEntry) -> None:
+    """Forget what the unit turned down along with the unit."""
+    await Capabilities(hass, entry.data[CONF_MAC]).async_remove()
 
 
 def _platforms(entry: AcConfigEntry) -> list[Platform]:

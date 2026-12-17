@@ -8,9 +8,21 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 ### Added
 
 - A diagnostic sensor with the fault code the unit reports, 0 while all is well.
+- Switches for functions few models have — child lock, comfortable wind, windless
+  cooling, fresh air, presence sensing, air quality light. They are disabled until enabled
+  on the device page; a unit without the function turns it down, see above.
+- A function the unit turns down twice in a state where it works — switched on and
+  reported back off — is taken for one the unit lacks, and its control becomes
+  unavailable; the log says which. The unit undoes it by reporting the function on, and
+  an option of the integration offers all of them again.
 
 ### Changed
 
+- A switch of a function that does not fit the state of the unit is unavailable instead
+  of throwing the command back: economy mode outside cooling, auxiliary heat outside
+  heating, sleep mode in fan and auto modes, self-clean while the unit runs, everything but
+  the child lock while it is on. A function that is on stays available, so it can always
+  be switched off.
 - The debug log of the sign-in to AUX Home shows what the cloud lists for the unit — its
   model and functions among the rest — with the passcode and anything naming the account,
   the network or a place left out.

@@ -124,8 +124,10 @@
           "scan_interval_sensor": "Abfrage der Sensoren, Sekunden",
           "extra_sensors": "Sensoren, Schalter und Leistungsbegrenzung",
           "debug_packets": "Debug-Modus (Rohpakete protokollieren)",
-          "timeout": "Antwort-Timeout, Sekunden"
-        }
+          "timeout": "Antwort-Timeout, Sekunden",
+          "forget_refused": "Abgelehnte Funktionen wieder anbieten"
+        },
+        "description": "Funktionen, die das Gerät abgelehnt hat, werden als nicht verfügbar angezeigt: {refused}."
       }
     }
   },
@@ -232,6 +234,24 @@
       },
       "power_limit": {
         "name": "Leistungsbegrenzung"
+      },
+      "child_lock": {
+        "name": "Kindersicherung"
+      },
+      "comfort_wind": {
+        "name": "Komfortwind"
+      },
+      "windless": {
+        "name": "Kühlen ohne Luftzug"
+      },
+      "fresh_air": {
+        "name": "Frischluft"
+      },
+      "presence": {
+        "name": "Anwesenheitserkennung"
+      },
+      "air_quality_light": {
+        "name": "Luftqualitätsleuchte"
       }
     },
     "climate": {

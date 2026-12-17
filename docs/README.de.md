@@ -296,6 +296,7 @@ Die Schaltfläche „Konfigurieren“ der Integration:
 | Sensoren, Schalter und Leistungsbegrenzung | an | aus lässt nur die Climate-Entität übrig |
 | Antwort-Timeout, Sekunden | 5 | erhöhen, wenn das Gerät weit vom Access Point entfernt steht |
 | Debug-Modus (Rohpakete protokollieren) | aus | schreibt die Rohdaten jeder Abfrage ins Protokoll, ohne dass die Debug-Protokollierung nötig ist |
+| Abgelehnte Funktionen wieder anbieten | aus | erscheint, sobald das Gerät eine Funktion abgelehnt hat, siehe unten |
 
 ## Entitäten
 
@@ -312,6 +313,9 @@ Ein Gerät pro Klimaanlage:
 - **Schalter** – Display, Schlafmodus, Sparmodus, Ionisator, Selbstreinigung, Trocknen
   nach dem Ausschalten, Thermometer in der Fernbedienung (iFeel), Zusatzheizung,
   Leistungsbegrenzung;
+- **Schalter für Funktionen, die nur wenige Modelle haben**, deaktiviert, bis du sie
+  auf der Geräteseite aktivierst – Kindersicherung, Komfortwind, Kühlen ohne Luftzug,
+  Frischluft, Anwesenheitserkennung, Luftqualitätsleuchte;
 - **Zahl** – Stufe der Leistungsbegrenzung.
 
 ![Die Geräteseite eines Geräts.](images/device-de.png)
@@ -339,31 +343,38 @@ erreicht bei starkem Frost oder großer Hitze den Sollwert womöglich nicht. Nic
 Inverter-Gerät hat sie: Von den Geräten, an denen sie ausprobiert wurde, hält ein AUX-Gerät
 die Begrenzung, Zanussi-Geräte verwerfen sie und stellen den Schalter wieder auf aus.
 
-**Funktionen ohne eigenes Bedienelement** – Kindersicherung, angenehmer Luftstrom, Grad
-Fahrenheit im Display – bleiben so, wie die Fernbedienung oder die App sie eingestellt hat:
-Ein Befehl aus Home Assistant schickt die Bits, für die er keinen Namen hat, unverändert
+**Funktionen ohne eigene Steuerung** – Grad Fahrenheit auf dem Display, die Uhr des
+Geräts und der Rest – bleiben so, wie Fernbedienung oder App sie eingestellt haben: Ein
+Befehl aus Home Assistant sendet die Bits, für die es hier keinen Namen gibt, unverändert
 zurück.
 
 Die Geräteseite zeigt auch die Firmware-Version des WLAN-Moduls, wenn das Modul eine meldet.
 
 ### Wenn einem Gerät eine Funktion fehlt
 
-Geräte unterscheiden sich: Einem fehlt der Ionisator, einem anderen die elektrische Heizung,
-ein Gerät ohne Inverter hat keine Thermometer im Außenteil. Das Protokoll verrät nicht,
-welche Funktionen ein Gerät hat, deshalb bekommt jedes Gerät den vollen Satz Entitäten, und
-eine fehlende Funktion zeigt sich so:
+Geräte unterscheiden sich: einem fehlt der Ionisator, einem anderen die Elektroheizung,
+ein Gerät ohne Inverter hat keine Thermometer im Außengerät. Das Protokoll verrät nicht,
+welche Funktionen ein Gerät hat, daher bekommt jedes Gerät alle Entitäten, und AirCore
+grenzt sie selbst ein:
 
-- **Ein Schalter** nimmt den Befehl an und springt innerhalb von Sekunden zurück auf aus,
-  spätestens mit der nächsten Abfrage der Einstellungen: Das Gerät verwirft, was es nicht
-  kann, und die Integration zeigt, was das Gerät meldet. **Stufe der Leistungsbegrenzung**
-  zeigt dann „Unbekannt“. Es gibt keinen Fehler, weil das Gerät ja geantwortet hat, und
-  sonst ändert sich nichts daran.
-- **Eine Funktion, die nicht zum aktuellen Modus passt,** sieht genauso aus: Sparmodus beim
-  Heizen, Zusatzheizung außerhalb des Heizens, Schlafmodus im Ventilator- oder
-  Entfeuchtungsmodus. Probiere sie in ihrem eigenen Modus aus, bevor du entscheidest, dass
-  das Gerät sie nicht hat.
+- **Eine Funktion, die nicht zum Zustand des Geräts passt,** ist nicht verfügbar: der
+  Sparmodus außerhalb des Kühlens oder bei eingeschalteter Leistungsbegrenzung, die
+  Leistungsbegrenzung bei eingeschaltetem Sparmodus, die Zusatzheizung außerhalb des
+  Heizens, der Schlafmodus im Lüfter- und Automatikbetrieb, Komfortwind beim Heizen und im
+  Automatikbetrieb, Kühlen ohne Luftzug außerhalb des Kühlens, die Selbstreinigung,
+  solange das Gerät läuft, Ionisator, Kindersicherung und Anwesenheitserkennung, solange
+  es aus ist, und alles außer der Sperre selbst, solange die Kindersicherung an ist. Eine
+  eingeschaltete Funktion bleibt in jedem Zustand verfügbar, damit sie sich immer
+  ausschalten lässt. Home Assistant überspringt einen Befehl an einen nicht verfügbaren
+  Schalter, daher schaltet eine Automatisierung zuerst den Modus um: Die Funktion wird
+  mit ihm verfügbar.
+- **Eine Funktion, die das Gerät ablehnt** — in einem passenden Zustand eingeschaltet und
+  zweimal hintereinander als aus zurückgemeldet —, gilt als fehlend und wird dauerhaft
+  nicht verfügbar; das Protokoll nennt sie. Meldet das Gerät sie später selbst als an,
+  etwa von der Fernbedienung gesetzt, wird sie wieder angeboten. **Abgelehnte Funktionen
+  wieder anbieten** in den Optionen vergisst all das.
 - **Ein Sensor ohne Thermometer dahinter** bleibt leer oder zeigt einen Wert, der sich nie
-  ändert. **Abtauen** bleibt bei einem Gerät, das nie abtaut, aus.
+  ändert. **Abtauen** bleibt aus bei einem Gerät, das nie abtaut.
 
 Eine Entität, die dein Gerät nicht braucht, kannst du auf der Geräteseite deaktivieren.
 Lässt du sie stehen, schadet sie nicht.

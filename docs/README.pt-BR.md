@@ -290,6 +290,7 @@ O botão “Configurar” da integração:
 | Sensores, interruptores e limite de potência | ligado | desligado deixa só a entidade climate |
 | Tempo limite de resposta, segundos | 5 | aumente se o aparelho estiver longe do ponto de acesso |
 | Modo de depuração (registrar pacotes brutos) | desligado | grava no log os quadros brutos de cada consulta, sem precisar do log de depuração |
+| Oferecer de novo as funções que o aparelho recusou | desligado | aparece quando o aparelho recusou uma função, veja abaixo |
 
 ## Entidades
 
@@ -308,6 +309,9 @@ Um dispositivo por ar-condicionado:
 - **interruptores** — display, modo noturno, modo econômico, ionizador, autolimpeza,
   secagem após desligar, termômetro do controle remoto (iFeel), aquecimento auxiliar,
   limite de potência;
+- **interruptores de funções que poucos modelos têm**, desativados até você ativá-los na
+  página do dispositivo — trava infantil, vento confortável, resfriamento sem corrente,
+  ar fresco, detecção de presença, luz de qualidade do ar;
 - **número** — nível do limite de potência.
 
 ![A página do dispositivo de um aparelho.](images/device-pt-BR.png)
@@ -335,30 +339,37 @@ chegar à temperatura desejada em frio ou calor intensos. Nem todo aparelho inve
 esse recurso: dos aparelhos em que foi testado, um AUX mantém o limite, e os Zanussi o
 descartam e voltam o interruptor para desligado.
 
-**Funções sem controle próprio** — trava para crianças, vento confortável, graus
-Fahrenheit no display — ficam do jeito que o controle remoto ou o app as deixou: um
-comando do Home Assistant devolve sem alteração os bits para os quais ele não tem nome.
+**Funções sem controle próprio** — graus Fahrenheit no display, o relógio do aparelho e
+o resto — ficam como o controle remoto ou o app as deixaram: um comando do Home Assistant
+devolve sem alteração os bits que aqui não têm nome.
 
 A página do dispositivo também mostra a versão do firmware do módulo Wi-Fi, quando o
 módulo a informa.
 
 ### Quando falta uma função ao aparelho
 
-Os aparelhos são diferentes: um não tem ionizador, outro não tem aquecedor elétrico, um
-aparelho liga-desliga não tem termômetros na parte externa. O protocolo não diz quais
-funções um aparelho tem, por isso todo aparelho recebe o conjunto completo de entidades,
-e uma função ausente se mostra assim:
+Os aparelhos são diferentes: um não tem ionizador, outro não tem resistência elétrica,
+um aparelho sem inverter não tem termômetros na unidade externa. O protocolo não diz
+quais funções um aparelho tem, então cada aparelho recebe todas as entidades, e o
+AirCore as restringe sozinho:
 
-- **Um interruptor** aceita o comando e volta para desligado em poucos segundos, no
-  máximo na próxima consulta das configurações: o aparelho descarta o que não sabe
-  fazer, e a integração mostra o que o aparelho informa. **Nível do limite de potência**
-  então mostra “Desconhecido”. Nenhum erro aparece, porque o aparelho respondeu, e nada
-  mais nele muda.
-- **Uma função que não combina com o modo atual** se comporta igual: modo econômico no
-  aquecimento, aquecimento auxiliar fora do aquecimento, modo noturno na ventilação ou na
-  desumidificação. Teste no modo dela antes de concluir que o aparelho não a tem.
+- **Uma função que não combina com o estado do aparelho** fica indisponível: o modo
+  econômico fora da refrigeração ou com o limite de potência ligado, o limite de potência
+  com o modo econômico ligado, o aquecimento auxiliar fora do aquecimento, o modo noturno
+  em ventilação e no automático, o vento confortável no aquecimento e no automático, o
+  resfriamento sem corrente fora da refrigeração, a autolimpeza enquanto o aparelho
+  funciona, o ionizador, a trava infantil e a detecção de presença enquanto ele está
+  desligado, e tudo exceto a própria trava enquanto a trava infantil está ligada. Uma
+  função ligada fica disponível em qualquer estado, para sempre poder ser desligada. O
+  Home Assistant pula um comando para um interruptor indisponível, então uma automação
+  troca o modo primeiro: a função fica disponível junto com ele.
+- **Uma função que o aparelho recusa** — ligada em um estado adequado e informada de volta
+  como desligada duas vezes seguidas — é tida como ausente e fica indisponível de vez; o
+  registro diz qual. Se depois o aparelho a informar ligada, pelo controle remoto, por
+  exemplo, ela volta a ser oferecida. **Oferecer de novo as funções que o aparelho
+  recusou** nas opções esquece tudo isso.
 - **Um sensor sem termômetro por trás** fica vazio ou mostra um valor que nunca muda.
-  **Degelo** fica desligado em um aparelho que nunca faz degelo.
+  **Degelo** fica desligado em um aparelho que nunca degela.
 
 Uma entidade que não serve para o seu aparelho pode ser desativada na página do
 dispositivo. Se ficar como está, não faz mal nenhum.

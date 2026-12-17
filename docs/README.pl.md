@@ -290,6 +290,7 @@ Przycisk „Konfiguruj” przy integracji:
 | Czujniki, przełączniki i ograniczenie mocy | włączone | wyłączenie zostawia tylko encję climate |
 | Limit czasu odpowiedzi, sekundy | 5 | zwiększ, jeśli urządzenie stoi daleko od punktu dostępu |
 | Tryb debugowania (surowe pakiety w logu) | wyłączone | zapisuje do logu surowe ramki każdego odpytania, bez potrzeby logowania debugowania |
+| Ponownie oferować funkcje odrzucone przez urządzenie | wyłączone | pojawia się, gdy urządzenie odrzuciło funkcję, patrz niżej |
 
 ## Encje
 
@@ -308,6 +309,9 @@ Jedno urządzenie na klimatyzator:
 - **przełączniki** — wyświetlacz, tryb nocny, tryb ekonomiczny, jonizator,
   samoczyszczenie, osuszanie po wyłączeniu, termometr w pilocie (iFeel), dogrzewanie,
   ograniczenie mocy;
+- **przełączniki funkcji, które ma niewiele modeli**, wyłączone, dopóki nie włączysz ich
+  na stronie urządzenia — blokada rodzicielska, komfortowy nawiew, chłodzenie bez
+  nawiewu, świeże powietrze, wykrywanie obecności, wskaźnik jakości powietrza;
 - **liczba** — poziom ograniczenia mocy.
 
 ![Strona urządzenia.](images/device-pl.png)
@@ -335,29 +339,35 @@ temperatury zadanej przy silnym mrozie lub upale. Nie każde urządzenie inwerte
 spośród urządzeń, na których je wypróbowano, urządzenie AUX utrzymuje ograniczenie, a
 urządzenia Zanussi je porzucają i wyłączają przełącznik z powrotem.
 
-**Funkcje bez własnego elementu sterowania** — blokada rodzicielska, komfortowy nawiew,
-stopnie Fahrenheita na wyświetlaczu — zostają takie, jak ustawił je pilot lub aplikacja:
-polecenie z Home Assistant odsyła bity, dla których nie ma nazwy, bez zmian.
+**Funkcje bez własnego przełącznika** — stopnie Fahrenheita na wyświetlaczu, zegar
+urządzenia i reszta — pozostają takie, jak ustawił je pilot lub aplikacja: polecenie z
+Home Assistant odsyła bez zmian bity, które nie mają tu nazwy.
 
 Strona urządzenia pokazuje też wersję oprogramowania modułu Wi-Fi, jeśli moduł ją podaje.
 
 ### Gdy urządzeniu brakuje funkcji
 
 Urządzenia się różnią: jedno nie ma jonizatora, inne grzałki elektrycznej, urządzenie
-on-off nie ma termometrów w części zewnętrznej. Protokół nie mówi, jakie funkcje ma
-urządzenie, więc każde urządzenie dostaje pełny zestaw encji, a brakująca funkcja
-objawia się tak:
+bez inwertera nie ma termometrów w jednostce zewnętrznej. Protokół nie mówi, jakie
+funkcje ma urządzenie, więc każde dostaje wszystkie encje, a AirCore sam je zawęża:
 
-- **Przełącznik** przyjmuje polecenie i w ciągu kilku sekund, najpóźniej przy następnym
-  odpytaniu ustawień, wraca do wyłączonego: urządzenie porzuca to, czego nie potrafi, a
-  integracja pokazuje to, co podaje urządzenie. **Poziom ograniczenia mocy** pokazuje
-  wtedy „nieznany”. Błąd się nie pojawia, bo urządzenie odpowiedziało, i nic innego się
-  w nim nie zmienia.
-- **Funkcja, która nie pasuje do bieżącego trybu,** wygląda tak samo: tryb ekonomiczny w
-  grzaniu, dogrzewanie poza grzaniem, tryb nocny w trybie wentylacji lub osuszania.
-  Wypróbuj ją w jej własnym trybie, zanim uznasz, że urządzenie jej nie ma.
-- **Czujnik bez termometru za sobą** pozostaje pusty albo pokazuje wartość, która nigdy
-  się nie zmienia. **Odszranianie** pozostaje wyłączone w urządzeniu, które nigdy się nie
+- **Funkcja, która nie pasuje do stanu urządzenia,** jest niedostępna: tryb ekonomiczny
+  poza chłodzeniem lub przy włączonym ograniczeniu mocy, ograniczenie mocy przy włączonym
+  trybie ekonomicznym, dogrzewanie poza grzaniem, tryb nocny w wentylacji i w trybie
+  automatycznym, komfortowy nawiew w grzaniu i w trybie automatycznym, chłodzenie bez
+  nawiewu poza chłodzeniem, samooczyszczanie, gdy urządzenie pracuje, jonizator, blokada
+  rodzicielska i wykrywanie obecności, gdy jest wyłączone, oraz wszystko poza samą
+  blokadą, gdy blokada rodzicielska jest włączona. Włączona funkcja jest dostępna w
+  każdym stanie, aby zawsze można ją było wyłączyć. Home Assistant pomija polecenie dla
+  niedostępnego przełącznika, więc automatyzacja najpierw zmienia tryb: funkcja staje się
+  dostępna razem z nim.
+- **Funkcja, którą urządzenie odrzuca** — włączona w odpowiednim stanie i dwa razy z rzędu
+  zgłoszona z powrotem jako wyłączona — uznawana jest za brakującą i staje się
+  niedostępna na stałe; dziennik podaje, która. Jeśli urządzenie później samo zgłosi ją
+  jako włączoną, na przykład z pilota, znów jest oferowana. **Ponownie oferować funkcje
+  odrzucone przez urządzenie** w opcjach zapomina to wszystko.
+- **Czujnik bez termometru** pozostaje pusty lub pokazuje wartość, która nigdy się nie
+  zmienia. **Odszranianie** pozostaje wyłączone w urządzeniu, które nigdy się nie
   odszrania.
 
 Encję, która twojemu urządzeniu do niczego się nie przyda, możesz wyłączyć na stronie

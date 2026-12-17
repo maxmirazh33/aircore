@@ -290,6 +290,7 @@ El botón «Configurar» de la integración:
 | Sensores, interruptores y límite de potencia | activado | si lo desactivas, solo queda la entidad climate |
 | Tiempo de espera de respuesta, segundos | 5 | auméntalo si el equipo está lejos del punto de acceso |
 | Modo de depuración (registrar los paquetes en bruto) | desactivado | escribe las tramas en bruto de cada consulta en el registro, sin activar la depuración |
+| Volver a ofrecer las funciones que el equipo rechazó | desactivado | aparece cuando el equipo ha rechazado una función, ver abajo |
 
 ## Entidades
 
@@ -308,6 +309,10 @@ Un dispositivo por cada aire acondicionado:
 - **interruptores**: pantalla, modo nocturno, modo económico, ionizador, autolimpieza,
   secado tras apagar, termómetro del control remoto (iFeel), calefacción auxiliar, límite
   de potencia;
+- **interruptores de funciones que tienen pocos modelos**, desactivados hasta que los
+  actives en la página del dispositivo: bloqueo infantil, viento confortable,
+  refrigeración sin corriente, aire fresco, detección de presencia, luz de calidad del
+  aire;
 - **número**: nivel del límite de potencia.
 
 ![La página del dispositivo de un equipo.](images/device-es.png)
@@ -335,30 +340,38 @@ la temperatura objetivo con frío o calor extremos. No todos los equipos inverte
 tienen: de los equipos en los que se probó, uno AUX conserva el límite, y los Zanussi lo
 descartan y apagan el interruptor.
 
-**Las funciones sin control propio** (bloqueo infantil, viento confortable, grados
-Fahrenheit en la pantalla) se quedan como las dejó el control remoto o la app: un comando
-de Home Assistant devuelve sin cambios los bits para los que no tiene nombre.
+**Las funciones sin control propio** —grados Fahrenheit en la pantalla, el reloj del
+equipo y el resto— se quedan como las dejaron el mando o la app: una orden desde Home
+Assistant devuelve sin cambios los bits que aquí no tienen nombre.
 
 La página del dispositivo también muestra la versión de firmware del módulo WiFi, cuando
 el módulo la reporta.
 
 ### Cuando a un equipo le falta una función
 
-Los equipos difieren: uno no tiene ionizador, otro no tiene calentador eléctrico, un
-equipo on-off no tiene termómetros en su parte exterior. El protocolo no indica qué
-funciones tiene un equipo, así que cada equipo recibe el conjunto completo de entidades, y
-una función ausente se manifiesta así:
+Los equipos son distintos: a uno le falta el ionizador, a otro la resistencia eléctrica,
+un equipo sin inverter no tiene termómetros en la unidad exterior. El protocolo no dice
+qué funciones tiene un equipo, así que cada equipo recibe todas las entidades y AirCore
+las acota por sí mismo:
 
-- **Un interruptor** acepta el comando y vuelve a apagado en pocos segundos, a más tardar
-  con la siguiente consulta de ajustes: el equipo descarta lo que no puede hacer, y la
-  integración muestra lo que el equipo reporta. Entonces **Nivel del límite de potencia**
-  muestra «Desconocido». No se genera ningún error, porque el equipo sí respondió, y nada
-  más cambia en él.
-- **Una función que no corresponde al modo actual** se ve igual: modo económico en
-  calefacción, calefacción auxiliar fuera de calefacción, modo nocturno en modo ventilador
-  o seco. Pruébala en su propio modo antes de decidir que el equipo no la tiene.
+- **Una función que no encaja con el estado del equipo** no está disponible: el modo
+  económico fuera de la refrigeración o con el límite de potencia activado, el límite de
+  potencia con el modo económico activado, la calefacción auxiliar fuera de la
+  calefacción, el modo noche en ventilación y en automático, el viento confortable en
+  calefacción y en automático, la refrigeración sin corriente fuera de la refrigeración,
+  la autolimpieza mientras el equipo funciona, el ionizador, el bloqueo infantil y la
+  detección de presencia mientras está apagado, y todo salvo el propio bloqueo mientras
+  el bloqueo infantil está activado. Una función activada sigue disponible en cualquier
+  estado, para poder apagarla siempre. Home Assistant omite una orden a un interruptor no
+  disponible, así que una automatización cambia primero el modo: la función pasa a estar
+  disponible con él.
+- **Una función que el equipo rechaza** —activada en un estado adecuado y devuelta como
+  apagada dos veces seguidas— se toma por ausente y queda no disponible de forma
+  permanente; el registro dice cuál. Si más tarde el equipo la informa activada, puesta
+  desde el mando, por ejemplo, vuelve a ofrecerse. **Volver a ofrecer las funciones que el
+  equipo rechazó** en las opciones lo olvida todo.
 - **Un sensor sin termómetro detrás** queda vacío o muestra un valor que nunca cambia.
-  **Descongelación** permanece apagada en un equipo que nunca descongela.
+  **Descongelación** sigue apagada en un equipo que nunca descongela.
 
 Una entidad que tu equipo no necesita puede desactivarse en la página del dispositivo.
 Si se deja como está, no hace daño.

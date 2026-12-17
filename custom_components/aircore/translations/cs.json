@@ -124,8 +124,10 @@
           "scan_interval_sensor": "Dotazování senzorů, sekundy",
           "extra_sensors": "Senzory, spínače a omezení výkonu",
           "debug_packets": "Ladicí režim (zapisovat surové pakety)",
-          "timeout": "Časový limit odpovědi, sekundy"
-        }
+          "timeout": "Časový limit odpovědi, sekundy",
+          "forget_refused": "Znovu nabízet funkce, které jednotka odmítla"
+        },
+        "description": "Funkce, které jednotka odmítla, jsou zobrazeny jako nedostupné: {refused}."
       }
     }
   },
@@ -232,6 +234,24 @@
       },
       "power_limit": {
         "name": "Omezení výkonu"
+      },
+      "child_lock": {
+        "name": "Dětský zámek"
+      },
+      "comfort_wind": {
+        "name": "Komfortní proudění"
+      },
+      "windless": {
+        "name": "Chlazení bez průvanu"
+      },
+      "fresh_air": {
+        "name": "Čerstvý vzduch"
+      },
+      "presence": {
+        "name": "Detekce přítomnosti"
+      },
+      "air_quality_light": {
+        "name": "Kontrolka kvality vzduchu"
       }
     },
     "climate": {

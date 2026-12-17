@@ -51,6 +51,7 @@ from .const import (
     CONF_DEVICE,
     CONF_DEVTYPE,
     CONF_EXTRA_SENSORS,
+    CONF_FORGET_REFUSED,
     CONF_HOST,
     CONF_MAC,
     CONF_NAME,
@@ -745,8 +746,13 @@ class BroadlinkAcOptionsFlow(OptionsFlow):
     """Runtime options: polling rates, debugging, extra sensors."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        capabilities = coordinator.capabilities if coordinator is not None else None
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            chosen = dict(user_input)
+            if chosen.pop(CONF_FORGET_REFUSED, False) and capabilities is not None:
+                await capabilities.async_forget()
+            return self.async_create_entry(title="", data=chosen)
 
         options = self.config_entry.options
         interval = vol.All(int, vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL))
@@ -774,4 +780,20 @@ class BroadlinkAcOptionsFlow(OptionsFlow):
                 ): bool,
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        refused = sorted(capabilities.refused) if capabilities is not None else []
+        if refused:
+            schema = schema.extend({vol.Optional(CONF_FORGET_REFUSED, default=False): bool})
+        return self.async_show_form(
+            step_id="init",
+            data_schema=schema,
+            description_placeholders={"refused": await self._names(refused) or "—"},
+        )
+
+    async def _names(self, fields: list[str]) -> str:
+        """The functions as the device page names them, in the language of the user."""
+        strings = await async_get_translations(
+            self.hass, self.hass.config.language, "entity", [DOMAIN]
+        )
+        return ", ".join(
+            strings.get(f"component.{DOMAIN}.entity.switch.{field}.name", field) for field in fields
+        )

@@ -118,6 +118,24 @@
       },
       "sleep": {
         "default": "mdi:sleep"
+      },
+      "child_lock": {
+        "default": "mdi:lock-outline"
+      },
+      "comfort_wind": {
+        "default": "mdi:weather-windy"
+      },
+      "windless": {
+        "default": "mdi:fan-off"
+      },
+      "fresh_air": {
+        "default": "mdi:air-filter"
+      },
+      "presence": {
+        "default": "mdi:motion-sensor"
+      },
+      "air_quality_light": {
+        "default": "mdi:lightbulb-outline"
       }
     }
   }

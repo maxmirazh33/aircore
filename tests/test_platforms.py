@@ -41,15 +41,18 @@ from homeassistant.const import (
     STATE_UNKNOWN,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 import pytest
 
+from custom_components.aircore.capabilities import Capabilities
 from custom_components.aircore.climate import AcClimate
 from custom_components.aircore.const import (
     CONF_DEBUG_PACKETS,
     CONF_DEVTYPE,
     CONF_EXTRA_SENSORS,
+    CONF_FORGET_REFUSED,
     CONF_HOST,
     CONF_MAC,
     CONF_NAME,
@@ -243,15 +246,27 @@ async def test_switch_toggles_feature(hass: HomeAssistant, setup_integration, mo
 async def test_auxiliary_heat_is_written(
     hass: HomeAssistant, setup_integration, mock_device
 ) -> None:
-    """The switch is there for every unit and changes its own field of the state."""
-    assert hass.states.get("switch.air_conditioner_auxiliary_heat").state == STATE_OFF
+    """The switch is there for every unit, offered while heating, and drives its own field."""
+    assert hass.states.get("switch.air_conditioner_auxiliary_heat").state == STATE_UNAVAILABLE
 
-    await hass.services.async_call(
-        SWITCH_DOMAIN,
-        SERVICE_TURN_ON,
-        {ATTR_ENTITY_ID: "switch.air_conditioner_auxiliary_heat"},
-        blocking=True,
-    )
+    heating = bytearray(STATE_SAMPLE)
+    heating[0x0F] = (heating[0x0F] & 0b00011111) | (4 << 5)
+    with patch("custom_components.aircore.device.AcDevice.read_state", return_value=bytes(heating)):
+        await hass.services.async_call(
+            CLIMATE_DOMAIN,
+            SERVICE_SET_HVAC_MODE,
+            {ATTR_ENTITY_ID: CLIMATE, ATTR_HVAC_MODE: HVACMode.HEAT},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+        assert hass.states.get("switch.air_conditioner_auxiliary_heat").state == STATE_OFF
+
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            SERVICE_TURN_ON,
+            {ATTR_ENTITY_ID: "switch.air_conditioner_auxiliary_heat"},
+            blocking=True,
+        )
 
     assert mock_device.written[-1].aux_heat is True
 
@@ -607,3 +622,28 @@ async def test_temperatures_reach_the_state(hass: HomeAssistant, setup_integrati
 
     assert state.attributes[ATTR_TEMPERATURE] == 24.0
     assert state.attributes[ATTR_CURRENT_TEMPERATURE] is not None
+
+
+async def test_a_refused_function_is_offered_again_from_the_options(
+    hass: HomeAssistant, mock_config_entry, mock_device
+) -> None:
+    """A function the unit turned down is unavailable until the options forget it."""
+    await Capabilities(hass, MAC)._store.async_save({"refused": {"power_limit": True}})
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get("switch.air_conditioner_power_limit").state == STATE_UNAVAILABLE
+    assert hass.states.get("number.air_conditioner_power_limit_level").state == STATE_UNAVAILABLE
+    assert hass.states.get("switch.air_conditioner_display").state != STATE_UNAVAILABLE
+
+    result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+    assert result["description_placeholders"] == {"refused": "Power limit"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_FORGET_REFUSED: True}
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert CONF_FORGET_REFUSED not in mock_config_entry.options
+    assert hass.states.get("switch.air_conditioner_power_limit").state == STATE_OFF

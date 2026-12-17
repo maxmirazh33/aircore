@@ -16,6 +16,8 @@ CONF_SCAN_INTERVAL_SENSOR = "scan_interval_sensor"
 CONF_DEBUG_PACKETS = "debug_packets"
 CONF_TIMEOUT = "timeout"
 CONF_EXTRA_SENSORS = "extra_sensors"
+# Not kept among the options: ticked, it makes the unit's refused functions offered again.
+CONF_FORGET_REFUSED = "forget_refused"
 
 DEFAULT_PORT = 80
 # Newer AUX modules listen on this TCP port instead; an entry with it uses that transport.
@@ -102,11 +104,11 @@ POWER_LIMIT_MAX = 100
 UNNAMED_SETTINGS = {
     0x0B: 0b00011111,
     0x0C: 0b01111111,
-    0x0F: 0b00010011,
+    0x0F: 0b00000010,
     0x10: 0xFF,
     0x11: 0xFF,
     0x13: 0xFF,
-    0x14: 0b11100111,
+    0x14: 0b01000111,
 }
 
 SWING_POSITIONS = {

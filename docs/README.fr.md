@@ -303,6 +303,7 @@ Le bouton « Configurer » de l'intégration :
 | Capteurs, interrupteurs et limitation de puissance | activé | désactivé, il ne reste que l'entité climate |
 | Délai de réponse, secondes | 5 | augmentez-le si l'appareil est loin du point d'accès |
 | Mode débogage (journaliser les paquets bruts) | désactivé | écrit les trames brutes de chaque interrogation dans le journal, sans journalisation de débogage |
+| Proposer à nouveau les fonctions refusées par l'appareil | désactivé | apparaît dès que l'appareil a refusé une fonction, voir plus bas |
 
 ## Entités
 
@@ -321,6 +322,9 @@ Un appareil par climatiseur :
 - **interrupteurs** — affichage, mode nuit, mode économie, ioniseur, autonettoyage, séchage
   après arrêt, thermomètre de la télécommande (iFeel), chauffage d'appoint, limitation de
   puissance ;
+- **interrupteurs de fonctions que peu de modèles possèdent**, désactivés tant que vous
+  ne les activez pas sur la page de l'appareil — sécurité enfant, vent confort, froid sans
+  courant d'air, air frais, détection de présence, voyant de qualité de l'air ;
 - **nombre** — niveau de limitation de puissance.
 
 ![La page d'un appareil.](images/device-fr.png)
@@ -351,10 +355,10 @@ les appareils inverter ne l'ont pas : parmi ceux sur lesquels elle a été essay
 appareil AUX garde la limitation, et des appareils Zanussi l'abandonnent et remettent
 l'interrupteur sur arrêt.
 
-**Les fonctions sans commande propre** — sécurité enfants, souffle confort, degrés
-Fahrenheit à l'affichage — restent telles que la télécommande ou l'application les ont
-réglées : une commande de Home Assistant renvoie inchangés les bits qu'elle ne sait pas
-nommer.
+**Les fonctions sans commande propre** — degrés Fahrenheit à l'écran, l'horloge de
+l'appareil et le reste — restent telles que la télécommande ou l'application les a
+réglées : une commande depuis Home Assistant renvoie inchangés les bits qui n'ont pas de
+nom ici.
 
 La page de l'appareil affiche aussi la version du firmware du module Wi-Fi, quand le
 module la communique.
@@ -362,21 +366,28 @@ module la communique.
 ### Quand il manque une fonction à l'appareil
 
 Les appareils diffèrent : l'un n'a pas d'ioniseur, un autre pas de résistance électrique,
-un appareil non inverter n'a pas de thermomètres dans sa partie extérieure. Le protocole
-n'indique pas quelles fonctions un appareil possède, donc chaque appareil reçoit le jeu
-complet d'entités, et une fonction absente se manifeste ainsi :
+un appareil sans inverter n'a pas de thermomètres dans l'unité extérieure. Le protocole
+ne dit pas quelles fonctions un appareil possède : chaque appareil reçoit donc toutes les
+entités, et AirCore les restreint lui-même :
 
-- **Un interrupteur** accepte la commande et revient sur arrêt en quelques secondes, au
-  plus tard à l'interrogation suivante des réglages : l'appareil abandonne ce qu'il ne
-  sait pas faire, et l'intégration affiche ce que l'appareil rapporte. **Niveau de
-  limitation de puissance** affiche alors « Inconnu ». Aucune erreur n'est signalée, car
-  l'appareil a bien répondu, et rien d'autre ne change chez lui.
-- **Une fonction qui ne convient pas au mode en cours** se comporte de la même façon : le
-  mode économie en chauffage, le chauffage d'appoint hors chauffage, le mode nuit en
-  ventilation ou en déshumidification. Essayez-la dans son propre mode avant de conclure
-  que l'appareil ne l'a pas.
-- **Un capteur sans thermomètre derrière lui** reste vide ou affiche une valeur qui ne
-  change jamais. **Dégivrage** reste sur arrêt sur un appareil qui ne dégivre jamais.
+- **Une fonction qui ne convient pas à l'état de l'appareil** est indisponible : le mode
+  économique hors refroidissement ou avec la limite de puissance activée, la limite de
+  puissance avec le mode économique activé, le chauffage d'appoint hors chauffage, le
+  mode nuit en ventilation et en automatique, le vent confort en chauffage et en
+  automatique, le froid sans courant d'air hors refroidissement, l'autonettoyage tant
+  que l'appareil fonctionne, l'ioniseur, la sécurité enfant et la détection de présence
+  tant qu'il est éteint, et tout sauf le verrou lui-même tant que la sécurité enfant est
+  activée. Une fonction activée reste disponible dans tout état, pour pouvoir toujours
+  l'éteindre. Home Assistant ignore une commande envoyée à un interrupteur indisponible :
+  une automatisation change donc d'abord le mode, et la fonction devient disponible avec
+  lui.
+- **Une fonction que l'appareil refuse** — activée dans un état adapté et renvoyée éteinte
+  deux fois de suite — est considérée comme absente et devient indisponible durablement ;
+  le journal dit laquelle. Si l'appareil la signale plus tard comme activée, réglée depuis
+  la télécommande par exemple, elle est de nouveau proposée. **Proposer à nouveau les
+  fonctions refusées par l'appareil** dans les options oublie tout cela.
+- **Un capteur sans thermomètre derrière** reste vide ou affiche une valeur qui ne change
+  jamais. **Dégivrage** reste éteint sur un appareil qui ne dégivre jamais.
 
 Une entité dont votre appareil n'a pas l'usage peut être désactivée sur la page de
 l'appareil. Laissée telle quelle, elle ne gêne pas.

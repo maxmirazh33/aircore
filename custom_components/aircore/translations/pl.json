@@ -124,8 +124,10 @@
           "scan_interval_sensor": "Odpytywanie czujników, sekundy",
           "extra_sensors": "Czujniki, przełączniki i ograniczenie mocy",
           "debug_packets": "Tryb debugowania (surowe pakiety w logu)",
-          "timeout": "Limit czasu odpowiedzi, sekundy"
-        }
+          "timeout": "Limit czasu odpowiedzi, sekundy",
+          "forget_refused": "Ponownie oferować funkcje odrzucone przez urządzenie"
+        },
+        "description": "Funkcje odrzucone przez urządzenie, pokazane jako niedostępne: {refused}."
       }
     }
   },
@@ -232,6 +234,24 @@
       },
       "power_limit": {
         "name": "Ograniczenie mocy"
+      },
+      "child_lock": {
+        "name": "Blokada rodzicielska"
+      },
+      "comfort_wind": {
+        "name": "Komfortowy nawiew"
+      },
+      "windless": {
+        "name": "Chłodzenie bez nawiewu"
+      },
+      "fresh_air": {
+        "name": "Świeże powietrze"
+      },
+      "presence": {
+        "name": "Wykrywanie obecności"
+      },
+      "air_quality_light": {
+        "name": "Wskaźnik jakości powietrza"
       }
     },
     "climate": {

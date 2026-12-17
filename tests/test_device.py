@@ -530,3 +530,31 @@ def test_tcl_state_leaves_out_what_looks_secret() -> None:
 )
 def test_tcl_state_that_does_not_decode_is_written_raw(answer: bytes) -> None:
     assert _tcl_state(answer) == answer.hex()
+
+
+@pytest.mark.parametrize(
+    ("field", "index", "bit"),
+    [
+        ("child_lock", 0x14, 5),
+        ("comfort_wind", 0x14, 7),
+        ("windless", 0x12, 0),
+        ("fresh_air", 0x0F, 4),
+        ("presence", 0x0F, 0),
+        ("air_quality_light", 0x16, 4),
+    ],
+)
+def test_functions_of_some_models_are_read_and_written(device, field, index, bit):
+    """Each of them is read from its bit and written back from the state, not the reading."""
+    device._authenticated = True
+    reported = bytearray(STATE_SAMPLE)
+    reported[index] |= 1 << bit
+    state = device.parse_state(bytes(reported), AcState())
+    assert getattr(state, field) is True
+
+    with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
+        asyncio.run(device.write_state(state))
+        assert send.call_args[0][1][2:25][index] >> bit & 1
+
+        setattr(state, field, False)
+        asyncio.run(device.write_state(state))
+        assert not send.call_args[0][1][2:25][index] >> bit & 1

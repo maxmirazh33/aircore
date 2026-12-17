@@ -293,6 +293,7 @@ De knop ‘Configureer’ van de integratie:
 | Sensoren, schakelaars en vermogensbegrenzing | aan | uit laat alleen de climate-entiteit over |
 | Time-out voor antwoord, seconden | 5 | verhoog dit als het apparaat ver van het access point staat |
 | Debugmodus (ruwe pakketten loggen) | uit | schrijft de ruwe frames van elke uitlezing naar het logboek, zonder dat debuglogging nodig is |
+| Geweigerde functies opnieuw aanbieden | uit | verschijnt zodra het apparaat een functie heeft geweigerd, zie hieronder |
 
 ## Entiteiten
 
@@ -309,6 +310,9 @@ Eén apparaat per airco:
 - **schakelaars** – display, slaapmodus, spaarstand, ionisator, zelfreiniging, drogen na
   uitschakelen, thermometer in afstandsbediening (iFeel), bijverwarming,
   vermogensbegrenzing;
+- **schakelaars voor functies die weinig modellen hebben**, uitgeschakeld tot je ze op de
+  apparaatpagina inschakelt — kinderslot, comfortwind, koelen zonder tocht, verse lucht,
+  aanwezigheidsdetectie, luchtkwaliteitslampje;
 - **getal** – niveau vermogensbegrenzing.
 
 ![De apparaatpagina van een apparaat.](images/device-nl.png)
@@ -337,28 +341,34 @@ inverterapparaat heeft het: van de apparaten waarop het is geprobeerd, houdt een
 de begrenzing vast, en apparaten van Zanussi laten hem vallen en zetten de schakelaar weer
 uit.
 
-**Functies zonder eigen bediening** – kinderslot, comfortabele luchtstroom, graden
-Fahrenheit op het display – blijven zoals de afstandsbediening of de app ze heeft ingesteld:
-een opdracht van Home Assistant stuurt de bits waarvoor hij geen naam heeft ongewijzigd
-terug.
+**Functies zonder eigen bediening** — graden Fahrenheit op het display, de klok van het
+apparaat en de rest — blijven zoals de afstandsbediening of de app ze instelde: een
+opdracht uit Home Assistant stuurt de bits die hier geen naam hebben ongewijzigd terug.
 
 De apparaatpagina toont ook de firmwareversie van de wifimodule, als de module die meldt.
 
 ### Als een apparaat een functie mist
 
 Apparaten verschillen: het ene heeft geen ionisator, het andere geen elektrisch
-verwarmingselement, een aan-uitapparaat heeft geen thermometers in de buitenunit. Het
-protocol vertelt niet welke functies een apparaat heeft, dus elk apparaat krijgt de volledige
-set entiteiten, en een ontbrekende functie laat zich zo zien:
+verwarmingselement, een apparaat zonder inverter heeft geen thermometers in de
+buitenunit. Het protocol vertelt niet welke functies een apparaat heeft, dus elk
+apparaat krijgt alle entiteiten en AirCore beperkt ze zelf:
 
-- **Een schakelaar** neemt de opdracht aan en gaat binnen enkele seconden terug naar uit,
-  uiterlijk bij de volgende uitlezing van de instellingen: het apparaat laat vallen wat het
-  niet kan, en de integratie toont wat het apparaat meldt. **Niveau vermogensbegrenzing**
-  toont dan ‘Onbekend’. Er verschijnt geen foutmelding, want het apparaat heeft wel
-  geantwoord, en verder verandert er niets.
-- **Een functie die niet bij de huidige modus past** ziet er hetzelfde uit: spaarstand bij
-  verwarmen, bijverwarming buiten verwarmen, slaapmodus in de ventilator- of droogstand.
-  Probeer hem in zijn eigen modus voordat je besluit dat het apparaat hem mist.
+- **Een functie die niet bij de toestand van het apparaat past** is niet beschikbaar: de
+  spaarstand buiten koelen of met de vermogensbegrenzing aan, de vermogensbegrenzing met
+  de spaarstand aan, de bijverwarming buiten verwarmen, de slaapstand in ventilatie en
+  automatisch, comfortwind bij verwarmen en automatisch, koelen zonder tocht buiten
+  koelen, zelfreiniging zolang het apparaat draait, de ionisator, het kinderslot en
+  aanwezigheidsdetectie zolang het uit staat, en alles behalve het slot zelf zolang het
+  kinderslot aan staat. Een functie die aan staat blijft in elke toestand beschikbaar,
+  zodat ze altijd uit te zetten is. Home Assistant slaat een opdracht aan een niet
+  beschikbare schakelaar over, dus een automatisering zet eerst de stand om: de functie
+  wordt er samen mee beschikbaar.
+- **Een functie die het apparaat weigert** — aangezet in een passende toestand en twee keer
+  achter elkaar uit teruggemeld — geldt als ontbrekend en wordt blijvend niet
+  beschikbaar; het logboek zegt welke. Meldt het apparaat haar later zelf als aan,
+  bijvoorbeeld ingesteld met de afstandsbediening, dan wordt ze weer aangeboden.
+  **Geweigerde functies opnieuw aanbieden** in de opties vergeet dit allemaal.
 - **Een sensor zonder thermometer erachter** blijft leeg of toont een waarde die nooit
   verandert. **Ontdooien** blijft uit bij een apparaat dat nooit ontdooit.
 

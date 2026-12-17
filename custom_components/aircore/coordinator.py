@@ -11,6 +11,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import update_coordinator
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .capabilities import Capabilities
 from .const import DOMAIN
 from .device import AcDevice, AcError, AcNoAnswerError, AcState
 
@@ -38,8 +39,10 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
         state_interval: int,
         sensor_interval: int,
         debug_packets: bool,
+        capabilities: Capabilities | None = None,
     ) -> None:
         self.device = device
+        self.capabilities = capabilities or Capabilities(hass, device.mac)
         self.state = AcState()
         self.sensor_interval = sensor_interval
         self.debug_packets = debug_packets
@@ -83,6 +86,7 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
         if first_run or self._ticks % self._state_every == 0:
             raw_state = await self.device.read_state()
             self.device.parse_state(raw_state, self.state)
+            self.capabilities.read(self.state)
             if self.debug_packets:
                 _LOGGER.info("%s: settings %s", self.device.mac, raw_state.hex())
 
@@ -131,5 +135,6 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
                 translation_placeholders={"error": str(err)},
             ) from err
 
+        self.capabilities.wrote(changes, self.state)
         self.async_update_listeners()
         await self.async_request_refresh()

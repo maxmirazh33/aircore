@@ -23,6 +23,10 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ### Changed
 
+- **Debug logging** in the options of the integration switches the whole debug log of
+  AirCore on and off by itself — every step and the raw frames — at once, with no
+  configuration.yaml or restart; switched off, the log is as before. The raw frames are
+  written at debug level, so Home Assistant's own «Enable debug logging» shows them too.
 - Switching on a function that does not fit the state of the unit is refused with the
   reason — economy mode outside cooling, auxiliary heat outside heating, sleep mode in fan
   and auto modes, self-clean while the unit runs, anything but the lock while the child

@@ -123,7 +123,7 @@
           "scan_interval_state": "Interval voor uitlezen instellingen, seconden",
           "scan_interval_sensor": "Interval voor uitlezen sensoren, seconden",
           "extra_sensors": "Sensoren, schakelaars en vermogensbegrenzing",
-          "debug_packets": "Debugmodus (ruwe pakketten loggen)",
+          "debug_packets": "Foutopsporingslogboek (elke stap en de ruwe frames)",
           "timeout": "Time-out voor antwoord, seconden",
           "forget_refused": "Geweigerde functies opnieuw aanbieden"
         },

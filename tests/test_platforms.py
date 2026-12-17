@@ -525,18 +525,39 @@ async def test_changed_options_reload_the_entry(
     assert setup_integration.runtime_data.debug_packets is True
 
 
-async def test_debug_mode_logs_packets(
+async def test_debug_logging_follows_the_option(
     hass: HomeAssistant, setup_integration, mock_device, caplog
 ) -> None:
-    """In debug mode raw packets end up in the log — that is what reports rely on."""
-    coordinator = setup_integration.runtime_data
-    coordinator.debug_packets = True
+    """The option alone switches debug logging of the integration, raw frames included."""
+    logger = logging.getLogger("custom_components.aircore")
+    before = logger.level
 
-    with caplog.at_level(logging.DEBUG, logger="custom_components.aircore.coordinator"):
-        await coordinator.async_refresh()
+    hass.config_entries.async_update_entry(setup_integration, options={CONF_DEBUG_PACKETS: True})
+    await hass.async_block_till_done()
+    assert logger.level == logging.DEBUG
 
+    with caplog.at_level(logging.DEBUG, logger="custom_components.aircore"):
+        await setup_integration.runtime_data.async_refresh()
     assert STATE_SAMPLE.hex() in caplog.text
     assert SENSOR_WORKING.hex() in caplog.text
+
+    hass.config_entries.async_update_entry(setup_integration, options={CONF_DEBUG_PACKETS: False})
+    await hass.async_block_till_done()
+    assert logger.level == before
+
+
+async def test_unloading_gives_the_level_back(
+    hass: HomeAssistant, setup_integration, mock_device
+) -> None:
+    logger = logging.getLogger("custom_components.aircore")
+    logger.setLevel(logging.WARNING)
+    hass.config_entries.async_update_entry(setup_integration, options={CONF_DEBUG_PACKETS: True})
+    await hass.async_block_till_done()
+    assert logger.level == logging.DEBUG
+
+    await hass.config_entries.async_unload(setup_integration.entry_id)
+    assert logger.level == logging.WARNING
+    logger.setLevel(logging.NOTSET)
 
 
 async def test_temperature_and_mode_arrive_together(

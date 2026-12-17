@@ -123,7 +123,7 @@
           "scan_interval_state": "Lettura delle impostazioni, secondi",
           "scan_interval_sensor": "Lettura dei sensori, secondi",
           "extra_sensors": "Sensori, interruttori e limite di potenza",
-          "debug_packets": "Modalità debug (registra i pacchetti grezzi)",
+          "debug_packets": "Registro di debug (ogni passaggio e i frame grezzi)",
           "timeout": "Timeout di risposta, secondi",
           "forget_refused": "Offrire di nuovo le funzioni rifiutate dall'unità"
         },

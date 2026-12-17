@@ -69,7 +69,7 @@ def test_a_changed_english_section_makes_its_translations_stale() -> None:
     ("change", "problem"),
     [
         (("## Optionen", "### Optionen"), "headings"),
-        (("    custom_components.aircore: debug", "    aircore: debug"), "code block 1 differs"),
+        (("  custom_components.aircore: debug", "  aircore: debug"), "code block 1 differs"),
         (("images/device-de.png", "images/device-en.png"), "images"),
         (("| Option |", "| Option |\n| extra |"), "table rows"),
         (("**Deutsch**", "[Deutsch](README.de.md)"), "line of languages"),

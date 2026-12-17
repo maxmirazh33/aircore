@@ -268,14 +268,19 @@ Według właścicieli pomaga to: usuń urządzenie w aplikacji, zresetuj jego mo
 przejdź parowanie w aplikacji tylko do momentu, gdy urządzenie dołączy do sieci Wi-Fi,
 bez kończenia kroku „dodaj urządzenie”.
 
-Aby zobaczyć każdy krok połączenia, włącz logowanie debugowania, spróbuj ponownie i
-zajrzyj do logu:
+Aby zobaczyć każdy krok połączenia podczas dodawania urządzenia, włącz dziennik
+debugowania bez restartu: w Narzędziach deweloperskich → Akcje przełącz się w tryb YAML i
+wykonaj:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Potem spróbuj ponownie i zajrzyj do dziennika. Dla urządzenia, które jest już dodane, to
+samo robi **Dziennik debugowania (każdy krok i surowe ramki)** w opcjach integracji, gdzie
+też się go wyłącza.
 
 Kod dostępu modułu nigdy nie trafia do logu; MAC trafia — zamaskuj go, jeśli publikujesz
 log.
@@ -290,7 +295,7 @@ Przycisk „Konfiguruj” przy integracji:
 | Interwał odpytywania czujników, sekundy | 30 | temperatura i sprężarka przychodzą osobnym zapytaniem |
 | Czujniki, przełączniki i ograniczenie mocy | włączone | wyłączenie zostawia tylko encję climate |
 | Limit czasu odpowiedzi, sekundy | 5 | zwiększ, jeśli urządzenie stoi daleko od punktu dostępu |
-| Tryb debugowania (surowe pakiety w logu) | wyłączone | zapisuje do logu surowe ramki każdego odpytania, bez potrzeby logowania debugowania |
+| Dziennik debugowania (każdy krok i surowe ramki) | wyłączone | od razu zapisuje w dzienniku każdy krok AirCore i surowe ramki każdego odpytania, bez configuration.yaml i restartu; po wyłączeniu dziennik jest taki jak wcześniej |
 | Ponownie oferować funkcje odrzucone przez urządzenie | wyłączone | pojawia się, gdy urządzenie odrzuciło funkcję, patrz niżej |
 
 ## Encje

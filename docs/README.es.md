@@ -268,14 +268,19 @@ propietarios informan de que esto ayuda: elimina el equipo en la app, restablece
 WiFi y recorre el emparejamiento de la app solo hasta que el equipo se una a la red WiFi,
 sin terminar el paso «añadir dispositivo».
 
-Para ver cada paso de la conexión, activa el registro de depuración, inténtalo de nuevo y
-revisa el registro:
+Para ver cada paso de la conexión mientras se añade un equipo, activa el registro de
+depuración sin reiniciar: en Herramientas para desarrolladores → Acciones cambia al modo
+YAML y ejecuta:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Después vuelve a intentarlo y mira el registro. Para un equipo ya añadido, **Registro de
+depuración (cada paso y las tramas en bruto)** en las opciones de la integración hace lo
+mismo y lo vuelve a desactivar.
 
 El código de acceso del módulo nunca se escribe en el registro; la MAC sí, ocúltala si
 publicas el registro.
@@ -290,7 +295,7 @@ El botón «Configurar» de la integración:
 | Consulta de sensores, segundos | 30 | la temperatura y el compresor llegan en una solicitud aparte |
 | Sensores, interruptores y límite de potencia | activado | si lo desactivas, solo queda la entidad climate |
 | Tiempo de espera de respuesta, segundos | 5 | auméntalo si el equipo está lejos del punto de acceso |
-| Modo de depuración (registrar los paquetes en bruto) | desactivado | escribe las tramas en bruto de cada consulta en el registro, sin activar la depuración |
+| Registro de depuración (cada paso y las tramas en bruto) | desactivado | escribe en el registro al instante cada paso de AirCore y las tramas en bruto de cada sondeo, sin configuration.yaml ni reinicio; al desactivarlo, el registro vuelve a ser como antes |
 | Volver a ofrecer las funciones que el equipo rechazó | desactivado | aparece cuando el equipo ha rechazado una función, ver abajo |
 
 ## Entidades

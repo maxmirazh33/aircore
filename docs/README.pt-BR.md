@@ -269,13 +269,19 @@ donos, isto ajuda: exclua o aparelho no app, redefina o módulo Wi-Fi e faça o
 pareamento do app só até o aparelho entrar na rede Wi-Fi, sem concluir a etapa
 «adicionar dispositivo».
 
-Para ver cada passo da conexão, ative o log de depuração, tente de novo e olhe o log:
+Para ver cada etapa da conexão enquanto um aparelho está sendo adicionado, ligue o log de
+depuração sem reiniciar: em Ferramentas de desenvolvedor → Ações, mude para o modo YAML e
+execute:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Depois tente de novo e veja o log. Para um aparelho já adicionado, **Log de depuração
+(cada etapa e os quadros brutos)** nas opções da integração faz o mesmo e o desliga de
+novo.
 
 O código de acesso do módulo nunca é gravado no log; o MAC é — oculte-o se for publicar
 o log.
@@ -290,7 +296,7 @@ O botão “Configurar” da integração:
 | Consulta dos sensores, segundos | 30 | temperatura e compressor vêm em uma consulta separada |
 | Sensores, interruptores e limite de potência | ligado | desligado deixa só a entidade climate |
 | Tempo limite de resposta, segundos | 5 | aumente se o aparelho estiver longe do ponto de acesso |
-| Modo de depuração (registrar pacotes brutos) | desligado | grava no log os quadros brutos de cada consulta, sem precisar do log de depuração |
+| Log de depuração (cada etapa e os quadros brutos) | desligado | grava na hora no log cada etapa do AirCore e os quadros brutos de cada consulta, sem configuration.yaml nem reinício; desligado, o log volta a ser como antes |
 | Oferecer de novo as funções que o aparelho recusou | desligado | aparece quando o aparelho recusou uma função, veja abaixo |
 
 ## Entidades

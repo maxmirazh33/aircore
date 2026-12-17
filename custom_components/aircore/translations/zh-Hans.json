@@ -123,7 +123,7 @@
           "scan_interval_state": "设置轮询间隔（秒）",
           "scan_interval_sensor": "传感器轮询间隔（秒）",
           "extra_sensors": "传感器、开关和功率限制",
-          "debug_packets": "调试模式（记录原始数据包）",
+          "debug_packets": "调试日志（每个步骤和原始数据帧）",
           "timeout": "响应超时（秒）",
           "forget_refused": "重新提供设备拒绝的功能"
         },

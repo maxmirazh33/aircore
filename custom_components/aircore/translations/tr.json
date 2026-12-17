@@ -123,7 +123,7 @@
           "scan_interval_state": "Ayarların sorgulanması, saniye",
           "scan_interval_sensor": "Sensörlerin sorgulanması, saniye",
           "extra_sensors": "Sensörler, anahtarlar ve güç sınırı",
-          "debug_packets": "Hata ayıklama modu (ham paketleri günlüğe yaz)",
+          "debug_packets": "Hata ayıklama günlüğü (her adım ve ham çerçeveler)",
           "timeout": "Yanıt zaman aşımı, saniye",
           "forget_refused": "Cihazın reddettiği işlevleri yeniden sun"
         },

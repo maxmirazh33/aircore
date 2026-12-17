@@ -12,12 +12,14 @@ for what a report needs:
 - the app the unit is set up in (AC Freedom or AUX Home) and the firmware number of the
   module that app shows;
 - how Home Assistant reaches the unit (same network, another VLAN or subnet);
-- the **debug log** of the attempt:
+- the **debug log** of the attempt: «Debug logging» in the options of the integration
+  for a unit that is added, or, for one that cannot be added, this action in Developer
+  tools → Actions (YAML mode) — neither needs a restart:
 
   ```yaml
-  logger:
-    logs:
-      custom_components.aircore: debug
+  action: logger.set_level
+  data:
+    custom_components.aircore: debug
   ```
 
 - for a unit that is added, the **diagnostics** of its device (device page → three dots

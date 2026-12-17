@@ -271,14 +271,19 @@ toegevoegd. Eigenaren melden dat dit helpt: verwijder het apparaat in de app, re
 wifimodule en doorloop het koppelen in de app alleen tot het apparaat met het wifinetwerk
 verbonden is, zonder de stap ‘apparaat toevoegen’ af te ronden.
 
-Om elke stap van de verbinding te zien, schakel je debuglogging in, probeer je het opnieuw
-en bekijk je het logboek:
+Om elke stap van de verbinding te zien terwijl een apparaat wordt toegevoegd, zet je het
+foutopsporingslogboek aan zonder herstart: ga in Ontwikkelhulpmiddelen → Acties naar de
+YAML-modus en voer uit:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Probeer het daarna opnieuw en bekijk het logboek. Voor een apparaat dat al is toegevoegd
+doet **Foutopsporingslogboek (elke stap en de ruwe frames)** in de opties van de
+integratie hetzelfde en zet het daar ook weer uit.
 
 De toegangscode van de module wordt nooit in het logboek geschreven; het MAC-adres wel,
 maskeer het als je het logboek deelt.
@@ -293,7 +298,7 @@ De knop ‘Configureren’ van de integratie:
 | Interval voor uitlezen sensoren, seconden | 30 | temperatuur en compressor komen in een apart verzoek |
 | Sensoren, schakelaars en vermogensbegrenzing | aan | uit laat alleen de climate-entiteit over |
 | Time-out voor antwoord, seconden | 5 | verhoog dit als het apparaat ver van het access point staat |
-| Debugmodus (ruwe pakketten loggen) | uit | schrijft de ruwe frames van elke uitlezing naar het logboek, zonder dat debuglogging nodig is |
+| Foutopsporingslogboek (elke stap en de ruwe frames) | uit | schrijft elke stap van AirCore en de ruwe frames van elke uitlezing meteen naar het logboek, zonder configuration.yaml of herstart; uitgeschakeld is het logboek weer zoals voorheen |
 | Geweigerde functies opnieuw aanbieden | uit | verschijnt zodra het apparaat een functie heeft geweigerd, zie hieronder |
 
 ## Entiteiten

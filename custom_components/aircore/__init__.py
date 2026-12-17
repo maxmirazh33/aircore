@@ -40,6 +40,10 @@ from .device import discover
 
 _LOGGER = logging.getLogger(__name__)
 
+# The units that hold debug logging on, and the level of the logger before the first.
+DEBUG_HOLDERS = f"{DOMAIN}_debug_holders"
+DEBUG_LEVEL_BEFORE = f"{DOMAIN}_debug_level_before"
+
 SEARCH = f"{DOMAIN}_search"
 # The units of an experimental type already named in the log during this run.
 EXPERIMENTAL_LOGGED = f"{DOMAIN}_experimental_logged"
@@ -97,6 +101,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
     entry.async_on_unload(coordinator.async_add_listener(keep_passcode))
 
     entry.runtime_data = coordinator
+    _debug_logging(hass, entry.entry_id, entry.options.get(CONF_DEBUG_PACKETS, False))
 
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
     entry.async_on_unload(entry.add_update_listener(_async_reload))
@@ -162,7 +167,29 @@ async def async_unload_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
     unloaded = await hass.config_entries.async_unload_platforms(entry, _platforms(entry))
     if unloaded:
         entry.runtime_data.device.close()
+        _debug_logging(hass, entry.entry_id, False)
     return unloaded
+
+
+@callback
+def _debug_logging(hass: HomeAssistant, entry_id: str, wanted: bool) -> None:
+    """Debug logging of the integration while any unit has «Debug logging» on.
+
+    It takes effect at once, with no configuration.yaml and no restart. When the last
+    such unit lets go, the level the logger had before comes back, so a level set by
+    Home Assistant's own «Enable debug logging» is left alone.
+    """
+    holders: set[str] = hass.data.setdefault(DEBUG_HOLDERS, set())
+    logger = logging.getLogger(__package__)
+    if wanted:
+        if not holders:
+            hass.data[DEBUG_LEVEL_BEFORE] = logger.level
+        holders.add(entry_id)
+        logger.setLevel(logging.DEBUG)
+    elif entry_id in holders:
+        holders.discard(entry_id)
+        if not holders:
+            logger.setLevel(hass.data.pop(DEBUG_LEVEL_BEFORE, logging.NOTSET))
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: AcConfigEntry) -> None:

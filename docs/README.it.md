@@ -274,14 +274,19 @@ riferiscono che aiuta questo: eliminare l'unità nell'app, reimpostare il suo mo
 e seguire l'abbinamento dell'app solo finché l'unità entra nella rete Wi-Fi, senza
 completare il passaggio «aggiungi dispositivo».
 
-Per vedere ogni passaggio della connessione, attiva il log di debug, riprova e guarda il
-registro:
+Per vedere ogni passaggio della connessione mentre si aggiunge un'unità, attiva il
+registro di debug senza riavviare: in Strumenti per sviluppatori → Azioni passa alla
+modalità YAML ed esegui:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Poi riprova e guarda il registro. Per un'unità già aggiunta, **Registro di debug (ogni
+passaggio e i frame grezzi)** nelle opzioni dell'integrazione fa lo stesso e lo disattiva
+di nuovo.
 
 Il codice di accesso del modulo non viene mai scritto nel registro; il MAC sì, mascheralo
 se pubblichi il log.
@@ -296,7 +301,7 @@ Il pulsante «Configura» dell'integrazione:
 | Lettura dei sensori, secondi | 30 | temperatura e compressore arrivano in una richiesta separata |
 | Sensori, interruttori e limite di potenza | attivo | disattivato lascia solo l'entità climate |
 | Timeout di risposta, secondi | 5 | aumentalo se l'unità è lontana dall'access point |
-| Modalità debug (registra i pacchetti grezzi) | disattivo | scrive nel registro i frame grezzi di ogni lettura, senza bisogno del log di debug |
+| Registro di debug (ogni passaggio e i frame grezzi) | disattivo | scrive subito nel registro ogni passaggio di AirCore e i frame grezzi di ogni interrogazione, senza configuration.yaml né riavvio; disattivato, il registro torna com'era |
 | Offrire di nuovo le funzioni rifiutate dall'unità | disattivato | compare quando l'unità ha rifiutato una funzione, vedi sotto |
 
 ## Entità

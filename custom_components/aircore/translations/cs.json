@@ -123,7 +123,7 @@
           "scan_interval_state": "Interval dotazování nastavení, sekundy",
           "scan_interval_sensor": "Interval dotazování senzorů, sekundy",
           "extra_sensors": "Senzory, spínače a omezení výkonu",
-          "debug_packets": "Ladicí režim (zapisovat nezpracované pakety)",
+          "debug_packets": "Ladicí protokol (každý krok a surové rámce)",
           "timeout": "Časový limit odpovědi, sekundy",
           "forget_refused": "Znovu nabízet funkce, které jednotka odmítla"
         },

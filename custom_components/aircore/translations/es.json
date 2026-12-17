@@ -123,7 +123,7 @@
           "scan_interval_state": "Consulta de ajustes, segundos",
           "scan_interval_sensor": "Consulta de sensores, segundos",
           "extra_sensors": "Sensores, interruptores y límite de potencia",
-          "debug_packets": "Modo de depuración (registrar los paquetes en bruto)",
+          "debug_packets": "Registro de depuración (cada paso y las tramas en bruto)",
           "timeout": "Tiempo de espera de respuesta, segundos",
           "forget_refused": "Volver a ofrecer las funciones que el equipo rechazó"
         },

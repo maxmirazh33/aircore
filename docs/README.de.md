@@ -274,14 +274,19 @@ berichten, dass Folgendes hilft: das Gerät in der App löschen, sein WLAN-Modul
 und die Kopplung der App nur so weit durchlaufen, bis das Gerät dem WLAN beitritt, ohne den
 Schritt „Gerät hinzufügen“ abzuschließen.
 
-Um jeden Schritt der Verbindung zu sehen, aktiviere die Debug-Protokollierung, versuche es
-erneut und schau ins Protokoll:
+Um jeden Schritt der Verbindung zu sehen, während ein Gerät hinzugefügt wird, schalte das
+Debug-Protokoll ohne Neustart ein: Wechsle unter Entwicklerwerkzeuge → Aktionen in den
+YAML-Modus und führe aus:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Versuche es dann erneut und sieh ins Protokoll. Für ein bereits hinzugefügtes Gerät
+erledigt das **Debug-Protokoll (jeder Schritt und die Rohdaten)** in den Optionen der
+Integration dasselbe und schaltet es dort auch wieder aus.
 
 Der Passcode des Moduls wird nie ins Protokoll geschrieben; die MAC schon, verdecke sie,
 wenn du das Protokoll veröffentlichst.
@@ -296,7 +301,7 @@ Die Schaltfläche „Konfigurieren“ der Integration:
 | Abfrageintervall der Sensoren, Sekunden | 30 | Temperatur und Kompressor kommen in einer eigenen Anfrage |
 | Sensoren, Schalter und Leistungsbegrenzung | an | aus lässt nur die Climate-Entität übrig |
 | Antwort-Timeout, Sekunden | 5 | erhöhen, wenn das Gerät weit vom Access Point entfernt steht |
-| Debug-Modus (Rohpakete protokollieren) | aus | schreibt die Rohdaten jeder Abfrage ins Protokoll, ohne dass die Debug-Protokollierung nötig ist |
+| Debug-Protokoll (jeder Schritt und die Rohdaten) | aus | schreibt jeden Schritt von AirCore und die Rohdaten jeder Abfrage sofort ins Protokoll, ohne configuration.yaml und ohne Neustart; ausgeschaltet ist das Protokoll wie zuvor |
 | Abgelehnte Funktionen wieder anbieten | aus | erscheint, sobald das Gerät eine Funktion abgelehnt hat, siehe unten |
 
 ## Entitäten

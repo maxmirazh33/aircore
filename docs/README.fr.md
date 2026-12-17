@@ -281,14 +281,19 @@ réinitialiser son module Wi-Fi, puis suivre l'appairage de l'application seulem
 jusqu'à ce que l'appareil rejoigne le réseau Wi-Fi, sans terminer l'étape « ajouter un
 appareil ».
 
-Pour voir chaque étape de la connexion, activez la journalisation de débogage, réessayez
-et consultez le journal :
+Pour voir chaque étape de la connexion pendant l'ajout d'un appareil, activez le journal
+de débogage sans redémarrer : dans Outils de développement → Actions, passez en mode YAML
+et exécutez:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Réessayez ensuite et consultez le journal. Pour un appareil déjà ajouté, **Journal de
+débogage (chaque étape et les trames brutes)** dans les options de l'intégration fait de
+même et le désactive aussi.
 
 Le code d'accès du module n'est jamais écrit dans le journal ; l'adresse MAC l'est,
 masquez-la si vous publiez le journal.
@@ -303,7 +308,7 @@ Le bouton « Configurer » de l'intégration :
 | Interrogation des capteurs, secondes | 30 | la température et le compresseur arrivent dans une requête séparée |
 | Capteurs, interrupteurs et limitation de puissance | activé | désactivé, il ne reste que l'entité climate |
 | Délai de réponse, secondes | 5 | augmentez-le si l'appareil est loin du point d'accès |
-| Mode débogage (journaliser les paquets bruts) | désactivé | écrit les trames brutes de chaque interrogation dans le journal, sans journalisation de débogage |
+| Journal de débogage (chaque étape et les trames brutes) | désactivé | écrit aussitôt dans le journal chaque étape d'AirCore et les trames brutes de chaque interrogation, sans configuration.yaml ni redémarrage ; désactivé, le journal redevient comme avant |
 | Proposer à nouveau les fonctions refusées par l'appareil | désactivé | apparaît dès que l'appareil a refusé une fonction, voir plus bas |
 
 ## Entités

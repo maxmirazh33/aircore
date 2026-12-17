@@ -123,7 +123,7 @@
           "scan_interval_state": "Interwał odpytywania ustawień, sekundy",
           "scan_interval_sensor": "Interwał odpytywania czujników, sekundy",
           "extra_sensors": "Czujniki, przełączniki i ograniczenie mocy",
-          "debug_packets": "Tryb debugowania (surowe pakiety w logu)",
+          "debug_packets": "Dziennik debugowania (każdy krok i surowe ramki)",
           "timeout": "Limit czasu odpowiedzi, sekundy",
           "forget_refused": "Ponownie oferować funkcje odrzucone przez urządzenie"
         },

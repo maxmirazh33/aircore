@@ -66,13 +66,16 @@ body:
     attributes:
       label: Debug log
       description: |
-        Add to `configuration.yaml`, restart, try again, then copy the lines with `aircore`
-        from Settings → System → Logs → full log:
+        For a unit that is added, switch on «Debug logging» in the options of the
+        integration. For a unit that cannot be added, run this in Developer tools → Actions
+        (YAML mode) instead — neither needs a restart:
         ```yaml
-        logger:
-          logs:
-            custom_components.aircore: debug
+        action: logger.set_level
+        data:
+          custom_components.aircore: debug
         ```
+        Try again, then copy the lines with `aircore` from Settings → System → Logs →
+        full log.
       render: text
   - type: textarea
     id: diagnostics

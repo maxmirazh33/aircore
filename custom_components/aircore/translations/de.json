@@ -123,7 +123,7 @@
           "scan_interval_state": "Abfrageintervall der Einstellungen, Sekunden",
           "scan_interval_sensor": "Abfrageintervall der Sensoren, Sekunden",
           "extra_sensors": "Sensoren, Schalter und Leistungsbegrenzung",
-          "debug_packets": "Debug-Modus (Rohpakete protokollieren)",
+          "debug_packets": "Debug-Protokoll (jeder Schritt und die Rohdaten)",
           "timeout": "Antwort-Timeout, Sekunden",
           "forget_refused": "Abgelehnte Funktionen wieder anbieten"
         },

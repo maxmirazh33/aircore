@@ -264,14 +264,18 @@ göre şu yardımcı oluyor: cihazı uygulamada silin, Wi-Fi modülünü sıfır
 uygulamanın eşleştirmesini yalnızca cihaz Wi-Fi ağına katılana kadar sürdürün, “cihaz
 ekle” adımını tamamlamayın.
 
-Bağlantının her adımını görmek için hata ayıklama günlüğünü etkinleştirin, yeniden
-deneyin ve günlüğe bakın:
+Bir cihaz eklenirken bağlantının her adımını görmek için hata ayıklama günlüğünü yeniden
+başlatmadan açın: Geliştirici araçları → Eylemler'de YAML moduna geçin ve şunu çalıştırın:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Sonra yeniden deneyin ve günlüğe bakın. Eklenmiş bir cihaz için entegrasyon
+seçeneklerindeki **Hata ayıklama günlüğü (her adım ve ham çerçeveler)** aynısını yapar ve
+onu yeniden kapatır.
 
 Modülün erişim kodu günlüğe asla yazılmaz; MAC ise yazılır, günlüğü paylaşacaksanız onu
 gizleyin.
@@ -286,7 +290,7 @@ Entegrasyondaki “Yapılandır” düğmesi:
 | Sensörlerin sorgulanması, saniye | 30 | sıcaklık ve kompresör ayrı bir istekle gelir |
 | Sensörler, anahtarlar ve güç sınırı | açık | kapalıyken yalnızca climate varlığı kalır |
 | Yanıt zaman aşımı, saniye | 5 | cihaz erişim noktasından uzaksa artırın |
-| Hata ayıklama modu (ham paketleri günlüğe yaz) | kapalı | her sorgunun ham çerçevelerini günlüğe yazar, hata ayıklama günlüğü gerekmez |
+| Hata ayıklama günlüğü (her adım ve ham çerçeveler) | kapalı | AirCore'un her adımını ve her sorgunun ham çerçevelerini configuration.yaml ya da yeniden başlatma olmadan hemen günlüğe yazar; kapatıldığında günlük eskisi gibi olur |
 | Cihazın reddettiği işlevleri yeniden sun | kapalı | cihaz bir işlevi reddettiğinde görünür, aşağıya bakın |
 
 ## Varlıklar

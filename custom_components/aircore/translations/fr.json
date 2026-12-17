@@ -123,7 +123,7 @@
           "scan_interval_state": "Interrogation des réglages, secondes",
           "scan_interval_sensor": "Interrogation des capteurs, secondes",
           "extra_sensors": "Capteurs, interrupteurs et limitation de puissance",
-          "debug_packets": "Mode débogage (journaliser les paquets bruts)",
+          "debug_packets": "Journal de débogage (chaque étape et les trames brutes)",
           "timeout": "Délai de réponse, secondes",
           "forget_refused": "Proposer à nouveau les fonctions refusées par l'appareil"
         },

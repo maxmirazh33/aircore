@@ -260,13 +260,18 @@ on the local network once the unit is added to the app. Owners report that this 
 delete the unit in the app, reset its WiFi module, and go through the app's pairing only
 until the unit joins the WiFi network, without finishing the «add device» step.
 
-To see every step of the connection, enable debug logging, try again and look at the log:
+To see every step of the connection while a unit is being added, switch debug logging on
+without a restart: in Developer tools → Actions switch to YAML mode and run:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Then try again and look at the log. For a unit that is added, **Debug logging (every step
+and the raw frames)** in the options of the integration does the same and switches it off
+again.
 
 The passcode of the module is never written to the log; the MAC is, mask it if you post
 the log.
@@ -281,7 +286,7 @@ The «Configure» button on the integration:
 | Sensor poll, seconds | 30 | temperature and compressor come in a separate request |
 | Sensors, switches and power limit | on | off leaves only the climate entity |
 | Response timeout, seconds | 5 | raise it if the unit sits far from the access point |
-| Debug mode (log raw packets) | off | writes the raw frames of every poll to the log, no debug logging needed |
+| Debug logging (every step and the raw frames) | off | writes every step of AirCore and the raw frames of every poll to the log at once, with no configuration.yaml or restart; switched off, the log is as before |
 | Offer the functions the unit turned down again | off | shown once the unit has turned a function down, see below |
 
 ## Entities

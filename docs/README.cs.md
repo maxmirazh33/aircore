@@ -256,14 +256,18 @@ síti odpovídat, jakmile je jednotka přidána do aplikace. Majitelé hlásí, 
 smažte jednotku v aplikaci, resetujte její modul Wi-Fi a projděte párování v aplikaci jen
 do chvíle, kdy se jednotka připojí k síti Wi-Fi, bez dokončení kroku „přidat zařízení“.
 
-Chcete-li vidět každý krok spojení, zapněte ladicí protokolování, zkuste to znovu a
-podívejte se do protokolu:
+Chcete-li vidět každý krok připojení při přidávání jednotky, zapněte ladicí protokol bez
+restartu: v Nástrojích pro vývojáře → Akce přepněte do režimu YAML a spusťte:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Pak to zkuste znovu a podívejte se do protokolu. U již přidané jednotky totéž dělá
+**Ladicí protokol (každý krok a surové rámce)** v možnostech integrace, kde se také
+vypíná.
 
 Přístupový kód modulu se do protokolu nikdy nezapisuje; MAC ano — zamaskujte ji, pokud
 protokol zveřejňujete.
@@ -278,7 +282,7 @@ Tlačítko „Konfigurovat“ u integrace:
 | Interval dotazování senzorů, sekundy | 30 | teplota a kompresor přicházejí v samostatném požadavku |
 | Senzory, spínače a omezení výkonu | zapnuto | vypnutí ponechá jen entitu climate |
 | Časový limit odpovědi, sekundy | 5 | zvyšte ho, pokud je jednotka daleko od přístupového bodu |
-| Ladicí režim (zapisovat nezpracované pakety) | vypnuto | zapisuje do protokolu nezpracované rámce každého dotazování, bez potřeby ladicího protokolování |
+| Ladicí protokol (každý krok a surové rámce) | vypnuto | hned zapisuje do protokolu každý krok AirCore a surové rámce každého dotazu, bez configuration.yaml a bez restartu; po vypnutí je protokol jako dřív |
 | Znovu nabízet funkce, které jednotka odmítla | vypnuto | objeví se, jakmile jednotka odmítla funkci, viz níže |
 
 ## Entity

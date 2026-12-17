@@ -294,6 +294,11 @@
       "power_limit": {
         "name": "Poziom ograniczenia mocy"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "Sprawdź funkcje"
+      }
     }
   },
   "exceptions": {
@@ -305,6 +310,9 @@
     },
     "read_failed": {
       "message": "Nie udało się odczytać klimatyzatora: {error}"
+    },
+    "check_running": {
+      "message": "Sprawdzanie funkcji już trwa."
     }
   },
   "selector": {

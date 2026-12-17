@@ -58,8 +58,12 @@ bits); byte 24 — compressor output, 70 meaning full and 0 stopped; byte 12 bit
 defrosting (bit 3 of the same byte is the indoor fan running, bit 4 the oil return);
 byte 29 — the fault code, 0 while all is well. Byte 23 is the suction pipe, 25 and 26
 the current and the supply voltage of the compressor, 19 and 27 the expansion valves,
-30 an energy counter; their scales are not checked on a running unit yet, and AirCore
-does not show them. The outdoor readings freeze a few minutes after the unit is
+30 an energy counter. Heating at −12 °C outside, a unit at hand showed the current
+rising from 1 to 11 with the compressor output and the voltage at 150–176 running and
+about 160 idle — twice that is the DC bus of the inverter — while the suction byte
+stayed at 57 and the energy counter at 0, as if neither had a sensor behind it. Byte 13
+was the indoor fan stage (0–6) and byte 14 rose to 88–110 with it. Without a meter the
+scales stay unknown, so AirCore does not show these bytes. The outdoor readings freeze a few minutes after the unit is
 switched off.
 
 A write sends the whole settings block back. Bits the integration has no name for —

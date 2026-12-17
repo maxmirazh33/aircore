@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 import logging
+from unittest.mock import AsyncMock, patch
 
 from homeassistant.core import HomeAssistant
 import pytest
@@ -9,10 +10,12 @@ import pytest
 from custom_components.aircore.capabilities import (
     ATTEMPTS_TO_MARK,
     READS_TO_REFUSE,
+    RULES,
     Capabilities,
     usable_now,
 )
 from custom_components.aircore.const import MODE_AUTO, MODE_COOL, MODE_DRY, MODE_FAN, MODE_HEAT
+from custom_components.aircore.coordinator import AcCoordinator
 from custom_components.aircore.device import AcState
 
 MAC = "aa:bb:cc:dd:ee:ff"
@@ -165,3 +168,85 @@ async def test_marks_survive_a_restart_and_can_be_forgotten(hass: HomeAssistant)
     assert after.refused == {}
 
     await after.async_remove()
+
+
+class _Unit:
+    """A unit that drops the functions it lacks and keeps the rest."""
+
+    def __init__(self, lacks: set[str], **state) -> None:
+        self.mac = MAC
+        self.host = "127.0.0.1"
+        self.lacks = lacks
+        self.state = _state(**state)
+        self.writes: list[AcState] = []
+
+    async def write_state(self, state: AcState) -> None:
+        self.writes.append(replace(state))
+        self.state = replace(state, **dict.fromkeys(self.lacks & set(RULES), False))
+
+    async def read_state(self) -> bytes:
+        return b""
+
+    def parse_state(self, data: bytes, target: AcState) -> AcState:
+        for name in AcState.__dataclass_fields__:
+            setattr(target, name, getattr(self.state, name))
+        return target
+
+
+def _checking(hass: HomeAssistant, unit: _Unit) -> AcCoordinator:
+    coordinator = AcCoordinator(hass, unit, "Device", 30, 30, False)  # type: ignore[arg-type]
+    unit.parse_state(b"", coordinator.state)
+    coordinator.async_request_refresh = AsyncMock()  # type: ignore[method-assign]
+    return coordinator
+
+
+async def test_the_check_finds_what_the_unit_has(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+) -> None:
+    unit = _Unit({"power_limit", "child_lock", "windless"}, health=True)
+    coordinator = _checking(hass, unit)
+
+    with (
+        patch("custom_components.aircore.coordinator.CHECK_PAUSE", 0),
+        caplog.at_level(logging.INFO),
+    ):
+        outcome = await coordinator.async_check_functions()
+
+    assert set(outcome["lacks"]) == {"power_limit", "child_lock", "windless"}
+    assert "health" in outcome["has"] and "eco" in outcome["has"]
+    # Cooling: no auxiliary heat to check, and self-clean is never switched.
+    assert "aux_heat" in outcome["unchecked"]
+    assert not any("clean" in fields for fields in outcome.values())
+    assert coordinator.capabilities.refused.keys() == {"power_limit", "child_lock", "windless"}
+    assert not coordinator.capabilities.offered("child_lock", coordinator.state)
+    # Everything switched on is switched back off; power and mode are left alone.
+    assert unit.state == _state(health=True)
+    assert all(write.power and write.mode == MODE_COOL for write in unit.writes)
+    assert "lacks power_limit, child_lock, windless;" in caplog.text
+
+
+async def test_a_confirmed_function_is_never_marked(hass: HomeAssistant) -> None:
+    """Shown on once, a drop later is something else — a remote, say."""
+    capabilities = Capabilities(hass, MAC)
+    capabilities.read(_state(eco=True))
+    for _ in range(ATTEMPTS_TO_MARK):
+        _refuse(capabilities, "eco", True, _state())
+    assert capabilities.has("eco")
+
+
+async def test_a_change_of_mode_during_the_check_proves_nothing(hass: HomeAssistant) -> None:
+    unit = _Unit({"eco"})
+    coordinator = _checking(hass, unit)
+    original = unit.write_state
+
+    async def switched_to_heating(state: AcState) -> None:
+        await original(state)
+        if state.eco:
+            unit.state = replace(unit.state, mode=MODE_HEAT)
+
+    unit.write_state = switched_to_heating  # type: ignore[method-assign]
+    with patch("custom_components.aircore.coordinator.CHECK_PAUSE", 0):
+        outcome = await coordinator.async_check_functions()
+
+    assert "eco" in outcome["unchecked"]
+    assert coordinator.capabilities.has("eco")

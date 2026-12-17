@@ -34,6 +34,10 @@ async def async_get_config_entry_diagnostics(
         "transport": device.transport,
         "device_type": f"0x{device.devtype:04X}" if broadlink else None,
         "experimental": broadlink and device.devtype in EXPERIMENTAL_DEVICE_TYPES,
+        "functions": {
+            "has": sorted(coordinator.capabilities.confirmed),
+            "lacks": sorted(coordinator.capabilities.refused),
+        },
         "state": {
             "power": state.power,
             "mode": state.mode,
@@ -51,6 +55,12 @@ async def async_get_config_entry_diagnostics(
             "aux_heat": state.aux_heat,
             "power_limit": state.power_limit,
             "power_limit_value": state.power_limit_value,
+            "child_lock": state.child_lock,
+            "comfort_wind": state.comfort_wind,
+            "windless": state.windless,
+            "fresh_air": state.fresh_air,
+            "presence": state.presence,
+            "air_quality_light": state.air_quality_light,
             "fixation_vertical": state.fixation_vertical,
             "fixation_horizontal": state.fixation_horizontal,
             "ambient_temperature": state.ambient_temperature,

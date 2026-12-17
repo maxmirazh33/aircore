@@ -304,9 +304,10 @@ Her klima için bir cihaz:
 - **anahtarlar** — ekran, uyku modu, ekonomi modu, iyonizer, kendi kendini temizleme,
   kapandıktan sonra kurutma, kumandadaki termometre (iFeel), yardımcı ısıtma, güç
   sınırı;
-- **az sayıda modelde bulunan işlevlerin anahtarları**, cihaz sayfasında
-  etkinleştirene kadar devre dışı — çocuk kilidi, konforlu üfleme, rüzgârsız soğutma,
-  taze hava, varlık algılama, hava kalitesi ışığı;
+- **az sayıda modelde bulunan işlevlerin anahtarları** — çocuk kilidi, konforlu üfleme,
+  rüzgârsız soğutma, taze hava, varlık algılama, hava kalitesi ışığı; bunlardan biri
+  olmayan cihaz onu reddeder, aşağıya bakın;
+- **düğme** — işlevleri denetle;
 - **sayı** — güç sınırı seviyesi.
 
 ![Bir cihazın cihaz sayfası.](images/device-tr.png)
@@ -359,6 +360,12 @@ daraltır:
   günlük hangisi olduğunu söyler. Cihaz daha sonra onu kendisi açık bildirirse, örneğin
   kumandadan ayarlandığında, yeniden sunulur. Seçeneklerdeki **Cihazın reddettiği
   işlevleri yeniden sun** bunların hepsini unutturur.
+- Cihaz sayfasındaki **İşlevleri denetle** bunu bir kerede bulur: geçerli moda uyan her
+  işlevi açıp hemen kapatır ve cihazın tuttuğunu hatırlar. Güç ve mod olduğu gibi
+  kalır; başka bir modun işlevi o modda yeniden basılarak denetlenir. Kendi kendini
+  temizleme dışarıda bırakılır, çünkü iç eşanjörü donduran bir döngü başlatır. Cihaz her
+  komutta bip sesi çıkarır. Cihazın açık olarak bildirdiği bir işlev asla eksik
+  sayılmaz.
 - **Arkasında termometre olmayan bir sensör** boş kalır ya da hiç değişmeyen bir değer
   gösterir. **Buz çözme**, hiç buz çözmeyen bir cihazda kapalı kalır.
 

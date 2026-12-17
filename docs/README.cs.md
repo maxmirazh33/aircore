@@ -295,9 +295,10 @@ Jedno zařízení na klimatizaci:
 - **diagnostický senzor** — kód poruchy;
 - **spínače** — displej, noční režim, úsporný režim, ionizátor, samočištění, vysušení po
   vypnutí, teploměr v ovladači (iFeel), přídavné topení, omezení výkonu;
-- **vypínače funkcí, které má jen málo modelů**, vypnuté, dokud je nezapnete na stránce
-  zařízení — dětský zámek, komfortní proudění, chlazení bez průvanu, čerstvý vzduch,
-  detekce přítomnosti, kontrolka kvality vzduchu;
+- **vypínače funkcí, které má jen málo modelů** — dětský zámek, komfortní proudění,
+  chlazení bez průvanu, čerstvý vzduch, detekce přítomnosti, kontrolka kvality vzduchu;
+  jednotka bez některé z nich ji odmítne, viz níže;
+- **tlačítko** — zkontrolovat funkce;
 - **číslo** — úroveň omezení výkonu.
 
 ![Stránka zařízení jednotky.](images/device-cs.png)
@@ -350,6 +351,12 @@ každá dostane všechny entity a AirCore je sám zužuje:
   záznam říká, která. Pokud ji jednotka později sama nahlásí jako zapnutou, třeba z
   dálkového ovladače, je znovu nabízena. **Znovu nabízet funkce, které jednotka odmítla**
   v možnostech to vše zapomene.
+- **Zkontrolovat funkce** na stránce zařízení to zjistí najednou: zapne a hned vypne
+  každou funkci, která odpovídá aktuálnímu režimu, a zapamatuje si, co jednotka
+  podrží. Napájení a režim zůstanou, jak jsou, takže funkci jiného režimu zkontrolujete
+  dalším stiskem v tom režimu; samočištění se vynechává, protože spouští cyklus, který
+  zamrazí vnitřní výměník. Jednotka při každém příkazu pípne. Funkce, kterou jednotka
+  nahlásila jako zapnutou, se nikdy nepovažuje za chybějící.
 - **Senzor bez teploměru** zůstává prázdný nebo ukazuje hodnotu, která se nikdy nemění.
   **Odmrazování** zůstává vypnuté u jednotky, která nikdy neodmrazuje.
 

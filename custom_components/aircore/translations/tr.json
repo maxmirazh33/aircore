@@ -294,6 +294,11 @@
       "power_limit": {
         "name": "Güç sınırı seviyesi"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "İşlevleri denetle"
+      }
     }
   },
   "exceptions": {
@@ -305,6 +310,9 @@
     },
     "read_failed": {
       "message": "Klima okunamadı: {error}"
+    },
+    "check_running": {
+      "message": "Bir işlev denetimi zaten sürüyor."
     }
   },
   "selector": {

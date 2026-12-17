@@ -294,6 +294,11 @@
       "power_limit": {
         "name": "Niveau vermogensbegrenzing"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "Functies controleren"
+      }
     }
   },
   "exceptions": {
@@ -305,6 +310,9 @@
     },
     "read_failed": {
       "message": "De airco kon niet worden uitgelezen: {error}"
+    },
+    "check_running": {
+      "message": "Er loopt al een controle van de functies."
     }
   },
   "selector": {

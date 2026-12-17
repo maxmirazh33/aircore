@@ -4,6 +4,8 @@ from dataclasses import replace
 import logging
 from unittest.mock import patch
 
+from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN
+from homeassistant.components.button import SERVICE_PRESS
 from homeassistant.components.climate import (
     ATTR_CURRENT_TEMPERATURE,
     ATTR_FAN_MODE,
@@ -647,3 +649,22 @@ async def test_a_refused_function_is_offered_again_from_the_options(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert CONF_FORGET_REFUSED not in mock_config_entry.options
     assert hass.states.get("switch.air_conditioner_power_limit").state == STATE_OFF
+
+
+async def test_the_check_button_marks_what_the_unit_dropped(
+    hass: HomeAssistant, setup_integration, mock_device
+) -> None:
+    """The captured unit answers every reading the same, so it keeps nothing switched on."""
+    with patch("custom_components.aircore.coordinator.CHECK_PAUSE", 0):
+        await hass.services.async_call(
+            BUTTON_DOMAIN,
+            SERVICE_PRESS,
+            {ATTR_ENTITY_ID: "button.air_conditioner_check_functions"},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+
+    assert hass.states.get("switch.air_conditioner_child_lock").state == STATE_UNAVAILABLE
+    assert hass.states.get("switch.air_conditioner_power_limit").state == STATE_UNAVAILABLE
+    # Already on in the captured settings: the unit has it, nothing to switch.
+    assert hass.states.get("switch.air_conditioner_display").state == STATE_ON

@@ -49,6 +49,7 @@ type AcConfigEntry = ConfigEntry[AcCoordinator]
 PLATFORMS = [
     Platform.CLIMATE,
     Platform.BINARY_SENSOR,
+    Platform.BUTTON,
     Platform.NUMBER,
     Platform.SENSOR,
     Platform.SWITCH,

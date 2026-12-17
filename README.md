@@ -298,9 +298,10 @@ One device per air conditioner:
 - **diagnostic sensor** — fault code;
 - **switches** — display, sleep mode, economy mode, ionizer, self-clean, dry after
   shutdown, remote thermometer (iFeel), auxiliary heat, power limit;
-- **switches of functions few models have**, disabled until you enable them on the
-  device page — child lock, comfortable wind, windless cooling, fresh air, presence
-  sensing, air quality light;
+- **switches of functions few models have** — child lock, comfortable wind, windless
+  cooling, fresh air, presence sensing, air quality light; a unit without one turns it
+  down, see below;
+- **button** — check functions;
 - **number** — power limit level.
 
 ![The device page of a unit.](docs/images/device-en.png)
@@ -355,6 +356,12 @@ so every unit gets the full set of entities, and AirCore narrows them down by it
   good; the log says which. If the unit later reports it on, set from the remote, say,
   it is offered again. **Offer the functions the unit turned down again** in the options
   forgets all of it.
+- **Check functions** on the device page finds this out at once: it switches each
+  function that fits the current mode on and back off and keeps what the unit keeps.
+  Power and mode stay as they are, so a function of another mode is checked by pressing
+  again in that mode; self-clean is left out, as it starts a cycle that freezes the
+  indoor coil. The unit beeps at every command. A function the unit has reported on is
+  never taken for missing.
 - **A sensor with no thermometer behind it** stays empty or shows a value that never
   changes. **Defrost** stays off on a unit that never defrosts.
 

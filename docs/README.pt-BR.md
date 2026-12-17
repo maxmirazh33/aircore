@@ -309,9 +309,10 @@ Um dispositivo por ar-condicionado:
 - **interruptores** — display, modo noturno, modo econômico, ionizador, autolimpeza,
   secagem após desligar, termômetro do controle remoto (iFeel), aquecimento auxiliar,
   limite de potência;
-- **interruptores de funções que poucos modelos têm**, desativados até você ativá-los na
-  página do dispositivo — trava infantil, vento confortável, resfriamento sem corrente,
-  ar fresco, detecção de presença, luz de qualidade do ar;
+- **interruptores de funções que poucos modelos têm** — trava infantil, vento
+  confortável, resfriamento sem corrente, ar fresco, detecção de presença, luz de
+  qualidade do ar; um aparelho sem alguma delas a recusa, veja abaixo;
+- **botão** — verificar funções;
 - **número** — nível do limite de potência.
 
 ![A página do dispositivo de um aparelho.](images/device-pt-BR.png)
@@ -368,6 +369,12 @@ AirCore as restringe sozinho:
   registro diz qual. Se depois o aparelho a informar ligada, pelo controle remoto, por
   exemplo, ela volta a ser oferecida. **Oferecer de novo as funções que o aparelho
   recusou** nas opções esquece tudo isso.
+- **Verificar funções**, na página do dispositivo, descobre isso de uma vez: liga e
+  desliga em seguida cada função que combina com o modo atual e guarda o que o aparelho
+  mantém. A energia e o modo ficam como estão, então uma função de outro modo é
+  verificada apertando de novo nesse modo; a autolimpeza fica de fora, pois inicia um
+  ciclo que congela a serpentina interna. O aparelho apita a cada comando. Uma função que
+  o aparelho informou ligada nunca é tida como ausente.
 - **Um sensor sem termômetro por trás** fica vazio ou mostra um valor que nunca muda.
   **Degelo** fica desligado em um aparelho que nunca degela.
 

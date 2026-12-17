@@ -137,6 +137,11 @@
       "air_quality_light": {
         "default": "mdi:lightbulb-outline"
       }
+    },
+    "button": {
+      "check_functions": {
+        "default": "mdi:clipboard-check-outline"
+      }
     }
   }
 }

@@ -315,9 +315,10 @@ Un dispositivo per condizionatore:
 - **interruttori** — display, modalità notte, modalità risparmio, ionizzatore,
   autopulizia, asciugatura dopo lo spegnimento, termometro del telecomando (iFeel),
   riscaldamento ausiliario, limite di potenza;
-- **interruttori di funzioni che hanno pochi modelli**, disattivati finché non li attivi
-  nella pagina del dispositivo — blocco bambini, vento comfort, raffrescamento senza
-  getto, aria fresca, rilevamento presenza, spia qualità dell'aria;
+- **interruttori di funzioni che hanno pochi modelli** — blocco bambini, vento
+  comfort, raffrescamento senza getto, aria fresca, rilevamento presenza, spia qualità
+  dell'aria; un'unità che non ne ha una la rifiuta, vedi sotto;
+- **pulsante** — verifica funzioni;
 - **numero** — livello del limite di potenza.
 
 ![La pagina del dispositivo di un'unità.](images/device-it.png)
@@ -376,6 +377,13 @@ restringe da sé:
   il registro dice quale. Se in seguito l'unità la segnala attiva, impostata dal
   telecomando per esempio, viene di nuovo offerta. **Offrire di nuovo le funzioni
   rifiutate dall'unità** nelle opzioni dimentica tutto questo.
+- **Verifica funzioni**, nella pagina del dispositivo, lo scopre subito: accende e
+  spegne subito ogni funzione adatta alla modalità attuale e ricorda ciò che l'unità
+  mantiene. Accensione e modalità restano come sono, quindi una funzione di un'altra
+  modalità si verifica premendo di nuovo in quella modalità; l'autopulizia è esclusa,
+  perché avvia un ciclo che congela la batteria interna. L'unità emette un bip a ogni
+  comando. Una funzione che l'unità ha segnalato attiva non viene mai considerata
+  assente.
 - **Un sensore senza termometro dietro** resta vuoto o mostra un valore che non cambia
   mai. **Sbrinamento** resta spento su un'unità che non sbrina mai.
 

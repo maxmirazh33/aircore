@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+from dataclasses import replace
 from datetime import timedelta
 import logging
 from typing import Any
@@ -11,8 +13,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import update_coordinator
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .capabilities import Capabilities
-from .const import DOMAIN
+from .capabilities import RULES, Capabilities, usable_now
+from .const import DOMAIN, POWER_LIMIT_MAX
 from .device import AcDevice, AcError, AcNoAnswerError, AcState
 
 # Home Assistant older than 2026.12 has no class of its own for an unreachable device.
@@ -21,6 +23,12 @@ UpdateFailedUnreachable: type[UpdateFailed] = getattr(
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# Seconds between switching a function on and each of the two readings that follow.
+CHECK_PAUSE = 4.0
+# Switched on and back off by «Check functions»: every function with a switch but
+# self-clean, which would start a cycle that freezes the indoor coil.
+CHECKED = tuple(field for field in RULES if field != "clean")
 
 
 class AcCoordinator(DataUpdateCoordinator[AcState]):
@@ -48,6 +56,7 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
         self.debug_packets = debug_packets
         self.firmware_version: str | None = None
         self._ticks = 0
+        self._checking = False
 
         base = min(state_interval, sensor_interval)
         self._state_every = max(1, round(state_interval / base))
@@ -111,6 +120,75 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
             self.firmware_version = str(await self.device.read_firmware_version())
         except AcError as err:
             _LOGGER.debug("%s: firmware version not available: %s", self.device.mac, err)
+
+    async def async_check_functions(self) -> dict[str, list[str]]:
+        """Switch each function that fits the state on and back off, and see what stays.
+
+        Power and mode are left alone, so a function of another mode stays unchecked.
+        A function that is on already is one the unit has.
+        """
+        outcome: dict[str, list[str]] = {"has": [], "lacks": [], "unchecked": []}
+        if self._checking:
+            raise HomeAssistantError(translation_domain=DOMAIN, translation_key="check_running")
+        self._checking = True
+        try:
+            for field in CHECKED:
+                state = self.state
+                if getattr(state, field):
+                    self.capabilities.checked(field, kept=True)
+                    outcome["has"].append(field)
+                    continue
+                if not usable_now(field, state):
+                    outcome["unchecked"].append(field)
+                    continue
+                kept = await self._check(field, state)
+                if kept is None:
+                    outcome["unchecked"].append(field)
+                    continue
+                self.capabilities.checked(field, kept)
+                outcome["has" if kept else "lacks"].append(field)
+        except AcError as err:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="command_rejected",
+                translation_placeholders={"error": str(err)},
+            ) from err
+        finally:
+            self._checking = False
+            self.async_update_listeners()
+        _LOGGER.info(
+            "%s: the unit has %s, lacks %s; not checked in this state: %s",
+            self.device.mac,
+            ", ".join(outcome["has"]) or "—",
+            ", ".join(outcome["lacks"]) or "—",
+            ", ".join(outcome["unchecked"]) or "—",
+        )
+        await self.async_request_refresh()
+        return outcome
+
+    async def _check(self, field: str, state: AcState) -> bool | None:
+        """Whether the unit keeps the function on; None when it changed state meanwhile."""
+        changes: dict[str, Any] = {field: True}
+        if field == "power_limit":
+            # Full output: on, the limit restricts nothing.
+            changes["power_limit_value"] = POWER_LIMIT_MAX
+        await self.device.write_state(replace(state, **changes))
+        kept: bool | None = True
+        reading = state
+        for _ in range(2):
+            await asyncio.sleep(CHECK_PAUSE)
+            reading = self.device.parse_state(await self.device.read_state(), AcState())
+            if reading.power != state.power or reading.mode != state.mode:
+                kept = None
+                break
+            kept = kept and bool(getattr(reading, field))
+        # Back to how it was, keeping whatever else changed meanwhile.
+        restore: dict[str, Any] = {field: False}
+        if field == "power_limit":
+            restore["power_limit_value"] = state.power_limit_value
+        await self.device.write_state(replace(reading, **restore))
+        self.device.parse_state(await self.device.read_state(), self.state)
+        return kept
 
     async def async_write(self, **changes: Any) -> None:
         """Change device settings.

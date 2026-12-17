@@ -87,14 +87,13 @@ SWITCHES: tuple[AcSwitchDescription, ...] = (
         field="power_limit",
         value=lambda state: state.power_limit,
     ),
-    # Functions few models have: disabled until the owner of such a unit turns them on.
+    # Functions few models have. A unit without one turns it down, and the switch goes.
     *(
         AcSwitchDescription(
             key=key,
             translation_key=key,
             field=key,
             value=_flag(key),
-            entity_registry_enabled_default=False,
         )
         for key in (
             "child_lock",

@@ -322,9 +322,10 @@ Un appareil par climatiseur :
 - **interrupteurs** — affichage, mode nuit, mode économie, ioniseur, autonettoyage, séchage
   après arrêt, thermomètre de la télécommande (iFeel), chauffage d'appoint, limitation de
   puissance ;
-- **interrupteurs de fonctions que peu de modèles possèdent**, désactivés tant que vous
-  ne les activez pas sur la page de l'appareil — sécurité enfant, vent confort, froid sans
-  courant d'air, air frais, détection de présence, voyant de qualité de l'air ;
+- **interrupteurs de fonctions que peu de modèles possèdent** — sécurité enfant, vent
+  confort, froid sans courant d'air, air frais, détection de présence, voyant de qualité
+  de l'air ; un appareil qui n'en a pas une la refuse, voir plus bas ;
+- **bouton** — vérifier les fonctions ;
 - **nombre** — niveau de limitation de puissance.
 
 ![La page d'un appareil.](images/device-fr.png)
@@ -386,6 +387,13 @@ entités, et AirCore les restreint lui-même :
   le journal dit laquelle. Si l'appareil la signale plus tard comme activée, réglée depuis
   la télécommande par exemple, elle est de nouveau proposée. **Proposer à nouveau les
   fonctions refusées par l'appareil** dans les options oublie tout cela.
+- **Vérifier les fonctions**, sur la page de l'appareil, le découvre d'un coup : il
+  active puis éteint aussitôt chaque fonction qui convient au mode en cours et retient
+  ce que l'appareil garde. L'alimentation et le mode restent tels quels : une fonction
+  d'un autre mode se vérifie en appuyant à nouveau dans ce mode ; l'autonettoyage est
+  laissé de côté, car il lance un cycle qui givre l'échangeur intérieur. L'appareil bipe
+  à chaque commande. Une fonction que l'appareil a signalée activée n'est jamais
+  considérée comme absente.
 - **Un capteur sans thermomètre derrière** reste vide ou affiche une valeur qui ne change
   jamais. **Dégivrage** reste éteint sur un appareil qui ne dégivre jamais.
 

@@ -313,9 +313,10 @@ Ein Gerät pro Klimaanlage:
 - **Schalter** – Display, Schlafmodus, Sparmodus, Ionisator, Selbstreinigung, Trocknen
   nach dem Ausschalten, Thermometer in der Fernbedienung (iFeel), Zusatzheizung,
   Leistungsbegrenzung;
-- **Schalter für Funktionen, die nur wenige Modelle haben**, deaktiviert, bis du sie
-  auf der Geräteseite aktivierst – Kindersicherung, Komfortwind, Kühlen ohne Luftzug,
-  Frischluft, Anwesenheitserkennung, Luftqualitätsleuchte;
+- **Schalter für Funktionen, die nur wenige Modelle haben** – Kindersicherung,
+  Komfortwind, Kühlen ohne Luftzug, Frischluft, Anwesenheitserkennung,
+  Luftqualitätsleuchte; ein Gerät ohne eine davon lehnt sie ab, siehe unten;
+- **Taste** – Funktionen prüfen;
 - **Zahl** – Stufe der Leistungsbegrenzung.
 
 ![Die Geräteseite eines Geräts.](images/device-de.png)
@@ -373,6 +374,13 @@ grenzt sie selbst ein:
   nicht verfügbar; das Protokoll nennt sie. Meldet das Gerät sie später selbst als an,
   etwa von der Fernbedienung gesetzt, wird sie wieder angeboten. **Abgelehnte Funktionen
   wieder anbieten** in den Optionen vergisst all das.
+- **Funktionen prüfen** auf der Geräteseite findet das sofort heraus: Es schaltet jede
+  Funktion, die zum aktuellen Modus passt, ein und gleich wieder aus und merkt sich, was
+  das Gerät behält. Stromzustand und Modus bleiben, wie sie sind; eine Funktion eines
+  anderen Modus prüft man mit einem weiteren Druck in diesem Modus. Die Selbstreinigung
+  bleibt außen vor, weil sie einen Zyklus startet, der den Innenwärmetauscher vereist.
+  Das Gerät piept bei jedem Befehl. Eine Funktion, die das Gerät einmal als an gemeldet
+  hat, gilt nie als fehlend.
 - **Ein Sensor ohne Thermometer dahinter** bleibt leer oder zeigt einen Wert, der sich nie
   ändert. **Abtauen** bleibt aus bei einem Gerät, das nie abtaut.
 

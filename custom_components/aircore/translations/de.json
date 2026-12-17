@@ -294,6 +294,11 @@
       "power_limit": {
         "name": "Stufe der Leistungsbegrenzung"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "Funktionen prüfen"
+      }
     }
   },
   "exceptions": {
@@ -305,6 +310,9 @@
     },
     "read_failed": {
       "message": "Die Klimaanlage konnte nicht gelesen werden: {error}"
+    },
+    "check_running": {
+      "message": "Eine Prüfung der Funktionen läuft bereits."
     }
   },
   "selector": {

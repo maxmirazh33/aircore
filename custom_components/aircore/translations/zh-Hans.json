@@ -294,6 +294,11 @@
       "power_limit": {
         "name": "功率限制等级"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "检查功能"
+      }
     }
   },
   "exceptions": {
@@ -305,6 +310,9 @@
     },
     "read_failed": {
       "message": "无法读取空调：{error}"
+    },
+    "check_running": {
+      "message": "功能检查已在进行中。"
     }
   },
   "selector": {

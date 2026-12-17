@@ -14,6 +14,10 @@ state where it works and the unit reports it back unchanged twice in a row, the
 function is remembered as one this unit lacks, and its control is no longer offered.
 The unit itself undoes that: once it reports the function in the refused state — set
 from the remote, say — the mark goes. The options of the integration forget all marks.
+
+A function the unit has reported on is one it has: it is never marked as missing. The
+«Check functions» button finds out the rest at once, by switching each function that
+fits the state on and back off.
 """
 
 from __future__ import annotations
@@ -111,12 +115,15 @@ class Capabilities:
         self._mac = mac
         # A refused function and the value the unit would not take.
         self.refused: dict[str, Any] = {}
+        # Functions the unit has reported on, so it has them.
+        self.confirmed: set[str] = set()
         self._attempts: dict[str, _Attempt] = {}
         self._failures: dict[str, int] = {}
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
         self.refused = dict(data.get("refused", {}))
+        self.confirmed = set(data.get("confirmed", []))
 
     def has(self, field: str) -> bool:
         """Whether the unit is not known to lack the function."""
@@ -141,6 +148,10 @@ class Capabilities:
     def read(self, state: AcState) -> None:
         """Compare a fresh reading with what was switched, and with what was refused."""
         changed = False
+        for field in RULES:
+            if getattr(state, field) and field not in self.confirmed:
+                self.confirmed.add(field)
+                changed = True
         for field, value in list(self.refused.items()):
             if getattr(state, field) == value:
                 _LOGGER.info(
@@ -164,6 +175,9 @@ class Capabilities:
             if attempt.reads < READS_TO_REFUSE:
                 continue
             del self._attempts[field]
+            if field in self.confirmed:
+                # The unit has shown it has the function: a drop is something else.
+                continue
             self._failures[field] = self._failures.get(field, 0) + 1
             _LOGGER.debug(
                 "%s: the unit dropped %s = %s (%s of %s)",
@@ -189,18 +203,33 @@ class Capabilities:
         if changed:
             self._save()
 
+    def checked(self, field: str, kept: bool, value: Any = True) -> None:
+        """Take the outcome of switching a function on and reading it back."""
+        if kept:
+            self.confirmed.add(field)
+            self.refused.pop(field, None)
+        elif field not in self.confirmed:
+            self.refused[field] = value
+        self._failures.pop(field, None)
+        self._attempts.pop(field, None)
+        self._save()
+
     async def async_forget(self) -> None:
         """Offer every function again.
 
         Saved at once: the entry is reloaded right after, and reads the file anew.
         """
         self.refused.clear()
+        self.confirmed.clear()
         self._failures.clear()
         self._attempts.clear()
-        await self._store.async_save({"refused": {}})
+        await self._store.async_save(self._data())
+
+    def _data(self) -> dict[str, Any]:
+        return {"refused": dict(self.refused), "confirmed": sorted(self.confirmed)}
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"refused": dict(self.refused)}, 1)
+        self._store.async_delay_save(self._data, 1)
 
     async def async_remove(self) -> None:
         await self._store.async_remove()

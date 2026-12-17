@@ -310,9 +310,10 @@ Eén apparaat per airco:
 - **schakelaars** – display, slaapmodus, spaarstand, ionisator, zelfreiniging, drogen na
   uitschakelen, thermometer in afstandsbediening (iFeel), bijverwarming,
   vermogensbegrenzing;
-- **schakelaars voor functies die weinig modellen hebben**, uitgeschakeld tot je ze op de
-  apparaatpagina inschakelt — kinderslot, comfortwind, koelen zonder tocht, verse lucht,
-  aanwezigheidsdetectie, luchtkwaliteitslampje;
+- **schakelaars voor functies die weinig modellen hebben** — kinderslot, comfortwind,
+  koelen zonder tocht, verse lucht, aanwezigheidsdetectie, luchtkwaliteitslampje; een
+  apparaat zonder een ervan weigert die, zie hieronder;
+- **knop** — functies controleren;
 - **getal** – niveau vermogensbegrenzing.
 
 ![De apparaatpagina van een apparaat.](images/device-nl.png)
@@ -369,6 +370,13 @@ apparaat krijgt alle entiteiten en AirCore beperkt ze zelf:
   beschikbaar; het logboek zegt welke. Meldt het apparaat haar later zelf als aan,
   bijvoorbeeld ingesteld met de afstandsbediening, dan wordt ze weer aangeboden.
   **Geweigerde functies opnieuw aanbieden** in de opties vergeet dit allemaal.
+- **Functies controleren** op de apparaatpagina zoekt dit in één keer uit: het zet elke
+  functie die bij de huidige stand past aan en meteen weer uit en onthoudt wat het
+  apparaat vasthoudt. Aan/uit en stand blijven zoals ze zijn, dus een functie van een
+  andere stand controleer je door in die stand nog eens te drukken; zelfreiniging blijft
+  buiten beschouwing, omdat die een cyclus start die de binnenwarmtewisselaar laat
+  bevriezen. Het apparaat piept bij elke opdracht. Een functie die het apparaat als aan
+  heeft gemeld, geldt nooit als ontbrekend.
 - **Een sensor zonder thermometer erachter** blijft leeg of toont een waarde die nooit
   verandert. **Ontdooien** blijft uit bij een apparaat dat nooit ontdooit.
 

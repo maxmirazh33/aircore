@@ -294,6 +294,11 @@
       "power_limit": {
         "name": "Niveau de limitation de puissance"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "Vérifier les fonctions"
+      }
     }
   },
   "exceptions": {
@@ -305,6 +310,9 @@
     },
     "read_failed": {
       "message": "Impossible de lire le climatiseur : {error}"
+    },
+    "check_running": {
+      "message": "Une vérification des fonctions est déjà en cours."
     }
   },
   "selector": {

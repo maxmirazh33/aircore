@@ -294,6 +294,11 @@
       "power_limit": {
         "name": "Power limit level"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "Check functions"
+      }
     }
   },
   "exceptions": {
@@ -305,6 +310,9 @@
     },
     "read_failed": {
       "message": "The air conditioner could not be read: {error}"
+    },
+    "check_running": {
+      "message": "A check of functions is already running."
     }
   },
   "selector": {

@@ -309,9 +309,10 @@ Jedno urządzenie na klimatyzator:
 - **przełączniki** — wyświetlacz, tryb nocny, tryb ekonomiczny, jonizator,
   samoczyszczenie, osuszanie po wyłączeniu, termometr w pilocie (iFeel), dogrzewanie,
   ograniczenie mocy;
-- **przełączniki funkcji, które ma niewiele modeli**, wyłączone, dopóki nie włączysz ich
-  na stronie urządzenia — blokada rodzicielska, komfortowy nawiew, chłodzenie bez
-  nawiewu, świeże powietrze, wykrywanie obecności, wskaźnik jakości powietrza;
+- **przełączniki funkcji, które ma niewiele modeli** — blokada rodzicielska,
+  komfortowy nawiew, chłodzenie bez nawiewu, świeże powietrze, wykrywanie obecności,
+  wskaźnik jakości powietrza; urządzenie bez którejś z nich ją odrzuca, patrz niżej;
+- **przycisk** — sprawdź funkcje;
 - **liczba** — poziom ograniczenia mocy.
 
 ![Strona urządzenia.](images/device-pl.png)
@@ -366,6 +367,12 @@ funkcje ma urządzenie, więc każde dostaje wszystkie encje, a AirCore sam je z
   niedostępna na stałe; dziennik podaje, która. Jeśli urządzenie później samo zgłosi ją
   jako włączoną, na przykład z pilota, znów jest oferowana. **Ponownie oferować funkcje
   odrzucone przez urządzenie** w opcjach zapomina to wszystko.
+- **Sprawdź funkcje** na stronie urządzenia ustala to od razu: włącza i zaraz wyłącza
+  każdą funkcję pasującą do bieżącego trybu i zapamiętuje, co urządzenie zachowało.
+  Zasilanie i tryb się nie zmieniają, więc funkcję innego trybu sprawdza się, naciskając
+  ponownie w tym trybie; samooczyszczanie jest pomijane, bo uruchamia cykl, który
+  zamraża wymiennik wewnętrzny. Urządzenie piszczy przy każdym poleceniu. Funkcja, którą
+  urządzenie zgłosiło jako włączoną, nigdy nie jest uznawana za brakującą.
 - **Czujnik bez termometru** pozostaje pusty lub pokazuje wartość, która nigdy się nie
   zmienia. **Odszranianie** pozostaje wyłączone w urządzeniu, które nigdy się nie
   odszrania.

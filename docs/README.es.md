@@ -309,10 +309,10 @@ Un dispositivo por cada aire acondicionado:
 - **interruptores**: pantalla, modo nocturno, modo económico, ionizador, autolimpieza,
   secado tras apagar, termómetro del control remoto (iFeel), calefacción auxiliar, límite
   de potencia;
-- **interruptores de funciones que tienen pocos modelos**, desactivados hasta que los
-  actives en la página del dispositivo: bloqueo infantil, viento confortable,
-  refrigeración sin corriente, aire fresco, detección de presencia, luz de calidad del
-  aire;
+- **interruptores de funciones que tienen pocos modelos**: bloqueo infantil, viento
+  confortable, refrigeración sin corriente, aire fresco, detección de presencia, luz de
+  calidad del aire; un equipo sin alguna de ellas la rechaza, ver abajo;
+- **botón**: comprobar funciones;
 - **número**: nivel del límite de potencia.
 
 ![La página del dispositivo de un equipo.](images/device-es.png)
@@ -370,6 +370,12 @@ las acota por sí mismo:
   permanente; el registro dice cuál. Si más tarde el equipo la informa activada, puesta
   desde el mando, por ejemplo, vuelve a ofrecerse. **Volver a ofrecer las funciones que el
   equipo rechazó** en las opciones lo olvida todo.
+- **Comprobar funciones**, en la página del dispositivo, lo averigua de una vez:
+  activa y apaga enseguida cada función que encaja con el modo actual y guarda lo que el
+  equipo conserva. El encendido y el modo no cambian, así que una función de otro modo
+  se comprueba pulsando de nuevo en ese modo; la autolimpieza queda fuera, porque inicia
+  un ciclo que congela la batería interior. El equipo pita con cada orden. Una función
+  que el equipo ha informado activada nunca se toma por ausente.
 - **Un sensor sin termómetro detrás** queda vacío o muestra un valor que nunca cambia.
   **Descongelación** sigue apagada en un equipo que nunca descongela.
 

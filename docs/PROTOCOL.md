@@ -164,7 +164,10 @@ there.
 `AES-128-CBC(key1, zero IV, PKCS7(K)) + MD5(K)`, 48 bytes, where
 `key1 = MD5(passcode + MAC)`, the MAC in natural byte order (AirCore tries the reversed
 order as well and keeps whichever opens a session). A passcode is ten characters; AirCore
-tries one that came longer cut to ten as well. The module may confirm the session with
+tries one that came longer cut to ten as well. Firmware 62xxx builds the same key from the
+fixed value `31 e6 f7 62 59 c0 8f eb 78 e0` in place of the passcode for a session over
+Bluetooth; whether its TCP server takes that key too is not known yet, so AirCore tries it
+last, when no passcode opens a session, and first from then on. The module may confirm the session with
 type `0x1007` carrying `"ok"` encrypted with K; AirCore logs it, and proves the session
 by reading the settings through it all the same. Type 11 then carries
 `AES-128-CBC(K, zero IV, PKCS7(frame))`, and the answer comes back the same way. The

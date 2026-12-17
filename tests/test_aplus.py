@@ -506,3 +506,62 @@ def test_passcode_longer_than_ten_is_also_tried_cut_to_ten(module, device) -> No
         assert module.sessions == 1
 
     _run(story(), device)
+
+
+def test_working_passcode_is_the_only_key_tried(module, device) -> None:
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert module.session_requests == 1
+
+    _run(story(), device)
+
+
+def test_fixed_key_opens_a_session_the_passcode_does_not(module, caplog) -> None:
+    """A module that takes the fixed value instead of the passcode it gave the cloud."""
+    module.fixed_secret = True
+    module.reversed_mac = True
+    module.passcode_ready = False
+    device = AplusAcDevice(module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE)
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert module.sessions == 1
+        assert device.passcode == PASSCODE_VALUE
+        assert "session open with the fixed key, not the passcode" in caplog.text
+
+    _run(story(), device)
+
+
+def test_fixed_key_is_tried_first_once_it_worked(module) -> None:
+    module.fixed_secret = True
+    module.passcode_ready = False
+    device = AplusAcDevice(module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE)
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        tried = module.session_requests
+        module.hang_up()
+        assert await device.read_state() == STATE_SAMPLE
+        assert module.session_requests == tried + 1
+        assert module.sessions == 2
+
+    _run(story(), device)
+
+
+def test_passcode_is_back_first_when_the_fixed_key_stops_working(module) -> None:
+    module.fixed_secret = True
+    module.passcode_ready = False
+    device = AplusAcDevice(module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE)
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        module.fixed_secret = False
+        module.hang_up()
+        assert await device.read_state() == STATE_SAMPLE
+        tried = module.session_requests
+        module.hang_up()
+        assert await device.read_state() == STATE_SAMPLE
+        assert module.session_requests == tried + 1
+
+    _run(story(), device)

@@ -70,6 +70,10 @@ SETTINGS_REQUEST = bytes.fromhex("bb0006800000020011012b7e")
 SESSION_TIMEOUT = 3.0
 # The length of a passcode; a longer one is also tried cut to this.
 MAX_PASSCODE = 10
+# Firmware 62xxx also builds a session key from this fixed value and the MAC, in place of
+# the passcode, on the Bluetooth road to the module. Whether its TCP server takes it too
+# is not known, so it is tried only when the passcode opens no session.
+FIXED_SECRET = bytes.fromhex("31e6f76259c08feb78e0")
 DISCOVERY_TIMEOUT = 3.0
 
 
@@ -244,6 +248,9 @@ class AplusAcDevice(AcDevice):
         # the first exchange; both are remembered once seen.
         self._mac_reversed = False
         self._echoes_serial: bool | None = None
+        # Whether the module took the fixed value instead of the passcode; once seen, it
+        # is tried first, so that every new session does not wait for the passcode to fail.
+        self._fixed_secret = False
 
     def close(self) -> None:
         """Drop the connection; the next request opens a new session."""
@@ -402,13 +409,17 @@ class AplusAcDevice(AcDevice):
 
         The passcode is asked for only when there is none. A kept one that no longer
         opens a session may have been replaced by pairing the module again, and the
-        module is then ready to hand out the new one.
+        module is then ready to hand out the new one. When no passcode opens a session,
+        the fixed key is tried last; the passcode stays kept either way.
         """
         await self._connect()
+        if self._fixed_secret and await self._open_session_with(FIXED_SECRET):
+            return
         kept = self.passcode is not None
         if self.passcode is None:
             self.passcode = await self._ask_passcode()
         if await self._open_session(self.passcode):
+            self._fixed_secret = False
             return
         if kept:
             try:
@@ -419,7 +430,14 @@ class AplusAcDevice(AcDevice):
                 _LOGGER.debug("%s: the module has a new passcode", self.mac)
                 self.passcode = renewed
                 if await self._open_session(renewed):
+                    self._fixed_secret = False
                     return
+        if not self._fixed_secret:
+            _LOGGER.debug("%s: the passcode opened no session, trying the fixed key", self.mac)
+            if await self._open_session_with(FIXED_SECRET):
+                _LOGGER.debug("%s: session open with the fixed key, not the passcode", self.mac)
+                self._fixed_secret = True
+                return
         self.close()
         raise AcAuthError(
             f"device {self.host} answered no settings request: the MAC or the passcode "

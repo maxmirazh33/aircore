@@ -15,6 +15,7 @@ import threading
 from custom_components.aircore.aplus import (
     DATA,
     DETAILS,
+    FIXED_SECRET,
     HELLO,
     PASSCODE,
     REPLY,
@@ -48,6 +49,9 @@ class FakeAplus:
         self.garbage = False
         self.answer_hello = True
         self.passcode = PASSCODE_VALUE
+        # Whether the module builds the session key from the fixed value, not the passcode.
+        self.fixed_secret = False
+        self.session_requests = 0
         # The module hands its passcode out once after a power-up.
         self.passcode_ready = True
         # What the module tells about itself, if anything; and whether it holds the
@@ -159,8 +163,10 @@ class FakeAplus:
         elif kind == DETAILS and self.details is not None:
             client.sendall(pack(REPLY + DETAILS, serial, self.details))
         elif kind == SESSION:
+            self.session_requests += 1
             address = self.mac[::-1] if self.reversed_mac else self.mac
-            key = decrypt(hashlib.md5(self.passcode + address).digest(), payload[:32])
+            secret = FIXED_SECRET if self.fixed_secret else self.passcode
+            key = decrypt(hashlib.md5(secret + address).digest(), payload[:32])
             # A key that does not check out is wiped; the module says nothing either way.
             valid = key is not None and hashlib.md5(key).digest() == payload[32:48]
             self._key = key if valid else None

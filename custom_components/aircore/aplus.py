@@ -31,7 +31,7 @@ working.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 import hashlib
 import logging
 import os
@@ -236,9 +236,13 @@ class AplusAcDevice(AcDevice):
         port: int = APLUS_PORT,
         timeout: float = 5.0,
         passcode: bytes | None = None,
+        spare_keys: Sequence[tuple[str, bytes]] = (),
     ) -> None:
         super().__init__(host, mac, port, timeout)
         self.passcode = passcode
+        # Keys a cloud lists for the unit besides the passcode, each with the name of its
+        # field; one that opens a session takes the place of the passcode.
+        self.spare_keys = tuple(spare_keys)
         self._link: _Link | None = None
         self._buffer = b""
         self._serial = 0
@@ -410,7 +414,8 @@ class AplusAcDevice(AcDevice):
         The passcode is asked for only when there is none. A kept one that no longer
         opens a session may have been replaced by pairing the module again, and the
         module is then ready to hand out the new one. When no passcode opens a session,
-        the fixed key is tried last; the passcode stays kept either way.
+        the keys a cloud lists for the unit are tried, and one that works is kept as the
+        passcode; the fixed key is tried last, and the passcode stays kept with it.
         """
         await self._connect()
         if self._fixed_secret and await self._open_session_with(FIXED_SECRET):
@@ -432,6 +437,16 @@ class AplusAcDevice(AcDevice):
                 if await self._open_session(renewed):
                     self._fixed_secret = False
                     return
+        for name, key in self.spare_keys:
+            _LOGGER.debug("%s: trying the field %s of the cloud as the key", self.mac, name)
+            if await self._open_session_with(key):
+                _LOGGER.debug(
+                    "%s: session open with the field %s, kept as the passcode", self.mac, name
+                )
+                self.passcode = key
+                self.spare_keys = ()
+                self._fixed_secret = False
+                return
         if not self._fixed_secret:
             _LOGGER.debug("%s: the passcode opened no session, trying the fixed key", self.mac)
             if await self._open_session_with(FIXED_SECRET):
@@ -574,13 +589,14 @@ def make_device(
     timeout: float = 5.0,
     passcode: bytes | None = None,
     devtype: int = DEVICE_TYPE,
+    spare_keys: Sequence[tuple[str, bytes]] = (),
 ) -> AcDevice:
     """The device of an entry; the port tells which kind of module it has.
 
     The Broadlink type matters to an older module only: a newer one never sees it.
     """
     if port == APLUS_PORT:
-        return AplusAcDevice(host, mac, port, timeout, passcode)
+        return AplusAcDevice(host, mac, port, timeout, passcode, spare_keys)
     return AcDevice(host, mac, port, timeout, devtype)
 
 

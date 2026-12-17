@@ -565,3 +565,53 @@ def test_passcode_is_back_first_when_the_fixed_key_stops_working(module) -> None
         assert module.session_requests == tried + 1
 
     _run(story(), device)
+
+
+def test_key_from_the_cloud_opens_a_session_and_takes_the_passcode_place(module, caplog) -> None:
+    module.passcode = b"k3y-of-the-module"
+    module.passcode_ready = False
+    device = AplusAcDevice(
+        module.host,
+        MAC,
+        module.port,
+        timeout=0.3,
+        passcode=PASSCODE_VALUE,
+        spare_keys=(("productKey", b"wrong"), ("devKey", b"k3y-of-the-module")),
+    )
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert device.passcode == b"k3y-of-the-module"
+        assert device.spare_keys == ()
+        assert "session open with the field devKey, kept as the passcode" in caplog.text
+        tried = module.session_requests
+        module.hang_up()
+        assert await device.read_state() == STATE_SAMPLE
+        assert module.session_requests == tried + 1
+
+    _run(story(), device)
+
+
+def test_keys_from_the_cloud_come_after_the_passcode(module) -> None:
+    device = AplusAcDevice(
+        module.host,
+        MAC,
+        module.port,
+        timeout=0.3,
+        passcode=PASSCODE_VALUE,
+        spare_keys=(("devKey", b"k3y"),),
+    )
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert module.session_requests == 1
+        assert device.passcode == PASSCODE_VALUE
+
+    _run(story(), device)
+
+
+def test_make_device_hands_the_keys_to_a_newer_module() -> None:
+    device = make_device(HOST, MAC, APLUS_PORT, spare_keys=(("devKey", b"k3y"),))
+    assert isinstance(device, AplusAcDevice)
+    assert device.spare_keys == (("devKey", b"k3y"),)

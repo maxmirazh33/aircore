@@ -12,8 +12,9 @@ the translation is stale, and the check names what has to be translated again.
     python3 scripts/translation_sync.py --record all
 
 The check also compares the shape of each README with README.md: the headings and their
-levels, the code blocks (the same bytes), the images, the rows of the tables, the line
-of languages at the top and the markers that hide a part from the Marketplace.
+levels, the code blocks (the same bytes), the images, the rows of the tables, the
+paragraphs and list items of every section, the line of languages at the top and the
+markers that hide a part from the Marketplace.
 
 Only the standard library is used, so the tests run it as they are.
 """
@@ -224,6 +225,37 @@ def tables(text: str) -> list[int]:
     return rows
 
 
+def shape(text: str) -> list[tuple[int, int]]:
+    """Paragraphs and list items of every section, outside code blocks.
+
+    A translation says the same in the same pieces: a paragraph or an item that is
+    split, merged or missing shows here, whatever the words. A number that ends up at
+    the start of a wrapped line is not an item: an item starts after a blank line or
+    right after another item.
+    """
+    result = []
+    for part in sections(text):
+        paragraphs = items = 0
+        blank, in_list = True, False
+        for line, prose in outside_code(part.text):
+            if not prose or line.startswith(FENCE):
+                blank = in_list = False
+                continue
+            if not line.strip():
+                blank = True
+                continue
+            if line.startswith("- ") or (re.match(r"^\d+\. ", line) and (blank or in_list)):
+                items += 1
+                in_list = True
+            elif not line.startswith("  "):
+                in_list = False
+                if blank and not line.startswith(("|", "!", "#")):
+                    paragraphs += 1
+            blank = False
+        result.append((paragraphs, items))
+    return result
+
+
 def markers(text: str) -> list[tuple[int, str]]:
     """The Marketplace markers, with the index of the section each one is in."""
     found = []
@@ -292,6 +324,15 @@ def readme_structure_problems(name: str, text: str, english: str) -> list[str]:
         ]
         if own != wanted:
             problems.append(f"{name}: the line of languages differs from README.md")
+
+    own_shape, source_shape = shape(text), shape(english)
+    headings = [part.heading for part in sections(english)]
+    for heading, own_part, source_part in zip(headings, own_shape, source_shape, strict=False):
+        if own_part != source_part:
+            problems.append(
+                f"{name}: section {heading!r} has {own_part[0]} paragraphs and {own_part[1]} "
+                f"list items, README.md {source_part[0]} and {source_part[1]}"
+            )
 
     if markers(text) != markers(english):
         problems.append(

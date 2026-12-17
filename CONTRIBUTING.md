@@ -102,8 +102,9 @@ sent the way the real firmware does; a change to a transport is tested against t
   change to the README goes to every translation in the same commit. `tests/test_readmes.py`
   checks that each translation has the shape of `README.md`: the same headings at the same
   levels, the same code blocks byte for byte, the same images (with its own language code),
-  the same number of rows in each table, the same line of languages at the top (only the
-  bold one moves) and the `ha-marketplace:exclude` markers in the same section. Native
+  the same number of rows in each table, the same number of paragraphs and list items in
+  each section, the same line of languages at the top (only the bold one moves) and the
+  `ha-marketplace:exclude` markers in the same section. Native
   speakers are welcome to correct a translation of the interface or of the README in a
   pull request.
 - **Keeping translations in step**: `tests/translation_sync.json` records, for every

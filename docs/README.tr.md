@@ -235,9 +235,9 @@ bildirin.
 ### Yönlendiricinin arkasında
 
 Home Assistant bir cihaza yönlendirici üzerinden (başka bir VLAN veya alt ağ) ulaşıyorsa
-modülün portu iki yönde de geçebilmelidir: eski modül için UDP 80, yeni modül için TCP
-12416. Yeni modül için MAC adresi de sorulur: bağlantı onunla şifrelenir ve yönlendirici
-üzerinden hiçbir şey onu ortaya çıkarmaz. Yönlendiricinin istemci listesi onu gösterir.
+modülün portu iki yönde de geçebilmelidir: eski modül için UDP 80, yeni modül için
+TCP 12416. Yeni modül için MAC adresi de sorulur: bağlantı onunla şifrelenir ve
+yönlendirici üzerinden hiçbir şey onu ortaya çıkarmaz. Yönlendiricinin istemci listesi onu gösterir.
 
 Böyle bir cihazın adresi değiştiğinde onu hiçbir şey bulamaz. Entegrasyon sayfasında
 cihazın yanındaki üç noktayı açın, **Yeniden Yapılandır**'ı seçin ve yeni adresi girin:

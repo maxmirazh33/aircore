@@ -74,8 +74,13 @@ def test_a_changed_english_section_makes_its_translations_stale() -> None:
         (("| Option |", "| Option |\n| extra |"), "table rows"),
         (("**Deutsch**", "[Deutsch](README.de.md)"), "line of languages"),
         (("<!-- ha-marketplace:exclude-end -->\n", ""), "Marketplace markers"),
+        (("- **Zahl**", "**Zahl**"), "list items"),
+        (
+            ("Ein Gerät pro Klimaanlage:\n\n", "Ein Gerät pro Klimaanlage:\n\nNoch ein Satz.\n\n"),
+            "paragraphs",
+        ),
     ],
-    ids=["heading", "code", "image", "table", "languages", "marker"],
+    ids=["heading", "code", "image", "table", "languages", "marker", "item", "paragraph"],
 )
 def test_a_readme_of_another_shape_is_reported(change: tuple[str, str], problem: str) -> None:
     """The guard itself: each kind of difference in shape is caught."""
@@ -87,3 +92,8 @@ def test_a_readme_of_another_shape_is_reported(change: tuple[str, str], problem:
 
     assert len(problems) == 1
     assert problem in problems[0]
+
+
+def test_a_number_at_the_start_of_a_wrapped_line_is_not_an_item() -> None:
+    text = "## Router\n\nThe port is TCP\n12416. The MAC is asked for too.\n\n1. one\n2. two\n"
+    assert SYNC.shape(text) == [(0, 0), (1, 2)]

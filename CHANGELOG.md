@@ -23,6 +23,8 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ### Changed
 
+- The device of a unit is looked up within its own entry, as Home Assistant 2027.8 will
+  require: a lookup by identifier alone stops working there.
 - **Debug logging** in the options of the integration switches the whole debug log of
   AirCore on and off by itself — every step and the raw frames — at once, with no
   configuration.yaml or restart; switched off, the log is as before. The raw frames are

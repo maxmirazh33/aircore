@@ -45,6 +45,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 import pytest
 
@@ -696,3 +697,25 @@ async def test_the_check_button_marks_what_the_unit_dropped(
     assert hass.states.get("switch.air_conditioner_power_limit").state == STATE_UNAVAILABLE
     # Already on in the captured settings: the unit has it, nothing to switch.
     assert hass.states.get("switch.air_conditioner_display").state == STATE_ON
+
+
+async def test_notifications_name_the_unit_as_the_device_page_does(
+    hass: HomeAssistant, setup_integration, mock_device
+) -> None:
+    """The name given on the device page, with the area, found within the entry."""
+    devices = dr.async_get(hass)
+    (device,) = dr.async_entries_for_config_entry(devices, setup_integration.entry_id)
+    area = ar.async_get(hass).async_create("Nursery")
+    devices.async_update_device(device.id, name_by_user="Wall unit", area_id=area.id)
+
+    with patch("custom_components.aircore.coordinator.CHECK_PAUSE", 0):
+        await hass.services.async_call(
+            BUTTON_DOMAIN,
+            SERVICE_PRESS,
+            {ATTR_ENTITY_ID: "button.air_conditioner_check_functions"},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+
+    notifications = hass.data["persistent_notification"]
+    assert any("Wall unit (Nursery)" in n["message"] for n in notifications.values())

@@ -289,7 +289,17 @@ class AcCoordinator(DataUpdateCoordinator[AcState]):
 
     def _label(self) -> str:
         """The name of the unit with its area, as the device page shows them."""
-        device = dr.async_get(self.hass).async_get_device(identifiers={(DOMAIN, self.device.mac)})
+        # The device of the entry: identifiers are unique only within an entry, and a
+        # lookup by identifier alone stops working in Home Assistant 2027.8.
+        devices = (
+            dr.async_entries_for_config_entry(dr.async_get(self.hass), self.config_entry.entry_id)
+            if self.config_entry is not None
+            else []
+        )
+        device = next(
+            (d for d in devices if (DOMAIN, self.device.mac) in d.identifiers),
+            None,
+        )
         name = (device.name_by_user or device.name) if device else None
         name = name or self.unit_name
         area_id = device.area_id if device else None

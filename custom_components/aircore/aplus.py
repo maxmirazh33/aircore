@@ -262,9 +262,15 @@ class AplusAcDevice(AcDevice):
         timeout: float = 5.0,
         passcode: bytes | None = None,
         spare_keys: Sequence[tuple[str, bytes]] = (),
+        searching: bool = False,
     ) -> None:
         super().__init__(host, mac, port, timeout)
         self.passcode = passcode
+        # Whether the unit is being added: only then is every other way to a session
+        # tried — the plain passcode request and the fallback secrets. A unit that works
+        # keeps the plain way of 1.2 while it is polled, so that a module that stalls for
+        # a while is not kept waiting through all of them.
+        self.searching = searching
         # Keys a cloud lists for the unit besides the passcode, each with the name of its
         # field; one that opens a session takes the place of the passcode.
         self.spare_keys = tuple(spare_keys)
@@ -389,9 +395,10 @@ class AplusAcDevice(AcDevice):
                 late = await self._ask_details(wait)
                 if late is not None:
                     return late
-                plain = await self._ask_plain_passcode(wait)
-                if plain is not None:
-                    return plain
+                if self.searching:
+                    plain = await self._ask_plain_passcode(wait)
+                    if plain is not None:
+                        return plain
                 raise AcPasscodeError(
                     f"device {self.host} did not hand out its passcode: the module gives "
                     "it once, after a power-up or only after it is set up, and someone, most "
@@ -526,9 +533,9 @@ class AplusAcDevice(AcDevice):
         The passcode is asked for only when there is none. A kept one that no longer
         opens a session may have been replaced by pairing the module again, and the
         module is then ready to hand out the new one. When no passcode opens a session,
-        the keys a cloud lists for the unit are tried, then the fallback secrets; one that
-        works takes the place of the passcode, so that it is the first one tried from then
-        on and is kept with the entry.
+        the keys a cloud lists for the unit are tried, then, while the unit is being
+        added, the fallback secrets; one that works takes the place of the passcode, so
+        that it is the first one tried from then on and is kept with the entry.
         """
         await self._connect()
         kept = self.passcode is not None
@@ -555,7 +562,7 @@ class AplusAcDevice(AcDevice):
                 self.passcode = key
                 self.spare_keys = ()
                 return
-        for name, secret in FALLBACK_SECRETS:
+        for name, secret in FALLBACK_SECRETS if self.searching else ():
             if secret == self.passcode:
                 continue
             _LOGGER.debug("%s: the passcode opened no session, trying %s", self.mac, name)
@@ -702,13 +709,14 @@ def make_device(
     passcode: bytes | None = None,
     devtype: int = DEVICE_TYPE,
     spare_keys: Sequence[tuple[str, bytes]] = (),
+    searching: bool = False,
 ) -> AcDevice:
     """The device of an entry; the port tells which kind of module it has.
 
     The Broadlink type matters to an older module only: a newer one never sees it.
     """
     if port == APLUS_PORT:
-        return AplusAcDevice(host, mac, port, timeout, passcode, spare_keys)
+        return AplusAcDevice(host, mac, port, timeout, passcode, spare_keys, searching)
     return AcDevice(host, mac, port, timeout, devtype)
 
 

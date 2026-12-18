@@ -15,18 +15,17 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   back off and remembers which ones the unit kept, so the functions the unit lacks become
   unavailable at once. Power and mode stay as they are; self-clean is left out. A
   notification says that the check runs and then what it found.
-- A newer module that keeps its passcode back from the usual request is also asked with
-  the other, plain request the module answers on the same port, and a passcode it hands
-  out that way is taken — also when a passcode from the cloud opens no session.
-- When the passcode of a newer module opens no session — a module of the AUX Home app
-  whose passcode from the cloud is turned down — AirCore tries more keys in turn: the
-  password AUX Home lists for the unit when it differs from the passcode, and its fields
-  that look like a key; the fixed key that firmware 62xxx builds a session from without
-  the passcode; a key from ten zero bytes or from nothing in place of the passcode, as a
-  module that cannot read its passcode builds it. Each goes with the MAC in both byte
-  orders. Whichever opens the session is kept with the entry in place of the passcode.
-  The passcode is still tried first, so the units that work stay as they are, and the
-  debug log tells which key opened the session.
+- Adding a newer module whose passcode opens no session — a module of the AUX Home app
+  whose passcode from the cloud is turned down — tries every other way in turn: the
+  plain passcode request the module also answers on the same port, up to three times;
+  the password AUX Home lists for the unit when it differs from the passcode, and its
+  fields that look like a key; the fixed key that firmware 62xxx builds a session from
+  without the passcode; a key from ten zero bytes or from nothing in place of the
+  passcode, as a module that cannot read its passcode builds it. Each goes with the MAC
+  in both byte orders. Whichever opens the session is kept with the entry in place of
+  the passcode, and the debug log tells which one it was. The passcode is still tried
+  first, and a unit that is added keeps to its passcode while it is polled, so the units
+  that work stay as they are.
 - A function the unit lacks is found out at once: after a function is switched on, the
   unit is read back twice within seconds, and a function it has dropped becomes
   unavailable, with a notification that names it and the unit. The unit undoes it by

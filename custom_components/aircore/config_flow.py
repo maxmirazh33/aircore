@@ -537,7 +537,13 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_known(host)
 
         device = make_device(
-            host, mac, port, passcode=self._passcode, devtype=devtype, spare_keys=self._spare_keys
+            host,
+            mac,
+            port,
+            passcode=self._passcode,
+            devtype=devtype,
+            spare_keys=self._spare_keys,
+            searching=True,
         )
         try:
             await device.authenticate()

@@ -162,7 +162,8 @@ there. The module also answers a plain request outside the framed messages on th
 TCP port, the eight bytes `00 00 00 03 03 00 00 06`: a 4-byte header, a length byte, a
 flag byte, the command 7 and the length of the passcode (both big-endian 16-bit), then the
 passcode; some modules answer it with the framed reply to type 5 instead. It is not
-handed out only once. AirCore asks this way, up to three times, when type 5 stays silent.
+handed out only once. While a unit is added, AirCore asks this way, up to three times, when type 5 stays
+silent.
 
 **A session** (type 7): the client picks a random 16-byte key K and sends
 `AES-128-CBC(key1, zero IV, PKCS7(K)) + MD5(K)`, 48 bytes, where
@@ -173,7 +174,8 @@ fixed value `31 e6 f7 62 59 c0 8f eb 78 e0` in place of the passcode for a sessi
 Bluetooth; whether its TCP server takes that key too is not known yet, so AirCore tries it
 when no passcode opens a session. A module that cannot read its passcode from its flash
 builds the key from ten zero bytes, or from the MAC alone; AirCore tries both after the
-fixed value. Whichever opens a session is kept in place of the passcode. The module may confirm the session with
+fixed value. These fallbacks are tried only while a unit is added; whichever opens a
+session is kept in place of the passcode, and polling keeps to it. The module may confirm the session with
 type `0x1007` carrying `"ok"` encrypted with K; AirCore logs it, and proves the session
 by reading the settings through it all the same. Type 11 then carries
 `AES-128-CBC(K, zero IV, PKCS7(frame))`, and the answer comes back the same way. The

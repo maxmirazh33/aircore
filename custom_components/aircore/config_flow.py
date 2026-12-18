@@ -715,7 +715,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                     host,
                     mac,
                     port,
-                    passcode=bytes.fromhex(passcode) if passcode else None,
+                    passcode=bytes.fromhex(passcode) if passcode is not None else None,
                     devtype=entry.data.get(CONF_DEVTYPE, DEVICE_TYPE),
                 )
                 try:

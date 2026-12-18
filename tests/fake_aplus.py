@@ -50,8 +50,10 @@ class FakeAplus:
         self.garbage = False
         self.answer_hello = True
         self.passcode = PASSCODE_VALUE
-        # Whether the module builds the session key from the fixed value, not the passcode.
+        # Whether the module builds the session key from the fixed value, not the passcode;
+        # or what else it builds it from, if anything.
         self.fixed_secret = False
+        self.session_secret: bytes | None = None
         # What the module answers to the plain passcode request, if anything.
         self.plain_reply: bytes | None = None
         self.plain_hang_up = False
@@ -176,6 +178,8 @@ class FakeAplus:
             self.session_requests += 1
             address = self.mac[::-1] if self.reversed_mac else self.mac
             secret = FIXED_SECRET if self.fixed_secret else self.passcode
+            if self.session_secret is not None:
+                secret = self.session_secret
             key = decrypt(hashlib.md5(secret + address).digest(), payload[:32])
             # A key that does not check out is wiped; the module says nothing either way.
             valid = key is not None and hashlib.md5(key).digest() == payload[32:48]

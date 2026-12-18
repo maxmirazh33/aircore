@@ -19,13 +19,14 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   the other, plain request the module answers on the same port, and a passcode it hands
   out that way is taken — also when a passcode from the cloud opens no session.
 - When the passcode of a newer module opens no session — a module of the AUX Home app
-  whose passcode from the cloud is turned down — AirCore also tries the fixed key that
-  firmware 62xxx builds a session from without the passcode, with the MAC in both byte
-  orders. Before it, the password AUX Home lists for the unit, when it differs from the
-  passcode, and the fields that look like a key are tried too, and one that opens the
-  session is kept in place of the passcode. The passcode is
-  still tried first, so the units that work stay as they are, and the debug log tells
-  which key opened the session.
+  whose passcode from the cloud is turned down — AirCore tries more keys in turn: the
+  password AUX Home lists for the unit when it differs from the passcode, and its fields
+  that look like a key; the fixed key that firmware 62xxx builds a session from without
+  the passcode; a key from ten zero bytes or from nothing in place of the passcode, as a
+  module that cannot read its passcode builds it. Each goes with the MAC in both byte
+  orders. Whichever opens the session is kept with the entry in place of the passcode.
+  The passcode is still tried first, so the units that work stay as they are, and the
+  debug log tells which key opened the session.
 - A function the unit lacks is found out at once: after a function is switched on, the
   unit is read back twice within seconds, and a function it has dropped becomes
   unavailable, with a notification that names it and the unit. The unit undoes it by

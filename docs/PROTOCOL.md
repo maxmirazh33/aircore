@@ -170,7 +170,9 @@ order as well and keeps whichever opens a session). A passcode is ten characters
 tries one that came longer cut to ten as well. Firmware 62xxx builds the same key from the
 fixed value `31 e6 f7 62 59 c0 8f eb 78 e0` in place of the passcode for a session over
 Bluetooth; whether its TCP server takes that key too is not known yet, so AirCore tries it
-last, when no passcode opens a session, and first from then on. The module may confirm the session with
+when no passcode opens a session. A module that cannot read its passcode from its flash
+builds the key from ten zero bytes, or from the MAC alone; AirCore tries both after the
+fixed value. Whichever opens a session is kept in place of the passcode. The module may confirm the session with
 type `0x1007` carrying `"ok"` encrypted with K; AirCore logs it, and proves the session
 by reading the settings through it all the same. Type 11 then carries
 `AES-128-CBC(K, zero IV, PKCS7(frame))`, and the answer comes back the same way. The

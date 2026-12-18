@@ -74,6 +74,14 @@ MAX_PASSCODE = 10
 # the passcode, on the Bluetooth road to the module. Whether its TCP server takes it too
 # is not known, so it is tried only when the passcode opens no session.
 FIXED_SECRET = bytes.fromhex("31e6f76259c08feb78e0")
+# What else a module may build its key from when no passcode opens a session: the fixed
+# value, and a passcode it failed to read from its flash, which comes out as ten zero
+# bytes or as nothing at all.
+FALLBACK_SECRETS = (
+    ("the fixed key", FIXED_SECRET),
+    ("ten zero bytes", bytes(MAX_PASSCODE)),
+    ("no passcode at all", b""),
+)
 # The module also hands its passcode out to a request of eight plain bytes on the same
 # TCP port, outside the framed messages. The answer: a 4-byte header, a length, a flag,
 # the command 7 (big-endian), the length of the passcode (big-endian) and the passcode.
@@ -258,9 +266,6 @@ class AplusAcDevice(AcDevice):
         # the first exchange; both are remembered once seen.
         self._mac_reversed = False
         self._echoes_serial: bool | None = None
-        # Whether the module took the fixed value instead of the passcode; once seen, it
-        # is tried first, so that every new session does not wait for the passcode to fail.
-        self._fixed_secret = False
 
     def close(self) -> None:
         """Drop the connection; the next request opens a new session."""
@@ -483,17 +488,15 @@ class AplusAcDevice(AcDevice):
         The passcode is asked for only when there is none. A kept one that no longer
         opens a session may have been replaced by pairing the module again, and the
         module is then ready to hand out the new one. When no passcode opens a session,
-        the keys a cloud lists for the unit are tried, and one that works is kept as the
-        passcode; the fixed key is tried last, and the passcode stays kept with it.
+        the keys a cloud lists for the unit are tried, then the fallback secrets; one that
+        works takes the place of the passcode, so that it is the first one tried from then
+        on and is kept with the entry.
         """
         await self._connect()
-        if self._fixed_secret and await self._open_session_with(FIXED_SECRET):
-            return
         kept = self.passcode is not None
         if self.passcode is None:
             self.passcode = await self._ask_passcode()
         if await self._open_session(self.passcode):
-            self._fixed_secret = False
             return
         if kept:
             try:
@@ -504,7 +507,6 @@ class AplusAcDevice(AcDevice):
                 _LOGGER.debug("%s: the module has a new passcode", self.mac)
                 self.passcode = renewed
                 if await self._open_session(renewed):
-                    self._fixed_secret = False
                     return
         for name, key in self.spare_keys:
             _LOGGER.debug("%s: trying the field %s of the cloud as the key", self.mac, name)
@@ -514,13 +516,16 @@ class AplusAcDevice(AcDevice):
                 )
                 self.passcode = key
                 self.spare_keys = ()
-                self._fixed_secret = False
                 return
-        if not self._fixed_secret:
-            _LOGGER.debug("%s: the passcode opened no session, trying the fixed key", self.mac)
-            if await self._open_session_with(FIXED_SECRET):
-                _LOGGER.debug("%s: session open with the fixed key, not the passcode", self.mac)
-                self._fixed_secret = True
+        for name, secret in FALLBACK_SECRETS:
+            if secret == self.passcode:
+                continue
+            _LOGGER.debug("%s: the passcode opened no session, trying %s", self.mac, name)
+            if await self._open_session_with(secret):
+                _LOGGER.debug(
+                    "%s: session open with %s, kept in place of the passcode", self.mac, name
+                )
+                self.passcode = secret
                 return
         self.close()
         raise AcAuthError(

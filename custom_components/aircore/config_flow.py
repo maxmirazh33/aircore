@@ -119,7 +119,6 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         # A newer module hands its passcode out once: what one attempt received has to
         # survive until the attempt that succeeds.
         self._passcode: bytes | None = None
-        self._spare_keys: tuple[tuple[str, bytes], ...] = ()
         self._passcode_from: str | None = None
         # What the AUX Home cloud said when it refused the sign-in, for the error of the form.
         self._cloud_message = ""
@@ -255,7 +254,6 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 else:
                     self._mac, self._port = mac, APLUS_PORT
                     self._passcode, self._passcode_from = passcode, BLUETOOTH
-                    self._spare_keys = ()
                     return await self.async_step_join()
 
         schema = vol.Schema(
@@ -542,7 +540,6 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             port,
             passcode=self._passcode,
             devtype=devtype,
-            spare_keys=self._spare_keys,
             searching=True,
         )
         try:
@@ -611,7 +608,6 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "invalid_passcode"
             if passcode is not None:
                 self._passcode, self._passcode_from = passcode, TYPED
-                self._spare_keys = ()
                 return await self._create(
                     self._name, self._host, self._mac, self._port, self.async_step_passcode_typed
                 )
@@ -667,7 +663,6 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "cloud_unreachable"
             else:
                 self._passcode, self._passcode_from = secrets.passcode, CLOUD
-                self._spare_keys = secrets.keys
                 return await self._create(
                     self._name, self._host, self._mac, self._port, self.async_step_aux_home
                 )

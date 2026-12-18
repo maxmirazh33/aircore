@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import base64
 from collections.abc import Iterable
-import contextlib
 import json
 import logging
 import time
@@ -365,46 +364,10 @@ def describe_unit(unit: dict[str, Any]) -> str:
     return json.dumps(shown, ensure_ascii=False, sort_keys=True, default=str)[:4000]
 
 
-# At most this many keys of a unit are tried, each one costs a few seconds of silence.
-MAX_UNIT_KEYS = 4
-MAX_KEY_LENGTH = 64
-
-
-def unit_keys(unit: dict[str, Any], passcode: str) -> tuple[tuple[str, bytes], ...]:
-    """Fields of a unit that may hold a key of its module, each with its name.
-
-    A module the cloud has registered may build its session key from a key of its own
-    rather than from the passcode. Which field that would be is not known, so the
-    password of the unit comes first when it differs from the passcode, then every
-    field named like a key; each as it is and also decoded when it is hex.
-    """
-    found: list[tuple[str, bytes]] = []
-
-    def offer(name: str, value: Any) -> None:
-        if not isinstance(value, str) or not value or len(value) > MAX_KEY_LENGTH:
-            return
-        if value == passcode:
-            return
-        found.append((name, value.encode()))
-        if len(value) % 2 == 0:
-            with contextlib.suppress(ValueError):
-                found.append((f"{name} (hex)", bytes.fromhex(value)))
-
-    offer("password", unit.get("password"))
-    for name, value in sorted(unit.items(), key=lambda item: str(item[0])):
-        if "key" in str(name).lower():
-            offer(str(name), value)
-    unique: dict[bytes, str] = {}
-    for name, key in found:
-        unique.setdefault(key, name)
-    return tuple((name, key) for key, name in unique.items())[:MAX_UNIT_KEYS]
-
-
 class UnitSecrets(NamedTuple):
     """What the cloud keeps for a unit that a session may be opened with."""
 
     passcode: bytes
-    keys: tuple[tuple[str, bytes], ...] = ()
 
 
 def region_of(country: str) -> str:
@@ -618,7 +581,7 @@ class AuxHomeClient:
         return token
 
     async def secrets(self, email: str, password: str, mac: str) -> UnitSecrets:
-        """The passcode the cloud lists for the unit with this MAC, and its keys."""
+        """The passcode the cloud lists for the unit with this MAC."""
         token = await self.sign_in(email, password)
         devices = await self._call("GET", DEVICES_PATH, token, params={"getStatus": "1"})
         unit = find_unit(devices, mac)
@@ -636,16 +599,9 @@ class AuxHomeClient:
         # What the cloud tells about the unit besides the passcode — its model and the
         # functions it has — is not read yet; the log keeps it for building that.
         _LOGGER.debug("%s: AUX Home lists the unit as %s", mac, describe_unit(unit))
-        keys = unit_keys(unit, passcode)
-        if keys:
-            _LOGGER.debug(
-                "%s: fields of the unit to try as a key if the passcode fails: %s",
-                mac,
-                ", ".join(name for name, _ in keys),
-            )
         if _LOGGER.isEnabledFor(logging.DEBUG):
             await self._log_module_firmware(token, unit, mac)
-        return UnitSecrets(passcode.encode(), keys)
+        return UnitSecrets(passcode.encode())
 
     async def _log_module_firmware(self, token: str, unit: dict[str, Any], mac: str) -> None:
         """Log the firmware the cloud has for the module of the unit, for a report.

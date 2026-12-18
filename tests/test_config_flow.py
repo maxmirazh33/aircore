@@ -694,38 +694,6 @@ async def test_passcode_from_aux_home(hass: HomeAssistant, mock_setup, newer_mod
     assert asked.call_args.args == ("owner@example.com", "secret", MAC)
 
 
-async def test_key_of_the_unit_from_aux_home_is_kept_when_it_opens_the_session(
-    hass: HomeAssistant, mock_setup, newer_module
-) -> None:
-    """The cloud passcode is turned down, a key the cloud lists opens the session."""
-    result = await _passcode_menu(hass)
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {"next_step_id": "aux_home"}
-    )
-    given: list = []
-
-    def opens_with_the_key(device) -> None:
-        given.append(device.spare_keys)
-        device.passcode = device.spare_keys[0][1]
-
-    with (
-        patch(
-            "custom_components.aircore.config_flow.AuxHomeClient.secrets",
-            return_value=UnitSecrets(b"0000000000", (("devKey", b"0123456789abcdef"),)),
-        ),
-        patch(
-            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
-            autospec=True,
-            side_effect=opens_with_the_key,
-        ),
-    ):
-        result = await hass.config_entries.flow.async_configure(result["flow_id"], CLOUD_LOGIN)
-
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert given == [(("devKey", b"0123456789abcdef"),)]
-    assert result["data"][CONF_PASSCODE] == b"0123456789abcdef".hex()
-
-
 @pytest.mark.parametrize(
     ("failure", "error"),
     [

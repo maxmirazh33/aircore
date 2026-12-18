@@ -19,7 +19,6 @@ import pytest
 
 from custom_components.aircore.aplus import (
     DATA,
-    FIXED_SECRET,
     HELLO_PORT,
     REPLY,
     SETTINGS_REQUEST,
@@ -517,137 +516,6 @@ def test_working_passcode_is_the_only_key_tried(module, device) -> None:
     _run(story(), device)
 
 
-def test_fixed_key_opens_a_session_the_passcode_does_not(module, caplog) -> None:
-    """A module that takes the fixed value instead of the passcode it gave the cloud."""
-    module.fixed_secret = True
-    module.reversed_mac = True
-    module.passcode_ready = False
-    device = AplusAcDevice(
-        module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE, searching=True
-    )
-    caplog.set_level("DEBUG", logger="custom_components.aircore")
-
-    async def story() -> None:
-        assert await device.read_state() == STATE_SAMPLE
-        assert module.sessions == 1
-        assert device.passcode == FIXED_SECRET
-        assert "session open with the fixed key, kept in place of the passcode" in caplog.text
-
-    _run(story(), device)
-
-
-def test_secret_that_worked_is_tried_first(module) -> None:
-    module.fixed_secret = True
-    module.passcode_ready = False
-    device = AplusAcDevice(
-        module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE, searching=True
-    )
-
-    async def story() -> None:
-        assert await device.read_state() == STATE_SAMPLE
-        tried = module.session_requests
-        module.hang_up()
-        assert await device.read_state() == STATE_SAMPLE
-        assert module.session_requests == tried + 1
-        assert module.sessions == 2
-
-    _run(story(), device)
-
-
-@pytest.mark.parametrize(
-    ("secret", "name"),
-    [(bytes(10), "ten zero bytes"), (b"", "no passcode at all")],
-)
-def test_module_that_lost_its_passcode(module, caplog, secret, name) -> None:
-    """A module that cannot read its passcode builds the key from zeros or from nothing."""
-    module.session_secret = secret
-    module.passcode_ready = False
-    device = AplusAcDevice(
-        module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE, searching=True
-    )
-    caplog.set_level("DEBUG", logger="custom_components.aircore")
-
-    async def story() -> None:
-        assert await device.read_state() == STATE_SAMPLE
-        assert device.passcode == secret
-        assert f"session open with {name}, kept in place of the passcode" in caplog.text
-        tried = module.session_requests
-        module.hang_up()
-        assert await device.read_state() == STATE_SAMPLE
-        assert module.session_requests == tried + 1
-
-    _run(story(), device)
-
-
-def test_module_handing_out_a_new_passcode_after_a_fallback(module) -> None:
-    """A fallback that stops working gives way to the passcode the module hands out."""
-    module.fixed_secret = True
-    module.passcode_ready = False
-    device = AplusAcDevice(
-        module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE, searching=True
-    )
-
-    async def story() -> None:
-        assert await device.read_state() == STATE_SAMPLE
-        module.fixed_secret = False
-        module.pair_again()
-        module.hang_up()
-        assert await device.read_state() == STATE_SAMPLE
-        assert device.passcode == module.passcode
-
-    _run(story(), device)
-
-
-def test_key_from_the_cloud_opens_a_session_and_takes_the_passcode_place(module, caplog) -> None:
-    module.passcode = b"k3y-of-the-module"
-    module.passcode_ready = False
-    device = AplusAcDevice(
-        module.host,
-        MAC,
-        module.port,
-        timeout=0.3,
-        passcode=PASSCODE_VALUE,
-        spare_keys=(("productKey", b"wrong"), ("devKey", b"k3y-of-the-module")),
-    )
-    caplog.set_level("DEBUG", logger="custom_components.aircore")
-
-    async def story() -> None:
-        assert await device.read_state() == STATE_SAMPLE
-        assert device.passcode == b"k3y-of-the-module"
-        assert device.spare_keys == ()
-        assert "session open with the field devKey, kept as the passcode" in caplog.text
-        tried = module.session_requests
-        module.hang_up()
-        assert await device.read_state() == STATE_SAMPLE
-        assert module.session_requests == tried + 1
-
-    _run(story(), device)
-
-
-def test_keys_from_the_cloud_come_after_the_passcode(module) -> None:
-    device = AplusAcDevice(
-        module.host,
-        MAC,
-        module.port,
-        timeout=0.3,
-        passcode=PASSCODE_VALUE,
-        spare_keys=(("devKey", b"k3y"),),
-    )
-
-    async def story() -> None:
-        assert await device.read_state() == STATE_SAMPLE
-        assert module.session_requests == 1
-        assert device.passcode == PASSCODE_VALUE
-
-    _run(story(), device)
-
-
-def test_make_device_hands_the_keys_to_a_newer_module() -> None:
-    device = make_device(HOST, MAC, APLUS_PORT, spare_keys=(("devKey", b"k3y"),))
-    assert isinstance(device, AplusAcDevice)
-    assert device.spare_keys == (("devKey", b"k3y"),)
-
-
 def test_plain_request_gives_the_passcode_the_framed_one_keeps_back(module, caplog) -> None:
     """The passcode from the cloud is turned down, the module hands out its own plainly."""
     module.passcode = b"L0calPa55X"
@@ -726,20 +594,6 @@ def test_plain_request_without_a_connection(module, device, caplog) -> None:
 
     _run(story(), device)
     assert "no connection for the plain passcode request" in caplog.text
-
-
-def test_fallback_kept_as_the_passcode_is_not_tried_twice(module, device) -> None:
-    device.searching = True
-    module.passcode_ready = False
-    device.passcode = FIXED_SECRET
-
-    async def story() -> None:
-        with pytest.raises(AcAuthError, match="answered no settings request"):
-            await device.authenticate()
-        # The fixed key as the passcode, both byte orders; then zeros and nothing, both.
-        assert module.session_requests == 6
-
-    _run(story(), device)
 
 
 def test_plain_request_answered_with_a_framed_passcode(module, device) -> None:

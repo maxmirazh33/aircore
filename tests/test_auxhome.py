@@ -32,7 +32,6 @@ from custom_components.aircore.auxhome import (
     encrypt_password,
     find_unit,
     scramble_account,
-    unit_keys,
 )
 
 from .data import MAC
@@ -366,24 +365,6 @@ def test_unit_is_described_without_what_is_private() -> None:
         assert value not in json.dumps(described)
 
 
-def test_fields_named_like_a_key_are_offered_as_keys() -> None:
-    unit = {
-        **UNIT,
-        "devKey": "00112233445566778899aabbccddeeff",
-        "productKey": "abc",
-        "keyIdx": 3,
-        "secretKey": "",
-        "aesKey": "Zx9Qw7Er5T",
-        "name": "not a key",
-    }
-
-    assert unit_keys(unit, "Zx9Qw7Er5T") == (
-        ("devKey", b"00112233445566778899aabbccddeeff"),
-        ("devKey (hex)", bytes.fromhex("00112233445566778899aabbccddeeff")),
-        ("productKey", b"abc"),
-    )
-
-
 def test_firmware_of_the_module_is_logged_with_the_debug_log(caplog) -> None:
     caplog.set_level("DEBUG", logger="custom_components.aircore")
     cloud = _cloud(
@@ -437,32 +418,14 @@ def test_unit_without_an_id_is_not_asked_about_its_firmware(caplog) -> None:
     assert all(call[1] != MODULE_FIRMWARE_PATH for call in cloud.calls)
 
 
-def test_password_that_differs_from_the_passcode_is_tried_first() -> None:
-    unit = {**UNIT, "password": "Pa55w0rdXY", "productKey": "abc"}
-
-    assert unit_keys(unit, "Zx9Qw7Er5T") == (
-        ("password", b"Pa55w0rdXY"),
-        ("productKey", b"abc"),
-    )
-    hex_password = {**UNIT, "password": "0a1b2c3d4e"}
-    assert unit_keys(hex_password, "Zx9Qw7Er5T") == (
-        ("password", b"0a1b2c3d4e"),
-        ("password (hex)", bytes.fromhex("0a1b2c3d4e")),
-    )
-    assert unit_keys({**UNIT, "password": "Zx9Qw7Er5T"}, "Zx9Qw7Er5T") == ()
-
-
-def test_keys_of_a_unit_are_handed_over_with_the_passcode(caplog) -> None:
+def test_secrets_carry_the_passcode(caplog) -> None:
     caplog.set_level("DEBUG", logger="custom_components.aircore")
     cloud = _cloud(
         {"code": 200, "data": {"token": {"token": "t0ken"}}},
-        {"code": 200, "data": [{**UNIT, "devKey": "k3y"}]},
+        {"code": 200, "data": [UNIT]},
     )
     client = AuxHomeClient(cloud, "PER")
 
     secrets = asyncio.run(client.secrets("owner@example.com", "secret", MAC))
 
     assert secrets.passcode == b"Zx9Qw7Er5T"
-    assert secrets.keys == (("devKey", b"k3y"),)
-    assert "to try as a key if the passcode fails: devKey" in caplog.text
-    assert "k3y" not in caplog.text

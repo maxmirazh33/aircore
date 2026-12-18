@@ -16,16 +16,10 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   unavailable at once. Power and mode stay as they are; self-clean is left out. A
   notification says that the check runs and then what it found.
 - Adding a newer module whose passcode opens no session — a module of the AUX Home app
-  whose passcode from the cloud is turned down — tries every other way in turn: the
-  plain passcode request the module also answers on the same port, up to three times;
-  the password AUX Home lists for the unit when it differs from the passcode, and its
-  fields that look like a key; the fixed key that firmware 62xxx builds a session from
-  without the passcode; a key from ten zero bytes or from nothing in place of the
-  passcode, as a module that cannot read its passcode builds it. Each goes with the MAC
-  in both byte orders. Whichever opens the session is kept with the entry in place of
-  the passcode, and the debug log tells which one it was. The passcode is still tried
-  first, and a unit that is added keeps to its passcode while it is polled, so the units
-  that work stay as they are.
+  whose passcode from the cloud is turned down — also asks for the passcode with the
+  plain request the module may answer on the same port, up to three times. The passcode
+  is still tried first, and a unit that is added keeps to its passcode while it is
+  polled, so the units that work stay as they are.
 - A function the unit lacks is found out at once: after a function is switched on, the
   unit is read back twice within seconds, and a function it has dropped becomes
   unavailable, with a notification that names it and the unit. The unit undoes it by

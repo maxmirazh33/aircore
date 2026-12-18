@@ -31,7 +31,7 @@ working.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 import hashlib
 import logging
 import os
@@ -70,18 +70,6 @@ SETTINGS_REQUEST = bytes.fromhex("bb0006800000020011012b7e")
 SESSION_TIMEOUT = 3.0
 # The length of a passcode; a longer one is also tried cut to this.
 MAX_PASSCODE = 10
-# Firmware 62xxx also builds a session key from this fixed value and the MAC, in place of
-# the passcode, on the Bluetooth road to the module. Whether its TCP server takes it too
-# is not known, so it is tried only when the passcode opens no session.
-FIXED_SECRET = bytes.fromhex("31e6f76259c08feb78e0")
-# What else a module may build its key from when no passcode opens a session: the fixed
-# value, and a passcode it failed to read from its flash, which comes out as ten zero
-# bytes or as nothing at all.
-FALLBACK_SECRETS = (
-    ("the fixed key", FIXED_SECRET),
-    ("ten zero bytes", bytes(MAX_PASSCODE)),
-    ("no passcode at all", b""),
-)
 # The module also hands its passcode out to a request of eight plain bytes on the same
 # TCP port, outside the framed messages. The answer: a 4-byte header, a length, a flag,
 # the command 7 (big-endian), the length of the passcode (big-endian) and the passcode;
@@ -261,19 +249,15 @@ class AplusAcDevice(AcDevice):
         port: int = APLUS_PORT,
         timeout: float = 5.0,
         passcode: bytes | None = None,
-        spare_keys: Sequence[tuple[str, bytes]] = (),
         searching: bool = False,
     ) -> None:
         super().__init__(host, mac, port, timeout)
         self.passcode = passcode
-        # Whether the unit is being added: only then is every other way to a session
-        # tried — the plain passcode request and the fallback secrets. A unit that works
-        # keeps the plain way of 1.2 while it is polled, so that a module that stalls for
-        # a while is not kept waiting through all of them.
+        # Whether the unit is being added: only then is the other way to the passcode
+        # tried — the plain passcode request. A unit that works keeps the plain way of
+        # 1.2 while it is polled, so that a module that stalls for a while is not kept
+        # waiting through it.
         self.searching = searching
-        # Keys a cloud lists for the unit besides the passcode, each with the name of its
-        # field; one that opens a session takes the place of the passcode.
-        self.spare_keys = tuple(spare_keys)
         self._link: _Link | None = None
         self._buffer = b""
         self._serial = 0
@@ -532,10 +516,7 @@ class AplusAcDevice(AcDevice):
 
         The passcode is asked for only when there is none. A kept one that no longer
         opens a session may have been replaced by pairing the module again, and the
-        module is then ready to hand out the new one. When no passcode opens a session,
-        the keys a cloud lists for the unit are tried, then, while the unit is being
-        added, the fallback secrets; one that works takes the place of the passcode, so
-        that it is the first one tried from then on and is kept with the entry.
+        module is then ready to hand out the new one.
         """
         await self._connect()
         kept = self.passcode is not None
@@ -553,25 +534,6 @@ class AplusAcDevice(AcDevice):
                 self.passcode = renewed
                 if await self._open_session(renewed):
                     return
-        for name, key in self.spare_keys:
-            _LOGGER.debug("%s: trying the field %s of the cloud as the key", self.mac, name)
-            if await self._open_session_with(key):
-                _LOGGER.debug(
-                    "%s: session open with the field %s, kept as the passcode", self.mac, name
-                )
-                self.passcode = key
-                self.spare_keys = ()
-                return
-        for name, secret in FALLBACK_SECRETS if self.searching else ():
-            if secret == self.passcode:
-                continue
-            _LOGGER.debug("%s: the passcode opened no session, trying %s", self.mac, name)
-            if await self._open_session_with(secret):
-                _LOGGER.debug(
-                    "%s: session open with %s, kept in place of the passcode", self.mac, name
-                )
-                self.passcode = secret
-                return
         self.close()
         raise AcAuthError(
             f"device {self.host} answered no settings request: the MAC or the passcode "
@@ -708,7 +670,6 @@ def make_device(
     timeout: float = 5.0,
     passcode: bytes | None = None,
     devtype: int = DEVICE_TYPE,
-    spare_keys: Sequence[tuple[str, bytes]] = (),
     searching: bool = False,
 ) -> AcDevice:
     """The device of an entry; the port tells which kind of module it has.
@@ -716,7 +677,7 @@ def make_device(
     The Broadlink type matters to an older module only: a newer one never sees it.
     """
     if port == APLUS_PORT:
-        return AplusAcDevice(host, mac, port, timeout, passcode, spare_keys, searching)
+        return AplusAcDevice(host, mac, port, timeout, passcode, searching)
     return AcDevice(host, mac, port, timeout, devtype)
 
 

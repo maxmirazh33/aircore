@@ -142,6 +142,8 @@ AirCore 通过您自己的网络直接与空调通信：设备出厂自带的 Br
 
 使用 52xxx 固件时，将设备断电一分钟后重新添加也可以。
 
+对上述任何方式都不应答的模块仍然可以通过蓝牙访问。绑定到 AUX Home 应用的模块在那里接受任何人的会话——会话密钥由固件守护，并非秘密——并向 AUX Home 所列出的访问码开放控制。当 AUX Home 的访问码无法通过网络打开会话，而模块又在 Home Assistant 的蓝牙可见范围内时，设备会通过蓝牙添加：此后每次轮询都会重新打开蓝牙会话，且该设备条目在 Home Assistant 启动时需要模块在蓝牙中可见。在没有自带蓝牙的 Home Assistant 上，由充当蓝牙代理的 ESP32 来完成。这条路径尚未有人在真实设备上确认过：可用与否，请写在 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) 中。
+
 ### 尚未连接 Wi-Fi 的设备：通过蓝牙
 
 带蓝牙的较新模块（62xxx 固件以及 AUX Home 的模块）可以由 Home Assistant 自己设置，无需任何厂商应用：

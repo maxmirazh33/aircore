@@ -222,6 +222,17 @@ que se configuró. El formulario ofrece entonces dos caminos:
 Con el firmware 52xxx también sirve desconectar el equipo de la corriente durante un
 minuto y añadirlo de nuevo.
 
+Un módulo que no responde a ninguna de las formas de arriba sigue siendo alcanzable por
+Bluetooth. Un módulo enlazado a la app AUX Home acepta allí una sesión de cualquiera —
+la clave de la sesión la guarda el firmware, no un secreto — y desbloquea el control
+para el código que AUX Home enumera. Cuando el código de AUX Home no abre sesión por la
+red y el módulo está a la vista del Bluetooth de Home Assistant, el equipo se añade por
+Bluetooth: a partir de entonces cada sondeo abre una sesión Bluetooth nueva, y la
+entrada necesita que el módulo sea visible por Bluetooth cuando Home Assistant arranca.
+En un Home Assistant sin Bluetooth propio, lo hace un ESP32 como proxy de Bluetooth.
+Nadie ha confirmado todavía este camino en un equipo real: si funciona o no, dilo en un
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+
 ### Un equipo que todavía no está en el WiFi: por Bluetooth
 
 Un módulo más nuevo con Bluetooth (firmware 62xxx y los módulos de AUX Home) puede ser

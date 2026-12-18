@@ -227,6 +227,18 @@ an die App, mit der es eingerichtet wurde. Das Formular bietet dann zwei Wege an
 Mit Firmware 52xxx geht es auch so: das Gerät für eine Minute vom Strom trennen und erneut
 hinzufügen.
 
+Ein Modul, das auf keinen der Wege oben antwortet, ist trotzdem über Bluetooth
+erreichbar. Ein an die AUX-Home-App gebundenes Modul nimmt dort von jedem eine Sitzung
+an — den Schlüssel der Sitzung hütet die Firmware, kein Geheimnis — und gibt die
+Steuerung für den Zugangscode frei, den AUX Home listet. Wenn der Zugangscode von AUX
+Home über das Netzwerk keine Sitzung öffnet und das Modul für das Bluetooth von Home
+Assistant sichtbar ist, wird das Gerät über Bluetooth hinzugefügt: von da an öffnet
+jede Abfrage eine Bluetooth-Sitzung neu, und der Eintrag braucht das Modul beim Start
+von Home Assistant sichtbar über Bluetooth. In einem Home Assistant ohne eigenes
+Bluetooth übernimmt das ein ESP32 als Bluetooth-Proxy. Dieser Weg ist an einem echten
+Gerät noch von niemandem bestätigt: ob er geht oder nicht, schreib bitte in ein
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+
 ### Ein Gerät, das noch nicht im WLAN ist – über Bluetooth
 
 Ein neueres Modul mit Bluetooth (Firmware 62xxx und die Module von AUX Home) kann Home

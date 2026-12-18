@@ -227,6 +227,17 @@ all'app che lo ha configurato. La schermata propone allora due strade:
 Con il firmware 52xxx funziona anche togliere la corrente all'unità per un minuto e
 aggiungerla di nuovo.
 
+Un modulo che non risponde a nessuno dei modi sopra resta raggiungibile via Bluetooth.
+Un modulo vincolato all'app AUX Home accetta lì una sessione da chiunque — la chiave di
+sessione è custodita dal firmware, non da un segreto — e sblocca il controllo al codice
+che AUX Home elenca. Quando il codice di AUX Home non apre nessuna sessione in rete e
+il modulo è a portata del Bluetooth di Home Assistant, l'unità viene aggiunta via
+Bluetooth: da quel momento ogni interrogazione apre una sessione Bluetooth nuova, e la
+voce ha bisogno che il modulo sia visto via Bluetooth all'avvio di Home Assistant. In
+un Home Assistant senza Bluetooth proprio lo fa un ESP32 in veste di proxy Bluetooth.
+Nessuno ha ancora confermato questa via su un'unità reale: se funziona o no, scrivetelo
+in un [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+
 ### Un'unità non ancora sul Wi-Fi: tramite Bluetooth
 
 Un modulo più recente con Bluetooth (firmware 62xxx e i moduli di AUX Home) può essere

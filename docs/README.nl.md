@@ -224,6 +224,18 @@ app waarmee hij is ingesteld. Het formulier biedt dan twee mogelijkheden:
 Met firmware 52xxx werkt het ook om de stroom van het apparaat een minuut te onderbreken en
 het opnieuw toe te voegen.
 
+Een module die op geen enkele manier hierboven antwoordt, is nog steeds via Bluetooth te
+bereiken. Een module die aan de AUX Home-app gebonden is, aanvaardt daar een sessie van
+wie dan ook — de sleutel van de sessie wordt door de firmware bewaakt, niet door een
+geheim — en geeft de bediening vrij voor de toegangscode die AUX Home vermeldt. Wanneer
+de code van AUX Home over het netwerk geen sessie opent en de module in zicht is van de
+Bluetooth van Home Assistant, wordt het apparaat via Bluetooth toegevoegd: vanaf dan
+opent elke polling opnieuw een Bluetooth-sessie, en heeft de invoer de module nodig
+zichtbaar via Bluetooth wanneer Home Assistant start. In een Home Assistant zonder
+eigen Bluetooth doet een ESP32 als Bluetooth-proxy dat. Niemand heeft deze weg nog op
+een echt apparaat bevestigd: of het werkt of niet, zeg het in een
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+
 ### Een apparaat dat nog niet op wifi zit: via Bluetooth
 
 Een nieuwere module met Bluetooth (firmware 62xxx en de modules van AUX Home) kan door Home

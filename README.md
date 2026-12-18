@@ -216,6 +216,17 @@ that set it up. The form then offers two ways on:
 With firmware 52xxx, switching the unit off at the mains for a minute and adding it again
 works too.
 
+A module that answers none of the ways above is still reachable over Bluetooth. A module
+that is bound to the AUX Home app takes a session there from anyone — the key of the
+session is guarded by the firmware, not by a secret — and unlocks the control to the
+passcode that AUX Home lists. When the passcode from AUX Home opens no session over the
+network and the module is in sight of the Bluetooth of Home Assistant, the unit is added
+over Bluetooth: from then on every poll opens a Bluetooth session, and the entry needs
+the module seen over Bluetooth when Home Assistant starts. On a Home Assistant without
+Bluetooth of its own, an ESP32 acting as a Bluetooth proxy does. Nobody has confirmed
+this road on a real unit yet: whether it works or not, please say so in an
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+
 ### A unit that is not on WiFi yet — over Bluetooth
 
 A newer module with Bluetooth (firmware 62xxx and the modules of AUX Home) can be set up

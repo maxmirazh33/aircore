@@ -222,6 +222,17 @@ go skonfigurowano. Formularz proponuje wtedy dwie drogi:
 Przy oprogramowaniu 52xxx działa też odłączenie urządzenia od zasilania na minutę i
 ponowne dodanie.
 
+Moduł, który nie odpowiada na żaden z powyższych sposobów, jest jednak osiągalny przez
+Bluetooth. Moduł związany z aplikacją AUX Home przyjmuje tam sesję od każdego — kluczem
+sesji opiekuje się firmware, a nie tajemnica — i odblokowuje sterowanie dla kodu
+dostępu, który AUX Home wylicza. Gdy kod z AUX Home nie otwiera sesji po sieci, a moduł
+jest w zasięgu Bluetooth Home Assistant, urządzenie jest dodawane przez Bluetooth: od
+tej pory każde odpytanie otwiera sesję Bluetooth na nowo, a wpis potrzebuje modułu
+widocznego przez Bluetooth przy starcie Home Assistant. W Home Assistant bez własnego
+Bluetooth robi to ESP32 w roli proxy Bluetooth. Nikt jeszcze nie potwierdził tej drogi
+na prawdziwym urządzeniu: czy działa, czy nie, napisz w
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+
 ### Urządzenie, które nie jest jeszcze w Wi-Fi — przez Bluetooth
 
 Nowszy moduł z Bluetooth (oprogramowanie 62xxx i moduły AUX Home) może skonfigurować sam

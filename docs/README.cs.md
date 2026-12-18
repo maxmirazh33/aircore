@@ -212,6 +212,17 @@ nastavovala. Formulář pak nabídne dvě cesty:
 
 S firmwarem 52xxx funguje i odpojit jednotku na minutu od napájení a přidat ji znovu.
 
+Modul, který neodpovídá ani jedním ze způsobů výše, je stále dosažitelný přes Bluetooth.
+Modul svázaný s aplikací AUX Home tam přijme relaci od kdokoli — klíč relace stráží
+firmware, nikoli tajemství — a odemkne ovládání pro přístupový kód, který AUX Home
+vyjmenovává. Když kód z AUX Home neotevře po síti žádnou relaci a modul je vidět
+Bluetoothem Home Assistant, jednotka se přidává přes Bluetooth: od té doby každé
+dotazování otevírá relaci Bluetooth znovu a záznam potřebuje modul viditelný přes
+Bluetooth při startu Home Assistant. V Home Assistant bez vlastního Bluetooth to
+zařídí ESP32 v roli Bluetooth proxy. Nikdo tuto cestu ještě nepotvrdil na skutečné
+jednotce: jestli funguje, nebo ne, napište do
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+
 ### Jednotka, která ještě není na Wi-Fi — přes Bluetooth
 
 Novější modul s Bluetooth (firmware 62xxx a moduly AUX Home) dokáže nastavit sám Home

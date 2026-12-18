@@ -219,6 +219,18 @@ uygulamaya. Form bu durumda iki yol sunar:
 52xxx yazılımında cihazın elektriğini bir dakikalığına kesip yeniden eklemek de işe
 yarar.
 
+Yukarıdaki yolların hiçbirine yanıt vermeyen bir modüle yine de Bluetooth üzerinden
+ulaşılabilir. AUX Home uygulamasına bağlı bir modül orada herkesten bir oturum kabul
+eder — oturum anahtarını bir sır değil, donanım yazılımı korur — ve AUX Home'un
+listelediği erişim koduyla denetimi açar. AUX Home'dan gelen erişim kodu ağ üzerinden
+oturum açmadığında ve modül Home Assistant'ın Bluetooth'una görünür durumdayken cihaz
+Bluetooth üzerinden eklenir: bundan sonra her sorgulama yeni bir Bluetooth oturumu
+açar ve kaydın, Home Assistant başlarken modülün Bluetooth'ta görünür olmasına ihtiyacı
+vardır. Kendi Bluetooth'u olmayan bir Home Assistant'ta bunu Bluetooth proxy görevi
+gören bir ESP32 yapar. Bu yol gerçek bir cihazda henüz kimse tarafından doğrulanmadı:
+işe yarıyor mu, yaramıyor mu, bir
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose)'a yazın.
+
 ### Henüz Wi-Fi'ye bağlı olmayan bir cihaz — Bluetooth ile
 
 Bluetooth'lu yeni bir modül (62xxx yazılımı ve AUX Home modülleri) hiçbir üretici

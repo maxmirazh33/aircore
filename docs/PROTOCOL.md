@@ -230,10 +230,33 @@ for a result and an error code, both zero on the units seen so far; AirCore logs
 network; its passcode is the one TCP 12416 expects. The module stays unbound, so a vendor
 app can still add it.
 
-The module also has an encrypted channel over Bluetooth (type 7 with a key made of a
-fixed constant and the MAC, then type 5 to bind it to the client). Setting up may also
-go that way — agree on a key, set up, bind — while AirCore sends type 1 in clear, which
-firmware 62031 accepts.
+The module also has an encrypted channel over Bluetooth. Setting up may go through it —
+agree on a key, set up, bind — while AirCore sends type 1 in clear, which firmware 62031
+accepts. A module that is bound answers no passcode request on the network, and this
+channel is how AirCore controls it.
+
+**The frames of the Bluetooth channel** differ from the ones of TCP 12416 in two ways:
+the length field counts the two checksum bytes in, and the checksum is taken over the
+whole frame including itself — read back, it is zero. A frame of the client carries the
+plain type (`1`–`11`) where TCP carries it; the frames of types 5, 8 and 11 carry no
+serial number. The counter that keeps the frames apart travels inside the encryption, as
+the first two bytes of every plaintext, little-endian, strictly increasing and no more
+than 63 ahead of the last one the module accepted. The module answers with the type
+`0x1000 + N` and its frames carry a counter of their own the same way.
+
+**A session** is opened with type 7: the client picks a 16-byte session key, sends it
+encrypted with AES-128-CBC (zero vector) under MD5 of the ten raw bytes
+`31e6f76259c08feb78e0` and the MAC, and the MD5 of the session key goes alongside. The
+module answers `OK`, encrypted with the key it has just taken. The fixed value guards
+nothing: it sits in the firmware, and the MAC is in the advertisement.
+
+**The right to control** is given by type 5, sub-command 2: `02 0A` followed by the ten
+bytes of the passcode, all encrypted with the session key together with the counter. A
+correct passcode unlocks types 8 and 11 for 32 minutes; a wrong one revokes the session,
+and the client opens it again — the module keeps no count of attempts. Type 11 carries
+the frames of the unit, the same ones TCP 12416 carries, and the answer travels back the
+same way. Sub-command 3 with the correct passcode revokes the session and unbinds the
+module; AirCore does not send it.
 
 ## Passcode from the AUX Home cloud
 

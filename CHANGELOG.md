@@ -49,7 +49,8 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   lock is on — instead of being sent and thrown back by the unit.
 - The debug log of the sign-in to AUX Home shows what the cloud lists for the unit — its
   model and functions among the rest. The passcode and anything naming the account, the
-  network or a place show only by name and length, never by value.
+  network or a place show only by name and length, never by value. With the debug log
+  on, it also shows the firmware the cloud has for the Wi-Fi module of the unit.
 
 ### Fixed
 

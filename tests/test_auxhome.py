@@ -17,6 +17,7 @@ from custom_components.aircore.auxhome import (
     DEVICES_PATH,
     HOSTS,
     LOGIN_PATH,
+    MODULE_FIRMWARE_PATH,
     PUBLIC_KEY_PATH,
     REGIONS,
     AuxHomeAccountMissing,
@@ -120,7 +121,7 @@ class FakeCloud:
         path = url.removeprefix(host)
         self.calls.append((method, path, kwargs))
         self.hosts.append(host)
-        reply = self.replies[path]
+        reply = self.replies.get(path, (404, {"code": 404, "message": "not found"}))
         if isinstance(reply, dict) and host in reply:
             reply = reply[host]
         if isinstance(reply, Exception):
@@ -381,6 +382,59 @@ def test_fields_named_like_a_key_are_offered_as_keys() -> None:
         ("devKey (hex)", bytes.fromhex("00112233445566778899aabbccddeeff")),
         ("productKey", b"abc"),
     )
+
+
+def test_firmware_of_the_module_is_logged_with_the_debug_log(caplog) -> None:
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+    cloud = _cloud(
+        {"code": 200, "data": {"token": {"token": "t0ken"}}},
+        {"code": 200, "data": [UNIT]},
+    )
+    cloud.replies[MODULE_FIRMWARE_PATH] = {
+        "code": 200,
+        "data": {"version": "00062031", "url": "https://example.com/fw.bin"},
+    }
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+
+    asked = [call for call in cloud.calls if call[1] == MODULE_FIRMWARE_PATH]
+    assert asked[0][2]["params"] == {"deviceId": "d1"}
+    assert asked[0][2]["headers"]["Authorization"] == "bearer t0ken"
+    assert '"version": "00062031"' in caplog.text
+
+
+def test_firmware_of_the_module_that_the_cloud_does_not_tell(caplog) -> None:
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+    cloud = _cloud(
+        {"code": 200, "data": {"token": {"token": "t0ken"}}},
+        {"code": 200, "data": [UNIT, {"mac": "aa"}]},
+    )
+    cloud.replies[MODULE_FIRMWARE_PATH] = {"code": 65001, "message": "Device does not exist"}
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+    assert "AUX Home tells no firmware of the module" in caplog.text
+
+
+def test_firmware_of_the_module_is_not_asked_for_without_the_debug_log() -> None:
+    cloud = _cloud(
+        {"code": 200, "data": {"token": {"token": "t0ken"}}},
+        {"code": 200, "data": [UNIT]},
+    )
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+    assert all(call[1] != MODULE_FIRMWARE_PATH for call in cloud.calls)
+
+
+def test_unit_without_an_id_is_not_asked_about_its_firmware(caplog) -> None:
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+    unit = {key: value for key, value in UNIT.items() if key != "deviceId"}
+    cloud = _cloud(
+        {"code": 200, "data": {"token": {"token": "t0ken"}}},
+        {"code": 200, "data": [unit]},
+    )
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+    assert all(call[1] != MODULE_FIRMWARE_PATH for call in cloud.calls)
 
 
 def test_password_that_differs_from_the_passcode_is_tried_first() -> None:

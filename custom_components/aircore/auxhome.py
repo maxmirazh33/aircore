@@ -53,6 +53,7 @@ REGIONS = {
 PUBLIC_KEY_PATH = "/app/auth/getPubkey"
 LOGIN_PATH = "/app/auth/login/pwd"
 DEVICES_PATH = "/app/user_device"
+MODULE_FIRMWARE_PATH = "/app/device/wifi_software/upgradeInfo"
 USER_AGENT = "AUXAC/2.3.2 (iPhone; iOS 18.6.2; Scale/3.00)"
 # The token sent before the sign-in gives one of its own; it names no user.
 APP_TOKEN = (
@@ -642,4 +643,29 @@ class AuxHomeClient:
                 mac,
                 ", ".join(name for name, _ in keys),
             )
+        if _LOGGER.isEnabledFor(logging.DEBUG):
+            await self._log_module_firmware(token, unit, mac)
         return UnitSecrets(passcode.encode(), keys)
+
+    async def _log_module_firmware(self, token: str, unit: dict[str, Any], mac: str) -> None:
+        """Log the firmware the cloud has for the module of the unit, for a report.
+
+        The listing of a unit does not tell the firmware of its module for every kind of
+        module; the cloud does when asked for an update. Asked only with the debug log
+        on, and nothing is lost when it does not answer.
+        """
+        device_id = unit.get("deviceId") or unit.get("did")
+        if not isinstance(device_id, str) or not device_id:
+            return
+        try:
+            firmware = await self._call(
+                "GET", MODULE_FIRMWARE_PATH, token, params={"deviceId": device_id}
+            )
+        except AuxHomeError as err:
+            _LOGGER.debug("%s: AUX Home tells no firmware of the module: %s", mac, err)
+            return
+        _LOGGER.debug(
+            "%s: AUX Home firmware of the module: %s",
+            mac,
+            json.dumps(firmware, ensure_ascii=False, sort_keys=True, default=str)[:2000],
+        )

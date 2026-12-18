@@ -303,6 +303,19 @@ def test_locked_account_is_not_tried_on_other_servers() -> None:
     assert set(cloud.hosts) == {US}
 
 
+def test_lock_warning_is_a_wrong_password_and_the_other_servers_are_asked() -> None:
+    """Code 9022 warns of a lock to come and may come from a server without the account."""
+    cloud = _cloud(
+        {"code": 9022, "message": "Account will be locked after 5 consecutive failed attempts."}
+    )
+
+    with pytest.raises(AuxHomeAuthError) as failure:
+        _passcode(cloud)
+
+    assert not isinstance(failure.value, AuxHomeAccountMissing)
+    assert set(cloud.hosts) == set(HOSTS.values())
+
+
 def test_server_that_cannot_be_reached_comes_before_a_wrong_password() -> None:
     cloud = _cloud(WRONG)
     cloud.replies[PUBLIC_KEY_PATH] = {

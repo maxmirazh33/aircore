@@ -74,6 +74,12 @@ MAX_PASSCODE = 10
 # the passcode, on the Bluetooth road to the module. Whether its TCP server takes it too
 # is not known, so it is tried only when the passcode opens no session.
 FIXED_SECRET = bytes.fromhex("31e6f76259c08feb78e0")
+# The module also hands its passcode out to a request of eight plain bytes on the same
+# TCP port, outside the framed messages. The answer: a 4-byte header, a length, a flag,
+# the command 7 (big-endian), the length of the passcode (big-endian) and the passcode.
+PLAIN_PASSCODE_REQUEST = bytes.fromhex("0000000303000006")
+PLAIN_PASSCODE_REPLY = 7
+PLAIN_HEADER = 10
 DISCOVERY_TIMEOUT = 3.0
 
 
@@ -367,6 +373,9 @@ class AplusAcDevice(AcDevice):
                 late = await self._ask_details(wait)
                 if late is not None:
                     return late
+                plain = await self._ask_plain_passcode(wait)
+                if plain is not None:
+                    return plain
                 raise AcPasscodeError(
                     f"device {self.host} did not hand out its passcode: the module gives "
                     "it once, after a power-up or only after it is set up, and someone, most "
@@ -376,6 +385,66 @@ class AplusAcDevice(AcDevice):
                 _LOGGER.debug("%s: message of type %#06x ignored", self.mac, kind)
                 continue
             return self._passcode_from(payload)
+
+    async def _ask_plain_passcode(self, wait: float) -> bytes | None:
+        """Ask for the passcode with the plain request, on a connection of its own.
+
+        A module that keeps silent on the framed request may still answer this one. The
+        connection of the session is closed first, the next step opens a new one.
+        """
+        self.close()
+        try:
+            link = await _open_link(self.host, self.port, self.timeout, _Link)
+        except OSError as err:
+            _LOGGER.debug("%s: no connection for the plain passcode request: %s", self.mac, err)
+            return None
+        data = b""
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + wait
+        try:
+            link.write(PLAIN_PASSCODE_REQUEST)
+            while not (
+                len(data) >= PLAIN_HEADER
+                and len(data) >= PLAIN_HEADER + int.from_bytes(data[8:10], "big")
+            ):
+                left = deadline - loop.time()
+                if left <= 0:
+                    break
+                try:
+                    async with asyncio.timeout(left):
+                        chunk = await link.read()
+                except (TimeoutError, OSError):
+                    break
+                if not chunk:
+                    break
+                data += chunk
+        finally:
+            link.close()
+        if len(data) < PLAIN_HEADER:
+            _LOGGER.debug(
+                "%s: no answer to the plain passcode request%s",
+                self.mac,
+                f", only {data.hex()}" if data else "",
+            )
+            return None
+        command = int.from_bytes(data[6:8], "big")
+        length = int.from_bytes(data[8:10], "big")
+        passcode = data[PLAIN_HEADER : PLAIN_HEADER + length]
+        if command != PLAIN_PASSCODE_REPLY or not length or len(passcode) != length:
+            _LOGGER.debug(
+                "%s: plain passcode reply not understood: %s, %s bytes",
+                self.mac,
+                data[:PLAIN_HEADER].hex(),
+                len(data),
+            )
+            return None
+        _LOGGER.debug(
+            "%s: passcode of %s bytes from the plain request, reply header %s",
+            self.mac,
+            length,
+            data[:PLAIN_HEADER].hex(),
+        )
+        return passcode
 
     def _passcode_from(self, payload: bytes) -> bytes:
         if not payload or not 0 < payload[0] < len(payload):

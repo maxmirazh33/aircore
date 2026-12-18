@@ -158,7 +158,10 @@ is handed out in reply to type 5 only while a one-shot flag is armed. Firmware 5
 it at every power-up; firmware 62xxx and the AUX Home modules arm it only in setup mode,
 and whoever asks first — usually the vendor app — takes it. Some firmware makes a new
 passcode when the module is set up again. The module also sends it to its cloud when it registers
-there.
+there. The module also answers a plain request outside the framed messages on the same
+TCP port, the eight bytes `00 00 00 03 03 00 00 06`: a 4-byte header, a length byte, a
+flag byte, the command 7 and the length of the passcode (both big-endian 16-bit), then the
+passcode. AirCore asks this way when type 5 stays silent.
 
 **A session** (type 7): the client picks a random 16-byte key K and sends
 `AES-128-CBC(key1, zero IV, PKCS7(K)) + MD5(K)`, 48 bytes, where

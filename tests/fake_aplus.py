@@ -18,6 +18,7 @@ from custom_components.aircore.aplus import (
     FIXED_SECRET,
     HELLO,
     PASSCODE,
+    PLAIN_PASSCODE_REQUEST,
     REPLY,
     SESSION,
     decrypt,
@@ -51,6 +52,9 @@ class FakeAplus:
         self.passcode = PASSCODE_VALUE
         # Whether the module builds the session key from the fixed value, not the passcode.
         self.fixed_secret = False
+        # What the module answers to the plain passcode request, if anything.
+        self.plain_reply: bytes | None = None
+        self.plain_hang_up = False
         self.session_requests = 0
         # The module hands its passcode out once after a power-up.
         self.passcode_ready = True
@@ -139,6 +143,12 @@ class FakeAplus:
                 if not chunk:
                     break
                 buffer += chunk
+                if buffer.startswith(PLAIN_PASSCODE_REQUEST):
+                    buffer = buffer[len(PLAIN_PASSCODE_REQUEST) :]
+                    if self.plain_reply is not None:
+                        client.sendall(self.plain_reply)
+                    if self.plain_hang_up:
+                        break
                 while len(buffer) >= 4 and len(buffer) >= int.from_bytes(buffer[2:4], "little"):
                     length = int.from_bytes(buffer[2:4], "little")
                     message, buffer = buffer[:length], buffer[length:]
@@ -213,3 +223,14 @@ class FakeAplus:
         settings[0x09] = SELECTOR_SETTINGS
         self.settings = bytes(settings)
         return self.settings
+
+
+def plain_reply(passcode: bytes, command: int = 7) -> bytes:
+    """The answer of a module to the plain passcode request."""
+    return (
+        bytes.fromhex("00000003")
+        + bytes([4 + len(passcode), 0])
+        + command.to_bytes(2, "big")
+        + len(passcode).to_bytes(2, "big")
+        + passcode
+    )

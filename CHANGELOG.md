@@ -15,6 +15,9 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   back off and remembers which ones the unit kept, so the functions the unit lacks become
   unavailable at once. Power and mode stay as they are; self-clean is left out. A
   notification says that the check runs and then what it found.
+- A newer module that keeps its passcode back from the usual request is also asked with
+  the other, plain request the module answers on the same port, and a passcode it hands
+  out that way is taken — also when a passcode from the cloud opens no session.
 - When the passcode of a newer module opens no session — a module of the AUX Home app
   whose passcode from the cloud is turned down — AirCore also tries the fixed key that
   firmware 62xxx builds a session from without the passcode, with the MAC in both byte
@@ -50,6 +53,11 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ### Fixed
 
+- The warning of an AUX Home server that an account is locked after a few more failed
+  attempts was taken for a lock: the form said the account was locked, and the other
+  servers were not asked. It is now taken like a wrong email or password, so the account
+  is still looked for on the other servers, and a lock is reported only when a server
+  says the account is locked.
 - Signing in to AUX Home with an account of the Americas, Asia or Russia: AirCore asked
   only the European server, which answers «incorrect account or password» to an account
   it does not keep just as to a wrong password. It now asks the server of the chosen

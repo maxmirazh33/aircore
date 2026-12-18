@@ -45,7 +45,7 @@ from custom_components.aircore.device import (
 )
 
 from .data import HOST, MAC, SENSOR_WORKING, STATE_SAMPLE
-from .fake_aplus import PASSCODE_VALUE, FakeAplus
+from .fake_aplus import PASSCODE_VALUE, FakeAplus, plain_reply
 
 pytestmark = pytest.mark.usefixtures("socket_enabled")
 
@@ -615,3 +615,78 @@ def test_make_device_hands_the_keys_to_a_newer_module() -> None:
     device = make_device(HOST, MAC, APLUS_PORT, spare_keys=(("devKey", b"k3y"),))
     assert isinstance(device, AplusAcDevice)
     assert device.spare_keys == (("devKey", b"k3y"),)
+
+
+def test_plain_request_gives_the_passcode_the_framed_one_keeps_back(module, caplog) -> None:
+    """The passcode from the cloud is turned down, the module hands out its own plainly."""
+    module.passcode = b"L0calPa55X"
+    module.passcode_ready = False
+    module.plain_reply = plain_reply(b"L0calPa55X")
+    device = AplusAcDevice(module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE)
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert device.passcode == b"L0calPa55X"
+        assert "passcode of 10 bytes from the plain request" in caplog.text
+        assert "L0calPa55X" not in caplog.text
+
+    _run(story(), device)
+
+
+def test_plain_request_when_there_is_no_passcode_yet(module) -> None:
+    module.passcode_ready = False
+    module.plain_reply = plain_reply(PASSCODE_VALUE)
+
+    async def story(device) -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert device.passcode == PASSCODE_VALUE
+
+    device = AplusAcDevice(module.host, MAC, module.port, timeout=0.3)
+    _run(story(device), device)
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [plain_reply(PASSCODE_VALUE, command=8), plain_reply(b""), b"\x00\x01\x02"],
+)
+def test_plain_reply_not_understood_is_no_passcode(module, device, reply, caplog) -> None:
+    module.passcode_ready = False
+    module.plain_reply = reply
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+
+    async def story() -> None:
+        with pytest.raises(AcPasscodeError):
+            await device.authenticate()
+
+    _run(story(), device)
+    assert "plain passcode" in caplog.text
+
+
+def test_plain_request_the_module_hangs_up_on(module, device, caplog) -> None:
+    module.passcode_ready = False
+    module.plain_hang_up = True
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+
+    async def story() -> None:
+        with pytest.raises(AcPasscodeError):
+            await device.authenticate()
+
+    _run(story(), device)
+    assert "no answer to the plain passcode request" in caplog.text
+
+
+def test_plain_request_without_a_connection(module, device, caplog) -> None:
+    module.passcode_ready = False
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+
+    async def story() -> None:
+        await device._connect()
+        with (
+            patch("custom_components.aircore.aplus._open_link", side_effect=OSError("refused")),
+            pytest.raises(AcPasscodeError),
+        ):
+            await device._ask_passcode()
+
+    _run(story(), device)
+    assert "no connection for the plain passcode request" in caplog.text

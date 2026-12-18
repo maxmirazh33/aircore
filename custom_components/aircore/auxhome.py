@@ -313,10 +313,12 @@ COUNTRIES = {
     "ZW": "ZWE",
 }
 # Codes of a refused sign-in: a wrong email or password, an account the server does not
-# keep, and too many attempts.
-REFUSED = {60009}
+# keep, and too many attempts. 9022 warns that the account is locked after a few more
+# failed attempts; it is no lock, and it comes also from a server that does not keep the
+# account, so it is taken like any wrong email or password.
+REFUSED = {60009, 9022}
 ACCOUNT_MISSING = {60107}
-LOCKED = {9021, 9022}
+LOCKED = {9021}
 
 
 # Fields of a unit in the device list that are not written to the log: the passcode

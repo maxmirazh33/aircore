@@ -41,6 +41,7 @@ from .ble import (
     ADVERT_UUID,
     AcBluetoothError,
     AcBluetoothNoPasscode,
+    BleAcDevice,
     read_advert,
     set_up,
 )
@@ -60,6 +61,7 @@ from .const import (
     CONF_SCAN_INTERVAL_SENSOR,
     CONF_SCAN_INTERVAL_STATE,
     CONF_TIMEOUT,
+    CONF_TRANSPORT,
     DEFAULT_DEBUG_PACKETS,
     DEFAULT_EXTRA_SENSORS,
     DEFAULT_PORT,
@@ -74,6 +76,7 @@ from .const import (
     MIN_TIMEOUT,
     SEARCH_QUIET,
     SEARCH_TIMEOUT,
+    TRANSPORT_BLE,
 )
 from .device import AcError, AcLockedError, Found, discover, probe, research
 
@@ -557,6 +560,19 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             # itself is the first suspect.
             if isinstance(err, AcLockedError):
                 reason = "module_locked"
+            elif port == APLUS_PORT and self._passcode is not None:
+                # The passcode is known and the module would not take it over the
+                # network. Over Bluetooth it may still: the session key there is
+                # guarded by the firmware, not by the passcode, and the passcode
+                # unlocks the control.
+                made = await self._create_over_bluetooth(name, mac)
+                if made is not None:
+                    return made
+                reason = (
+                    f"{self._passcode_from}_passcode_refused"
+                    if self._passcode_from is not None
+                    else "no_session"
+                )
             elif port != APLUS_PORT:
                 reason = "cannot_connect"
             elif self._passcode_from is not None:
@@ -576,6 +592,46 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         if port != APLUS_PORT and devtype != DEVICE_TYPE:
             data[CONF_DEVTYPE] = devtype
         return self.async_create_entry(title=name, data=data)
+
+    async def _create_over_bluetooth(self, name: str, mac: str) -> ConfigFlowResult | None:
+        """Add a unit that takes its control over Bluetooth, or None when it does not.
+
+        The module is looked up by its MAC, which is its Bluetooth address as well; the
+        passcode that is already known travels with the entry.
+        """
+        try:
+            from homeassistant.components.bluetooth import async_ble_device_from_address
+        except ImportError:
+            # No Bluetooth in this Home Assistant: the road over it is closed.
+            _LOGGER.debug("%s: Home Assistant has no Bluetooth", mac)
+            return None
+
+        raw = mac.replace(":", "").replace("-", "").lower()
+        address = ":".join(raw[at : at + 2] for at in range(0, len(raw), 2)).upper()
+        ble = async_ble_device_from_address(self.hass, address, connectable=True)
+        if ble is None:
+            _LOGGER.debug("%s: not seen over Bluetooth", mac)
+            return None
+        device = BleAcDevice(ble, mac, self._passcode)
+        try:
+            await device.authenticate()
+        except AcError as err:
+            _LOGGER.debug("%s: not added over Bluetooth: %s", mac, err)
+            return None
+        finally:
+            device.close()
+        _LOGGER.debug("%s: added over Bluetooth", mac)
+        return self.async_create_entry(
+            title=name,
+            data={
+                CONF_HOST: address,
+                CONF_MAC: mac,
+                CONF_PORT: APLUS_PORT,
+                CONF_NAME: name,
+                CONF_PASSCODE: device.passcode.hex(),
+                CONF_TRANSPORT: TRANSPORT_BLE,
+            },
+        )
 
     async def async_step_passcode(
         self, user_input: dict[str, Any] | None = None

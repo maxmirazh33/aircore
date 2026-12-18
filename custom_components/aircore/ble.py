@@ -1,4 +1,4 @@
-"""Setting up the WiFi of a newer module over Bluetooth, and taking its passcode.
+"""Setting up the WiFi of a newer module over Bluetooth, and controlling a bound one.
 
 A newer module in setup mode (the remote's WiFi reset, the same step the vendor app asks
 for) advertises over Bluetooth as ``AC-XXXX``. It takes the network to join in a plain
@@ -6,8 +6,20 @@ message on its write characteristic and answers on the notify one with its MAC a
 passcode: setup mode is the one moment the module hands the passcode out. The module
 stays unbound from any vendor account, so the vendor app can still add it later.
 
+A module that is bound to the vendor account answers no passcode request on the network
+and takes no session with the passcode its cloud lists. Over Bluetooth it does take
+control, and the key of that road is not secret: the client picks the session key and
+the module only checks the opener against MD5 of a fixed value of the firmware and the
+MAC, which the advertisement carries. The passcode from the cloud, sent in one short
+message once the session is open, unlocks the control for half an hour at a time; a
+poll opens the session anew, as the road over the network does.
+
 The messages are the frames of the local channel, ``a5 a5 | length | type | serial |
-payload | CRC-16``, one frame per write without response and one per notification.
+payload | CRC-16``, one frame per write without response and one per notification —
+with two differences from the road over the network: the length counts the checksum in,
+and the frames that carry the passcode or the frames of the unit have no serial number
+of their own; the counter that keeps them apart travels inside the encryption.
+
 The setup message carries five length-prefixed fields: network name, network password,
 an access code (left empty) and the two addresses of the AUX Home cloud the module
 registers with. The addresses are written to the module for good, so those of the region
@@ -19,12 +31,27 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hashlib
 import logging
+import os
 from typing import TYPE_CHECKING
 
-from .aplus import REPLY, pack, unpack
+from .aplus import (
+    MAGIC,
+    MAX_PASSCODE,
+    PASSCODE,
+    REPLY,
+    SESSION,
+    SESSION_TIMEOUT,
+    AcSessionLost,
+    crc16,
+    decrypt,
+    encrypt,
+    pack,
+    unpack,
+)
 from .auxhome import region_of
-from .device import AcError
+from .device import AcAuthError, AcDevice, AcError, AcNoAnswerError
 
 if TYPE_CHECKING:
     from bleak.backends.device import BLEDevice
@@ -64,6 +91,16 @@ class AcBluetoothError(AcError):
 
 class AcBluetoothNoPasscode(AcBluetoothError):
     """The module took the network but kept its passcode: it was not in setup mode."""
+
+
+class AcBluetoothPasscodeRefused(AcAuthError):
+    """The module did not take the passcode the cloud lists, over Bluetooth.
+
+    Trying the same passcode again opens a session and loses it once more, so the
+    answer is final.
+    """
+
+    final = True
 
 
 def read_advert(service_data: bytes) -> tuple[str, bool] | None:
@@ -166,3 +203,229 @@ async def set_up(
         )
     _LOGGER.debug("%s: passcode of %s bytes received over Bluetooth", mac, len(passcode))
     return mac, passcode
+
+
+# Controlling a unit through a module that is bound to the vendor account.
+
+CONTROL = 11
+# Sub-command 2 of the passcode message: the passcode check that unlocks the control.
+GRANT = 2
+# What the module answers when the passcode is not the one it keeps.
+GRANT_REFUSED = 5
+# The answer the module sends when the session key was taken.
+SESSION_TAKEN = b"\x00\x00OK"
+# The fixed value of the firmware, ten raw bytes: with the MAC it guards the session.
+SESSION_SOURCE = bytes.fromhex("31e6f76259c08feb78e0")
+# The longest frame of the channel is the one that opens a session.
+SESSION_FRAME = 58
+# How the module answers a message of type N over Bluetooth.
+BLE_REPLY = REPLY
+
+
+def _frame(kind: int, payload: bytes) -> bytes:
+    """Build a message of the Bluetooth channel.
+
+    Two differences from the road over the network: the length counts the checksum in,
+    and the checksum closes a frame that is taken as a whole — read back, it is zero.
+    """
+    body = MAGIC + (len(payload) + 8).to_bytes(2, "little") + kind.to_bytes(2, "little")
+    body += payload
+    return body + crc16(body).to_bytes(2, "big")
+
+
+def _parse(message: bytes) -> tuple[int, bytes] | None:
+    """Type and payload of a message from the module, or None when it is damaged."""
+    if len(message) < 8 or message[:2] != MAGIC:
+        return None
+    if int.from_bytes(message[2:4], "little") != len(message):
+        return None
+    if crc16(message) != 0:
+        return None
+    return int.from_bytes(message[4:6], "little"), message[6:-2]
+
+
+class BleAcDevice(AcDevice):
+    """A unit behind a module that is bound to the vendor account: the Bluetooth road.
+
+    The passcode from the cloud is what unlocks the control here; the session key is
+    chosen by this device and guarded by nothing secret. Every poll opens the session
+    anew, as the road over the network does.
+    """
+
+    transport = "ble"
+
+    def __init__(
+        self, ble_device: BLEDevice, mac: str, passcode: bytes, timeout: float = 5.0
+    ) -> None:
+        if not passcode:
+            raise ValueError("a bound module is controlled over Bluetooth with its passcode")
+        super().__init__(ble_device.address, mac, timeout=timeout)
+        self.ble_device = ble_device
+        self.passcode = passcode
+        self._client = None
+        self._answers: asyncio.Queue[bytes] = asyncio.Queue()
+        self._session_key = b""
+        # The counter inside the encryption: the module takes the next one only when it
+        # is greater than the last and no more than 63 ahead.
+        self._counter = 0
+
+    def close(self) -> None:
+        """Drop the Bluetooth link; the next request opens a new session."""
+        client, self._client = self._client, None
+        self._session_key = b""
+        self._authenticated = False
+        if client is not None:
+
+            async def drop() -> None:
+                with contextlib.suppress(Exception):
+                    await client.disconnect()
+
+            with contextlib.suppress(RuntimeError):
+                asyncio.get_running_loop().create_task(drop())
+
+    async def _connect(self) -> None:
+        """Open the Bluetooth link.
+
+        The module carries a whole frame per write: a link that carries less than the
+        session frame is of no use.
+        """
+        from bleak.exc import BleakError
+        from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
+
+        self.close()
+        try:
+            client = await establish_connection(
+                BleakClientWithServiceCache,
+                self.ble_device,
+                self.ble_device.name or self.ble_device.address,
+                max_attempts=3,
+            )
+        except (BleakError, TimeoutError) as err:
+            raise AcNoAnswerError(
+                f"device {self.ble_device.address} cannot be reached over Bluetooth: {err}"
+            ) from err
+        if client.mtu_size - 3 < SESSION_FRAME:
+            with contextlib.suppress(BleakError):
+                await client.disconnect()
+            raise AcBluetoothError(
+                f"the Bluetooth link to {self.ble_device.address} carries "
+                f"{client.mtu_size - 3} bytes at a time, a session needs {SESSION_FRAME}"
+            )
+        await client.start_notify(
+            NOTIFY_UUID, lambda _, data: self._answers.put_nowait(bytes(data))
+        )
+        self._client = client
+
+    async def _write(self, message: bytes) -> None:
+        """Send one frame; a broken link is a lost session."""
+        from bleak.exc import BleakError
+
+        try:
+            await self._client.write_gatt_char(WRITE_UUID, message, response=False)
+        except (BleakError, AttributeError) as err:
+            self.close()
+            raise AcSessionLost(f"the Bluetooth link to {self.mac} was lost: {err}") from err
+
+    async def _reply(self, kind: int, key: bytes, timeout: float) -> bytes:
+        """The decrypted payload of the next message of this kind, counter included."""
+        deadline = asyncio.get_running_loop().time() + timeout
+        while True:
+            left = deadline - asyncio.get_running_loop().time()
+            if left <= 0:
+                raise AcNoAnswerError(f"device {self.host} did not respond")
+            try:
+                raw = await asyncio.wait_for(self._answers.get(), left)
+            except TimeoutError as err:
+                raise AcNoAnswerError(f"device {self.host} did not respond") from err
+            parsed = _parse(raw)
+            if parsed is None:
+                _LOGGER.debug("%s: damaged message over Bluetooth ignored", self.mac)
+                continue
+            got, ciphertext = parsed
+            if got != kind:
+                # Only the type is logged: a message of another kind may carry the passcode.
+                _LOGGER.debug(
+                    "%s: message of type %#06x, %s bytes ignored", self.mac, got, len(ciphertext)
+                )
+                continue
+            plain = decrypt(key, ciphertext)
+            if plain is None:
+                _LOGGER.debug("%s: message of type %#06x did not decrypt", self.mac, got)
+                continue
+            return plain
+
+    async def authenticate(self) -> None:
+        """Open a Bluetooth session and unlock the control with the passcode.
+
+        The session key is chosen here and guarded only by the fixed value of the
+        firmware and the MAC; the module answers OK encrypted with the key it has just
+        taken. The passcode travels in the passcode message, and the module revokes the
+        session when it is not the one it keeps — there is no lockout, but nothing is
+        gained by trying the same passcode again.
+        """
+        await self._connect()
+        key = os.urandom(16)
+        opener = hashlib.md5(SESSION_SOURCE + self._mac_bytes()).digest()
+        await self._write(
+            _frame(SESSION, bytes(2) + encrypt(opener, key) + hashlib.md5(key).digest())
+        )
+        plain = await self._reply(BLE_REPLY + SESSION, key, min(self.timeout, SESSION_TIMEOUT))
+        # The OK comes after the counter of the module; a module that took no key
+        # answers encrypted with a zero key, which reads as something else.
+        if plain[2:6] != SESSION_TAKEN:
+            self.close()
+            raise AcAuthError(
+                f"device {self.ble_device.address} did not take the session over Bluetooth"
+            )
+        self._session_key = key
+        self._counter = 0
+        code = self.passcode[:MAX_PASSCODE]
+        grant = self._counter.to_bytes(2, "little") + bytes([GRANT, len(code)]) + code
+        self._counter += 1
+        await self._write(_frame(PASSCODE, encrypt(key, grant)))
+        answer = await self._reply(BLE_REPLY + PASSCODE, key, min(self.timeout, SESSION_TIMEOUT))
+        status = answer[2] if len(answer) > 2 else GRANT_REFUSED
+        if status != 0:
+            self.close()
+            raise AcBluetoothPasscodeRefused(
+                f"device {self.ble_device.address} did not take the passcode over Bluetooth: "
+                "the passcode the cloud lists is not the one the module keeps"
+            )
+        self._authenticated = True
+        _LOGGER.debug("%s: Bluetooth session open, the passcode taken", self.mac)
+
+    async def _exchange(self, frame: bytes) -> bytes:
+        """Send a frame to the unit and return the frame it answers with.
+
+        The module sends frames of its own accord as well, and its answers carry no
+        serial number over Bluetooth: the first frame of the unit that comes back is
+        taken for the answer.
+        """
+        plain = self._counter.to_bytes(2, "little") + frame
+        self._counter = self._counter % 0xFFFF + 1
+        await self._write(_frame(CONTROL, encrypt(self._session_key, plain)))
+        while True:
+            plain = await self._reply(BLE_REPLY + CONTROL, self._session_key, self.timeout)
+            if plain[2:3] == b"\xbb":
+                return plain[2:]
+            _LOGGER.debug("%s: a frame of the unit ignored: %s", self.mac, plain[2:10].hex())
+
+    async def _request(self, payload: bytes) -> bytes:
+        """Carry a request the way the older transport does: length-prefixed in and out.
+
+        A link that dropped is routine, so a lost session is opened again at once.
+        """
+        frame = payload[2 : 2 + payload[0]]
+        if not self._authenticated:
+            await self.authenticate()
+        try:
+            answer = await self._exchange(frame)
+        except AcSessionLost as err:
+            _LOGGER.debug("%s: %s, opening a new session", self.mac, err)
+            await self.authenticate()
+            answer = await self._exchange(frame)
+        return len(answer).to_bytes(2, "little") + answer
+
+    async def read_firmware_version(self) -> int:
+        """Not available: this road carries no request that returns the version alone."""
+        raise AcError("the firmware version is not read from this kind of module")

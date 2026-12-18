@@ -36,11 +36,13 @@ from custom_components.aircore.const import (
     CONF_PORT,
     CONF_SCAN_INTERVAL_SENSOR,
     CONF_SCAN_INTERVAL_STATE,
+    CONF_TRANSPORT,
     DOMAIN,
 )
 from custom_components.aircore.device import AcError, AcLockedError, research
 
 from .data import HOST, MAC, NAME, STATE_SAMPLE
+from .fake_ble import FakeBleModule
 from .fake_device import TCL_STATE, FakeAc
 
 OTHER_HOST = "192.0.2.11"
@@ -1434,3 +1436,75 @@ async def test_tcl_unit_entered_by_hand_is_researched(
     assert len(lines) == 1
     assert f"locked: no, state: {TCL_STATE.decode()} — " in lines[0].getMessage()
     assert not hass.config_entries.async_entries(DOMAIN)
+
+
+def _bluetooth_sees(module):
+    """The Bluetooth of Home Assistant reduced to the lookup the flow makes."""
+    stub = types.ModuleType("homeassistant.components.bluetooth")
+    stub.async_ble_device_from_address = lambda hass, address, connectable=True: module
+    return patch.dict(sys.modules, {"homeassistant.components.bluetooth": stub})
+
+
+async def test_passcode_refused_over_the_network_taken_over_bluetooth(
+    hass: HomeAssistant, mock_setup, newer_module
+) -> None:
+    """The cloud passcode opens no TCP session; over Bluetooth the unit is added."""
+    module = FakeBleModule()
+
+    async def connect(*args, **kw):
+        return module
+
+    hass.config.country = "PE"
+    result = await _passcode_menu(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "aux_home"}
+    )
+    with (
+        patch(
+            "custom_components.aircore.config_flow.AuxHomeClient.secrets",
+            return_value=UnitSecrets(b"Zx9Qw7Er5T"),
+        ),
+        patch("custom_components.aircore.config_flow.AuxHomeClient.__init__", return_value=None),
+        patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            autospec=True,
+            side_effect=AcError("no session"),
+        ),
+        _bluetooth_sees(module),
+        patch("bleak_retry_connector.establish_connection", side_effect=connect),
+    ):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], CLOUD_LOGIN)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_TRANSPORT] == "ble"
+    assert result["data"][CONF_HOST] == module.address
+    assert result["data"][CONF_PASSCODE] == b"Zx9Qw7Er5T".hex()
+
+
+async def test_unit_not_seen_over_bluetooth_is_reported_as_before(
+    hass: HomeAssistant, mock_setup, newer_module
+) -> None:
+    """No Bluetooth in sight: the refusal of the module is reported as it was."""
+    hass.config.country = "PE"
+    result = await _passcode_menu(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"next_step_id": "aux_home"}
+    )
+    with (
+        patch(
+            "custom_components.aircore.config_flow.AuxHomeClient.secrets",
+            return_value=UnitSecrets(b"Zx9Qw7Er5T"),
+        ),
+        patch("custom_components.aircore.config_flow.AuxHomeClient.__init__", return_value=None),
+        patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            autospec=True,
+            side_effect=AcError("no session"),
+        ),
+        _bluetooth_sees(None),
+    ):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], CLOUD_LOGIN)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "aux_home"
+    assert result["errors"] == {"base": "cloud_passcode_refused"}

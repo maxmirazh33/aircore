@@ -13,13 +13,17 @@ from custom_components.aircore.ble import (
     WRITE_UUID,
     AcBluetoothError,
     AcBluetoothNoPasscode,
+    AcBluetoothPasscodeRefused,
+    BleAcDevice,
     read_advert,
     read_setup_reply,
     set_up,
     setup_message,
 )
+from custom_components.aircore.device import AcNoAnswerError
 
-from .data import MAC
+from .data import MAC, SENSOR_WORKING, STATE_SAMPLE
+from .fake_ble import FakeBleModule
 
 BleakError = pytest.importorskip("bleak.exc").BleakError
 
@@ -187,3 +191,95 @@ def test_link_lost_during_the_exchange() -> None:
     module.write_gatt_char = broken
     with pytest.raises(AcBluetoothError, match="exchange"):
         _set_up(module)
+
+
+def _run(story, device) -> None:
+    async def run() -> None:
+        try:
+            await story()
+        finally:
+            device.close()
+
+    asyncio.run(run())
+
+
+def _connects(module):
+    async def connect(*args, **kw):
+        if isinstance(module, Exception):
+            raise module
+        return module
+
+    return patch("bleak_retry_connector.establish_connection", side_effect=connect)
+
+
+def test_control_reads_the_unit_over_bluetooth() -> None:
+    """A bound module takes the session, the passcode and then the frames of the unit."""
+    module = FakeBleModule()
+    device = BleAcDevice(module, MAC, PASSCODE, timeout=0.5)
+
+    async def story() -> None:
+        assert await device.read_state() == bytes(STATE_SAMPLE)
+        assert await device.read_sensor() == bytes(SENSOR_WORKING)
+        # One session for both reads: the grant is asked for once.
+        assert module.grants == 1
+        assert device.authenticated
+
+    with _connects(module):
+        _run(story, device)
+    assert module.disconnected
+
+
+def test_control_ignores_the_noise_of_the_link() -> None:
+    module = FakeBleModule()
+    module.noise = True
+    device = BleAcDevice(module, MAC, PASSCODE, timeout=0.5)
+
+    async def story() -> None:
+        assert await device.read_state() == bytes(STATE_SAMPLE)
+
+    with _connects(module):
+        _run(story, device)
+
+
+def test_control_refuses_a_passcode_that_is_not_the_modules() -> None:
+    """A passcode the module does not keep takes the session away and stays refused."""
+    module = FakeBleModule(passcode=b"other10bcd")
+    device = BleAcDevice(module, MAC, PASSCODE, timeout=0.5)
+
+    async def story() -> None:
+        with pytest.raises(AcBluetoothPasscodeRefused):
+            await device.authenticate()
+        assert module.refusals == 1
+        assert not device.authenticated
+
+    with _connects(module):
+        _run(story, device)
+
+
+def test_control_needs_a_link_that_carries_a_session() -> None:
+    module = FakeBleModule(mtu=40)
+    device = BleAcDevice(module, MAC, PASSCODE)
+
+    async def story() -> None:
+        with pytest.raises(AcBluetoothError, match="carries 37 bytes"):
+            await device.authenticate()
+        assert module.disconnected
+
+    with _connects(module):
+        _run(story, device)
+
+
+def test_control_of_a_module_that_is_not_there() -> None:
+    device = BleAcDevice(FakeBleModule(), MAC, PASSCODE)
+
+    async def story() -> None:
+        with pytest.raises(AcNoAnswerError):
+            await device.authenticate()
+
+    with _connects(TimeoutError("no answer")):
+        _run(story, device)
+
+
+def test_control_without_a_passcode_is_not_built() -> None:
+    with pytest.raises(ValueError):
+        BleAcDevice(FakeBleModule(), MAC, b"")

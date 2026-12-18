@@ -20,6 +20,15 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   plain request the module may answer on the same port, up to three times. The passcode
   is still tried first, and a unit that is added keeps to its passcode while it is
   polled, so the units that work stay as they are.
+- A module that keeps its passcode to itself — bound to the AUX Home app, silent to
+  every passcode request over the network — is controlled over Bluetooth. The session
+  key of that road is guarded by the firmware, not by a secret, and the passcode from
+  the cloud unlocks the control for half an hour at a time; every poll opens the
+  session anew. A unit is added over Bluetooth when the passcode from the cloud opens
+  no session over the network and the module is in sight of the Bluetooth of Home
+  Assistant, and its entry then needs the module seen over Bluetooth at startup. On a
+  Home Assistant without Bluetooth of its own, an ESP32 acting as a Bluetooth proxy
+  does.
 - A function the unit lacks is found out at once: after a function is switched on, the
   unit is read back twice within seconds, and a function it has dropped becomes
   unavailable, with a notification that names it and the unit. The unit undoes it by

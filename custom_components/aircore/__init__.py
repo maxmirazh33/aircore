@@ -5,13 +5,18 @@ from __future__ import annotations
 import asyncio
 import logging
 
-from homeassistant.config_entries import SOURCE_INTEGRATION_DISCOVERY, ConfigEntry
+from homeassistant.config_entries import (
+    SOURCE_INTEGRATION_DISCOVERY,
+    ConfigEntry,
+    ConfigEntryNotReady,
+)
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import discovery_flow
 
 from .aplus import discover as discover_aplus
 from .aplus import make_device
+from .ble import BleAcDevice
 from .capabilities import Capabilities
 from .const import (
     CONF_DEBUG_PACKETS,
@@ -25,6 +30,7 @@ from .const import (
     CONF_SCAN_INTERVAL_SENSOR,
     CONF_SCAN_INTERVAL_STATE,
     CONF_TIMEOUT,
+    CONF_TRANSPORT,
     DEFAULT_DEBUG_PACKETS,
     DEFAULT_EXTRA_SENSORS,
     DEFAULT_PORT,
@@ -34,6 +40,7 @@ from .const import (
     DEVICE_TYPE,
     DOMAIN,
     EXPERIMENTAL_DEVICE_TYPES,
+    TRANSPORT_BLE,
 )
 from .coordinator import AcCoordinator
 from .device import discover
@@ -62,14 +69,36 @@ PLATFORMS = [
 
 async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
     """Set up the device and its entities."""
-    device = make_device(
-        entry.data[CONF_HOST],
-        entry.data[CONF_MAC],
-        entry.data.get(CONF_PORT, DEFAULT_PORT),
-        entry.options.get(CONF_TIMEOUT, DEFAULT_TIMEOUT),
-        bytes.fromhex(entry.data[CONF_PASSCODE]) if CONF_PASSCODE in entry.data else None,
-        entry.data.get(CONF_DEVTYPE, DEVICE_TYPE),
-    )
+    passcode = bytes.fromhex(entry.data[CONF_PASSCODE]) if CONF_PASSCODE in entry.data else None
+    if entry.data.get(CONF_TRANSPORT) == TRANSPORT_BLE:
+        # A unit behind a module that takes its control over Bluetooth: the module is
+        # looked up by its MAC, which is its Bluetooth address as well.
+        try:
+            from homeassistant.components.bluetooth import async_ble_device_from_address
+        except ImportError:
+            # No Bluetooth in this Home Assistant: the unit cannot be reached yet.
+            raise ConfigEntryNotReady(f"{entry.data[CONF_MAC]} needs Bluetooth") from None
+
+        ble = async_ble_device_from_address(hass, entry.data[CONF_HOST], connectable=True)
+        if ble is None:
+            raise ConfigEntryNotReady(
+                f"{entry.data[CONF_MAC]} is not seen over Bluetooth right now"
+            )
+        device = BleAcDevice(
+            ble,
+            entry.data[CONF_MAC],
+            passcode,
+            entry.options.get(CONF_TIMEOUT, DEFAULT_TIMEOUT),
+        )
+    else:
+        device = make_device(
+            entry.data[CONF_HOST],
+            entry.data[CONF_MAC],
+            entry.data.get(CONF_PORT, DEFAULT_PORT),
+            entry.options.get(CONF_TIMEOUT, DEFAULT_TIMEOUT),
+            passcode,
+            entry.data.get(CONF_DEVTYPE, DEVICE_TYPE),
+        )
     _note_experimental(hass, entry, device.devtype)
     capabilities = Capabilities(hass, device.mac)
     await capabilities.async_load()

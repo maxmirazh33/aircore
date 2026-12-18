@@ -12,12 +12,26 @@ from custom_components.aircore.const import (
     CONF_NAME,
     CONF_PASSCODE,
     CONF_PORT,
+    CONF_TRANSPORT,
     DOMAIN,
+    TRANSPORT_BLE,
 )
 from custom_components.aircore.device import AcError
 from custom_components.aircore.diagnostics import async_get_config_entry_diagnostics
 
 from .data import HOST, MAC, NAME, SENSOR_WORKING, STATE_SAMPLE
+from .fake_ble import FakeBleModule
+
+
+def _bluetooth_sees(module):
+    """The Bluetooth of Home Assistant reduced to the lookup the setup makes."""
+    import sys
+    import types
+
+    stub = types.ModuleType("homeassistant.components.bluetooth")
+    stub.async_ble_device_from_address = lambda hass, address, connectable=True: module
+    return patch.dict(sys.modules, {"homeassistant.components.bluetooth": stub})
+
 
 PASSCODE = b"0123456789"
 
@@ -98,3 +112,49 @@ async def test_stored_passcode_is_given_to_the_device(hass: HomeAssistant) -> No
 
         assert entry.runtime_data.device.passcode == PASSCODE
         assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_entry_of_a_bluetooth_unit_is_loaded(hass: HomeAssistant) -> None:
+    """A unit that is controlled over Bluetooth is looked up by its MAC on startup."""
+    module = FakeBleModule()
+
+    async def connect(*args, **kw):
+        return module
+
+    entry = _entry(
+        **{
+            CONF_HOST: module.address,
+            CONF_PASSCODE: PASSCODE.hex(),
+            CONF_TRANSPORT: TRANSPORT_BLE,
+        }
+    )
+    entry.add_to_hass(hass)
+    with (
+        _bluetooth_sees(module),
+        patch("bleak_retry_connector.establish_connection", side_effect=connect),
+        patch(
+            "custom_components.aircore.device.AcDevice.read_state",
+            autospec=True,
+            return_value=STATE_SAMPLE,
+        ),
+        patch(
+            "custom_components.aircore.device.AcDevice.read_sensor",
+            return_value=SENSOR_WORKING,
+        ),
+    ):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.LOADED
+    assert entry.runtime_data.device.transport == "ble"
+
+
+async def test_entry_of_a_bluetooth_unit_not_seen_is_not_ready(hass: HomeAssistant) -> None:
+    """A module that is not in sight holds the start up until it is."""
+    entry = _entry(**{CONF_HOST: "AA:BB:CC:DD:EE:FF", CONF_TRANSPORT: TRANSPORT_BLE})
+    entry.add_to_hass(hass)
+    with _bluetooth_sees(None):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+    assert entry.state is ConfigEntryState.SETUP_RETRY

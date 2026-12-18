@@ -7,6 +7,9 @@ CONF_MAC = "mac"
 CONF_PORT = "port"
 CONF_NAME = "name"
 CONF_PASSCODE = "passcode"
+# How a unit is reached; set to "ble" for a module that takes its control over Bluetooth.
+CONF_TRANSPORT = "transport"
+TRANSPORT_BLE = "ble"
 CONF_DEVICE = "device"
 # The Broadlink device type of an older module; stored only when it is not DEVICE_TYPE.
 CONF_DEVTYPE = "devtype"

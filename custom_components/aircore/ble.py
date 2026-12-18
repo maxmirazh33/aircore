@@ -55,6 +55,7 @@ from .device import AcAuthError, AcDevice, AcError, AcNoAnswerError
 
 if TYPE_CHECKING:
     from bleak.backends.device import BLEDevice
+    from bleak_retry_connector import BleakClientWithServiceCache
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -254,6 +255,9 @@ class BleAcDevice(AcDevice):
 
     transport = "ble"
 
+    # A bound module is not controlled without its passcode.
+    passcode: bytes
+
     def __init__(
         self, ble_device: BLEDevice, mac: str, passcode: bytes, timeout: float = 5.0
     ) -> None:
@@ -262,7 +266,7 @@ class BleAcDevice(AcDevice):
         super().__init__(ble_device.address, mac, timeout=timeout)
         self.ble_device = ble_device
         self.passcode = passcode
-        self._client = None
+        self._client: BleakClientWithServiceCache | None = None
         self._answers: asyncio.Queue[bytes] = asyncio.Queue()
         self._session_key = b""
         # The counter inside the encryption: the module takes the next one only when it
@@ -320,6 +324,8 @@ class BleAcDevice(AcDevice):
         """Send one frame; a broken link is a lost session."""
         from bleak.exc import BleakError
 
+        if self._client is None:
+            raise AcSessionLost(f"the Bluetooth link to {self.mac} is closed")
         try:
             await self._client.write_gatt_char(WRITE_UUID, message, response=False)
         except (BleakError, AttributeError) as err:

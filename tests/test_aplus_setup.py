@@ -151,7 +151,13 @@ async def test_entry_of_a_bluetooth_unit_is_loaded(hass: HomeAssistant) -> None:
 
 async def test_entry_of_a_bluetooth_unit_not_seen_is_not_ready(hass: HomeAssistant) -> None:
     """A module that is not in sight holds the start up until it is."""
-    entry = _entry(**{CONF_HOST: "AA:BB:CC:DD:EE:FF", CONF_TRANSPORT: TRANSPORT_BLE})
+    entry = _entry(
+        **{
+            CONF_HOST: "AA:BB:CC:DD:EE:FF",
+            CONF_PASSCODE: PASSCODE.hex(),
+            CONF_TRANSPORT: TRANSPORT_BLE,
+        }
+    )
     entry.add_to_hass(hass)
     with _bluetooth_sees(None):
         await hass.config_entries.async_setup(entry.entry_id)

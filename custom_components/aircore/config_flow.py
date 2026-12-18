@@ -599,6 +599,8 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         The module is looked up by its MAC, which is its Bluetooth address as well; the
         passcode that is already known travels with the entry.
         """
+        if self._passcode is None:
+            return None
         try:
             from homeassistant.components.bluetooth import async_ble_device_from_address
         except ImportError:
@@ -628,7 +630,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_MAC: mac,
                 CONF_PORT: APLUS_PORT,
                 CONF_NAME: name,
-                CONF_PASSCODE: device.passcode.hex(),
+                CONF_PASSCODE: self._passcode.hex(),
                 CONF_TRANSPORT: TRANSPORT_BLE,
             },
         )

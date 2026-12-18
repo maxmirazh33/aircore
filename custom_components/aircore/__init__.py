@@ -8,6 +8,7 @@ import logging
 from homeassistant.config_entries import (
     SOURCE_INTEGRATION_DISCOVERY,
     ConfigEntry,
+    ConfigEntryError,
     ConfigEntryNotReady,
 )
 from homeassistant.const import Platform
@@ -43,7 +44,7 @@ from .const import (
     TRANSPORT_BLE,
 )
 from .coordinator import AcCoordinator
-from .device import discover
+from .device import AcDevice, discover
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -70,6 +71,7 @@ PLATFORMS = [
 async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
     """Set up the device and its entities."""
     passcode = bytes.fromhex(entry.data[CONF_PASSCODE]) if CONF_PASSCODE in entry.data else None
+    device: AcDevice
     if entry.data.get(CONF_TRANSPORT) == TRANSPORT_BLE:
         # A unit behind a module that takes its control over Bluetooth: the module is
         # looked up by its MAC, which is its Bluetooth address as well.
@@ -80,6 +82,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
             raise ConfigEntryNotReady(f"{entry.data[CONF_MAC]} needs Bluetooth") from None
 
         ble = async_ble_device_from_address(hass, entry.data[CONF_HOST], connectable=True)
+        if passcode is None:
+            raise ConfigEntryError(f"{entry.data[CONF_MAC]} is stored without a passcode")
         if ble is None:
             raise ConfigEntryNotReady(
                 f"{entry.data[CONF_MAC]} is not seen over Bluetooth right now"

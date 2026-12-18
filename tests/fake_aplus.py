@@ -57,6 +57,9 @@ class FakeAplus:
         # What the module answers to the plain passcode request, if anything.
         self.plain_reply: bytes | None = None
         self.plain_hang_up = False
+        # How many plain requests go unanswered before the module answers one.
+        self.plain_silent = 0
+        self.plain_asked = 0
         self.session_requests = 0
         # The module hands its passcode out once after a power-up.
         self.passcode_ready = True
@@ -147,7 +150,8 @@ class FakeAplus:
                 buffer += chunk
                 if buffer.startswith(PLAIN_PASSCODE_REQUEST):
                     buffer = buffer[len(PLAIN_PASSCODE_REQUEST) :]
-                    if self.plain_reply is not None:
+                    self.plain_asked += 1
+                    if self.plain_reply is not None and self.plain_asked > self.plain_silent:
                         client.sendall(self.plain_reply)
                     if self.plain_hang_up:
                         break

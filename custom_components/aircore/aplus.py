@@ -84,10 +84,12 @@ FALLBACK_SECRETS = (
 )
 # The module also hands its passcode out to a request of eight plain bytes on the same
 # TCP port, outside the framed messages. The answer: a 4-byte header, a length, a flag,
-# the command 7 (big-endian), the length of the passcode (big-endian) and the passcode.
+# the command 7 (big-endian), the length of the passcode (big-endian) and the passcode;
+# or the framed answer to a passcode request.
 PLAIN_PASSCODE_REQUEST = bytes.fromhex("0000000303000006")
 PLAIN_PASSCODE_REPLY = 7
 PLAIN_HEADER = 10
+PLAIN_ATTEMPTS = 3
 DISCOVERY_TIMEOUT = 3.0
 
 
@@ -188,6 +190,15 @@ async def _open_link[P: asyncio.Protocol](
         # Worded the way the socket library words a connection that timed out.
         raise TimeoutError("timed out") from err
     return protocol
+
+
+def _plain_answer_complete(data: bytes) -> bool:
+    """Whether an answer to the plain passcode request has come in whole."""
+    if data[:2] == MAGIC:
+        return len(data) >= 4 and len(data) >= int.from_bytes(data[2:4], "little")
+    return len(data) >= PLAIN_HEADER and len(data) >= PLAIN_HEADER + int.from_bytes(
+        data[8:10], "big"
+    )
 
 
 def crc16(data: bytes) -> int:
@@ -394,10 +405,24 @@ class AplusAcDevice(AcDevice):
     async def _ask_plain_passcode(self, wait: float) -> bytes | None:
         """Ask for the passcode with the plain request, on a connection of its own.
 
-        A module that keeps silent on the framed request may still answer this one. The
-        connection of the session is closed first, the next step opens a new one.
+        A module that keeps silent on the framed request may still answer this one, and
+        it is not handed out only once, so it is asked a few times. The connection of
+        the session is closed first, the next step opens a new one.
         """
         self.close()
+        for attempt in range(1, PLAIN_ATTEMPTS + 1):
+            data = await self._plain_exchange(wait)
+            if data is None:
+                return None
+            if data:
+                return self._plain_passcode_from(data)
+            _LOGGER.debug(
+                "%s: no answer to the plain passcode request, attempt %s", self.mac, attempt
+            )
+        return None
+
+    async def _plain_exchange(self, wait: float) -> bytes | None:
+        """Send the plain request and collect the answer; None without a connection."""
         try:
             link = await _open_link(self.host, self.port, self.timeout, _Link)
         except OSError as err:
@@ -408,10 +433,7 @@ class AplusAcDevice(AcDevice):
         deadline = loop.time() + wait
         try:
             link.write(PLAIN_PASSCODE_REQUEST)
-            while not (
-                len(data) >= PLAIN_HEADER
-                and len(data) >= PLAIN_HEADER + int.from_bytes(data[8:10], "big")
-            ):
+            while not _plain_answer_complete(data):
                 left = deadline - loop.time()
                 if left <= 0:
                     break
@@ -425,12 +447,28 @@ class AplusAcDevice(AcDevice):
                 data += chunk
         finally:
             link.close()
-        if len(data) < PLAIN_HEADER:
+        return data
+
+    def _plain_passcode_from(self, data: bytes) -> bytes | None:
+        """The passcode in an answer to the plain request, framed or plain."""
+        if data[:2] == MAGIC:
+            parsed = unpack(data[: int.from_bytes(data[2:4], "little")])
+            if parsed is not None and parsed[0] == REPLY + PASSCODE:
+                try:
+                    passcode = self._passcode_from(parsed[2])
+                except AcAuthError:
+                    passcode = None
+                if passcode:
+                    return passcode
             _LOGGER.debug(
-                "%s: no answer to the plain passcode request%s",
+                "%s: framed answer to the plain passcode request not understood: type %s, %s bytes",
                 self.mac,
-                f", only {data.hex()}" if data else "",
+                f"{parsed[0]:#06x}" if parsed is not None else "unknown",
+                len(data),
             )
+            return None
+        if len(data) < PLAIN_HEADER:
+            _LOGGER.debug("%s: plain passcode reply too short: %s", self.mac, data.hex())
             return None
         command = int.from_bytes(data[6:8], "big")
         length = int.from_bytes(data[8:10], "big")

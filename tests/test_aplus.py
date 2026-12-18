@@ -726,3 +726,40 @@ def test_fallback_kept_as_the_passcode_is_not_tried_twice(module, device) -> Non
         assert module.session_requests == 6
 
     _run(story(), device)
+
+
+def test_plain_request_answered_with_a_framed_passcode(module, device) -> None:
+    module.passcode_ready = False
+    module.plain_reply = pack(REPLY + 5, 0, bytes([len(PASSCODE_VALUE)]) + PASSCODE_VALUE)
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert device.passcode == PASSCODE_VALUE
+
+    _run(story(), device)
+
+
+@pytest.mark.parametrize("reply", [pack(REPLY + 8, 0, b"\x01\x02"), pack(REPLY + 5, 0, b"\x09ab")])
+def test_framed_plain_reply_not_understood(module, device, reply, caplog) -> None:
+    module.passcode_ready = False
+    module.plain_reply = reply
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+
+    async def story() -> None:
+        with pytest.raises(AcPasscodeError):
+            await device.authenticate()
+
+    _run(story(), device)
+    assert "framed answer to the plain passcode request not understood" in caplog.text
+
+
+def test_plain_request_is_asked_again_when_unanswered(module, device) -> None:
+    module.passcode_ready = False
+    module.plain_silent = 2
+    module.plain_reply = plain_reply(PASSCODE_VALUE)
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert module.plain_asked == 3
+
+    _run(story(), device)

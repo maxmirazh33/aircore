@@ -161,7 +161,8 @@ passcode when the module is set up again. The module also sends it to its cloud 
 there. The module also answers a plain request outside the framed messages on the same
 TCP port, the eight bytes `00 00 00 03 03 00 00 06`: a 4-byte header, a length byte, a
 flag byte, the command 7 and the length of the passcode (both big-endian 16-bit), then the
-passcode. AirCore asks this way when type 5 stays silent.
+passcode; some modules answer it with the framed reply to type 5 instead. It is not
+handed out only once. AirCore asks this way, up to three times, when type 5 stays silent.
 
 **A session** (type 7): the client picks a random 16-byte key K and sends
 `AES-128-CBC(key1, zero IV, PKCS7(K)) + MD5(K)`, 48 bytes, where

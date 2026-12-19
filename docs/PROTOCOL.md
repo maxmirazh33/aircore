@@ -242,8 +242,9 @@ whole frame including itself — read back, it is zero. A frame of the client ca
 plain type (`1`–`11`) where TCP carries it; the frames of types 5, 8 and 11 carry no
 serial number. The counter that keeps the frames apart travels inside the encryption, as
 the first two bytes of every plaintext, little-endian, strictly increasing and no more
-than 63 ahead of the last one the module accepted. The module answers with the type
-`0x1000 + N` and its frames carry a counter of their own the same way.
+than 63 ahead of the last one the module accepted. The module answers the session and
+the passcode with the type `0x1000 + N`, and the frames of the unit come back under the
+type of the request itself, `11`; its frames carry a counter of their own the same way.
 
 **A session** is opened with type 7: the client picks a 16-byte session key, sends it
 encrypted with AES-128-CBC (zero vector) under MD5 of the ten raw bytes

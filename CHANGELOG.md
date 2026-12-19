@@ -34,6 +34,9 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   encryption, the way the frames of the Bluetooth road are counted, first with the
   passcode and then with the value of the firmware. The way a unit was taken is kept
   with its entry, so the units that answer without the counter never wait through it.
+- The Bluetooth road reads the frames of the unit now: the module answers them under the
+  type of the request itself, not with 0x1000 + N as its other answers do, and AirCore
+  took them for messages of another kind and dropped every one.
 - A function the unit lacks is found out at once: after a function is switched on, the
   unit is read back twice within seconds, and a function it has dropped becomes
   unavailable, with a notification that names it and the unit. The unit undoes it by

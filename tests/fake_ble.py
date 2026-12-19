@@ -60,13 +60,18 @@ class FakeBleModule:
         self.disconnected = True
 
     def _send(self, kind: int, plain: bytes) -> None:
-        """Answer the way the module does: counter inside, encrypted, type 0x1000 + N."""
+        """Answer the way the module does: counter inside, encrypted.
+
+        The session and the passcode come back as 0x1000 + N; the frames of the unit
+        come back under the type of the request itself, as the module really sends them.
+        """
         if self.noise:
             self.notify(None, bytearray(b"not a frame at all"))
         payload = encrypt(self.session_key, self.tx_counter.to_bytes(2, "little") + plain)
         self.tx_counter = self.tx_counter % 0xFFFF + 1
         frame = MAGIC + (len(payload) + 8).to_bytes(2, "little")
-        frame += (REPLY + kind).to_bytes(2, "little") + payload
+        answer_type = kind if kind == CONTROL else REPLY + kind
+        frame += answer_type.to_bytes(2, "little") + payload
         self.notify(None, bytearray(frame + crc16(frame).to_bytes(2, "big")))
 
     def _handle(self, frame: bytes) -> None:

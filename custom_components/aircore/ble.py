@@ -332,8 +332,8 @@ class BleAcDevice(AcDevice):
             self.close()
             raise AcSessionLost(f"the Bluetooth link to {self.mac} was lost: {err}") from err
 
-    async def _reply(self, kind: int, key: bytes, timeout: float) -> bytes:
-        """The decrypted payload of the next message of this kind, counter included."""
+    async def _reply(self, kinds: tuple[int, ...], key: bytes, timeout: float) -> bytes:
+        """The decrypted payload of the next message of these kinds, counter included."""
         deadline = asyncio.get_running_loop().time() + timeout
         while True:
             left = deadline - asyncio.get_running_loop().time()
@@ -348,7 +348,7 @@ class BleAcDevice(AcDevice):
                 _LOGGER.debug("%s: damaged message over Bluetooth ignored", self.mac)
                 continue
             got, ciphertext = parsed
-            if got != kind:
+            if got not in kinds:
                 # Only the type is logged: a message of another kind may carry the passcode.
                 _LOGGER.debug(
                     "%s: message of type %#06x, %s bytes ignored", self.mac, got, len(ciphertext)
@@ -378,7 +378,7 @@ class BleAcDevice(AcDevice):
                 (1).to_bytes(2, "little") + encrypt(opener, key) + hashlib.md5(key).digest(),
             )
         )
-        plain = await self._reply(BLE_REPLY + SESSION, key, min(self.timeout, SESSION_TIMEOUT))
+        plain = await self._reply((BLE_REPLY + SESSION,), key, min(self.timeout, SESSION_TIMEOUT))
         # The OK comes after the counter of the module; a module that took no key
         # answers encrypted with a zero key, which reads as something else.
         if plain[2:4] != SESSION_TAKEN:
@@ -392,7 +392,7 @@ class BleAcDevice(AcDevice):
         grant = self._counter.to_bytes(2, "little") + bytes([GRANT, len(code)]) + code
         self._counter += 1
         await self._write(_frame(PASSCODE, encrypt(key, grant)))
-        answer = await self._reply(BLE_REPLY + PASSCODE, key, min(self.timeout, SESSION_TIMEOUT))
+        answer = await self._reply((BLE_REPLY + PASSCODE,), key, min(self.timeout, SESSION_TIMEOUT))
         status = answer[2] if len(answer) > 2 else GRANT_REFUSED
         if status != 0:
             self.close()
@@ -414,7 +414,11 @@ class BleAcDevice(AcDevice):
         self._counter = self._counter % 0xFFFF + 1
         await self._write(_frame(CONTROL, encrypt(self._session_key, plain)))
         while True:
-            plain = await self._reply(BLE_REPLY + CONTROL, self._session_key, self.timeout)
+            # The module answers the session and the passcode with 0x1000 + N, but the
+            # frames of the unit come back under the type of the request itself.
+            plain = await self._reply(
+                (BLE_REPLY + CONTROL, CONTROL), self._session_key, self.timeout
+            )
             if plain[2:3] == b"\xbb":
                 return plain[2:]
             _LOGGER.debug("%s: a frame of the unit ignored: %s", self.mac, plain[2:10].hex())

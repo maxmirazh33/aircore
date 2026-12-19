@@ -213,8 +213,8 @@ CONTROL = 11
 GRANT = 2
 # What the module answers when the passcode is not the one it keeps.
 GRANT_REFUSED = 5
-# The answer the module sends when the session key was taken.
-SESSION_TAKEN = b"\x00\x00OK"
+# The answer the module sends when the session key was taken: a counter, then OK.
+SESSION_TAKEN = b"OK"
 # The fixed value of the firmware, ten raw bytes: with the MAC it guards the session.
 SESSION_SOURCE = bytes.fromhex("31e6f76259c08feb78e0")
 # The longest frame of the channel is the one that opens a session.
@@ -373,12 +373,15 @@ class BleAcDevice(AcDevice):
         key = os.urandom(16)
         opener = hashlib.md5(SESSION_SOURCE + self._mac_bytes()).digest()
         await self._write(
-            _frame(SESSION, bytes(2) + encrypt(opener, key) + hashlib.md5(key).digest())
+            _frame(
+                SESSION,
+                (1).to_bytes(2, "little") + encrypt(opener, key) + hashlib.md5(key).digest(),
+            )
         )
         plain = await self._reply(BLE_REPLY + SESSION, key, min(self.timeout, SESSION_TIMEOUT))
         # The OK comes after the counter of the module; a module that took no key
         # answers encrypted with a zero key, which reads as something else.
-        if plain[2:6] != SESSION_TAKEN:
+        if plain[2:4] != SESSION_TAKEN:
             self.close()
             raise AcAuthError(
                 f"device {self.ble_device.address} did not take the session over Bluetooth"

@@ -63,8 +63,8 @@ class FakeBleModule:
         """Answer the way the module does: counter inside, encrypted, type 0x1000 + N."""
         if self.noise:
             self.notify(None, bytearray(b"not a frame at all"))
-        self.tx_counter = self.tx_counter % 0xFFFF + 1
         payload = encrypt(self.session_key, self.tx_counter.to_bytes(2, "little") + plain)
+        self.tx_counter = self.tx_counter % 0xFFFF + 1
         frame = MAGIC + (len(payload) + 8).to_bytes(2, "little")
         frame += (REPLY + kind).to_bytes(2, "little") + payload
         self.notify(None, bytearray(frame + crc16(frame).to_bytes(2, "big")))
@@ -82,7 +82,7 @@ class FakeBleModule:
             self.granted = False
             self.rx_counter = -1
             self.tx_counter = 0
-            self._send(SESSION, b"\x00\x00OK" if taken else b"\x00\x00no")
+            self._send(SESSION, b"OK" if taken else b"no")
         elif kind == PASSCODE:
             plain = decrypt(self.session_key, frame[6:-2])
             counter, sub, size = plain[:2], plain[2], plain[3]

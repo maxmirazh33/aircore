@@ -178,6 +178,10 @@ class AcDevice:
     transport = "broadlink"
     # What a newer module hands out once and has to be kept; the older ones have none.
     passcode: bytes | None = None
+    # Whether the frames for the unit carry a counter of the session inside the
+    # encryption. Kept from the time the unit was added; only a newer module over TCP
+    # has a way without it, so the rest never set it.
+    counted = False
 
     def __init__(
         self,

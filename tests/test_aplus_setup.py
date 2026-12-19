@@ -4,9 +4,11 @@ from unittest.mock import patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+import pytest
 
 from custom_components.aircore.const import (
     APLUS_PORT,
+    CONF_COUNTED,
     CONF_HOST,
     CONF_MAC,
     CONF_NAME,
@@ -164,3 +166,33 @@ async def test_entry_of_a_bluetooth_unit_not_seen_is_not_ready(hass: HomeAssista
         await hass.async_block_till_done()
 
     assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_entry_of_a_counted_unit_is_loaded(hass: HomeAssistant) -> None:
+    """A unit kept as counted is counted with from the start, the plain way is not tried."""
+    from .fake_aplus import PASSCODE_VALUE, FakeAplus
+
+    module = FakeAplus(port=APLUS_PORT)
+    module.counted_required = True
+    entry = _entry(
+        **{
+            CONF_HOST: module.host,
+            CONF_PASSCODE: PASSCODE_VALUE.hex(),
+            CONF_COUNTED: True,
+        }
+    )
+    entry.add_to_hass(hass)
+    try:
+        with patch(
+            "custom_components.aircore.device.AcDevice.read_sensor", return_value=SENSOR_WORKING
+        ):
+            await hass.config_entries.async_setup(entry.entry_id)
+            await hass.async_block_till_done()
+
+        assert entry.state is ConfigEntryState.LOADED
+        device = entry.runtime_data.device
+        assert device.counted is True
+        assert module.secrets == [PASSCODE_VALUE]
+    finally:
+        module.close()

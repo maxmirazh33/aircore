@@ -75,6 +75,11 @@ MAX_PASSCODE = 10
 # the command 7 (big-endian), the length of the passcode (big-endian) and the passcode;
 # or the framed answer to a passcode request.
 PLAIN_PASSCODE_REQUEST = bytes.fromhex("0000000303000006")
+# A value the firmware of the newer modules carries instead of a passcode. The
+# Bluetooth road builds the guard of its session from it, so a module that counts its
+# frames may build the key of the network session from it too. Tried only while a unit
+# is added, after the passcode.
+FIXED_SECRET = bytes.fromhex("31e6f76259c08feb78e0")
 PLAIN_PASSCODE_REPLY = 7
 PLAIN_HEADER = 10
 PLAIN_ATTEMPTS = 3
@@ -250,6 +255,7 @@ class AplusAcDevice(AcDevice):
         timeout: float = 5.0,
         passcode: bytes | None = None,
         searching: bool = False,
+        counted: bool = False,
     ) -> None:
         super().__init__(host, mac, port, timeout)
         self.passcode = passcode
@@ -258,10 +264,16 @@ class AplusAcDevice(AcDevice):
         # 1.2 while it is polled, so that a module that stalls for a while is not kept
         # waiting through it.
         self.searching = searching
+        # Whether the frames for the unit travel with a counter of the session inside
+        # the encryption, the way the Bluetooth road counts them. Kept from the time
+        # the unit was added; a module that answers without it never sees it.
+        self.counted = counted
         self._link: _Link | None = None
         self._buffer = b""
         self._serial = 0
         self._session_key = b""
+        # The counter that travels inside the encryption when the frames are counted.
+        self._counting = 0
         # Which byte order of the MAC the module builds its key from, and whether it
         # repeats the serial number of a request in the answer. Neither is known before
         # the first exchange; both are remembered once seen.
@@ -522,7 +534,7 @@ class AplusAcDevice(AcDevice):
         kept = self.passcode is not None
         if self.passcode is None:
             self.passcode = await self._ask_passcode()
-        if await self._open_session(self.passcode):
+        if await self._open_session(self.passcode, self.counted):
             return
         if kept:
             try:
@@ -532,7 +544,19 @@ class AplusAcDevice(AcDevice):
             if renewed != self.passcode:
                 _LOGGER.debug("%s: the module has a new passcode", self.mac)
                 self.passcode = renewed
-                if await self._open_session(renewed):
+                if await self._open_session(renewed, self.counted):
+                    return
+        if self.searching and not self.counted:
+            # A newer module may count its frames the way the Bluetooth road does: a
+            # counter of the session travels inside the encryption, and a frame without
+            # it is dropped without a word. The fixed value of the firmware is tried
+            # with it as well, as a session key of its own.
+            for secret, what in (
+                (self.passcode, "the passcode"),
+                (FIXED_SECRET, "the fixed value"),
+            ):
+                _LOGGER.debug("%s: trying %s with counted frames", self.mac, what)
+                if await self._open_session(secret, counted=True):
                     return
         self.close()
         raise AcAuthError(
@@ -541,24 +565,26 @@ class AplusAcDevice(AcDevice):
             "protocol this integration does not know"
         )
 
-    async def _open_session(self, passcode: bytes) -> bool:
+    async def _open_session(self, passcode: bytes, counted: bool = False) -> bool:
         """Try the passcode with the MAC in both byte orders.
 
         A passcode is ten characters; one that came longer is also tried cut to ten.
         """
-        if await self._open_session_with(passcode):
+        if await self._open_session_with(passcode, counted):
             return True
         return len(passcode) > MAX_PASSCODE and await self._open_session_with(
-            passcode[:MAX_PASSCODE]
+            passcode[:MAX_PASSCODE], counted
         )
 
-    async def _open_session_with(self, passcode: bytes) -> bool:
+    async def _open_session_with(self, passcode: bytes, counted: bool = False) -> bool:
         wait = min(self.timeout, SESSION_TIMEOUT)
         for flipped in (self._mac_reversed, not self._mac_reversed):
             address = self._mac_bytes()[::-1] if flipped else self._mac_bytes()
             try:
                 if self._link is None:
                     await self._connect()
+                self.counted = counted
+                self._counting = 0
                 session_key = os.urandom(16)
                 opener = hashlib.md5(passcode + address).digest()
                 self._transmit(
@@ -594,7 +620,13 @@ class AplusAcDevice(AcDevice):
         request, as long as the module repeats it.
         """
         await self._drain()
-        serial = self._transmit(DATA, encrypt(self._session_key, frame))
+        body = frame
+        if self.counted:
+            # The counter of the session travels inside the encryption, ahead of the
+            # frame of the unit, and rises by one with every frame.
+            body = self._counting.to_bytes(2, "little") + frame
+            self._counting = self._counting % 0xFFFF + 1
+        serial = self._transmit(DATA, encrypt(self._session_key, body))
         deadline = asyncio.get_running_loop().time() + timeout
         spare: bytes | None = None
         while True:
@@ -617,6 +649,10 @@ class AplusAcDevice(AcDevice):
                 )
                 continue
             plain = decrypt(self._session_key, payload)
+            if plain is not None and self.counted and plain[2:3] == b"\xbb":
+                # The module counts its way back as well: its answer carries a counter
+                # of its own ahead of the frame.
+                plain = plain[2:]
             if plain is None or plain[:1] != b"\xbb":
                 _LOGGER.debug(
                     "%s: frame with serial %s is not an answer of the unit: %s %s",
@@ -671,13 +707,14 @@ def make_device(
     passcode: bytes | None = None,
     devtype: int = DEVICE_TYPE,
     searching: bool = False,
+    counted: bool = False,
 ) -> AcDevice:
     """The device of an entry; the port tells which kind of module it has.
 
     The Broadlink type matters to an older module only: a newer one never sees it.
     """
     if port == APLUS_PORT:
-        return AplusAcDevice(host, mac, port, timeout, passcode, searching)
+        return AplusAcDevice(host, mac, port, timeout, passcode, searching, counted)
     return AcDevice(host, mac, port, timeout, devtype)
 
 

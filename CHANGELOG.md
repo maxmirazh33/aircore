@@ -29,6 +29,11 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   Assistant, and its entry then needs the module seen over Bluetooth at startup. On a
   Home Assistant without Bluetooth of its own, an ESP32 acting as a Bluetooth proxy
   does.
+- A newer module that stays silent to every session over the network is also tried with
+  counted frames while it is added: a counter of the session travels inside the
+  encryption, the way the frames of the Bluetooth road are counted, first with the
+  passcode and then with the value of the firmware. The way a unit was taken is kept
+  with its entry, so the units that answer without the counter never wait through it.
 - A function the unit lacks is found out at once: after a function is switched on, the
   unit is read back twice within seconds, and a function it has dropped becomes
   unavailable, with a notification that names it and the unit. The unit undoes it by

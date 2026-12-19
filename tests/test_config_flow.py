@@ -25,6 +25,7 @@ from custom_components.aircore.auxhome import (
 from custom_components.aircore.ble import AcBluetoothError, AcBluetoothNoPasscode
 from custom_components.aircore.const import (
     APLUS_PORT,
+    CONF_COUNTED,
     CONF_DEBUG_PACKETS,
     CONF_DEVICE,
     CONF_DEVTYPE,
@@ -425,6 +426,35 @@ async def test_newer_module_that_does_not_open_a_session(hass: HomeAssistant, mo
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "no_session"}
+
+
+async def test_module_taken_with_counted_frames_keeps_the_way(
+    hass: HomeAssistant, mock_setup
+) -> None:
+    """The way a unit was taken stays with the entry, so the plain way is not retried."""
+
+    def counted(device) -> None:
+        device.counted = True
+
+    with (
+        patch("custom_components.aircore.config_flow.discover", return_value=[]),
+        patch("custom_components.aircore.config_flow.probe", return_value=None),
+        patch("custom_components.aircore.config_flow.probe_aplus", return_value=NEWER),
+        patch(
+            "custom_components.aircore.aplus.AplusAcDevice.authenticate",
+            autospec=True,
+            side_effect=counted,
+        ),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_NAME: NAME, CONF_HOST: HOST}
+        )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"][CONF_COUNTED] is True
 
 
 def _hands_out(passcode: bytes, seen: list):

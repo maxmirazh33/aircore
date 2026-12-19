@@ -169,13 +169,14 @@ silent.
 `AES-128-CBC(key1, zero IV, PKCS7(K)) + MD5(K)`, 48 bytes, where
 `key1 = MD5(passcode + MAC)`, the MAC in natural byte order (AirCore tries the reversed
 order as well and keeps whichever opens a session). A passcode is ten characters; AirCore
-tries one that came longer cut to ten as well. Firmware 62xxx builds the same key from the
-fixed value `31 e6 f7 62 59 c0 8f eb 78 e0` in place of the passcode for a session over
-Bluetooth; whether its TCP server takes that key too is not known yet, so AirCore tries it
-when no passcode opens a session. A module that cannot read its passcode from its flash
-builds the key from ten zero bytes, or from the MAC alone; AirCore tries both after the
-fixed value. These fallbacks are tried only while a unit is added; whichever opens a
-session is kept in place of the passcode, and polling keeps to it. The module may confirm the session with
+tries one that came longer cut to ten as well. A module that stays silent to every
+session is also tried, while it is added, with counted frames: a counter of the session
+travels inside the encryption, ahead of the frame of the unit, the way the frames of the
+Bluetooth road are counted (see below), first with the passcode and then with the fixed
+value `31 e6 f7 62 59 c0 8f eb 78 e0` in place of it. A module that is counted with
+counts its way back: its answers carry a counter of their own ahead of the frame, and
+AirCore takes the frame behind it. The way that opened the session is kept with the
+entry, and polling keeps to it. The module may confirm the session with
 type `0x1007` carrying `"ok"` encrypted with K; AirCore logs it, and proves the session
 by reading the settings through it all the same. Type 11 then carries
 `AES-128-CBC(K, zero IV, PKCS7(frame))`, and the answer comes back the same way. The

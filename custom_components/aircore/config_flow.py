@@ -48,6 +48,7 @@ from .ble import (
 from .const import (
     AC_DEVICE_TYPES,
     APLUS_PORT,
+    CONF_COUNTED,
     CONF_DEBUG_PACKETS,
     CONF_DEVICE,
     CONF_DEVTYPE,
@@ -589,6 +590,8 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         data = {CONF_HOST: host, CONF_MAC: mac, CONF_PORT: port, CONF_NAME: name}
         if device.passcode is not None:
             data[CONF_PASSCODE] = device.passcode.hex()
+        if device.counted:
+            data[CONF_COUNTED] = True
         if port != APLUS_PORT and devtype != DEVICE_TYPE:
             data[CONF_DEVTYPE] = devtype
         return self.async_create_entry(title=name, data=data)

@@ -15,6 +15,7 @@ import threading
 from custom_components.aircore.aplus import (
     DATA,
     DETAILS,
+    FIXED_SECRET,
     HELLO,
     PASSCODE,
     PLAIN_PASSCODE_REQUEST,
@@ -38,7 +39,7 @@ SELECTOR_SETTINGS = 0x11
 class FakeAplus:
     """A module on 127.0.0.1 with a TCP port and a UDP port of its own."""
 
-    def __init__(self, mac: str = MAC) -> None:
+    def __init__(self, mac: str = MAC, port: int = 0) -> None:
         self.mac = bytes.fromhex(mac)
         self.settings = bytes(STATE_SAMPLE)
         self.sensor = bytes(SENSOR_WORKING)
@@ -52,6 +53,12 @@ class FakeAplus:
         # Whether the module builds the session key from the fixed value, not the passcode;
         # or what else it builds it from, if anything.
         self.fixed_secret = False
+        # Whether the module builds the session key from the value the firmware carries,
+        # the one the client tries only as a last resort while adding.
+        self.firmware_secret = False
+        # Whether the module drops every frame of the unit that comes without a counter
+        # of the session inside the encryption, the way the newer firmware is thought to.
+        self.counted_required = False
         # What the module answers to the plain passcode request, if anything.
         self.plain_reply: bytes | None = None
         self.plain_hang_up = False
@@ -59,6 +66,8 @@ class FakeAplus:
         self.plain_silent = 0
         self.plain_asked = 0
         self.session_requests = 0
+        # The secret every session request was built from, in the order they came.
+        self.secrets: list[bytes] = []
         # The module hands its passcode out once after a power-up.
         self.passcode_ready = True
         # What the module tells about itself, if anything; and whether it holds the
@@ -75,7 +84,7 @@ class FakeAplus:
         self._key: bytes | None = None
         self._client: socket.socket | None = None
         self._tcp = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self._tcp.bind(("127.0.0.1", 0))
+        self._tcp.bind(("127.0.0.1", port))
         self._tcp.listen(2)
         self._tcp.settimeout(0.05)
         self._udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -179,8 +188,15 @@ class FakeAplus:
         elif kind == SESSION:
             self.session_requests += 1
             address = self.mac[::-1] if self.reversed_mac else self.mac
-            # A passcode the client cannot guess, for a module that refuses its key.
-            secret = b"not a key the client tries" if self.fixed_secret else self.passcode
+            # A passcode the client cannot guess, for a module that refuses its key;
+            # the value of the firmware, for a module that takes it only.
+            if self.firmware_secret:
+                secret = FIXED_SECRET
+            elif self.fixed_secret:
+                secret = b"not a key the client tries"
+            else:
+                secret = self.passcode
+            self.secrets.append(secret)
             key = decrypt(hashlib.md5(secret + address).digest(), payload[:32])
             # A key that does not check out is wiped; the module says nothing either way.
             valid = key is not None and hashlib.md5(key).digest() == payload[32:48]
@@ -190,9 +206,15 @@ class FakeAplus:
                 client.sendall(pack(REPLY + SESSION, serial, encrypt(key, b"ok")))
         elif kind == DATA and self._key is not None:
             frame = decrypt(self._key, payload)
-            if frame is None or not self._acceptable(frame):
+            if frame is None:
                 return
-            self.requests.append(frame)
+            # A module that counts its frames takes the counter ahead of the frame of
+            # the unit, and counts its way back the same way.
+            counted = self.counted_required
+            body = frame[2:] if counted else frame
+            if not self._acceptable(body):
+                return
+            self.requests.append(body)
             if self.garbage:
                 client.sendall(b"not a message at all")
                 return
@@ -205,8 +227,12 @@ class FakeAplus:
                 client.sendall(pack(REPLY + 12, 0, b"notice"))
                 client.sendall(pack(REPLY + DATA, 0, encrypt(self._key, b"not a frame")))
                 client.sendall(pack(REPLY + DATA, 0, encrypt(self._key, self.sensor)))
-            answer = encrypt(self._key, self._answer(frame))
-            client.sendall(pack(REPLY + DATA, serial if self.echo else 0, answer))
+            answer = self._answer(body)
+            if counted:
+                answer = frame[:2] + answer
+            client.sendall(
+                pack(REPLY + DATA, serial if self.echo else 0, encrypt(self._key, answer))
+            )
 
     def _hand_out_passcode(self, client: socket.socket, serial: int) -> None:
         client.sendall(pack(REPLY + PASSCODE, serial, bytes([len(self.passcode)]) + self.passcode))

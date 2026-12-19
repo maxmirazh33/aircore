@@ -10,6 +10,10 @@ CONF_PASSCODE = "passcode"
 # How a unit is reached; set to "ble" for a module that takes its control over Bluetooth.
 CONF_TRANSPORT = "transport"
 TRANSPORT_BLE = "ble"
+# Set when the frames of a unit carry a counter of the session inside the encryption;
+# kept from the time the unit was added, so a module that answers without it never
+# waits through it again.
+CONF_COUNTED = "counted"
 CONF_DEVICE = "device"
 # The Broadlink device type of an older module; stored only when it is not DEVICE_TYPE.
 CONF_DEVTYPE = "devtype"

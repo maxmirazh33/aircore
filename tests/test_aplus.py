@@ -150,6 +150,74 @@ def test_settings_reach_the_unit(module, device) -> None:
     _run(story(), device)
 
 
+def test_module_that_counts_its_frames_is_taken_counted_while_added(module) -> None:
+    """A module that drops uncounted frames is counted with while the unit is added.
+
+    The plain way is tried first, then the counted one with the passcode, then the
+    counted one with the value of the firmware; the module counts its way back, and
+    the counter ahead of its answer is told from the frame and dropped.
+    """
+    module.counted_required = True
+    device = AplusAcDevice(
+        module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE, searching=True
+    )
+
+    async def story() -> None:
+        await device.authenticate()
+        assert device.counted
+        assert await device.read_state() == STATE_SAMPLE
+        assert module.secrets == [PASSCODE_VALUE] * 3
+
+    _run(story(), device)
+
+
+def test_module_that_takes_only_the_firmware_value_with_counted_frames(module) -> None:
+    """A module whose key is built from the value of the firmware is counted with too."""
+    module.firmware_secret = True
+    module.counted_required = True
+    device = AplusAcDevice(
+        module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE, searching=True
+    )
+
+    async def story() -> None:
+        await device.authenticate()
+        assert device.counted
+        # Two plain tries and two counted ones with the passcode, then the firmware
+        # value; only the session with the value of the firmware is accepted.
+        assert len(module.secrets) == 5
+        assert module.sessions == 1
+
+    _run(story(), device)
+
+
+def test_counted_unit_is_polled_counted(module) -> None:
+    """A unit kept as counted is counted with at once; the plain way is not tried."""
+    module.counted_required = True
+    device = AplusAcDevice(
+        module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE, counted=True
+    )
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
+        assert device.counted
+        assert module.secrets == [PASSCODE_VALUE]
+        assert module.sessions == 1
+
+    _run(story(), device)
+
+
+def test_counted_frames_are_not_tried_when_plain_ones_answer(module) -> None:
+    """A module that answers without the counter never waits through the counted way."""
+    device = AplusAcDevice(module.host, MAC, module.port, timeout=0.3, searching=True)
+
+    async def story() -> None:
+        await device.authenticate()
+        assert not device.counted
+        assert module.secrets == [PASSCODE_VALUE]
+
+    _run(story(), device)
+
+
 def test_session_is_reopened_after_the_module_hangs_up(module, device) -> None:
     async def story() -> None:
         assert await device.read_state() == STATE_SAMPLE

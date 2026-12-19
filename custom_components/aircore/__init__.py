@@ -20,6 +20,7 @@ from .aplus import make_device
 from .ble import BleAcDevice
 from .capabilities import Capabilities
 from .const import (
+    CONF_COUNTED,
     CONF_DEBUG_PACKETS,
     CONF_DEVTYPE,
     CONF_EXTRA_SENSORS,
@@ -102,6 +103,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
             entry.options.get(CONF_TIMEOUT, DEFAULT_TIMEOUT),
             passcode,
             entry.data.get(CONF_DEVTYPE, DEVICE_TYPE),
+            counted=entry.data.get(CONF_COUNTED, False),
         )
     _note_experimental(hass, entry, device.devtype)
     capabilities = Capabilities(hass, device.mac)

@@ -169,6 +169,17 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   output of an inverter unit, 30 to 100 %. Not every unit has it; one that does not
   turns the switch back off.
 
+### Changed
+
+- The setup form opens in about three seconds instead of six: the search for units no
+  longer waits out its whole time once the units have answered.
+- A newer module that keeps its passcode back is reported after about four seconds
+  instead of eleven: it is no longer asked three times in a row.
+- The README tells by the AC Freedom app whether a unit fits, lists the brands and
+  explains the two kinds of WiFi module. It also describes what a switch or a sensor
+  does on a unit that lacks the function.
+- A release is installed from the archive attached to it, `aircore.zip`.
+
 ### Fixed
 
 - **Coil temperature** was read on the wrong scale: a unit at rest showed a coil several
@@ -181,17 +192,6 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   that were switched on in the app or with the remote. The same now goes for the
   functions that have no control here, such as child lock and comfortable wind.
 
-### Changed
-
-- The setup form opens in about three seconds instead of six: the search for units no
-  longer waits out its whole time once the units have answered.
-- A newer module that keeps its passcode back is reported after about four seconds
-  instead of eleven: it is no longer asked three times in a row.
-- The README tells by the AC Freedom app whether a unit fits, lists the brands and
-  explains the two kinds of WiFi module. It also describes what a switch or a sensor
-  does on a unit that lacks the function.
-- A release is installed from the archive attached to it, `aircore.zip`.
-
 ## 1.0.10 — 2026-12-07
 
 ### Added
@@ -203,6 +203,12 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ## 1.0.9 — 2026-12-07
 
+### Added
+
+- A unit that the router moved to another address can be brought back by adding it again
+  by the new address: it is recognised by MAC, and the stored address is replaced.
+  Before, it had to be deleted first.
+
 ### Fixed
 
 - Home Assistant 2026.11 and newer no longer logs deprecation warnings about the climate
@@ -213,12 +219,6 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   leaves the new value on screen.
 - On Home Assistant 2026.12 and newer, a unit that is offline is logged once at info
   level instead of as an error.
-
-### Added
-
-- A unit that the router moved to another address can be brought back by adding it again
-  by the new address: it is recognised by MAC, and the stored address is replaced.
-  Before, it had to be deleted first.
 
 ## 1.0.8 — 2026-12-07
 
@@ -301,6 +301,11 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ## 1.0.1 — 2026-08-10
 
+### Changed
+
+- Fan speeds are ordered by airflow — auto, mute, low, medium, high, turbo — instead of
+  listing the ordinary speeds first and the special ones after them.
+
 ### Fixed
 
 - A request the device did not answer is now repeated, on reads as well as on commands.
@@ -308,11 +313,6 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   units lost 51 polls between them. Previously only a device answering "busy" was
   retried, so a lost packet took the entities to unavailable until the next poll, and a
   lost command was reported as refused although the unit had never heard it.
-
-### Changed
-
-- Fan speeds are ordered by airflow — auto, mute, low, medium, high, turbo — instead of
-  listing the ordinary speeds first and the special ones after them.
 
 ## 1.0.0 — 2026-08-09
 

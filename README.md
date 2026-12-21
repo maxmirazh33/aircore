@@ -57,11 +57,12 @@ electronics and the same WiFi module. The integration needs neither the app nor 
 account in daily use. The units it was written on stay added to AC Freedom and work in
 both.
 
-**Units set up in the AUX Home app**, the other app of the brand with a cloud of its own,
-are supported as well, but signing in to AUX Home and the setup over Bluetooth have not
-been confirmed on a real unit yet. If you have such a unit, whether it works or not,
-please say so in an [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): an
-owner's report is what makes it confirmed.
+**Units set up in the AUX Home app**, the other app of the brand with a cloud of its
+own, are supported as well. Signing in to AUX Home and the setup over Bluetooth have
+both worked on real units, but no such unit has been confirmed working from start to end
+yet. If you have such a unit, whether it works or not, please say so in an
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose): an owner's report is
+what makes it confirmed.
 
 **Reported working over the local network:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.

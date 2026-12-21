@@ -61,11 +61,12 @@ l'intégration n'a besoin ni de l'application ni de son compte. Les appareils su
 lesquels elle a été écrite restent ajoutés à AC Freedom et fonctionnent des deux côtés.
 
 **Les appareils configurés dans l'application AUX Home**, l'autre application de la
-marque, avec son propre cloud, sont également pris en charge, mais la connexion à AUX
-Home et la configuration par Bluetooth n'ont pas encore été confirmées sur un appareil
-réel. Si vous avez un tel appareil, qu'il fonctionne ou non, merci de le signaler dans
-une [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) : c'est le retour
-d'un propriétaire qui le confirme.
+marque, avec son propre cloud, sont également pris en charge ; la connexion à AUX Home
+et la configuration par Bluetooth ont déjà fonctionné sur des appareils réels, mais
+aucun de ces appareils n'a encore été confirmé fonctionnel de bout en bout. Si vous avez
+un tel appareil, qu'il fonctionne ou non, merci de le signaler dans une
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose) : c'est le retour d'un
+propriétaire qui le confirme.
 
 **Fonctionnement sur le réseau local confirmé :** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -242,9 +243,10 @@ ajouté en Bluetooth : à partir de là, il est interrogé par une liaison Bluet
 entre les interrogations, avec une nouvelle session toutes les demi-heures, et l'entrée
 a besoin que le module soit vu en Bluetooth au démarrage de Home Assistant. Sur un Home
 Assistant sans Bluetooth propre, un ESP32 en proxy Bluetooth près de l'appareil le fait.
-Avec le firmware 62018, cette voie a déjà ouvert une session et accepté le code d'accès
-; dites dans un [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) si
-elle fonctionne ou non avec votre appareil.
+Avec le firmware 62018, cette voie a déjà ouvert une session et accepté le code
+d'accès ; dites dans une
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose) si elle fonctionne ou
+non avec votre appareil.
 
 ### Un appareil pas encore en Wi-Fi : par Bluetooth
 

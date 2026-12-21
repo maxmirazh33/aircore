@@ -60,8 +60,9 @@ weder die App noch deren Konto. Die Geräte, an denen sie entwickelt wurde, blei
 AC Freedom eingebunden und funktionieren in beiden.
 
 **Geräte, die in der App AUX Home eingerichtet sind** – der zweiten App der Marke, mit
-eigener Cloud –, werden ebenfalls unterstützt, aber die Anmeldung bei AUX Home und die
-Einrichtung über Bluetooth wurden noch an keinem echten Gerät bestätigt. Wenn du ein
+eigener Cloud –, werden ebenfalls unterstützt; die Anmeldung bei AUX Home und die
+Einrichtung über Bluetooth haben an echten Geräten schon funktioniert, aber noch kein
+solches Gerät wurde von Anfang bis Ende als funktionierend bestätigt. Wenn du ein
 solches Gerät hast, sag bitte in einem
 [Issue](https://github.com/maxmirazh33/aircore/issues/new/choose), ob es funktioniert
 oder nicht: Erst durch den Bericht eines Besitzers gilt es als bestätigt.
@@ -230,16 +231,16 @@ hinzufügen.
 Ein Modul, das auf keinen der Wege oben antwortet, ist trotzdem über Bluetooth
 erreichbar. Ein an die AUX-Home-App gebundenes Modul nimmt dort von jedem eine Sitzung
 an — den Schlüssel der Sitzung hütet die Firmware, kein Geheimnis — und gibt die
-Steuerung für den Zugangscode frei, den AUX Home listet. Wenn der Zugangscode über das
+Steuerung für den Passcode frei, den AUX Home listet. Wenn der Passcode über das
 Netzwerk keine Sitzung öffnet und das Modul für das Bluetooth von Home Assistant
 sichtbar ist, wird das Gerät über Bluetooth hinzugefügt: von da an wird es über eine
 Bluetooth-Verbindung abgefragt, die zwischen den Abfragen bestehen bleibt, mit einer
 neuen Sitzung jede halbe Stunde, und der Eintrag braucht das Modul beim Start von Home
 Assistant sichtbar über Bluetooth. In einem Home Assistant ohne eigenes Bluetooth
 übernimmt das ein ESP32 als Bluetooth-Proxy in der Nähe des Geräts. Mit Firmware 62018
-hat dieser Weg schon eine Sitzung geöffnet und den Zugangscode angenommen; ob er bei
-deinem Gerät geht oder nicht, schreib bitte in ein
-[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+hat dieser Weg schon eine Sitzung geöffnet und den Passcode angenommen; ob er bei deinem
+Gerät geht oder nicht, schreib bitte in ein
+[Issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Ein Gerät, das noch nicht im WLAN ist – über Bluetooth
 
@@ -262,7 +263,7 @@ die App ihn zuerst geholt hat, wird das Gerät erneut mit **Bei AUX Home anmelde
 von dort abrufen** hinzugefügt.
 
 Die Einrichtung über Bluetooth hat an einem Modul mit Firmware 62018 schon funktioniert:
-es hat das Netzwerk angenommen und seinen Zugangscode herausgegeben. Ob sie bei deinem
+es hat das Netzwerk angenommen und seinen Passcode herausgegeben. Ob sie bei deinem
 Gerät geht oder nicht, sag es bitte in einem
 [Issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 

@@ -58,10 +58,11 @@ uygulamaya ne de onun hesabına ihtiyaç duyar. Entegrasyonun üzerinde gelişti
 cihazlar AC Freedom'a ekli kalır ve ikisinde de çalışır.
 
 **AUX Home uygulamasında kurulan cihazlar**, yani markanın kendi bulutu olan diğer
-uygulaması da desteklenir, ancak AUX Home'da oturum açma ve Bluetooth ile kurulum henüz
-gerçek bir cihazda doğrulanmamıştır. Böyle bir cihazınız varsa, çalışsa da çalışmasa da
-lütfen bir [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) açarak
-bildirin: bunu doğrulanmış hâle getiren, bir kullanıcının bildirimidir.
+uygulaması da desteklenir; AUX Home'da oturum açma ve Bluetooth ile kurulum gerçek
+cihazlarda zaten çalıştı, ancak böyle bir cihazın baştan sona çalıştığı henüz
+doğrulanmadı. Böyle bir cihazınız varsa, çalışsa da çalışmasa da lütfen bir
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose) açarak bildirin: bunu
+doğrulanmış hâle getiren, bir kullanıcının bildirimidir.
 
 **Yerel ağ üzerinden çalıştığı bildirilenler:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.

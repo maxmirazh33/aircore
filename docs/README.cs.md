@@ -56,10 +56,11 @@ modulem Wi-Fi. Integrace při běžném používání nepotřebuje ani aplikaci,
 Jednotky, na kterých vznikla, zůstávají přidané v AC Freedom a fungují v obojím.
 
 **Jednotky nastavené v aplikaci AUX Home**, druhé aplikaci značky s vlastním cloudem,
-jsou také podporovány, ale přihlášení do AUX Home a nastavení přes Bluetooth zatím nebyly
-potvrzeny na skutečné jednotce. Pokud takovou jednotku máte, ať funguje, nebo ne, napište
-to prosím do [issue](https://github.com/maxmirazh33/aircore/issues/new/choose):
-potvrzeným se to stává díky hlášení majitele.
+jsou také podporovány; přihlášení do AUX Home i nastavení přes Bluetooth už na
+skutečných jednotkách fungovaly, ale žádná taková jednotka zatím nebyla potvrzena jako
+plně funkční. Pokud takovou jednotku máte, ať funguje, nebo ne, napište to prosím do
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose): potvrzeným se to
+stává díky hlášení majitele.
 
 **Ověřeno, že fungují přes místní síť:** AUX, Akai, Ballu, Dunham Bush, Rcool, Rinnai,
 Tornado, Zanussi.

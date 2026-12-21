@@ -59,9 +59,10 @@ dell'app né del suo account. Le unità su cui è stata scritta restano aggiunte
 Freedom e funzionano con entrambe.
 
 **Anche le unità configurate nell'app AUX Home**, l'altra app della marca con un cloud
-tutto suo, sono supportate, ma l'accesso ad AUX Home e la configurazione tramite
-Bluetooth non sono ancora stati confermati su un'unità reale. Se hai un'unità del genere,
-che funzioni o no, faccelo sapere in una
+tutto suo, sono supportate; l'accesso ad AUX Home e la configurazione tramite Bluetooth
+hanno già funzionato su unità reali, ma nessuna di queste unità è ancora stata
+confermata funzionante dall'inizio alla fine. Se hai un'unità del genere, che funzioni o
+no, faccelo sapere in una
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): è la segnalazione di
 un proprietario a confermarlo.
 
@@ -237,7 +238,7 @@ un'interrogazione e l'altra, con una sessione nuova ogni mezz'ora, e la voce ha 
 che il modulo sia visto via Bluetooth all'avvio di Home Assistant. In un Home Assistant
 senza Bluetooth proprio lo fa un ESP32 in veste di proxy Bluetooth vicino all'unità. Con
 il firmware 62018 questa via ha già aperto una sessione e accettato il codice; se
-funziona o no con la vostra unità, scrivetelo in un
+funziona o no con la tua unità, scrivilo in una
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Un'unità non ancora sul Wi-Fi: tramite Bluetooth
@@ -261,8 +262,8 @@ preso per prima, l'unità si aggiunge di nuovo con **Accedi ad AUX Home e recupe
 lì**.
 
 La configurazione via Bluetooth ha già funzionato su un modulo con firmware 62018: ha
-accettato la rete e consegnato il suo codice. Se funziona o no con la vostra unità,
-faccelo sapere in una [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+accettato la rete e consegnato il suo codice. Se funziona o no con la tua unità, faccelo
+sapere in una [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Dietro un router
 

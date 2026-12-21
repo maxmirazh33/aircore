@@ -58,10 +58,11 @@ het account ervan niet nodig. De apparaten waarop hij is geschreven, blijven toe
 AC Freedom en werken in beide.
 
 **Apparaten die in de app AUX Home zijn ingesteld**, de andere app van het merk, met een
-eigen cloud, worden ook ondersteund, maar inloggen bij AUX Home en het instellen via
-Bluetooth zijn nog niet op een echt apparaat bevestigd. Heb je zo'n apparaat, laat dan in
-een [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) weten of het werkt
-of niet: pas door de melding van een eigenaar geldt het als bevestigd.
+eigen cloud, worden ook ondersteund; inloggen bij AUX Home en het instellen via
+Bluetooth hebben al op echte apparaten gewerkt, maar nog geen enkel zo'n apparaat is van
+begin tot eind als werkend bevestigd. Heb je zo'n apparaat, laat dan in een
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose) weten of het werkt of
+niet: pas door de melding van een eigenaar geldt het als bevestigd.
 
 **Gemeld als werkend via het lokale netwerk:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -229,13 +230,13 @@ bereiken. Een module die aan de AUX Home-app gebonden is, aanvaardt daar een ses
 wie dan ook — de sleutel van de sessie wordt door de firmware bewaakt, niet door een
 geheim — en geeft de bediening vrij voor de toegangscode die AUX Home vermeldt. Wanneer
 de code over het netwerk geen sessie opent en de module in zicht is van de Bluetooth van
-Home Assistant, wordt het apparaat via Bluetooth toegevoegd: vanaf dan wordt het gepolld
-over een Bluetooth-verbinding die tussen de pollings open blijft, met elk half uur een
-nieuwe sessie, en heeft de invoer de module nodig zichtbaar via Bluetooth wanneer Home
-Assistant start. In een Home Assistant zonder eigen Bluetooth doet een ESP32 als
-Bluetooth-proxy bij het apparaat dat. Met firmware 62018 heeft deze weg al een sessie
-geopend en de code aanvaard; of het bij jouw apparaat werkt of niet, zeg het in een
-[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+Home Assistant, wordt het apparaat via Bluetooth toegevoegd: vanaf dan wordt het
+uitgelezen over een Bluetooth-verbinding die tussen twee uitleesbeurten open blijft, met
+elk half uur een nieuwe sessie, en heeft de invoer nodig dat de module via Bluetooth
+zichtbaar is wanneer Home Assistant start. In een Home Assistant zonder eigen Bluetooth
+doet een ESP32 als Bluetooth-proxy bij het apparaat dat. Met firmware 62018 heeft deze
+weg al een sessie geopend en de code aanvaard; of het bij jouw apparaat werkt of niet,
+zeg het in een [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Een apparaat dat nog niet op wifi zit: via Bluetooth
 

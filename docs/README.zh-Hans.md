@@ -46,7 +46,7 @@ AirCore 通过您自己的网络直接与空调通信：设备出厂自带的 Br
 
 **如果设备通过 AC Freedom 应用控制，那么很可能可以**。前面板上的品牌名关系不大：许多品牌销售的设备由 AUX 制造，采用相同的电子元件和相同的 Wi-Fi 模块。日常使用中，集成既不需要该应用，也不需要其账户。编写本集成时所用的设备仍然添加在 AC Freedom 中，两边都能正常使用。
 
-**在 AUX Home 应用中设置的设备**（该品牌的另一个应用，有自己的云端）同样受支持，但登录 AUX Home 和通过蓝牙设置目前还没有在真实设备上得到确认。如果您有这样的设备，无论能否正常工作，都请在 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) 中告知：正是用户的报告让它得到确认。
+**在 AUX Home 应用中设置的设备**（该品牌的另一个应用，有自己的云端）同样受支持；登录 AUX Home 和通过蓝牙设置已在真实设备上成功，但还没有这样的设备被确认能从头到尾正常工作。如果您有这样的设备，无论能否正常工作，都请在 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) 中告知：正是用户的报告让它得到确认。
 
 **已确认可通过本地网络工作：** AUX, Akai, Ballu, Dunham Bush, Rcool, Rinnai, Tornado, Zanussi。
 

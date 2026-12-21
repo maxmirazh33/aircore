@@ -58,9 +58,10 @@ aplikacji, ani jej konta. Urządzenia, na których powstała, nadal są dodane d
 i działają w obu miejscach.
 
 **Urządzenia skonfigurowane w aplikacji AUX Home**, drugiej aplikacji marki, z własną
-chmurą, również są obsługiwane, ale logowania do AUX Home i konfiguracji przez Bluetooth
-nie potwierdzono jeszcze na prawdziwym urządzeniu. Jeśli masz takie urządzenie,
-niezależnie od tego, czy działa, czy nie, napisz o tym w
+chmurą, również są obsługiwane; logowanie do AUX Home i konfiguracja przez Bluetooth
+zadziałały już na prawdziwych urządzeniach, ale żadnego takiego urządzenia nie
+potwierdzono jeszcze jako w pełni działającego. Jeśli masz takie urządzenie, niezależnie
+od tego, czy działa, czy nie, napisz o tym w
 [zgłoszeniu](https://github.com/maxmirazh33/aircore/issues/new/choose): to zgłoszenie
 właściciela je potwierdza.
 
@@ -223,16 +224,16 @@ Przy oprogramowaniu 52xxx działa też odłączenie urządzenia od zasilania na 
 ponowne dodanie.
 
 Moduł, który nie odpowiada na żaden z powyższych sposobów, jest jednak osiągalny przez
-Bluetooth. Moduł związany z aplikacją AUX Home przyjmuje tam sesję od każdego — kluczem
-sesji opiekuje się firmware, a nie tajemnica — i odblokowuje sterowanie dla kodu
-dostępu, który AUX Home wylicza. Gdy kod nie otwiera sesji po sieci, a moduł jest w
-zasięgu Bluetooth Home Assistant, urządzenie jest dodawane przez Bluetooth: od tej pory
-jest odpytywane przez połączenie Bluetooth utrzymywane między odpytaniami, z nową sesją
-co pół godziny, a wpis potrzebuje modułu widocznego przez Bluetooth przy starcie Home
-Assistant. W Home Assistant bez własnego Bluetooth robi to ESP32 w roli proxy Bluetooth
-w pobliżu urządzenia. Z firmware 62018 ta droga już otworzyła sesję i przyjęła kod; czy
-działa z twoim urządzeniem, czy nie, napisz w
-[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+Bluetooth. Moduł związany z aplikacją AUX Home przyjmuje tam sesję od każdego — klucz
+sesji chroni firmware, a nie sekret — i odblokowuje sterowanie dla kodu dostępu, który
+AUX Home wylicza. Gdy kod nie otwiera sesji po sieci, a moduł jest w zasięgu Bluetooth
+Home Assistant, urządzenie jest dodawane przez Bluetooth: od tej pory jest odpytywane
+przez połączenie Bluetooth utrzymywane między odpytaniami, z nową sesją co pół godziny,
+a wpis potrzebuje modułu widocznego przez Bluetooth przy starcie Home Assistant. W Home
+Assistant bez własnego Bluetooth robi to ESP32 w roli proxy Bluetooth w pobliżu
+urządzenia. Z firmware 62018 ta droga już otworzyła sesję i przyjęła kod; czy działa z
+twoim urządzeniem, czy nie, napisz w
+[zgłoszeniu](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Urządzenie, które nie jest jeszcze w Wi-Fi — przez Bluetooth
 

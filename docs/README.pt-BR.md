@@ -59,10 +59,11 @@ app nem da conta dele. Os aparelhos em que ela foi escrita continuam adicionados
 AC Freedom e funcionam nos dois.
 
 **Aparelhos configurados no app AUX Home**, o outro app da marca, com nuvem própria,
-também são suportados, mas o login no AUX Home e a configuração por Bluetooth ainda não
-foram confirmados em um aparelho real. Se você tem um aparelho assim, funcionando ou não,
-conte em uma [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): é o
-relato de um dono que confirma.
+também são suportados; o login no AUX Home e a configuração por Bluetooth já funcionaram
+em aparelhos reais, mas nenhum aparelho assim foi confirmado funcionando do início ao
+fim. Se você tem um aparelho assim, funcionando ou não, conte em uma
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose): é o relato de um dono
+que confirma.
 
 **Funcionamento pela rede local confirmado:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -232,7 +233,7 @@ diante ele é consultado por uma conexão Bluetooth mantida entre as consultas, 
 sessão nova a cada meia hora, e a entrada precisa do módulo visível por Bluetooth quando
 o Home Assistant inicia. Em um Home Assistant sem Bluetooth próprio, um ESP32 como proxy
 de Bluetooth perto do aparelho faz isso. Com o firmware 62018 este caminho já abriu uma
-sessão e aceitou o código; se funciona ou não com o seu aparelho, diga em um
+sessão e aceitou o código; se funciona ou não com o seu aparelho, diga em uma
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Um aparelho que ainda não está no Wi-Fi — por Bluetooth

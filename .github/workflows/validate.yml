@@ -76,6 +76,15 @@ jobs:
       - run: >-
           pip install -r requirements-test.txt
           "pytest-homeassistant-custom-component${{ matrix.plugin }}"
+      # Home Assistant pins the Bluetooth libraries it runs with, and pip does not know
+      # those pins: a newer habluetooth dropped a function the fixtures of the plugin
+      # patch. The tests run with the versions Home Assistant itself installs.
+      - name: Bluetooth libraries as Home Assistant pins them
+        run: >-
+          pip install -c "$(python -c 'import homeassistant, pathlib;
+          print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
+          habluetooth bleak bleak-retry-connector bluetooth-adapters
+          bluetooth-auto-recovery bluetooth-data-tools dbus-fast
       - run: pytest
       # The types of Home Assistant change between releases: checked against the newest.
       - name: Types

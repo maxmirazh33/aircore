@@ -254,8 +254,8 @@ konfiguruje go aplikacja; AirCore prosi wtedy moduł o ten kod, a jeśli aplikac
 go pierwsza, urządzenie dodaje się ponownie przez **Zaloguj się do AUX Home i pobierz go
 stamtąd**.
 
-Konfiguracji przez Bluetooth nie potwierdzono jeszcze na prawdziwym urządzeniu:
-niezależnie od tego, czy działa, czy nie, napisz o tym w
+Konfiguracja przez Bluetooth zadziałała już na module z firmware 62018: przyjął sieć i
+wydał swój kod dostępu. Czy działa z twoim urządzeniem, czy nie, napisz o tym w
 [zgłoszeniu](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Za routerem

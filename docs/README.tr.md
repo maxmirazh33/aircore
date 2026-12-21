@@ -251,9 +251,9 @@ eklenebilir. Bazı yazılımlar, uygulama modülü kurduğunda ona yeni bir eri�
 AirCore bu durumda kodu modülden ister, uygulama kodu önce aldıysa cihaz **AUX Home'da
 oturum aç ve kodu oradan al** ile yeniden eklenir.
 
-Bluetooth ile kurulum henüz gerçek bir cihazda doğrulanmamıştır: çalışsa da çalışmasa da
-lütfen bir [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) açarak
-bildirin.
+Bluetooth üzerinden kurulum, 62018 donanım yazılımlı bir modülde zaten çalıştı: modül
+ağı kabul etti ve erişim kodunu verdi. Sizin cihazınızda çalışsa da çalışmasa da lütfen
+bir [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) açarak bildirin.
 
 ### Yönlendiricinin arkasında
 

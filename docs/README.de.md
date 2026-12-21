@@ -261,8 +261,9 @@ neuen Passcode, wenn die App es einrichtet; AirCore fragt das Modul dann danach,
 die App ihn zuerst geholt hat, wird das Gerät erneut mit **Bei AUX Home anmelden und ihn
 von dort abrufen** hinzugefügt.
 
-Die Einrichtung über Bluetooth wurde noch an keinem echten Gerät bestätigt: Ob sie
-funktioniert oder nicht, sag es bitte in einem
+Die Einrichtung über Bluetooth hat an einem Modul mit Firmware 62018 schon funktioniert:
+es hat das Netzwerk angenommen und seinen Zugangscode herausgegeben. Ob sie bei deinem
+Gerät geht oder nicht, sag es bitte in einem
 [Issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Hinter einem Router

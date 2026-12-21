@@ -260,9 +260,9 @@ di accesso quando l'app lo configura; AirCore lo chiede allora al modulo, e se l
 preso per prima, l'unità si aggiunge di nuovo con **Accedi ad AUX Home e recuperalo da
 lì**.
 
-La configurazione tramite Bluetooth non è ancora stata confermata su un'unità reale: che
-funzioni o no, faccelo sapere in una
-[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+La configurazione via Bluetooth ha già funzionato su un modulo con firmware 62018: ha
+accettato la rete e consegnato il suo codice. Se funziona o no con la vostra unità,
+faccelo sapere in una [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Dietro un router
 

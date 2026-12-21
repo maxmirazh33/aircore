@@ -254,8 +254,9 @@ nuevo cuando la app lo configura; AirCore se lo pide entonces al módulo y, si l
 tomó primero, el equipo se vuelve a añadir con **Iniciar sesión en AUX Home y obtenerlo de
 ahí**.
 
-La configuración por Bluetooth todavía no se ha confirmado en un equipo real: funcione o
-no, cuéntalo en un [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+La configuración por Bluetooth ya funcionó en un módulo con firmware 62018: aceptó la
+red y entregó su código. Si funciona o no con tu equipo, dilo en un
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Detrás de un router
 

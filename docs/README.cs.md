@@ -243,8 +243,8 @@ Některý firmware dá modulu nový přístupový kód, když ho nastavuje aplik
 ho pak od modulu vyžádá, a pokud si ho aplikace vzala dřív, jednotka se přidá znovu přes
 **Přihlásit se do AUX Home a získat ho odtud**.
 
-Nastavení přes Bluetooth zatím nebylo potvrzeno na skutečné jednotce: ať funguje, nebo
-ne, napište to prosím do
+Nastavení přes Bluetooth už fungovalo na modulu s firmwarem 62018: přijal síť a vydal
+svůj přístupový kód. Jestli funguje u vaší jednotky, nebo ne, napište do
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Za routerem

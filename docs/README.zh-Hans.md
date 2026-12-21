@@ -154,7 +154,7 @@ AirCore 通过您自己的网络直接与空调通信：设备出厂自带的 Br
 
 模块会应答其访问码并加入网络，集成会在它出现在网络中时立即添加——如果 Home Assistant 在路由器后面听不到它，则会询问其地址。模块不绑定任何厂商账户，之后仍然可以添加到 AUX Home 应用中。有些固件在应用设置模块时会给它一个新的访问码；这时 AirCore 会向模块索取，如果应用先取走了，就通过**登录 AUX Home 并从中获取**重新添加设备。
 
-通过蓝牙设置目前还没有在真实设备上得到确认：无论是否成功，都请在 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) 中告知。
+通过蓝牙的设置已在一台 62018 固件的模块上成功：它接受了网络并交出了访问码。无论在您的设备上是否可用，请写在 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) 中。
 
 ### 路由器之后
 

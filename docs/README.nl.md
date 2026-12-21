@@ -257,9 +257,9 @@ toegangscode wanneer de app hem instelt; AirCore vraagt de module er dan om, en 
 hem als eerste heeft opgehaald, wordt het apparaat opnieuw toegevoegd met **Inloggen bij
 AUX Home en hem daar ophalen**.
 
-Het instellen via Bluetooth is nog niet op een echt apparaat bevestigd: of het werkt of
-niet, laat het weten in een
-[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+De instelling via Bluetooth heeft al gewerkt op een module met firmware 62018: die nam
+het netwerk aan en gaf zijn toegangscode af. Of het bij jouw apparaat werkt of niet, zeg
+het in een [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Achter een router
 

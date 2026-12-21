@@ -255,8 +255,9 @@ acesso quando o app o configura; o AirCore então pede o código ao módulo e, s
 tiver obtido primeiro, o aparelho é adicionado de novo com **Entrar no AUX Home e obtê-lo
 de lá**.
 
-A configuração por Bluetooth ainda não foi confirmada em um aparelho real: funcionando ou
-não, conte em uma [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+A configuração por Bluetooth já funcionou em um módulo com firmware 62018: ele aceitou a
+rede e entregou seu código. Se funciona ou não com o seu aparelho, conte em uma
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Atrás de um roteador
 

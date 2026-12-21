@@ -247,8 +247,8 @@ the AUX Home app later. Some firmware gives the module a new passcode when the a
 it up; AirCore then asks the module for it, and if the app has taken it first, the unit
 is added again with **Sign in to AUX Home and take it from there**.
 
-Nobody has confirmed the setup over Bluetooth on a real unit yet: whether it works or
-not, please say so in an
+The setup over Bluetooth has worked on a module with firmware 62018: it took the network
+and handed out its passcode. Whether it works for your unit or not, please say so in an
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Behind a router

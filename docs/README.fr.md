@@ -266,8 +266,9 @@ d'accès quand l'application le configure ; AirCore le demande alors au module, 
 l'application l'a pris la première, l'appareil est ajouté à nouveau avec **Se connecter à
 AUX Home et le récupérer là-bas**.
 
-La configuration par Bluetooth n'a pas encore été confirmée sur un appareil réel :
-qu'elle fonctionne ou non, merci de le signaler dans une
+La configuration en Bluetooth a déjà fonctionné sur un module au firmware 62018 : il a
+accepté le réseau et remis son code d'accès. Qu'elle fonctionne ou non avec votre
+appareil, merci de le signaler dans une
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Derrière un routeur

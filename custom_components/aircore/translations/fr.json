@@ -87,8 +87,8 @@
       "no_session": "Un module AUX récent répond à cette adresse, mais il n'a pas laissé l'intégration lire l'appareil. Si vous avez saisi l'adresse MAC à la main, vérifiez-la. Sinon, activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
       "invalid_mac": "Ce n'est pas une adresse MAC : douze chiffres hexadécimaux sont attendus, par exemple 34:8e:89:00:00:00",
       "invalid_passcode": "Ce n'est pas un code d'accès : dix caractères ou vingt chiffres hexadécimaux sont attendus",
-      "typed_passcode_refused": "Le module n'a pas accepté ce code d'accès. Vérifiez-le et réessayez. Un module lié à l'application AUX Home ne l'accepte que par Bluetooth : Home Assistant doit voir le module par son propre adaptateur ou par un proxy Bluetooth ESP32 près de l'unité.",
-      "cloud_passcode_refused": "Le module n'a accepté le code d'accès du cloud AUX Home ni par le réseau ni par Bluetooth. Bluetooth n'est essayé que si Home Assistant voit le module, par son propre adaptateur ou par un proxy Bluetooth ESP32 près de l'unité. Activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
+      "typed_passcode_refused": "Le module n'a accepté ce code d'accès ni par le réseau ni par Bluetooth. Vérifiez-le et réessayez.",
+      "cloud_passcode_refused": "Le module n'a accepté le code d'accès du cloud AUX Home ni par le réseau ni par Bluetooth. Activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
       "invalid_auth": "AUX Home a refusé l'e-mail ou le mot de passe. Vérifiez-les : ce sont ceux avec lesquels vous vous connectez à l'application AUX Home.",
       "cloud_refused": "AUX Home a refusé la connexion : {cloud_message}. Un compte créé avec un numéro de téléphone, Google ou Facebook n'a pas de mot de passe tant qu'il n'en a pas été défini un dans l'application AUX Home. Après des tentatives échouées, le cloud peut demander une vérification par image : connectez-vous une fois dans l'application, puis réessayez.",
       "account_locked": "AUX Home a verrouillé le compte après trop de tentatives. Patientez un moment et réessayez.",
@@ -100,7 +100,9 @@
       "bluetooth_failed": "L'appareil n'a pas accepté le réseau par Bluetooth. Remettez-le en mode configuration et réessayez ; activez la journalisation de débogage de l'intégration si l'échec persiste.",
       "bluetooth_no_passcode": "L'appareil a accepté le réseau mais a gardé son code d'accès : il n'était pas en mode configuration. Réinitialisez son Wi-Fi avec la télécommande, comme le demande l'application AUX Home lors de l'ajout d'un appareil, et réessayez.",
       "bluetooth_passcode_refused": "L'appareil n'a pas accepté le code d'accès qu'il a lui-même donné par Bluetooth. Activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
-      "another_unit": "Un autre climatiseur répond à cette adresse. Saisissez l'adresse de celui-ci."
+      "another_unit": "Un autre climatiseur répond à cette adresse. Saisissez l'adresse de celui-ci.",
+      "passcode_refused_no_bluetooth": "Le module n'a pas accepté le code d'accès par le réseau, et Home Assistant n'a pas de Bluetooth pour l'essayer par là. Un module lié à l'application AUX Home n'accepte son code que par Bluetooth : si le code est bon, donnez à Home Assistant un adaptateur Bluetooth ou un proxy Bluetooth ESP32 près de l'unité, puis réessayez.",
+      "passcode_refused_bluetooth_unreached": "Le module n'a pas accepté le code d'accès par le réseau, et Home Assistant n'a pas pu le joindre en Bluetooth pour l'essayer par là. Un module lié à l'application AUX Home n'accepte son code que par Bluetooth : si le code est bon, rapprochez l'adaptateur Bluetooth ou un proxy Bluetooth ESP32 de l'unité, vérifiez que le module apparaît dans l'intégration Bluetooth, puis réessayez."
     },
     "abort": {
       "already_configured": "Cet appareil est déjà ajouté. Si son adresse a changé, la nouvelle est enregistrée",
@@ -110,7 +112,9 @@
       "not_supported": "Cet appareil Broadlink n'est pas un module de climatiseur",
       "bound_to_app": "Cet appareil est configuré dans l'application AUX Home ; il est trouvé sur le réseau à la place",
       "reconfigure_successful": "L'adresse a été modifiée.",
-      "reconfigure_bluetooth": "Cette unité est jointe par Bluetooth à l'adresse de son module, qui ne change pas : il n'y a rien à modifier ici."
+      "reconfigure_bluetooth": "Cette unité est jointe par Bluetooth à l'adresse de son module, qui ne change pas : il n'y a rien à modifier ici.",
+      "passcode_refused_no_bluetooth": "Le module n'a pas accepté le code d'accès par le réseau, et Home Assistant n'a pas de Bluetooth pour l'essayer par là. Un module lié à l'application AUX Home n'accepte son code que par Bluetooth : si le code est bon, donnez à Home Assistant un adaptateur Bluetooth ou un proxy Bluetooth ESP32 près de l'unité, puis réessayez.",
+      "passcode_refused_bluetooth_unreached": "Le module n'a pas accepté le code d'accès par le réseau, et Home Assistant n'a pas pu le joindre en Bluetooth pour l'essayer par là. Un module lié à l'application AUX Home n'accepte son code que par Bluetooth : si le code est bon, rapprochez l'adaptateur Bluetooth ou un proxy Bluetooth ESP32 de l'unité, vérifiez que le module apparaît dans l'intégration Bluetooth, puis réessayez."
     },
     "progress": {
       "join": "L'appareil de MAC {mac} rejoint le réseau. Cela prend jusqu'à deux minutes."

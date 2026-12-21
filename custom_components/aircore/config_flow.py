@@ -24,7 +24,7 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.helpers.translation import async_get_translations
 
-from .aplus import AcPasscodeError, Probed, make_device
+from .aplus import AcPasscodeError, AcSessionLost, Probed, make_device
 from .aplus import discover as discover_aplus
 from .aplus import probe as probe_aplus
 from .auxhome import (
@@ -39,9 +39,11 @@ from .auxhome import (
 )
 from .ble import (
     ADVERT_UUID,
+    NO_BLUETOOTH,
     AcBluetoothError,
     AcBluetoothNoPasscode,
     BleAcDevice,
+    look_up,
     read_advert,
     set_up,
 )
@@ -79,7 +81,7 @@ from .const import (
     SEARCH_TIMEOUT,
     TRANSPORT_BLE,
 )
-from .device import AcError, AcLockedError, Found, discover, probe, research
+from .device import AcAuthError, AcError, AcLockedError, Found, discover, probe, research
 
 if TYPE_CHECKING:
     from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
@@ -576,13 +578,16 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 # guarded by the firmware, not by the passcode, and the passcode
                 # unlocks the control.
                 made = await self._create_over_bluetooth(name, mac)
-                if made is not None:
+                if isinstance(made, str):
+                    reason = made
+                elif made is not None:
                     return made
-                reason = (
-                    f"{self._passcode_from}_passcode_refused"
-                    if self._passcode_from is not None
-                    else "no_session"
-                )
+                else:
+                    reason = (
+                        f"{self._passcode_from}_passcode_refused"
+                        if self._passcode_from is not None
+                        else "no_session"
+                    )
             elif port != APLUS_PORT:
                 reason = "cannot_connect"
             elif self._passcode_from is not None:
@@ -605,33 +610,39 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             data[CONF_DEVTYPE] = devtype
         return self.async_create_entry(title=name, data=data)
 
-    async def _create_over_bluetooth(self, name: str, mac: str) -> ConfigFlowResult | None:
-        """Add a unit that takes its control over Bluetooth, or None when it does not.
+    async def _create_over_bluetooth(self, name: str, mac: str) -> ConfigFlowResult | str | None:
+        """Add a unit that takes its control over Bluetooth.
 
+        The entry, when the module took the passcode there; the error to show, when the
+        road could not be tried — no Bluetooth in Home Assistant, or the module out of
+        its reach; None, when the module refused the passcode over Bluetooth as well.
         The module is looked up by its MAC, which is its Bluetooth address as well; the
         passcode that is already known travels with the entry.
         """
         if self._passcode is None:
             return None
-        try:
-            from homeassistant.components.bluetooth import async_ble_device_from_address
-        except ImportError:
-            # No Bluetooth in this Home Assistant: the road over it is closed.
-            _LOGGER.debug("%s: Home Assistant has no Bluetooth", mac)
-            return None
-
         raw = mac.replace(":", "").replace("-", "").lower()
         address = ":".join(raw[at : at + 2] for at in range(0, len(raw), 2)).upper()
-        ble = async_ble_device_from_address(self.hass, address, connectable=True)
-        if ble is None:
+        ble = look_up(self.hass, address)
+        if ble == NO_BLUETOOTH:
+            _LOGGER.debug("%s: Home Assistant has no Bluetooth that connects", mac)
+            return "passcode_refused_no_bluetooth"
+        if isinstance(ble, str):
             _LOGGER.debug("%s: not seen over Bluetooth", mac)
-            return None
+            return "passcode_refused_bluetooth_unreached"
         device = BleAcDevice(ble, mac, self._passcode)
         try:
             await device.authenticate()
-        except AcError as err:
+        except AcSessionLost as err:
+            # The link broke on the way: the module said nothing about the passcode.
+            _LOGGER.debug("%s: not reached over Bluetooth: %s", mac, err)
+            return "passcode_refused_bluetooth_unreached"
+        except AcAuthError as err:
             _LOGGER.debug("%s: not added over Bluetooth: %s", mac, err)
             return None
+        except AcError as err:
+            _LOGGER.debug("%s: not reached over Bluetooth: %s", mac, err)
+            return "passcode_refused_bluetooth_unreached"
         finally:
             device.close()
         _LOGGER.debug("%s: added over Bluetooth", mac)

@@ -87,8 +87,8 @@
       "no_session": "此地址上有一个较新的 AUX 模块响应，但它不允许集成读取设备。如果 MAC 地址是手动输入的，请检查。否则请为该集成启用调试日志，重试并在 issue 中提交日志。",
       "invalid_mac": "这不是 MAC 地址：需要十二位十六进制数字，例如 34:8e:89:00:00:00",
       "invalid_passcode": "这不是访问码：需要十个字符或二十位十六进制数字",
-      "typed_passcode_refused": "模块未接受此访问码。请检查后重试。绑定到 AUX Home 应用的模块只通过蓝牙接受它：Home Assistant 需要通过自带的适配器或设备附近的 ESP32 蓝牙代理看到模块。",
-      "cloud_passcode_refused": "模块无论通过网络还是蓝牙都未接受来自 AUX Home 云端的访问码。只有当 Home Assistant 通过自带的适配器或设备附近的 ESP32 蓝牙代理看到模块时，才会尝试蓝牙。请为该集成启用调试日志，重试并在 issue 中提交日志。",
+      "typed_passcode_refused": "模块无论通过网络还是蓝牙都未接受此访问码。请检查后重试。",
+      "cloud_passcode_refused": "模块无论通过网络还是蓝牙都未接受来自 AUX Home 云端的访问码。请为该集成启用调试日志，重试并在 issue 中提交日志。",
       "invalid_auth": "AUX Home 拒绝了电子邮件或密码。请检查它们：应与登录 AUX Home 应用时使用的相同。",
       "cloud_refused": "AUX Home 拒绝了登录：{cloud_message}。用手机号、Google 或 Facebook 创建的账户在 AUX Home 应用中设置密码之前没有密码。多次尝试失败后，云端可能要求图片验证：请先在应用中登录一次，然后重试。",
       "account_locked": "尝试次数过多，AUX Home 已锁定该账户。请稍后再试。",
@@ -100,7 +100,9 @@
       "bluetooth_failed": "设备未通过蓝牙接收网络。请重新让设备进入配网模式后重试；如果仍然失败，请为该集成启用调试日志。",
       "bluetooth_no_passcode": "设备已接收网络，但未提供访问码：它当时不在配网模式。请按照 AUX Home 应用添加设备时的要求，用遥控器重置其 Wi-Fi，然后重试。",
       "bluetooth_passcode_refused": "设备未接受它自己通过蓝牙提供的访问码。请为该集成启用调试日志，重试并在 issue 中提交日志。",
-      "another_unit": "此地址上响应的是另一台空调。请输入这台空调的地址。"
+      "another_unit": "此地址上响应的是另一台空调。请输入这台空调的地址。",
+      "passcode_refused_no_bluetooth": "模块未通过网络接受访问码，而 Home Assistant 没有蓝牙可用来在那里尝试。绑定到 AUX Home 应用的模块只通过蓝牙接受访问码：如果访问码正确，请为 Home Assistant 在设备附近配备蓝牙适配器或 ESP32 蓝牙代理，然后重试。",
+      "passcode_refused_bluetooth_unreached": "模块未通过网络接受访问码，而 Home Assistant 也无法通过蓝牙连接到模块来在那里尝试。绑定到 AUX Home 应用的模块只通过蓝牙接受访问码：如果访问码正确，请将蓝牙适配器或 ESP32 蓝牙代理移近设备，确认模块出现在蓝牙集成中，然后重试。"
     },
     "abort": {
       "already_configured": "此设备已添加。如果其地址已更改，将保存新地址",
@@ -110,7 +112,9 @@
       "not_supported": "此 Broadlink 设备不是空调模块",
       "bound_to_app": "此设备已在 AUX Home 应用中设置，将改为在网络中被发现",
       "reconfigure_successful": "地址已更改。",
-      "reconfigure_bluetooth": "此设备通过其模块的蓝牙地址访问，该地址不会改变：这里没有需要更改的内容。"
+      "reconfigure_bluetooth": "此设备通过其模块的蓝牙地址访问，该地址不会改变：这里没有需要更改的内容。",
+      "passcode_refused_no_bluetooth": "模块未通过网络接受访问码，而 Home Assistant 没有蓝牙可用来在那里尝试。绑定到 AUX Home 应用的模块只通过蓝牙接受访问码：如果访问码正确，请为 Home Assistant 在设备附近配备蓝牙适配器或 ESP32 蓝牙代理，然后重试。",
+      "passcode_refused_bluetooth_unreached": "模块未通过网络接受访问码，而 Home Assistant 也无法通过蓝牙连接到模块来在那里尝试。绑定到 AUX Home 应用的模块只通过蓝牙接受访问码：如果访问码正确，请将蓝牙适配器或 ESP32 蓝牙代理移近设备，确认模块出现在蓝牙集成中，然后重试。"
     },
     "progress": {
       "join": "MAC 为 {mac} 的设备正在加入网络，最多需要两分钟。"

@@ -87,8 +87,8 @@
       "no_session": "Unter dieser Adresse antwortet ein neueres AUX-Modul, aber es hat der Integration nicht erlaubt, das Gerät auszulesen. Wenn du die MAC-Adresse von Hand eingegeben hast, prüfe sie. Andernfalls aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
       "invalid_mac": "Das ist keine MAC-Adresse: Erwartet werden zwölf Hexadezimalziffern, zum Beispiel 34:8e:89:00:00:00",
       "invalid_passcode": "Das ist kein Passcode: Erwartet werden zehn Zeichen oder zwanzig Hexadezimalziffern",
-      "typed_passcode_refused": "Das Modul hat diesen Passcode nicht akzeptiert. Prüfe ihn und versuche es erneut. Ein Modul, das an die AUX Home App gebunden ist, nimmt ihn nur über Bluetooth an: Home Assistant muss das Modul über einen eigenen Adapter oder einen ESP32-Bluetooth-Proxy in der Nähe des Geräts sehen.",
-      "cloud_passcode_refused": "Das Modul hat den Passcode aus der AUX Home Cloud weder über das Netzwerk noch über Bluetooth akzeptiert. Bluetooth wird nur versucht, wenn Home Assistant das Modul über einen eigenen Adapter oder einen ESP32-Bluetooth-Proxy in der Nähe des Geräts sieht. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
+      "typed_passcode_refused": "Das Modul hat diesen Passcode weder über das Netzwerk noch über Bluetooth akzeptiert. Prüfe ihn und versuche es erneut.",
+      "cloud_passcode_refused": "Das Modul hat den Passcode aus der AUX Home Cloud weder über das Netzwerk noch über Bluetooth akzeptiert. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
       "invalid_auth": "AUX Home hat die E-Mail oder das Passwort abgelehnt. Prüfe sie: Es sind dieselben, mit denen du dich in der AUX Home App anmeldest.",
       "cloud_refused": "AUX Home hat die Anmeldung abgelehnt: {cloud_message}. Ein Konto, das mit einer Telefonnummer, Google oder Facebook erstellt wurde, hat kein Passwort, bis eines in der AUX Home App festgelegt wird. Nach fehlgeschlagenen Versuchen kann die Cloud eine Captcha-Abfrage verlangen: Melde dich einmal in der App an und versuche es dann erneut.",
       "account_locked": "AUX Home hat das Konto nach zu vielen Versuchen gesperrt. Warte eine Weile und versuche es erneut.",
@@ -100,7 +100,9 @@
       "bluetooth_failed": "Das Gerät hat das Netzwerk über Bluetooth nicht übernommen. Versetze es erneut in den Einrichtungsmodus und versuche es noch einmal; aktiviere die Debug-Protokollierung der Integration, wenn es weiterhin fehlschlägt.",
       "bluetooth_no_passcode": "Das Gerät hat das Netzwerk übernommen, aber seinen Passcode behalten: Es war nicht im Einrichtungsmodus. Setze sein WLAN mit der Fernbedienung zurück, so wie es die AUX Home App beim Hinzufügen eines Geräts verlangt, und versuche es erneut.",
       "bluetooth_passcode_refused": "Das Gerät hat den Passcode, den es über Bluetooth ausgegeben hat, nicht akzeptiert. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
-      "another_unit": "Unter dieser Adresse antwortet eine andere Klimaanlage. Gib die Adresse dieser Klimaanlage ein."
+      "another_unit": "Unter dieser Adresse antwortet eine andere Klimaanlage. Gib die Adresse dieser Klimaanlage ein.",
+      "passcode_refused_no_bluetooth": "Das Modul hat den Passcode über das Netzwerk nicht akzeptiert, und Home Assistant hat kein Bluetooth, um ihn dort zu versuchen. Ein an die AUX Home App gebundenes Modul nimmt seinen Passcode nur über Bluetooth an: Wenn der Passcode stimmt, gib Home Assistant einen Bluetooth-Adapter oder einen ESP32-Bluetooth-Proxy in der Nähe des Geräts und versuche es erneut.",
+      "passcode_refused_bluetooth_unreached": "Das Modul hat den Passcode über das Netzwerk nicht akzeptiert, und Home Assistant hat es über Bluetooth nicht erreicht, um ihn dort zu versuchen. Ein an die AUX Home App gebundenes Modul nimmt seinen Passcode nur über Bluetooth an: Wenn der Passcode stimmt, bring den Bluetooth-Adapter oder einen ESP32-Bluetooth-Proxy näher an das Gerät, prüfe, ob das Modul in der Bluetooth-Integration erscheint, und versuche es erneut."
     },
     "abort": {
       "already_configured": "Dieses Gerät ist bereits hinzugefügt. Wenn sich seine Adresse geändert hat, wird die neue gespeichert",
@@ -110,7 +112,9 @@
       "not_supported": "Dieses Broadlink-Gerät ist kein Klimaanlagenmodul",
       "bound_to_app": "Dieses Gerät ist in der AUX Home App eingerichtet und wird stattdessen im Netzwerk gefunden",
       "reconfigure_successful": "Die Adresse wurde geändert.",
-      "reconfigure_bluetooth": "Dieses Gerät wird über Bluetooth unter der Adresse seines Moduls erreicht, und die ändert sich nicht: Hier gibt es nichts zu ändern."
+      "reconfigure_bluetooth": "Dieses Gerät wird über Bluetooth unter der Adresse seines Moduls erreicht, und die ändert sich nicht: Hier gibt es nichts zu ändern.",
+      "passcode_refused_no_bluetooth": "Das Modul hat den Passcode über das Netzwerk nicht akzeptiert, und Home Assistant hat kein Bluetooth, um ihn dort zu versuchen. Ein an die AUX Home App gebundenes Modul nimmt seinen Passcode nur über Bluetooth an: Wenn der Passcode stimmt, gib Home Assistant einen Bluetooth-Adapter oder einen ESP32-Bluetooth-Proxy in der Nähe des Geräts und versuche es erneut.",
+      "passcode_refused_bluetooth_unreached": "Das Modul hat den Passcode über das Netzwerk nicht akzeptiert, und Home Assistant hat es über Bluetooth nicht erreicht, um ihn dort zu versuchen. Ein an die AUX Home App gebundenes Modul nimmt seinen Passcode nur über Bluetooth an: Wenn der Passcode stimmt, bring den Bluetooth-Adapter oder einen ESP32-Bluetooth-Proxy näher an das Gerät, prüfe, ob das Modul in der Bluetooth-Integration erscheint, und versuche es erneut."
     },
     "progress": {
       "join": "Das Gerät mit der MAC {mac} verbindet sich mit dem Netzwerk. Das dauert bis zu zwei Minuten."

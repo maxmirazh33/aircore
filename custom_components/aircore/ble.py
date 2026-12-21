@@ -59,8 +59,36 @@ if TYPE_CHECKING:
 
     from bleak.backends.device import BLEDevice
     from bleak_retry_connector import BleakClientWithServiceCache
+    from homeassistant.core import HomeAssistant
 
 _LOGGER = logging.getLogger(__name__)
+
+
+# Why a module is not found over Bluetooth: Home Assistant has no Bluetooth that can
+# connect, or it has, and the module is not in sight of it.
+NO_BLUETOOTH = "no_bluetooth"
+NOT_SEEN = "not_seen"
+
+
+def look_up(hass: HomeAssistant, address: str) -> BLEDevice | str:
+    """The module as the Bluetooth of Home Assistant sees it now, or why it does not.
+
+    Without the Bluetooth integration set up, its lookups raise instead of answering.
+    """
+    try:
+        from homeassistant.components.bluetooth import (
+            async_ble_device_from_address,
+            async_scanner_count,
+        )
+    except ImportError:
+        return NO_BLUETOOTH
+    try:
+        if not async_scanner_count(hass, connectable=True):
+            return NO_BLUETOOTH
+        found = async_ble_device_from_address(hass, address, connectable=True)
+    except RuntimeError:
+        return NO_BLUETOOTH
+    return NOT_SEEN if found is None else found
 
 
 def _uuid(short: int) -> str:

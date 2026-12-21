@@ -7,6 +7,9 @@ after that, counted, one per notification.
 """
 
 import hashlib
+import sys
+import types
+from unittest.mock import patch
 
 from custom_components.aircore.aplus import MAGIC, REPLY, crc16, decrypt, encrypt
 from custom_components.aircore.ble import CONTROL, NOTIFY_UUID, PASSCODE, SESSION, WRITE_UUID
@@ -130,3 +133,21 @@ class FakeBleModule:
             f"the counter went {self.rx_counter} -> {seen}, the module drops that"
         )
         self.rx_counter = seen
+
+
+def bluetooth_sees(module, scanners: int = 1, set_up: bool = True):
+    """The Bluetooth of Home Assistant reduced to the lookups AirCore makes.
+
+    ``scanners`` is how many adapters and proxies can connect; without the Bluetooth
+    integration set up, its lookups raise, as they do in Home Assistant.
+    """
+    stub = types.ModuleType("homeassistant.components.bluetooth")
+
+    def scanner_count(hass, connectable=True) -> int:
+        if not set_up:
+            raise RuntimeError("BluetoothManager has not been set")
+        return scanners
+
+    stub.async_scanner_count = scanner_count
+    stub.async_ble_device_from_address = lambda hass, address, connectable=True: module
+    return patch.dict(sys.modules, {"homeassistant.components.bluetooth": stub})

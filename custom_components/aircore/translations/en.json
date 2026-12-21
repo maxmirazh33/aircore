@@ -87,8 +87,8 @@
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log in an issue.",
       "invalid_mac": "This is not a MAC address: twelve hexadecimal digits are expected, for example 34:8e:89:00:00:00",
       "invalid_passcode": "This is not a passcode: ten characters or twenty hex digits are expected",
-      "typed_passcode_refused": "The module did not accept this passcode. Check it and try again. A module bound to the AUX Home app takes it only over Bluetooth: Home Assistant has to see the module through its own adapter or an ESP32 Bluetooth proxy near the unit.",
-      "cloud_passcode_refused": "The module did not accept the passcode from the AUX Home cloud, neither over the network nor over Bluetooth. Bluetooth is tried only when Home Assistant sees the module through its own adapter or an ESP32 Bluetooth proxy near the unit. Enable debug logging for the integration, try again and report the log in an issue.",
+      "typed_passcode_refused": "The module did not accept this passcode, neither over the network nor over Bluetooth. Check it and try again.",
+      "cloud_passcode_refused": "The module did not accept the passcode from the AUX Home cloud, neither over the network nor over Bluetooth. Enable debug logging for the integration, try again and report the log in an issue.",
       "invalid_auth": "AUX Home refused the email or the password. Check them: they are the ones you sign in to the AUX Home app with.",
       "cloud_refused": "AUX Home refused the sign-in: {cloud_message}. An account made with a phone number, Google or Facebook has no password until one is set in the AUX Home app. After failed attempts the cloud may want a picture check: sign in once in the app, then try again.",
       "account_locked": "AUX Home locked the account after too many attempts. Wait a while and try again.",
@@ -100,7 +100,9 @@
       "bluetooth_failed": "The unit did not take the network over Bluetooth. Put it into setup mode again and retry; enable debug logging for the integration if it keeps failing.",
       "bluetooth_no_passcode": "The unit took the network but kept its passcode: it was not in setup mode. Reset its WiFi with the remote, the way the AUX Home app asks to when adding a unit, and try again.",
       "bluetooth_passcode_refused": "The unit did not accept the passcode it handed out over Bluetooth. Enable debug logging for the integration, try again and report the log in an issue.",
-      "another_unit": "Another air conditioner answers at this address. Enter the address of this one."
+      "another_unit": "Another air conditioner answers at this address. Enter the address of this one.",
+      "passcode_refused_no_bluetooth": "The module did not accept the passcode over the network, and Home Assistant has no Bluetooth to try it there. A module bound to the AUX Home app takes its passcode only over Bluetooth: if the passcode is right, give Home Assistant a Bluetooth adapter or an ESP32 Bluetooth proxy near the unit and try again.",
+      "passcode_refused_bluetooth_unreached": "The module did not accept the passcode over the network, and Home Assistant could not reach it over Bluetooth to try it there. A module bound to the AUX Home app takes its passcode only over Bluetooth: if the passcode is right, bring the Bluetooth adapter or an ESP32 Bluetooth proxy closer to the unit, check that the module shows up in the Bluetooth integration, and try again."
     },
     "abort": {
       "already_configured": "This device is already added. If its address has changed, the new one is saved",
@@ -110,7 +112,9 @@
       "not_supported": "This Broadlink device is not an air conditioner module",
       "bound_to_app": "This unit is set up in the AUX Home app and is found on the network instead",
       "reconfigure_successful": "The address is changed.",
-      "reconfigure_bluetooth": "This unit is reached over Bluetooth at the address of its module, which does not change: there is nothing to change here."
+      "reconfigure_bluetooth": "This unit is reached over Bluetooth at the address of its module, which does not change: there is nothing to change here.",
+      "passcode_refused_no_bluetooth": "The module did not accept the passcode over the network, and Home Assistant has no Bluetooth to try it there. A module bound to the AUX Home app takes its passcode only over Bluetooth: if the passcode is right, give Home Assistant a Bluetooth adapter or an ESP32 Bluetooth proxy near the unit and try again.",
+      "passcode_refused_bluetooth_unreached": "The module did not accept the passcode over the network, and Home Assistant could not reach it over Bluetooth to try it there. A module bound to the AUX Home app takes its passcode only over Bluetooth: if the passcode is right, bring the Bluetooth adapter or an ESP32 Bluetooth proxy closer to the unit, check that the module shows up in the Bluetooth integration, and try again."
     },
     "progress": {
       "join": "The unit with the MAC {mac} is joining the network. This takes up to two minutes."

@@ -87,8 +87,8 @@
       "no_session": "Pod tym adresem odpowiada nowszy moduł AUX, ale nie pozwolił integracji odczytać urządzenia. Jeśli adres MAC został wpisany ręcznie, sprawdź go. W przeciwnym razie włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
       "invalid_mac": "To nie jest adres MAC: oczekiwano dwunastu cyfr szesnastkowych, na przykład 34:8e:89:00:00:00",
       "invalid_passcode": "To nie jest kod dostępu: oczekiwano dziesięciu znaków lub dwudziestu cyfr szesnastkowych",
-      "typed_passcode_refused": "Moduł nie przyjął tego kodu dostępu. Sprawdź go i spróbuj ponownie. Moduł powiązany z aplikacją AUX Home przyjmuje go tylko przez Bluetooth: Home Assistant musi widzieć moduł przez własny adapter lub proxy Bluetooth na ESP32 w pobliżu urządzenia.",
-      "cloud_passcode_refused": "Moduł nie przyjął kodu dostępu z chmury AUX Home ani przez sieć, ani przez Bluetooth. Przez Bluetooth próba jest podejmowana tylko wtedy, gdy Home Assistant widzi moduł — przez własny adapter lub proxy Bluetooth na ESP32 w pobliżu urządzenia. Włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
+      "typed_passcode_refused": "Moduł nie przyjął tego kodu dostępu ani przez sieć, ani przez Bluetooth. Sprawdź go i spróbuj ponownie.",
+      "cloud_passcode_refused": "Moduł nie przyjął kodu dostępu z chmury AUX Home ani przez sieć, ani przez Bluetooth. Włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
       "invalid_auth": "AUX Home odrzucił adres e-mail lub hasło. Sprawdź je: to te same, którymi logujesz się w aplikacji AUX Home.",
       "cloud_refused": "AUX Home odrzucił logowanie: {cloud_message}. Konto utworzone za pomocą numeru telefonu, Google lub Facebooka nie ma hasła, dopóki nie zostanie ustawione w aplikacji AUX Home. Po nieudanych próbach chmura może wymagać weryfikacji captcha: zaloguj się raz w aplikacji i spróbuj ponownie.",
       "account_locked": "AUX Home zablokował konto po zbyt wielu próbach. Odczekaj chwilę i spróbuj ponownie.",
@@ -100,7 +100,9 @@
       "bluetooth_failed": "Urządzenie nie przyjęło sieci przez Bluetooth. Ponownie przełącz je w tryb konfiguracji i spróbuj jeszcze raz; jeśli nadal się nie udaje, włącz logowanie debugowania integracji.",
       "bluetooth_no_passcode": "Urządzenie przyjęło sieć, ale zachowało kod dostępu: nie było w trybie konfiguracji. Zresetuj jego Wi-Fi pilotem, tak jak prosi aplikacja AUX Home przy dodawaniu urządzenia, i spróbuj ponownie.",
       "bluetooth_passcode_refused": "Urządzenie nie przyjęło kodu dostępu, który samo przekazało przez Bluetooth. Włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
-      "another_unit": "Pod tym adresem odpowiada inny klimatyzator. Wprowadź adres tego klimatyzatora."
+      "another_unit": "Pod tym adresem odpowiada inny klimatyzator. Wprowadź adres tego klimatyzatora.",
+      "passcode_refused_no_bluetooth": "Moduł nie przyjął kodu dostępu przez sieć, a Home Assistant nie ma Bluetooth, żeby spróbować tam. Moduł powiązany z aplikacją AUX Home przyjmuje swój kod tylko przez Bluetooth: jeśli kod jest poprawny, daj Home Assistant adapter Bluetooth lub proxy Bluetooth na ESP32 w pobliżu urządzenia i spróbuj ponownie.",
+      "passcode_refused_bluetooth_unreached": "Moduł nie przyjął kodu dostępu przez sieć, a Home Assistant nie zdołał połączyć się z nim przez Bluetooth, żeby spróbować tam. Moduł powiązany z aplikacją AUX Home przyjmuje swój kod tylko przez Bluetooth: jeśli kod jest poprawny, przysuń adapter Bluetooth lub proxy Bluetooth na ESP32 bliżej urządzenia, sprawdź, czy moduł widać w integracji Bluetooth, i spróbuj ponownie."
     },
     "abort": {
       "already_configured": "To urządzenie jest już dodane. Jeśli jego adres się zmienił, zapisano nowy",
@@ -110,7 +112,9 @@
       "not_supported": "To urządzenie Broadlink nie jest modułem klimatyzatora",
       "bound_to_app": "To urządzenie jest skonfigurowane w aplikacji AUX Home i zamiast tego zostanie znalezione w sieci",
       "reconfigure_successful": "Adres został zmieniony.",
-      "reconfigure_bluetooth": "To urządzenie jest osiągane przez Bluetooth pod adresem swojego modułu, który się nie zmienia: nie ma tu czego zmieniać."
+      "reconfigure_bluetooth": "To urządzenie jest osiągane przez Bluetooth pod adresem swojego modułu, który się nie zmienia: nie ma tu czego zmieniać.",
+      "passcode_refused_no_bluetooth": "Moduł nie przyjął kodu dostępu przez sieć, a Home Assistant nie ma Bluetooth, żeby spróbować tam. Moduł powiązany z aplikacją AUX Home przyjmuje swój kod tylko przez Bluetooth: jeśli kod jest poprawny, daj Home Assistant adapter Bluetooth lub proxy Bluetooth na ESP32 w pobliżu urządzenia i spróbuj ponownie.",
+      "passcode_refused_bluetooth_unreached": "Moduł nie przyjął kodu dostępu przez sieć, a Home Assistant nie zdołał połączyć się z nim przez Bluetooth, żeby spróbować tam. Moduł powiązany z aplikacją AUX Home przyjmuje swój kod tylko przez Bluetooth: jeśli kod jest poprawny, przysuń adapter Bluetooth lub proxy Bluetooth na ESP32 bliżej urządzenia, sprawdź, czy moduł widać w integracji Bluetooth, i spróbuj ponownie."
     },
     "progress": {
       "join": "Urządzenie o adresie MAC {mac} łączy się z siecią. Trwa to do dwóch minut."

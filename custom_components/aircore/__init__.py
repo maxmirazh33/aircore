@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import (
     SOURCE_INTEGRATION_DISCOVERY,
@@ -17,7 +18,7 @@ from homeassistant.helpers import discovery_flow
 
 from .aplus import discover as discover_aplus
 from .aplus import make_device
-from .ble import BleAcDevice
+from .ble import NO_BLUETOOTH, BleAcDevice, look_up
 from .capabilities import Capabilities
 from .const import (
     CONF_COUNTED,
@@ -46,6 +47,9 @@ from .const import (
 )
 from .coordinator import AcCoordinator
 from .device import AcDevice, discover
+
+if TYPE_CHECKING:
+    from bleak.backends.device import BLEDevice
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -76,26 +80,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
     if entry.data.get(CONF_TRANSPORT) == TRANSPORT_BLE:
         # A unit behind a module that takes its control over Bluetooth: the module is
         # looked up by its MAC, which is its Bluetooth address as well.
-        try:
-            from homeassistant.components.bluetooth import async_ble_device_from_address
-        except ImportError:
-            # No Bluetooth in this Home Assistant: the unit cannot be reached yet.
-            raise ConfigEntryNotReady(f"{entry.data[CONF_MAC]} needs Bluetooth") from None
-
-        ble = async_ble_device_from_address(hass, entry.data[CONF_HOST], connectable=True)
         if passcode is None:
             raise ConfigEntryError(f"{entry.data[CONF_MAC]} is stored without a passcode")
-        if ble is None:
+        address = entry.data[CONF_HOST]
+        seen = look_up(hass, address)
+        if seen == NO_BLUETOOTH:
+            # The adapters may come up after this entry: it is tried again later.
+            raise ConfigEntryNotReady(f"{entry.data[CONF_MAC]} needs Bluetooth")
+        if isinstance(seen, str):
             raise ConfigEntryNotReady(
                 f"{entry.data[CONF_MAC]} is not seen over Bluetooth right now"
             )
-        address = entry.data[CONF_HOST]
+
+        def lookup() -> BLEDevice | None:
+            found = look_up(hass, address)
+            return None if isinstance(found, str) else found
+
         device = BleAcDevice(
-            ble,
+            seen,
             entry.data[CONF_MAC],
             passcode,
             entry.options.get(CONF_TIMEOUT, DEFAULT_TIMEOUT),
-            lookup=lambda: async_ble_device_from_address(hass, address, connectable=True),
+            lookup=lookup,
         )
     else:
         device = make_device(

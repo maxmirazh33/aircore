@@ -87,8 +87,8 @@
       "no_session": "Bu adreste daha yeni bir AUX modülü yanıt veriyor, ancak entegrasyonun cihazı okumasına izin vermedi. MAC adresini elle girdiyseniz kontrol edin. Aksi halde entegrasyon için hata ayıklama günlüğünü etkinleştirin, yeniden deneyin ve günlüğü bir issue ile bildirin.",
       "invalid_mac": "Bu bir MAC adresi değil: on iki onaltılık rakam bekleniyor, örneğin 34:8e:89:00:00:00",
       "invalid_passcode": "Bu bir erişim kodu değil: on karakter veya yirmi onaltılık rakam bekleniyor",
-      "typed_passcode_refused": "Modül bu erişim kodunu kabul etmedi. Kontrol edip yeniden deneyin. AUX Home uygulamasına bağlı bir modül onu yalnızca Bluetooth üzerinden kabul eder: Home Assistant modülü kendi adaptörüyle ya da cihazın yakınındaki bir ESP32 Bluetooth proxy'si ile görmelidir.",
-      "cloud_passcode_refused": "Modül, AUX Home bulutundan gelen erişim kodunu ne ağ üzerinden ne de Bluetooth üzerinden kabul etti. Bluetooth yalnızca Home Assistant modülü kendi adaptörüyle ya da cihazın yakınındaki bir ESP32 Bluetooth proxy'si ile gördüğünde denenir. Entegrasyon için hata ayıklama günlüğünü etkinleştirin, yeniden deneyin ve günlüğü bir issue ile bildirin.",
+      "typed_passcode_refused": "Modül bu erişim kodunu ne ağ üzerinden ne de Bluetooth üzerinden kabul etti. Kontrol edip yeniden deneyin.",
+      "cloud_passcode_refused": "Modül, AUX Home bulutundan gelen erişim kodunu ne ağ üzerinden ne de Bluetooth üzerinden kabul etti. Entegrasyon için hata ayıklama günlüğünü etkinleştirin, yeniden deneyin ve günlüğü bir issue ile bildirin.",
       "invalid_auth": "AUX Home e-postayı veya parolayı reddetti. Bunları kontrol edin: AUX Home uygulamasına giriş yaptığınız bilgilerle aynı olmalıdır.",
       "cloud_refused": "AUX Home oturum açmayı reddetti: {cloud_message}. Telefon numarası, Google veya Facebook ile oluşturulan bir hesabın, AUX Home uygulamasında bir parola belirlenene kadar parolası yoktur. Başarısız denemelerden sonra bulut resimli doğrulama isteyebilir: uygulamada bir kez oturum açın, sonra yeniden deneyin.",
       "account_locked": "AUX Home çok fazla denemeden sonra hesabı kilitledi. Bir süre bekleyip yeniden deneyin.",
@@ -100,7 +100,9 @@
       "bluetooth_failed": "Cihaz ağ bilgilerini Bluetooth üzerinden almadı. Cihazı yeniden kurulum moduna alıp tekrar deneyin; başarısız olmaya devam ederse entegrasyon için hata ayıklama günlüğünü etkinleştirin.",
       "bluetooth_no_passcode": "Cihaz ağ bilgilerini aldı ancak erişim kodunu vermedi: kurulum modunda değildi. AUX Home uygulamasının cihaz eklerken istediği gibi Wi-Fi ayarını kumandayla sıfırlayın ve yeniden deneyin.",
       "bluetooth_passcode_refused": "Cihaz, Bluetooth üzerinden kendi verdiği erişim kodunu kabul etmedi. Entegrasyon için hata ayıklama günlüğünü etkinleştirin, yeniden deneyin ve günlüğü bir issue ile bildirin.",
-      "another_unit": "Bu adreste başka bir klima yanıt veriyor. Bu klimanın adresini girin."
+      "another_unit": "Bu adreste başka bir klima yanıt veriyor. Bu klimanın adresini girin.",
+      "passcode_refused_no_bluetooth": "Modül erişim kodunu ağ üzerinden kabul etmedi ve Home Assistant'ın onu orada denemek için Bluetooth'u yok. AUX Home uygulamasına bağlı bir modül kodunu yalnızca Bluetooth üzerinden kabul eder: kod doğruysa Home Assistant'a cihazın yakınında bir Bluetooth adaptörü ya da ESP32 Bluetooth proxy'si sağlayın ve yeniden deneyin.",
+      "passcode_refused_bluetooth_unreached": "Modül erişim kodunu ağ üzerinden kabul etmedi ve Home Assistant onu orada denemek için modüle Bluetooth üzerinden ulaşamadı. AUX Home uygulamasına bağlı bir modül kodunu yalnızca Bluetooth üzerinden kabul eder: kod doğruysa Bluetooth adaptörünü ya da bir ESP32 Bluetooth proxy'sini cihaza yaklaştırın, modülün Bluetooth entegrasyonunda göründüğünü kontrol edin ve yeniden deneyin."
     },
     "abort": {
       "already_configured": "Bu cihaz zaten eklenmiş. Adresi değiştiyse yeni adres kaydedilir",
@@ -110,7 +112,9 @@
       "not_supported": "Bu Broadlink cihazı bir klima modülü değil",
       "bound_to_app": "Bu cihaz AUX Home uygulamasında kurulmuş; bunun yerine ağda bulunur",
       "reconfigure_successful": "Adres değiştirildi.",
-      "reconfigure_bluetooth": "Bu cihaza, modülünün değişmeyen adresi üzerinden Bluetooth ile ulaşılır: burada değiştirilecek bir şey yok."
+      "reconfigure_bluetooth": "Bu cihaza, modülünün değişmeyen adresi üzerinden Bluetooth ile ulaşılır: burada değiştirilecek bir şey yok.",
+      "passcode_refused_no_bluetooth": "Modül erişim kodunu ağ üzerinden kabul etmedi ve Home Assistant'ın onu orada denemek için Bluetooth'u yok. AUX Home uygulamasına bağlı bir modül kodunu yalnızca Bluetooth üzerinden kabul eder: kod doğruysa Home Assistant'a cihazın yakınında bir Bluetooth adaptörü ya da ESP32 Bluetooth proxy'si sağlayın ve yeniden deneyin.",
+      "passcode_refused_bluetooth_unreached": "Modül erişim kodunu ağ üzerinden kabul etmedi ve Home Assistant onu orada denemek için modüle Bluetooth üzerinden ulaşamadı. AUX Home uygulamasına bağlı bir modül kodunu yalnızca Bluetooth üzerinden kabul eder: kod doğruysa Bluetooth adaptörünü ya da bir ESP32 Bluetooth proxy'sini cihaza yaklaştırın, modülün Bluetooth entegrasyonunda göründüğünü kontrol edin ve yeniden deneyin."
     },
     "progress": {
       "join": "MAC adresi {mac} olan cihaz ağa katılıyor. Bu işlem iki dakikaya kadar sürer."

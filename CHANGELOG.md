@@ -22,21 +22,22 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   polled, so the units that work stay as they are.
 - A module that keeps its passcode to itself — bound to the AUX Home app, silent to
   every passcode request over the network — is controlled over Bluetooth. The session
-  key of that road is guarded by the firmware, not by a secret, and the passcode from
-  the cloud unlocks the control for half an hour at a time; every poll opens the
-  session anew. A unit is added over Bluetooth when the passcode from the cloud opens
-  no session over the network and the module is in sight of the Bluetooth of Home
-  Assistant, and its entry then needs the module seen over Bluetooth at startup. On a
-  Home Assistant without Bluetooth of its own, an ESP32 acting as a Bluetooth proxy
-  does.
+  key of that road is guarded by the firmware, not by a secret, and the passcode
+  unlocks the control for 32 minutes. The link is held between polls, and the session
+  is opened anew every half hour and whenever the module falls silent. A unit is added
+  over Bluetooth when its passcode, from the cloud or typed in, opens no session over
+  the network and the module is in sight of the Bluetooth of Home Assistant; the form
+  that reports a refused passcode says what that takes. The entry keeps the Bluetooth
+  address — the module found on the network does not move it, and there is no address
+  to reconfigure — and needs the module seen over Bluetooth at startup; the adapter or
+  proxy that reaches it is looked up anew before every link. On a Home Assistant
+  without Bluetooth of its own, an ESP32 acting as a Bluetooth proxy does.
 - A newer module that stays silent to every session over the network is also tried with
   counted frames while it is added: a counter of the session travels inside the
   encryption, the way the frames of the Bluetooth road are counted, first with the
   passcode and then with the value of the firmware. The way a unit was taken is kept
-  with its entry, so the units that answer without the counter never wait through it.
-- The Bluetooth road reads the frames of the unit now: the module answers them under the
-  type of the request itself, not with 0x1000 + N as its other answers do, and AirCore
-  took them for messages of another kind and dropped every one.
+  with its entry — the value of the firmware, when it opened the session, in place of
+  the passcode — so the units that answer without the counter never wait through it.
 - A function the unit lacks is found out at once: after a function is switched on, the
   unit is read back twice within seconds, and a function it has dropped becomes
   unavailable, with a notification that names it and the unit. The unit undoes it by

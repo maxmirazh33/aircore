@@ -222,13 +222,14 @@ yarar.
 Yukarıdaki yolların hiçbirine yanıt vermeyen bir modüle yine de Bluetooth üzerinden
 ulaşılabilir. AUX Home uygulamasına bağlı bir modül orada herkesten bir oturum kabul
 eder — oturum anahtarını bir sır değil, donanım yazılımı korur — ve AUX Home'un
-listelediği erişim koduyla denetimi açar. AUX Home'dan gelen erişim kodu ağ üzerinden
-oturum açmadığında ve modül Home Assistant'ın Bluetooth'una görünür durumdayken cihaz
-Bluetooth üzerinden eklenir: bundan sonra her sorgulama yeni bir Bluetooth oturumu
-açar ve kaydın, Home Assistant başlarken modülün Bluetooth'ta görünür olmasına ihtiyacı
-vardır. Kendi Bluetooth'u olmayan bir Home Assistant'ta bunu Bluetooth proxy görevi
-gören bir ESP32 yapar. Bu yol gerçek bir cihazda henüz kimse tarafından doğrulanmadı:
-işe yarıyor mu, yaramıyor mu, bir
+listelediği erişim koduyla denetimi açar. Erişim kodu ağ üzerinden oturum açmadığında ve
+modül Home Assistant'ın Bluetooth'una görünür durumdayken cihaz Bluetooth üzerinden
+eklenir: bundan sonra sorgulamalar arasında açık tutulan bir Bluetooth bağlantısı
+üzerinden, her yarım saatte yeni bir oturumla sorgulanır ve kaydın, Home Assistant
+başlarken modülün Bluetooth'ta görünür olmasına ihtiyacı vardır. Kendi Bluetooth'u
+olmayan bir Home Assistant'ta bunu cihazın yakınında Bluetooth proxy görevi gören bir
+ESP32 yapar. 62018 donanım yazılımında bu yol zaten bir oturum açtı ve erişim kodunu
+kabul etti; sizin cihazınızda işe yarıyor mu, yaramıyor mu, bir
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose)'a yazın.
 
 ### Henüz Wi-Fi'ye bağlı olmayan bir cihaz — Bluetooth ile

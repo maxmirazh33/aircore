@@ -236,14 +236,15 @@ l'ajouter à nouveau fonctionne aussi.
 Un module qui ne répond à aucune des méthodes ci-dessus reste atteignable en Bluetooth.
 Un module lié à l'application AUX Home y accepte une session de n'importe qui — la clé
 de la session est gardée par le firmware, pas par un secret — et ouvre la commande au
-code d'accès qu'AUX Home liste. Quand le code d'AUX Home n'ouvre aucune session par le
+code d'accès qu'AUX Home liste. Quand le code d'accès n'ouvre aucune session par le
 réseau et que le module est à la portée du Bluetooth de Home Assistant, l'appareil est
-ajouté en Bluetooth : à partir de là, chaque interrogation ouvre une nouvelle session
-Bluetooth, et l'entrée a besoin que le module soit vu en Bluetooth au démarrage de Home
-Assistant. Sur un Home Assistant sans Bluetooth propre, un ESP32 en proxy Bluetooth le
-fait. Personne n'a encore confirmé cette voie sur un appareil réel : dites dans un
-[issue](https://github.com/maxmirazh33/aircore/issues/new/choose) si elle fonctionne ou
-non.
+ajouté en Bluetooth : à partir de là, il est interrogé par une liaison Bluetooth gardée
+entre les interrogations, avec une nouvelle session toutes les demi-heures, et l'entrée
+a besoin que le module soit vu en Bluetooth au démarrage de Home Assistant. Sur un Home
+Assistant sans Bluetooth propre, un ESP32 en proxy Bluetooth près de l'appareil le fait.
+Avec le firmware 62018, cette voie a déjà ouvert une session et accepté le code d'accès
+; dites dans un [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) si
+elle fonctionne ou non avec votre appareil.
 
 ### Un appareil pas encore en Wi-Fi : par Bluetooth
 

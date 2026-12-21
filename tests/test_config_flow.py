@@ -1538,3 +1538,57 @@ async def test_unit_not_seen_over_bluetooth_is_reported_as_before(
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "aux_home"
     assert result["errors"] == {"base": "cloud_passcode_refused"}
+
+
+def _bluetooth_entry():
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    return MockConfigEntry(
+        domain=DOMAIN,
+        title=NAME,
+        unique_id=MAC,
+        data={
+            CONF_HOST: FakeBleModule().address,
+            CONF_MAC: MAC,
+            CONF_PORT: APLUS_PORT,
+            CONF_NAME: NAME,
+            CONF_PASSCODE: b"Zx9Qw7Er5T".hex(),
+            CONF_TRANSPORT: "ble",
+        },
+    )
+
+
+async def test_unit_over_bluetooth_keeps_its_address_when_found_on_the_network(
+    hass: HomeAssistant, mock_setup
+) -> None:
+    """Its module still answers on the network, but the unit is reached over Bluetooth."""
+    entry = _bluetooth_entry()
+    entry.add_to_hass(hass)
+    address = entry.data[CONF_HOST]
+
+    result = await _found(hass, OTHER_HOST, APLUS_PORT)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+
+    result = await _asked_for_address(hass, OTHER_HOST)
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+
+    assert entry.data[CONF_HOST] == address
+
+
+async def test_unit_over_bluetooth_has_no_address_to_reconfigure(
+    hass: HomeAssistant, mock_setup
+) -> None:
+    entry = _bluetooth_entry()
+    entry.add_to_hass(hass)
+    address = entry.data[CONF_HOST]
+
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN,
+        context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id},
+    )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "reconfigure_bluetooth"
+    assert entry.data[CONF_HOST] == address

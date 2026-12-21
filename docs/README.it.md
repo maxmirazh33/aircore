@@ -230,13 +230,15 @@ aggiungerla di nuovo.
 Un modulo che non risponde a nessuno dei modi sopra resta raggiungibile via Bluetooth.
 Un modulo vincolato all'app AUX Home accetta lì una sessione da chiunque — la chiave di
 sessione è custodita dal firmware, non da un segreto — e sblocca il controllo al codice
-che AUX Home elenca. Quando il codice di AUX Home non apre nessuna sessione in rete e
-il modulo è a portata del Bluetooth di Home Assistant, l'unità viene aggiunta via
-Bluetooth: da quel momento ogni interrogazione apre una sessione Bluetooth nuova, e la
-voce ha bisogno che il modulo sia visto via Bluetooth all'avvio di Home Assistant. In
-un Home Assistant senza Bluetooth proprio lo fa un ESP32 in veste di proxy Bluetooth.
-Nessuno ha ancora confermato questa via su un'unità reale: se funziona o no, scrivetelo
-in un [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+che AUX Home elenca. Quando il codice non apre nessuna sessione in rete e il modulo è a
+portata del Bluetooth di Home Assistant, l'unità viene aggiunta via Bluetooth: da quel
+momento viene interrogata tramite un collegamento Bluetooth mantenuto tra
+un'interrogazione e l'altra, con una sessione nuova ogni mezz'ora, e la voce ha bisogno
+che il modulo sia visto via Bluetooth all'avvio di Home Assistant. In un Home Assistant
+senza Bluetooth proprio lo fa un ESP32 in veste di proxy Bluetooth vicino all'unità. Con
+il firmware 62018 questa via ha già aperto una sessione e accettato il codice; se
+funziona o no con la vostra unità, scrivetelo in un
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Un'unità non ancora sul Wi-Fi: tramite Bluetooth
 

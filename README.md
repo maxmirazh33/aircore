@@ -219,13 +219,14 @@ works too.
 A module that answers none of the ways above is still reachable over Bluetooth. A module
 that is bound to the AUX Home app takes a session there from anyone — the key of the
 session is guarded by the firmware, not by a secret — and unlocks the control to the
-passcode that AUX Home lists. When the passcode from AUX Home opens no session over the
-network and the module is in sight of the Bluetooth of Home Assistant, the unit is added
-over Bluetooth: from then on every poll opens a Bluetooth session, and the entry needs
-the module seen over Bluetooth when Home Assistant starts. On a Home Assistant without
-Bluetooth of its own, an ESP32 acting as a Bluetooth proxy does. Nobody has confirmed
-this road on a real unit yet: whether it works or not, please say so in an
-[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+passcode that AUX Home lists. When the passcode opens no session over the network and
+the module is in sight of the Bluetooth of Home Assistant, the unit is added over
+Bluetooth: from then on it is polled over a Bluetooth link that is held between polls,
+with a new session every half hour, and the entry needs the module seen over Bluetooth
+when Home Assistant starts. On a Home Assistant without Bluetooth of its own, an ESP32
+acting as a Bluetooth proxy near the unit does. With firmware 62018 this road has
+already opened a session and taken the passcode; whether it works for your unit or not,
+please say so in an [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### A unit that is not on WiFi yet — over Bluetooth
 

@@ -87,8 +87,8 @@
       "no_session": "Unter dieser Adresse antwortet ein neueres AUX-Modul, aber es hat der Integration nicht erlaubt, das Gerät auszulesen. Wenn du die MAC-Adresse von Hand eingegeben hast, prüfe sie. Andernfalls aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
       "invalid_mac": "Das ist keine MAC-Adresse: Erwartet werden zwölf Hexadezimalziffern, zum Beispiel 34:8e:89:00:00:00",
       "invalid_passcode": "Das ist kein Passcode: Erwartet werden zehn Zeichen oder zwanzig Hexadezimalziffern",
-      "typed_passcode_refused": "Das Modul hat diesen Passcode nicht akzeptiert. Prüfe ihn und versuche es erneut.",
-      "cloud_passcode_refused": "Das Modul hat den Passcode aus der AUX Home Cloud nicht akzeptiert. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
+      "typed_passcode_refused": "Das Modul hat diesen Passcode nicht akzeptiert. Prüfe ihn und versuche es erneut. Ein Modul, das an die AUX Home App gebunden ist, nimmt ihn nur über Bluetooth an: Home Assistant muss das Modul über einen eigenen Adapter oder einen ESP32-Bluetooth-Proxy in der Nähe des Geräts sehen.",
+      "cloud_passcode_refused": "Das Modul hat den Passcode aus der AUX Home Cloud weder über das Netzwerk noch über Bluetooth akzeptiert. Bluetooth wird nur versucht, wenn Home Assistant das Modul über einen eigenen Adapter oder einen ESP32-Bluetooth-Proxy in der Nähe des Geräts sieht. Aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
       "invalid_auth": "AUX Home hat die E-Mail oder das Passwort abgelehnt. Prüfe sie: Es sind dieselben, mit denen du dich in der AUX Home App anmeldest.",
       "cloud_refused": "AUX Home hat die Anmeldung abgelehnt: {cloud_message}. Ein Konto, das mit einer Telefonnummer, Google oder Facebook erstellt wurde, hat kein Passwort, bis eines in der AUX Home App festgelegt wird. Nach fehlgeschlagenen Versuchen kann die Cloud eine Captcha-Abfrage verlangen: Melde dich einmal in der App an und versuche es dann erneut.",
       "account_locked": "AUX Home hat das Konto nach zu vielen Versuchen gesperrt. Warte eine Weile und versuche es erneut.",
@@ -109,7 +109,8 @@
       "no_session": "Unter dieser Adresse antwortet ein neueres AUX-Modul, aber es hat der Integration nicht erlaubt, das Gerät auszulesen. Wenn du die MAC-Adresse von Hand eingegeben hast, prüfe sie. Andernfalls aktiviere die Debug-Protokollierung der Integration, versuche es erneut und füge das Protokoll einem Issue bei.",
       "not_supported": "Dieses Broadlink-Gerät ist kein Klimaanlagenmodul",
       "bound_to_app": "Dieses Gerät ist in der AUX Home App eingerichtet und wird stattdessen im Netzwerk gefunden",
-      "reconfigure_successful": "Die Adresse wurde geändert."
+      "reconfigure_successful": "Die Adresse wurde geändert.",
+      "reconfigure_bluetooth": "Dieses Gerät wird über Bluetooth unter der Adresse seines Moduls erreicht, und die ändert sich nicht: Hier gibt es nichts zu ändern."
     },
     "progress": {
       "join": "Das Gerät mit der MAC {mac} verbindet sich mit dem Netzwerk. Das dauert bis zu zwei Minuten."

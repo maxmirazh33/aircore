@@ -87,8 +87,8 @@
       "no_session": "Um módulo AUX mais novo responde neste endereço, mas não deixou a integração ler o aparelho. Se você digitou o endereço MAC à mão, verifique-o. Caso contrário, ative o log de depuração da integração, tente novamente e envie o log em uma issue.",
       "invalid_mac": "Isto não é um endereço MAC: são esperados doze dígitos hexadecimais, por exemplo 34:8e:89:00:00:00",
       "invalid_passcode": "Isto não é um código de acesso: são esperados dez caracteres ou vinte dígitos hexadecimais",
-      "typed_passcode_refused": "O módulo não aceitou este código de acesso. Verifique-o e tente novamente.",
-      "cloud_passcode_refused": "O módulo não aceitou o código de acesso da nuvem AUX Home. Ative o log de depuração da integração, tente novamente e envie o log em uma issue.",
+      "typed_passcode_refused": "O módulo não aceitou este código de acesso. Verifique-o e tente novamente. Um módulo vinculado ao app AUX Home só o aceita por Bluetooth: o Home Assistant precisa ver o módulo pelo próprio adaptador ou por um proxy Bluetooth ESP32 perto do aparelho.",
+      "cloud_passcode_refused": "O módulo não aceitou o código de acesso da nuvem AUX Home, nem pela rede nem por Bluetooth. O Bluetooth só é tentado quando o Home Assistant vê o módulo, pelo próprio adaptador ou por um proxy Bluetooth ESP32 perto do aparelho. Ative o log de depuração da integração, tente novamente e envie o log em uma issue.",
       "invalid_auth": "O AUX Home recusou o e-mail ou a senha. Confira-os: são os mesmos com que você entra no app AUX Home.",
       "cloud_refused": "O AUX Home recusou o login: {cloud_message}. Uma conta criada com número de telefone, Google ou Facebook não tem senha até que uma seja definida no app AUX Home. Após tentativas sem sucesso, a nuvem pode pedir uma verificação por imagem: entre uma vez no app e tente novamente.",
       "account_locked": "O AUX Home bloqueou a conta após tentativas demais. Aguarde um pouco e tente novamente.",
@@ -109,7 +109,8 @@
       "no_session": "Um módulo AUX mais novo responde neste endereço, mas não deixou a integração ler o aparelho. Se você digitou o endereço MAC à mão, verifique-o. Caso contrário, ative o log de depuração da integração, tente novamente e envie o log em uma issue.",
       "not_supported": "Este dispositivo Broadlink não é um módulo de ar-condicionado",
       "bound_to_app": "Este aparelho está configurado no app AUX Home e, em vez disso, é encontrado na rede",
-      "reconfigure_successful": "O endereço foi alterado."
+      "reconfigure_successful": "O endereço foi alterado.",
+      "reconfigure_bluetooth": "Este aparelho é alcançado por Bluetooth no endereço do seu módulo, que não muda: não há nada para alterar aqui."
     },
     "progress": {
       "join": "O aparelho com o MAC {mac} está se conectando à rede. Isso leva até dois minutos."

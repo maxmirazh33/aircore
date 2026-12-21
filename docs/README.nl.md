@@ -228,12 +228,13 @@ Een module die op geen enkele manier hierboven antwoordt, is nog steeds via Blue
 bereiken. Een module die aan de AUX Home-app gebonden is, aanvaardt daar een sessie van
 wie dan ook — de sleutel van de sessie wordt door de firmware bewaakt, niet door een
 geheim — en geeft de bediening vrij voor de toegangscode die AUX Home vermeldt. Wanneer
-de code van AUX Home over het netwerk geen sessie opent en de module in zicht is van de
-Bluetooth van Home Assistant, wordt het apparaat via Bluetooth toegevoegd: vanaf dan
-opent elke polling opnieuw een Bluetooth-sessie, en heeft de invoer de module nodig
-zichtbaar via Bluetooth wanneer Home Assistant start. In een Home Assistant zonder
-eigen Bluetooth doet een ESP32 als Bluetooth-proxy dat. Niemand heeft deze weg nog op
-een echt apparaat bevestigd: of het werkt of niet, zeg het in een
+de code over het netwerk geen sessie opent en de module in zicht is van de Bluetooth van
+Home Assistant, wordt het apparaat via Bluetooth toegevoegd: vanaf dan wordt het gepolld
+over een Bluetooth-verbinding die tussen de pollings open blijft, met elk half uur een
+nieuwe sessie, en heeft de invoer de module nodig zichtbaar via Bluetooth wanneer Home
+Assistant start. In een Home Assistant zonder eigen Bluetooth doet een ESP32 als
+Bluetooth-proxy bij het apparaat dat. Met firmware 62018 heeft deze weg al een sessie
+geopend en de code aanvaard; of het bij jouw apparaat werkt of niet, zeg het in een
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Een apparaat dat nog niet op wifi zit: via Bluetooth

@@ -230,13 +230,15 @@ hinzufügen.
 Ein Modul, das auf keinen der Wege oben antwortet, ist trotzdem über Bluetooth
 erreichbar. Ein an die AUX-Home-App gebundenes Modul nimmt dort von jedem eine Sitzung
 an — den Schlüssel der Sitzung hütet die Firmware, kein Geheimnis — und gibt die
-Steuerung für den Zugangscode frei, den AUX Home listet. Wenn der Zugangscode von AUX
-Home über das Netzwerk keine Sitzung öffnet und das Modul für das Bluetooth von Home
-Assistant sichtbar ist, wird das Gerät über Bluetooth hinzugefügt: von da an öffnet
-jede Abfrage eine Bluetooth-Sitzung neu, und der Eintrag braucht das Modul beim Start
-von Home Assistant sichtbar über Bluetooth. In einem Home Assistant ohne eigenes
-Bluetooth übernimmt das ein ESP32 als Bluetooth-Proxy. Dieser Weg ist an einem echten
-Gerät noch von niemandem bestätigt: ob er geht oder nicht, schreib bitte in ein
+Steuerung für den Zugangscode frei, den AUX Home listet. Wenn der Zugangscode über das
+Netzwerk keine Sitzung öffnet und das Modul für das Bluetooth von Home Assistant
+sichtbar ist, wird das Gerät über Bluetooth hinzugefügt: von da an wird es über eine
+Bluetooth-Verbindung abgefragt, die zwischen den Abfragen bestehen bleibt, mit einer
+neuen Sitzung jede halbe Stunde, und der Eintrag braucht das Modul beim Start von Home
+Assistant sichtbar über Bluetooth. In einem Home Assistant ohne eigenes Bluetooth
+übernimmt das ein ESP32 als Bluetooth-Proxy in der Nähe des Geräts. Mit Firmware 62018
+hat dieser Weg schon eine Sitzung geöffnet und den Zugangscode angenommen; ob er bei
+deinem Gerät geht oder nicht, schreib bitte in ein
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Ein Gerät, das noch nicht im WLAN ist – über Bluetooth

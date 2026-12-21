@@ -386,11 +386,20 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @callback
     def _abort_if_known(self, host: str) -> None:
-        """Refuse a unit that is added already; it only gets the address it answered from."""
-        if self.unique_id is not None and (
-            entry := self.hass.config_entries.async_entry_for_domain_unique_id(
-                DOMAIN, self.unique_id
+        """Refuse a unit that is added already; it only gets the address it answered from.
+
+        A unit controlled over Bluetooth keeps its Bluetooth address: its module is still
+        on the network and answers there, but the address it answers from is not the one
+        the unit is reached at.
+        """
+        if (
+            self.unique_id is not None
+            and (
+                entry := self.hass.config_entries.async_entry_for_domain_unique_id(
+                    DOMAIN, self.unique_id
+                )
             )
+            and entry.data.get(CONF_TRANSPORT) != TRANSPORT_BLE
         ):
             self._move(entry, host)
         self._abort_if_unique_id_configured()
@@ -760,6 +769,10 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         unit: another one answering there is refused instead of taking over the entry.
         """
         entry = self._get_reconfigure_entry()
+        if entry.data.get(CONF_TRANSPORT) == TRANSPORT_BLE:
+            # Reached by its Bluetooth address, which does not change: there is nothing
+            # to enter, and an address on the network would cut the unit off.
+            return self.async_abort(reason="reconfigure_bluetooth")
         errors: dict[str, str] = {}
 
         if user_input is not None:

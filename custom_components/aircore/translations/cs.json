@@ -87,8 +87,8 @@
       "no_session": "Na této adrese odpovídá novější modul AUX, ale nedovolil integraci jednotku přečíst. Pokud jste MAC adresu zadali ručně, zkontrolujte ji. Jinak zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
       "invalid_mac": "Toto není MAC adresa: očekává se dvanáct šestnáctkových číslic, například 34:8e:89:00:00:00",
       "invalid_passcode": "Toto není přístupový kód: očekává se deset znaků nebo dvacet šestnáctkových číslic",
-      "typed_passcode_refused": "Modul tento přístupový kód nepřijal. Zkontrolujte ho a zkuste to znovu.",
-      "cloud_passcode_refused": "Modul nepřijal přístupový kód z cloudu AUX Home. Zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
+      "typed_passcode_refused": "Modul tento přístupový kód nepřijal. Zkontrolujte ho a zkuste to znovu. Modul připojený k aplikaci AUX Home ho přijímá jen přes Bluetooth: Home Assistant musí modul vidět vlastním adaptérem nebo Bluetooth proxy s ESP32 poblíž jednotky.",
+      "cloud_passcode_refused": "Modul nepřijal přístupový kód z cloudu AUX Home ani přes síť, ani přes Bluetooth. Přes Bluetooth se zkouší jen tehdy, když Home Assistant modul vidí – vlastním adaptérem nebo Bluetooth proxy s ESP32 poblíž jednotky. Zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
       "invalid_auth": "AUX Home odmítl e-mail nebo heslo. Zkontrolujte je: jsou to tytéž údaje, kterými se přihlašujete do aplikace AUX Home.",
       "cloud_refused": "AUX Home odmítl přihlášení: {cloud_message}. Účet vytvořený telefonním číslem, přes Google nebo Facebook nemá heslo, dokud ho nenastavíte v aplikaci AUX Home. Po neúspěšných pokusech může cloud vyžadovat ověření captcha: jednou se přihlaste v aplikaci a zkuste to znovu.",
       "account_locked": "AUX Home po příliš mnoha pokusech zablokoval účet. Chvíli počkejte a zkuste to znovu.",
@@ -109,7 +109,8 @@
       "no_session": "Na této adrese odpovídá novější modul AUX, ale nedovolil integraci jednotku přečíst. Pokud jste MAC adresu zadali ručně, zkontrolujte ji. Jinak zapněte ladicí protokolování integrace, zkuste to znovu a přiložte protokol k issue.",
       "not_supported": "Toto zařízení Broadlink není modul klimatizace",
       "bound_to_app": "Tato jednotka je nastavena v aplikaci AUX Home a místo toho bude nalezena v síti",
-      "reconfigure_successful": "Adresa byla změněna."
+      "reconfigure_successful": "Adresa byla změněna.",
+      "reconfigure_bluetooth": "Tato jednotka je dostupná přes Bluetooth na adrese svého modulu, která se nemění: není tu co měnit."
     },
     "progress": {
       "join": "Jednotka s MAC {mac} se připojuje k síti. Trvá to až dvě minuty."

@@ -87,8 +87,8 @@
       "no_session": "Er antwoordt een nieuwere AUX-module op dit adres, maar hij liet de integratie het apparaat niet uitlezen. Als je het MAC-adres handmatig hebt ingevoerd, controleer het dan. Schakel anders debuglogging in voor de integratie, probeer het opnieuw en voeg het logboek toe aan een issue.",
       "invalid_mac": "Dit is geen MAC-adres: er worden twaalf hexadecimale cijfers verwacht, bijvoorbeeld 34:8e:89:00:00:00",
       "invalid_passcode": "Dit is geen toegangscode: er worden tien tekens of twintig hexadecimale cijfers verwacht",
-      "typed_passcode_refused": "De module heeft deze toegangscode niet geaccepteerd. Controleer hem en probeer het opnieuw.",
-      "cloud_passcode_refused": "De module heeft de toegangscode uit de AUX Home-cloud niet geaccepteerd. Schakel debuglogging in voor de integratie, probeer het opnieuw en voeg het logboek toe aan een issue.",
+      "typed_passcode_refused": "De module heeft deze toegangscode niet geaccepteerd. Controleer hem en probeer het opnieuw. Een module die aan de AUX Home-app gekoppeld is, accepteert hem alleen via Bluetooth: Home Assistant moet de module zien via een eigen adapter of een ESP32-Bluetooth-proxy bij het apparaat.",
+      "cloud_passcode_refused": "De module heeft de toegangscode uit de AUX Home-cloud niet geaccepteerd, niet via het netwerk en niet via Bluetooth. Bluetooth wordt alleen geprobeerd als Home Assistant de module ziet, via een eigen adapter of een ESP32-Bluetooth-proxy bij het apparaat. Schakel debuglogging in voor de integratie, probeer het opnieuw en voeg het logboek toe aan een issue.",
       "invalid_auth": "AUX Home heeft het e-mailadres of het wachtwoord geweigerd. Controleer ze: het zijn dezelfde waarmee je inlogt in de AUX Home-app.",
       "cloud_refused": "AUX Home heeft het aanmelden geweigerd: {cloud_message}. Een account dat met een telefoonnummer, Google of Facebook is aangemaakt, heeft geen wachtwoord tot er een is ingesteld in de AUX Home-app. Na mislukte pogingen kan de cloud om een captcha vragen: meld je één keer aan in de app en probeer het daarna opnieuw.",
       "account_locked": "AUX Home heeft het account geblokkeerd na te veel pogingen. Wacht even en probeer het opnieuw.",
@@ -109,7 +109,8 @@
       "no_session": "Er antwoordt een nieuwere AUX-module op dit adres, maar hij liet de integratie het apparaat niet uitlezen. Als je het MAC-adres handmatig hebt ingevoerd, controleer het dan. Schakel anders debuglogging in voor de integratie, probeer het opnieuw en voeg het logboek toe aan een issue.",
       "not_supported": "Dit Broadlink-apparaat is geen aircomodule",
       "bound_to_app": "Dit apparaat is ingesteld in de AUX Home-app en wordt in plaats daarvan op het netwerk gevonden",
-      "reconfigure_successful": "Het adres is gewijzigd."
+      "reconfigure_successful": "Het adres is gewijzigd.",
+      "reconfigure_bluetooth": "Dit apparaat wordt via Bluetooth bereikt op het adres van zijn module, en dat verandert niet: hier valt niets te wijzigen."
     },
     "progress": {
       "join": "Het apparaat met MAC {mac} maakt verbinding met het netwerk. Dit duurt tot twee minuten."

@@ -173,10 +173,12 @@ tries one that came longer cut to ten as well. A module that stays silent to eve
 session is also tried, while it is added, with counted frames: a counter of the session
 travels inside the encryption, ahead of the frame of the unit, the way the frames of the
 Bluetooth road are counted (see below), first with the passcode and then with the fixed
-value `31 e6 f7 62 59 c0 8f eb 78 e0` in place of it. A module that is counted with
-counts its way back: its answers carry a counter of their own ahead of the frame, and
-AirCore takes the frame behind it. The way that opened the session is kept with the
-entry, and polling keeps to it. The module may confirm the session with
+value `31 e6 f7 62 59 c0 8f eb 78 e0` in place of it. A module that takes counted frames
+is expected to count its way back: its answers carry a counter of their own ahead of the
+frame, and may come under the type of the request, `11`, as they do over Bluetooth;
+AirCore takes the frame behind the counter either way. The way that opened the session
+is kept with the entry, the value of the firmware in place of the passcode when it was
+that one, and polling keeps to it. The module may confirm the session with
 type `0x1007` carrying `"ok"` encrypted with K; AirCore logs it, and proves the session
 by reading the settings through it all the same. Type 11 then carries
 `AES-128-CBC(K, zero IV, PKCS7(frame))`, and the answer comes back the same way. The
@@ -255,7 +257,9 @@ nothing: it sits in the firmware, and the MAC is in the advertisement.
 **The right to control** is given by type 5, sub-command 2: `02 0A` followed by the ten
 bytes of the passcode, all encrypted with the session key together with the counter. A
 correct passcode unlocks types 8 and 11 for 32 minutes; a wrong one revokes the session,
-and the client opens it again — the module keeps no count of attempts. Type 11 carries
+and the client opens it again — the module keeps no count of attempts. AirCore holds the
+link between polls and opens a new session every 30 minutes, before the control locks
+again, and after any request the module left unanswered. Type 11 carries
 the frames of the unit, the same ones TCP 12416 carries, and the answer travels back the
 same way. Sub-command 3 with the correct passcode revokes the session and unbinds the
 module; AirCore does not send it.

@@ -59,6 +59,9 @@ class FakeAplus:
         # Whether the module drops every frame of the unit that comes without a counter
         # of the session inside the encryption, the way the newer firmware is thought to.
         self.counted_required = False
+        # Whether the frames of the unit come back under the type of the request itself,
+        # the way the module answers them over Bluetooth.
+        self.answer_under_request = False
         # What the module answers to the plain passcode request, if anything.
         self.plain_reply: bytes | None = None
         self.plain_hang_up = False
@@ -230,9 +233,8 @@ class FakeAplus:
             answer = self._answer(body)
             if counted:
                 answer = frame[:2] + answer
-            client.sendall(
-                pack(REPLY + DATA, serial if self.echo else 0, encrypt(self._key, answer))
-            )
+            kind_back = DATA if self.answer_under_request else REPLY + DATA
+            client.sendall(pack(kind_back, serial if self.echo else 0, encrypt(self._key, answer)))
 
     def _hand_out_passcode(self, client: socket.socket, serial: int) -> None:
         client.sendall(pack(REPLY + PASSCODE, serial, bytes([len(self.passcode)]) + self.passcode))

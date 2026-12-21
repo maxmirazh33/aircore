@@ -19,6 +19,7 @@ import pytest
 
 from custom_components.aircore.aplus import (
     DATA,
+    FIXED_SECRET,
     HELLO_PORT,
     REPLY,
     SETTINGS_REQUEST,
@@ -186,6 +187,48 @@ def test_module_that_takes_only_the_firmware_value_with_counted_frames(module) -
         # value; only the session with the value of the firmware is accepted.
         assert len(module.secrets) == 5
         assert module.sessions == 1
+
+    _run(story(), device)
+
+
+def test_firmware_value_that_opened_the_session_is_kept_for_polling(module) -> None:
+    """The value that opened the counted session takes the place of the passcode.
+
+    The entry keeps what the device holds as its passcode, so polling opens the session
+    the same way instead of trying the passcode the module turned down.
+    """
+    module.firmware_secret = True
+    module.counted_required = True
+    adding = AplusAcDevice(
+        module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE, searching=True
+    )
+
+    async def add() -> None:
+        await adding.authenticate()
+        assert adding.passcode == FIXED_SECRET
+
+    _run(add(), adding)
+
+    polling = AplusAcDevice(
+        module.host, MAC, module.port, timeout=0.3, passcode=adding.passcode, counted=True
+    )
+
+    async def poll() -> None:
+        assert await polling.read_state() == STATE_SAMPLE
+
+    _run(poll(), polling)
+
+
+def test_counted_frames_answered_under_the_type_of_the_request(module) -> None:
+    """A counted module may answer with type 11 itself, as it does over Bluetooth."""
+    module.counted_required = True
+    module.answer_under_request = True
+    device = AplusAcDevice(
+        module.host, MAC, module.port, timeout=0.3, passcode=PASSCODE_VALUE, counted=True
+    )
+
+    async def story() -> None:
+        assert await device.read_state() == STATE_SAMPLE
 
     _run(story(), device)
 

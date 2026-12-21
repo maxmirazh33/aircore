@@ -550,13 +550,21 @@ class AplusAcDevice(AcDevice):
             # A newer module may count its frames the way the Bluetooth road does: a
             # counter of the session travels inside the encryption, and a frame without
             # it is dropped without a word. The fixed value of the firmware is tried
-            # with it as well, as a session key of its own.
+            # with it as well, as a session key of its own; the one that opens the
+            # session is kept in place of the passcode, so that polling opens it again.
             for secret, what in (
                 (self.passcode, "the passcode"),
                 (FIXED_SECRET, "the fixed value"),
             ):
                 _LOGGER.debug("%s: trying %s with counted frames", self.mac, what)
                 if await self._open_session(secret, counted=True):
+                    if secret != self.passcode:
+                        _LOGGER.debug(
+                            "%s: session open with %s, kept in place of the passcode",
+                            self.mac,
+                            what,
+                        )
+                        self.passcode = secret
                     return
         self.close()
         raise AcAuthError(
@@ -642,7 +650,9 @@ class AplusAcDevice(AcDevice):
             if kind == REPLY + SESSION:
                 self._log_confirmation(payload)
                 continue
-            if kind != REPLY + DATA:
+            # A module that counts its frames may send those of the unit back under the
+            # type of the request itself, as it does over Bluetooth.
+            if kind != REPLY + DATA and not (self.counted and kind == DATA):
                 # Only the type is logged: a message of another kind may carry the passcode.
                 _LOGGER.debug(
                     "%s: message of type %#06x, %s bytes ignored", self.mac, kind, len(payload)

@@ -8,6 +8,7 @@ import pytest
 from custom_components.aircore.aplus import REPLY, pack, unpack
 from custom_components.aircore.ble import (
     CLOUDS,
+    GRANT_LIFETIME,
     NOTIFY_UUID,
     SETUP,
     WRITE_UUID,
@@ -283,3 +284,83 @@ def test_control_of_a_module_that_is_not_there() -> None:
 def test_control_without_a_passcode_is_not_built() -> None:
     with pytest.raises(ValueError):
         BleAcDevice(FakeBleModule(), MAC, b"")
+
+
+def test_session_is_opened_anew_before_the_passcode_runs_out() -> None:
+    """The passcode unlocks the control for 32 minutes: a new session comes before."""
+    module = FakeBleModule()
+    device = BleAcDevice(module, MAC, PASSCODE, timeout=0.5)
+
+    async def story() -> None:
+        assert await device.read_state() == bytes(STATE_SAMPLE)
+        assert await device.read_state() == bytes(STATE_SAMPLE)
+        assert module.grants == 1
+        device._granted_at -= GRANT_LIFETIME
+        assert await device.read_state() == bytes(STATE_SAMPLE)
+        assert module.grants == 2
+
+    with _connects(module):
+        _run(story, device)
+
+
+def test_module_that_fell_silent_gets_a_new_session(monkeypatch) -> None:
+    """Silence drops the link, so the next try opens a session and takes the passcode."""
+    monkeypatch.setattr("custom_components.aircore.device.RETRY_PAUSE", 0)
+    module = FakeBleModule()
+    device = BleAcDevice(module, MAC, PASSCODE, timeout=0.2)
+
+    async def story() -> None:
+        assert await device.read_state() == bytes(STATE_SAMPLE)
+        module.expired = True
+        assert await device.read_state() == bytes(STATE_SAMPLE)
+        assert module.grants == 2
+
+    with _connects(module):
+        _run(story, device)
+
+
+def test_late_answer_is_not_taken_for_the_next_one() -> None:
+    """A second answer to a request that came late is dropped before the next request."""
+    module = FakeBleModule()
+    module.twice = True
+    device = BleAcDevice(module, MAC, PASSCODE, timeout=0.5)
+
+    async def story() -> None:
+        assert await device.read_state() == bytes(STATE_SAMPLE)
+        assert await device.read_sensor() == bytes(SENSOR_WORKING)
+        assert device.answered_first_time
+
+    with _connects(module):
+        _run(story, device)
+
+
+def test_module_that_takes_no_notifications() -> None:
+    module = FakeBleModule()
+    module.notify_fails = True
+    device = BleAcDevice(module, MAC, PASSCODE)
+
+    async def story() -> None:
+        with pytest.raises(AcNoAnswerError, match="notifications"):
+            await device.authenticate()
+        assert module.disconnected
+
+    with _connects(module):
+        _run(story, device)
+
+
+def test_module_is_looked_up_anew_before_each_link() -> None:
+    """The adapter or proxy that reaches the module may change while it is polled."""
+    first, now = FakeBleModule(), FakeBleModule()
+    device = BleAcDevice(first, MAC, PASSCODE, timeout=0.5, lookup=lambda: now)
+    reached = []
+
+    async def connect(client_class, ble_device, *args, **kw):
+        reached.append(ble_device)
+        return ble_device
+
+    async def story() -> None:
+        assert await device.read_state() == bytes(STATE_SAMPLE)
+
+    with patch("bleak_retry_connector.establish_connection", side_effect=connect):
+        _run(story, device)
+    assert reached == [now]

@@ -11,8 +11,9 @@ and takes no session with the passcode its cloud lists. Over Bluetooth it does t
 control, and the key of that road is not secret: the client picks the session key and
 the module only checks the opener against MD5 of a fixed value of the firmware and the
 MAC, which the advertisement carries. The passcode from the cloud, sent in one short
-message once the session is open, unlocks the control for half an hour at a time; a
-poll opens the session anew, as the road over the network does.
+message once the session is open, unlocks the control for 32 minutes. The link is held
+between polls, and the session is opened anew every half hour, before that runs out,
+and whenever the module falls silent.
 
 The messages are the frames of the local channel, ``a5 a5 | length | type | serial |
 payload | CRC-16``, one frame per write without response and one per notification —
@@ -34,7 +35,7 @@ import contextlib
 import hashlib
 import logging
 import os
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from .aplus import (
     MAGIC,
@@ -54,6 +55,8 @@ from .auxhome import region_of
 from .device import AcAuthError, AcDevice, AcError, AcNoAnswerError
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from bleak.backends.device import BLEDevice
     from bleak_retry_connector import BleakClientWithServiceCache
 
@@ -221,6 +224,9 @@ SESSION_SOURCE = bytes.fromhex("31e6f76259c08feb78e0")
 SESSION_FRAME = 58
 # How the module answers a message of type N over Bluetooth.
 BLE_REPLY = REPLY
+# The passcode unlocks the control for 32 minutes; the session is opened anew a little
+# before that, so a poll never meets a module that has locked it again.
+GRANT_LIFETIME = 30 * 60
 
 
 def _frame(kind: int, payload: bytes) -> bytes:
@@ -249,8 +255,9 @@ class BleAcDevice(AcDevice):
     """A unit behind a module that is bound to the vendor account: the Bluetooth road.
 
     The passcode from the cloud is what unlocks the control here; the session key is
-    chosen by this device and guarded by nothing secret. Every poll opens the session
-    anew, as the road over the network does.
+    chosen by this device and guarded by nothing secret. The link is held between polls;
+    the session is opened anew when the passcode is about to lose its effect, and after
+    the module fell silent.
     """
 
     transport = "ble"
@@ -259,16 +266,30 @@ class BleAcDevice(AcDevice):
     passcode: bytes
 
     def __init__(
-        self, ble_device: BLEDevice, mac: str, passcode: bytes, timeout: float = 5.0
+        self,
+        ble_device: BLEDevice,
+        mac: str,
+        passcode: bytes,
+        timeout: float = 5.0,
+        lookup: Callable[[], BLEDevice | None] | None = None,
     ) -> None:
+        """``lookup`` gives the module as Home Assistant sees it now, before each link.
+
+        The adapter or proxy that reaches the module may change while it is polled, and
+        a link through the one that saw it first would then fail.
+        """
         if not passcode:
             raise ValueError("a bound module is controlled over Bluetooth with its passcode")
         super().__init__(ble_device.address, mac, timeout=timeout)
         self.ble_device = ble_device
         self.passcode = passcode
+        self._lookup = lookup
         self._client: BleakClientWithServiceCache | None = None
         self._answers: asyncio.Queue[bytes] = asyncio.Queue()
         self._session_key = b""
+        self._granted_at = 0.0
+        # The links being dropped, held until they are: a task nobody holds may vanish.
+        self._dropping: set[asyncio.Task[Any]] = set()
         # The counter inside the encryption: the module takes the next one only when it
         # is greater than the last and no more than 63 ahead.
         self._counter = 0
@@ -278,6 +299,8 @@ class BleAcDevice(AcDevice):
         client, self._client = self._client, None
         self._session_key = b""
         self._authenticated = False
+        # What a link that is gone left behind belongs to no session that follows.
+        self._answers = asyncio.Queue()
         if client is not None:
 
             async def drop() -> None:
@@ -285,7 +308,9 @@ class BleAcDevice(AcDevice):
                     await client.disconnect()
 
             with contextlib.suppress(RuntimeError):
-                asyncio.get_running_loop().create_task(drop())
+                task = asyncio.get_running_loop().create_task(drop())
+                self._dropping.add(task)
+                task.add_done_callback(self._dropping.discard)
 
     async def _connect(self) -> None:
         """Open the Bluetooth link.
@@ -297,6 +322,8 @@ class BleAcDevice(AcDevice):
         from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
 
         self.close()
+        if self._lookup is not None and (seen := self._lookup()) is not None:
+            self.ble_device = seen
         try:
             client = await establish_connection(
                 BleakClientWithServiceCache,
@@ -315,9 +342,15 @@ class BleAcDevice(AcDevice):
                 f"the Bluetooth link to {self.ble_device.address} carries "
                 f"{client.mtu_size - 3} bytes at a time, a session needs {SESSION_FRAME}"
             )
-        await client.start_notify(
-            NOTIFY_UUID, lambda _, data: self._answers.put_nowait(bytes(data))
-        )
+        answers = self._answers
+        try:
+            await client.start_notify(NOTIFY_UUID, lambda _, data: answers.put_nowait(bytes(data)))
+        except BleakError as err:
+            with contextlib.suppress(BleakError):
+                await client.disconnect()
+            raise AcNoAnswerError(
+                f"device {self.ble_device.address} took no notifications over Bluetooth: {err}"
+            ) from err
         self._client = client
 
     async def _write(self, message: bytes) -> None:
@@ -401,6 +434,7 @@ class BleAcDevice(AcDevice):
                 "the passcode the cloud lists is not the one the module keeps"
             )
         self._authenticated = True
+        self._granted_at = asyncio.get_running_loop().time()
         _LOGGER.debug("%s: Bluetooth session open, the passcode taken", self.mac)
 
     async def _exchange(self, frame: bytes) -> bytes:
@@ -410,6 +444,9 @@ class BleAcDevice(AcDevice):
         serial number over Bluetooth: the first frame of the unit that comes back is
         taken for the answer.
         """
+        # An answer that came too late for the previous request is no answer to this one.
+        while not self._answers.empty():
+            self._answers.get_nowait()
         plain = self._counter.to_bytes(2, "little") + frame
         self._counter = self._counter % 0xFFFF + 1
         await self._write(_frame(CONTROL, encrypt(self._session_key, plain)))
@@ -426,18 +463,33 @@ class BleAcDevice(AcDevice):
     async def _request(self, payload: bytes) -> bytes:
         """Carry a request the way the older transport does: length-prefixed in and out.
 
-        A link that dropped is routine, so a lost session is opened again at once.
+        A link that dropped is routine, so a lost session is opened again at once. So is
+        a session whose passcode is about to lose its effect. Silence is not: the link is
+        dropped to start clean, and the caller decides whether to ask again.
         """
         frame = payload[2 : 2 + payload[0]]
+        if (
+            self._authenticated
+            and asyncio.get_running_loop().time() - self._granted_at >= GRANT_LIFETIME
+        ):
+            _LOGGER.debug("%s: the passcode is about to lose its effect, new session", self.mac)
+            self.close()
         if not self._authenticated:
             await self.authenticate()
         try:
-            answer = await self._exchange(frame)
+            answer = await self._answer(frame)
         except AcSessionLost as err:
             _LOGGER.debug("%s: %s, opening a new session", self.mac, err)
             await self.authenticate()
-            answer = await self._exchange(frame)
+            answer = await self._answer(frame)
         return len(answer).to_bytes(2, "little") + answer
+
+    async def _answer(self, frame: bytes) -> bytes:
+        try:
+            return await self._exchange(frame)
+        except AcNoAnswerError:
+            self.close()
+            raise
 
     async def read_firmware_version(self) -> int:
         """Not available: this road carries no request that returns the version alone."""

@@ -45,9 +45,19 @@ class FakeBleModule:
         self.tx_counter = 0
         self.grants = 0
         self.refusals = 0
+        # Whether the right to control has run out: the module then ignores the frames
+        # of the unit until a new session takes the passcode again.
+        self.expired = False
+        # Whether every frame of the unit is answered twice, the second one late.
+        self.twice = False
+        self.notify_fails = False
 
     async def start_notify(self, uuid, callback) -> None:
         assert uuid == NOTIFY_UUID
+        if self.notify_fails:
+            from bleak.exc import BleakError
+
+            raise BleakError("notifications refused")
         self.notify = callback
 
     async def write_gatt_char(self, uuid, data, response) -> None:
@@ -94,6 +104,7 @@ class FakeBleModule:
             self._count(counter)
             if sub == 2 and size == 0x0A and plain[4:14] == self.passcode:
                 self.granted = True
+                self.expired = False
                 self.grants += 1
                 self._send(PASSCODE, b"\x00\x00\x00")
             else:
@@ -105,9 +116,13 @@ class FakeBleModule:
             plain = decrypt(self.session_key, frame[6:-2])
             self._count(plain[:2])
             assert self.granted, "the module ignores the frames of the unit without a grant"
+            if self.expired:
+                return
             # The selector of a request sits at the ninth byte of the frame of the unit.
             answer = self.settings if plain[10] == SELECTOR_SETTINGS else self.sensor
             self._send(CONTROL, answer)
+            if self.twice:
+                self._send(CONTROL, answer)
 
     def _count(self, counter: bytes) -> None:
         seen = int.from_bytes(counter, "little")

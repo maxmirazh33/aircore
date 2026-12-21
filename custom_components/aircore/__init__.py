@@ -89,11 +89,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: AcConfigEntry) -> bool:
             raise ConfigEntryNotReady(
                 f"{entry.data[CONF_MAC]} is not seen over Bluetooth right now"
             )
+        address = entry.data[CONF_HOST]
         device = BleAcDevice(
             ble,
             entry.data[CONF_MAC],
             passcode,
             entry.options.get(CONF_TIMEOUT, DEFAULT_TIMEOUT),
+            lookup=lambda: async_ble_device_from_address(hass, address, connectable=True),
         )
     else:
         device = make_device(

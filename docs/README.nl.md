@@ -59,8 +59,8 @@ AC Freedom en werken in beide.
 
 **Apparaten die in de app AUX Home zijn ingesteld**, de andere app van het merk, met een
 eigen cloud, worden ook ondersteund; inloggen bij AUX Home en het instellen via
-Bluetooth hebben al op echte apparaten gewerkt, maar nog geen enkel zo'n apparaat is van
-begin tot eind als werkend bevestigd. Heb je zo'n apparaat, laat dan in een
+Bluetooth hebben al op echte apparaten gewerkt, en een eigenaar bedient twee apparaten
+met firmware 62018 via Bluetooth. Heb je zo'n apparaat, laat dan in een
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) weten of het werkt of
 niet: pas door de melding van een eigenaar geldt het als bevestigd.
 
@@ -231,11 +231,11 @@ wie dan ook — de sleutel van de sessie wordt door de firmware bewaakt, niet do
 geheim — en geeft de bediening vrij voor de toegangscode die AUX Home vermeldt. Wanneer
 de code over het netwerk geen sessie opent en de module in zicht is van de Bluetooth van
 Home Assistant, wordt het apparaat via Bluetooth toegevoegd: vanaf dan wordt het
-uitgelezen over een Bluetooth-verbinding die tussen twee uitleesbeurten open blijft, met
-elk half uur een nieuwe sessie, en heeft de invoer nodig dat de module via Bluetooth
-zichtbaar is wanneer Home Assistant start. In een Home Assistant zonder eigen Bluetooth
-doet een ESP32 als Bluetooth-proxy bij het apparaat dat. Met firmware 62018 heeft deze
-weg al een sessie geopend en de code aanvaard; of het bij jouw apparaat werkt of niet,
+uitgelezen over een Bluetooth-verbinding die tussen twee uitleesbeurten open blijft, en
+heeft de invoer nodig dat de module via Bluetooth zichtbaar is wanneer Home Assistant
+start. In een Home Assistant zonder eigen Bluetooth doet een ESP32 als Bluetooth-proxy
+bij het apparaat dat. Met firmware 62018 werken langs deze weg volgens de melding van
+een eigenaar zowel de status als de opdrachten; of het bij jouw apparaat werkt of niet,
 zeg het in een [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Een apparaat dat nog niet op wifi zit: via Bluetooth

@@ -23,8 +23,8 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 - A module that keeps its passcode to itself — bound to the AUX Home app, silent to
   every passcode request over the network — is controlled over Bluetooth. The session
   key of that road is guarded by the firmware, not by a secret, and the passcode
-  unlocks the control for 32 minutes. The link is held between polls, and the session
-  is opened anew every half hour and whenever the module falls silent. A unit is added
+  unlocks the control. The link and the session are held between polls, and the session
+  is opened anew whenever the link drops or the module falls silent. A unit is added
   over Bluetooth when its passcode, from the cloud or typed in, opens no session over
   the network and the module is in sight of the Bluetooth of Home Assistant. When it is
   not, the form says which way — Home Assistant has no Bluetooth that connects, or it

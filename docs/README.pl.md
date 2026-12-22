@@ -59,9 +59,9 @@ i działają w obu miejscach.
 
 **Urządzenia skonfigurowane w aplikacji AUX Home**, drugiej aplikacji marki, z własną
 chmurą, również są obsługiwane; logowanie do AUX Home i konfiguracja przez Bluetooth
-zadziałały już na prawdziwych urządzeniach, ale żadnego takiego urządzenia nie
-potwierdzono jeszcze jako w pełni działającego. Jeśli masz takie urządzenie, niezależnie
-od tego, czy działa, czy nie, napisz o tym w
+zadziałały już na prawdziwych urządzeniach, a jeden właściciel steruje przez Bluetooth
+dwoma urządzeniami z firmware 62018. Jeśli masz takie urządzenie, niezależnie od tego,
+czy działa, czy nie, napisz o tym w
 [zgłoszeniu](https://github.com/maxmirazh33/aircore/issues/new/choose): to zgłoszenie
 właściciela je potwierdza.
 
@@ -228,11 +228,11 @@ Bluetooth. Moduł związany z aplikacją AUX Home przyjmuje tam sesję od każde
 sesji chroni firmware, a nie sekret — i odblokowuje sterowanie dla kodu dostępu, który
 AUX Home wylicza. Gdy kod nie otwiera sesji po sieci, a moduł jest w zasięgu Bluetooth
 Home Assistant, urządzenie jest dodawane przez Bluetooth: od tej pory jest odpytywane
-przez połączenie Bluetooth utrzymywane między odpytaniami, z nową sesją co pół godziny,
-a wpis potrzebuje modułu widocznego przez Bluetooth przy starcie Home Assistant. W Home
-Assistant bez własnego Bluetooth robi to ESP32 w roli proxy Bluetooth w pobliżu
-urządzenia. Z firmware 62018 ta droga już otworzyła sesję i przyjęła kod; czy działa z
-twoim urządzeniem, czy nie, napisz w
+przez połączenie Bluetooth utrzymywane między odpytaniami, a wpis potrzebuje modułu
+widocznego przez Bluetooth przy starcie Home Assistant. W Home Assistant bez własnego
+Bluetooth robi to ESP32 w roli proxy Bluetooth w pobliżu urządzenia. Z firmware 62018,
+według zgłoszenia właściciela, tą drogą działają zarówno stan, jak i polecenia; czy
+działa z twoim urządzeniem, czy nie, napisz w
 [zgłoszeniu](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Urządzenie, które nie jest jeszcze w Wi-Fi — przez Bluetooth

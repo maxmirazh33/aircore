@@ -60,11 +60,10 @@ Freedom e funzionano con entrambe.
 
 **Anche le unità configurate nell'app AUX Home**, l'altra app della marca con un cloud
 tutto suo, sono supportate; l'accesso ad AUX Home e la configurazione tramite Bluetooth
-hanno già funzionato su unità reali, ma nessuna di queste unità è ancora stata
-confermata funzionante dall'inizio alla fine. Se hai un'unità del genere, che funzioni o
-no, faccelo sapere in una
-[issue](https://github.com/maxmirazh33/aircore/issues/new/choose): è la segnalazione di
-un proprietario a confermarlo.
+hanno già funzionato su unità reali, e un proprietario controlla due unità con firmware
+62018 via Bluetooth. Se hai un'unità del genere, che funzioni o no, faccelo sapere in
+una [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): è la segnalazione
+di un proprietario a confermarlo.
 
 **Funzionamento sulla rete locale confermato:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -234,11 +233,11 @@ sessione è custodita dal firmware, non da un segreto — e sblocca il controllo
 che AUX Home elenca. Quando il codice non apre nessuna sessione in rete e il modulo è a
 portata del Bluetooth di Home Assistant, l'unità viene aggiunta via Bluetooth: da quel
 momento viene interrogata tramite un collegamento Bluetooth mantenuto tra
-un'interrogazione e l'altra, con una sessione nuova ogni mezz'ora, e la voce ha bisogno
-che il modulo sia visto via Bluetooth all'avvio di Home Assistant. In un Home Assistant
-senza Bluetooth proprio lo fa un ESP32 in veste di proxy Bluetooth vicino all'unità. Con
-il firmware 62018 questa via ha già aperto una sessione e accettato il codice; se
-funziona o no con la tua unità, scrivilo in una
+un'interrogazione e l'altra, e la voce ha bisogno che il modulo sia visto via Bluetooth
+all'avvio di Home Assistant. In un Home Assistant senza Bluetooth proprio lo fa un ESP32
+in veste di proxy Bluetooth vicino all'unità. Con il firmware 62018, secondo la
+segnalazione di un proprietario, per questa via funzionano sia lo stato sia i comandi;
+se funziona o no con la tua unità, scrivilo in una
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Un'unità non ancora sul Wi-Fi: tramite Bluetooth

@@ -59,8 +59,8 @@ both.
 
 **Units set up in the AUX Home app**, the other app of the brand with a cloud of its
 own, are supported as well. Signing in to AUX Home and the setup over Bluetooth have
-both worked on real units, but no such unit has been confirmed working from start to end
-yet. If you have such a unit, whether it works or not, please say so in an
+both worked on real units, and an owner controls two units with firmware 62018 over
+Bluetooth. If you have such a unit, whether it works or not, please say so in an
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): an owner's report is
 what makes it confirmed.
 
@@ -223,11 +223,11 @@ session is guarded by the firmware, not by a secret — and unlocks the control 
 passcode that AUX Home lists. When the passcode opens no session over the network and
 the module is in sight of the Bluetooth of Home Assistant, the unit is added over
 Bluetooth: from then on it is polled over a Bluetooth link that is held between polls,
-with a new session every half hour, and the entry needs the module seen over Bluetooth
-when Home Assistant starts. On a Home Assistant without Bluetooth of its own, an ESP32
-acting as a Bluetooth proxy near the unit does. With firmware 62018 this road has
-already opened a session and taken the passcode; whether it works for your unit or not,
-please say so in an [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+and the entry needs the module seen over Bluetooth when Home Assistant starts. On a Home
+Assistant without Bluetooth of its own, an ESP32 acting as a Bluetooth proxy near the
+unit does. With firmware 62018 both the state and the commands work this way, by an
+owner's report; whether it works for your unit or not, please say so in an
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### A unit that is not on WiFi yet — over Bluetooth
 

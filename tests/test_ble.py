@@ -8,7 +8,6 @@ import pytest
 from custom_components.aircore.aplus import REPLY, pack, unpack
 from custom_components.aircore.ble import (
     CLOUDS,
-    GRANT_LIFETIME,
     NOTIFY_UUID,
     SETUP,
     WRITE_UUID,
@@ -21,7 +20,7 @@ from custom_components.aircore.ble import (
     set_up,
     setup_message,
 )
-from custom_components.aircore.device import AcNoAnswerError
+from custom_components.aircore.device import AcNoAnswerError, AcState
 
 from .data import MAC, SENSOR_WORKING, STATE_SAMPLE
 from .fake_ble import FakeBleModule
@@ -286,18 +285,19 @@ def test_control_without_a_passcode_is_not_built() -> None:
         BleAcDevice(FakeBleModule(), MAC, b"")
 
 
-def test_session_is_opened_anew_before_the_passcode_runs_out() -> None:
-    """The passcode unlocks the control for 32 minutes: a new session comes before."""
+def test_session_is_held_between_polls_for_hours() -> None:
+    """A real module kept answering for hours: the clock alone opens no new session."""
     module = FakeBleModule()
     device = BleAcDevice(module, MAC, PASSCODE, timeout=0.5)
 
     async def story() -> None:
         assert await device.read_state() == bytes(STATE_SAMPLE)
-        assert await device.read_state() == bytes(STATE_SAMPLE)
+        loop = asyncio.get_running_loop()
+        now = loop.time
+        with patch.object(loop, "time", lambda: now() + 12 * 3600):
+            assert await device.read_state() == bytes(STATE_SAMPLE)
         assert module.grants == 1
-        device._granted_at -= GRANT_LIFETIME
-        assert await device.read_state() == bytes(STATE_SAMPLE)
-        assert module.grants == 2
+        assert not module.disconnected
 
     with _connects(module):
         _run(story, device)
@@ -314,6 +314,23 @@ def test_module_that_fell_silent_gets_a_new_session(monkeypatch) -> None:
         module.expired = True
         assert await device.read_state() == bytes(STATE_SAMPLE)
         assert module.grants == 2
+
+    with _connects(module):
+        _run(story, device)
+
+
+def test_command_the_module_ignores_goes_out_again_in_a_new_session(monkeypatch) -> None:
+    """A module that has locked the control again loses no command."""
+    monkeypatch.setattr("custom_components.aircore.device.RETRY_PAUSE", 0)
+    module = FakeBleModule()
+    device = BleAcDevice(module, MAC, PASSCODE, timeout=0.2)
+
+    async def story() -> None:
+        state = device.parse_state(await device.read_state(), AcState())
+        module.expired = True
+        await device.write_state(state)
+        assert module.grants == 2
+        assert not module.expired
 
     with _connects(module):
         _run(story, device)

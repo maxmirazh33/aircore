@@ -60,8 +60,8 @@ AC Freedom e funcionam nos dois.
 
 **Aparelhos configurados no app AUX Home**, o outro app da marca, com nuvem própria,
 também são suportados; o login no AUX Home e a configuração por Bluetooth já funcionaram
-em aparelhos reais, mas nenhum aparelho assim foi confirmado funcionando do início ao
-fim. Se você tem um aparelho assim, funcionando ou não, conte em uma
+em aparelhos reais, e um dono controla dois aparelhos com firmware 62018 por Bluetooth.
+Se você tem um aparelho assim, funcionando ou não, conte em uma
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): é o relato de um dono
 que confirma.
 
@@ -229,11 +229,11 @@ Um módulo vinculado ao aplicativo AUX Home aceita ali uma sessão de qualquer u
 chave da sessão é guardada pelo firmware, não por um segredo — e libera o controle para
 o código que o AUX Home lista. Quando o código não abre sessão pela rede e o módulo está
 à vista do Bluetooth do Home Assistant, o aparelho é adicionado por Bluetooth: daí em
-diante ele é consultado por uma conexão Bluetooth mantida entre as consultas, com uma
-sessão nova a cada meia hora, e a entrada precisa do módulo visível por Bluetooth quando
-o Home Assistant inicia. Em um Home Assistant sem Bluetooth próprio, um ESP32 como proxy
-de Bluetooth perto do aparelho faz isso. Com o firmware 62018 este caminho já abriu uma
-sessão e aceitou o código; se funciona ou não com o seu aparelho, diga em uma
+diante ele é consultado por uma conexão Bluetooth mantida entre as consultas, e a
+entrada precisa do módulo visível por Bluetooth quando o Home Assistant inicia. Em um
+Home Assistant sem Bluetooth próprio, um ESP32 como proxy de Bluetooth perto do aparelho
+faz isso. Com o firmware 62018, segundo o relato de um dono, tanto o estado quanto os
+comandos funcionam por este caminho; se funciona ou não com o seu aparelho, diga em uma
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Um aparelho que ainda não está no Wi-Fi — por Bluetooth

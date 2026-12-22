@@ -256,13 +256,17 @@ nothing: it sits in the firmware, and the MAC is in the advertisement.
 
 **The right to control** is given by type 5, sub-command 2: `02 0A` followed by the ten
 bytes of the passcode, all encrypted with the session key together with the counter. A
-correct passcode unlocks types 8 and 11 for 32 minutes; a wrong one revokes the session,
-and the client opens it again — the module keeps no count of attempts. AirCore holds the
-link between polls and opens a new session every 30 minutes, before the control locks
-again, and after any request the module left unanswered. Type 11 carries
-the frames of the unit, the same ones TCP 12416 carries, and the answer travels back the
-same way. Sub-command 3 with the correct passcode revokes the session and unbinds the
-module; AirCore does not send it.
+correct passcode unlocks types 8 and 11; a wrong one revokes the session, and the client
+opens it again — the module keeps no count of attempts. The firmware counts 32 minutes
+from the passcode, but modules with firmware 62018 kept answering in one session for up
+to 12 hours, and commands hours after the start worked as well. AirCore therefore holds
+the link and the session between polls and opens a new session only when the link drops
+or a request is left unanswered. Type 11 carries the frames of the unit, the same ones
+TCP 12416 carries, and the answer travels back the same way. The module also sends a
+frame with the sensors by itself every 10 minutes, selector `0x20` instead of the `0x21`
+of an answer; AirCore drops what came between its requests before it sends the next one.
+Sub-command 3 with the correct passcode revokes the session and unbinds the module;
+AirCore does not send it.
 
 ## Passcode from the AUX Home cloud
 

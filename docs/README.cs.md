@@ -57,8 +57,8 @@ Jednotky, na kterých vznikla, zůstávají přidané v AC Freedom a fungují v 
 
 **Jednotky nastavené v aplikaci AUX Home**, druhé aplikaci značky s vlastním cloudem,
 jsou také podporovány; přihlášení do AUX Home i nastavení přes Bluetooth už na
-skutečných jednotkách fungovaly, ale žádná taková jednotka zatím nebyla potvrzena jako
-plně funkční. Pokud takovou jednotku máte, ať funguje, nebo ne, napište to prosím do
+skutečných jednotkách fungovaly a jeden majitel ovládá přes Bluetooth dvě jednotky s
+firmwarem 62018. Pokud takovou jednotku máte, ať funguje, nebo ne, napište to prosím do
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): potvrzeným se to
 stává díky hlášení majitele.
 
@@ -218,11 +218,11 @@ Modul svázaný s aplikací AUX Home tam přijme relaci od kohokoli — klíč r
 firmware, nikoli tajemství — a odemkne ovládání pro přístupový kód, který AUX Home
 vyjmenovává. Když přístupový kód neotevře po síti žádnou relaci a modul je vidět
 Bluetoothem Home Assistant, jednotka se přidává přes Bluetooth: od té doby se dotazuje
-přes spojení Bluetooth, které mezi dotazy zůstává otevřené, s novou relací každou
-půlhodinu, a záznam potřebuje modul viditelný přes Bluetooth při startu Home Assistant.
-V Home Assistant bez vlastního Bluetooth to zařídí ESP32 v roli Bluetooth proxy poblíž
-jednotky. S firmwarem 62018 už tato cesta otevřela relaci a přijala přístupový kód;
-jestli funguje u vaší jednotky, nebo ne, napište do
+přes spojení Bluetooth, které mezi dotazy zůstává otevřené, a záznam potřebuje modul
+viditelný přes Bluetooth při startu Home Assistant. V Home Assistant bez vlastního
+Bluetooth to zařídí ESP32 v roli Bluetooth proxy poblíž jednotky. S firmwarem 62018
+touto cestou podle hlášení majitele funguje stav i příkazy; jestli funguje u vaší
+jednotky, nebo ne, napište do
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Jednotka, která ještě není na Wi-Fi — přes Bluetooth

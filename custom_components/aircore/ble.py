@@ -11,9 +11,8 @@ and takes no session with the passcode its cloud lists. Over Bluetooth it does t
 control, and the key of that road is not secret: the client picks the session key and
 the module only checks the opener against MD5 of a fixed value of the firmware and the
 MAC, which the advertisement carries. The passcode from the cloud, sent in one short
-message once the session is open, unlocks the control for 32 minutes. The link is held
-between polls, and the session is opened anew every half hour, before that runs out,
-and whenever the module falls silent.
+message once the session is open, unlocks the control. The link and the session are held
+between polls, and the session is opened anew whenever the module falls silent.
 
 The messages are the frames of the local channel, ``a5 a5 | length | type | serial |
 payload | CRC-16``, one frame per write without response and one per notification —
@@ -252,9 +251,6 @@ SESSION_SOURCE = bytes.fromhex("31e6f76259c08feb78e0")
 SESSION_FRAME = 58
 # How the module answers a message of type N over Bluetooth.
 BLE_REPLY = REPLY
-# The passcode unlocks the control for 32 minutes; the session is opened anew a little
-# before that, so a poll never meets a module that has locked it again.
-GRANT_LIFETIME = 30 * 60
 
 
 def _frame(kind: int, payload: bytes) -> bytes:
@@ -315,7 +311,6 @@ class BleAcDevice(AcDevice):
         self._client: BleakClientWithServiceCache | None = None
         self._answers: asyncio.Queue[bytes] = asyncio.Queue()
         self._session_key = b""
-        self._granted_at = 0.0
         # The links being dropped, held until they are: a task nobody holds may vanish.
         self._dropping: set[asyncio.Task[Any]] = set()
         # The counter inside the encryption: the module takes the next one only when it
@@ -462,7 +457,6 @@ class BleAcDevice(AcDevice):
                 "the passcode the cloud lists is not the one the module keeps"
             )
         self._authenticated = True
-        self._granted_at = asyncio.get_running_loop().time()
         _LOGGER.debug("%s: Bluetooth session open, the passcode taken", self.mac)
 
     async def _exchange(self, frame: bytes) -> bytes:
@@ -491,17 +485,13 @@ class BleAcDevice(AcDevice):
     async def _request(self, payload: bytes) -> bytes:
         """Carry a request the way the older transport does: length-prefixed in and out.
 
-        A link that dropped is routine, so a lost session is opened again at once. So is
-        a session whose passcode is about to lose its effect. Silence is not: the link is
-        dropped to start clean, and the caller decides whether to ask again.
+        A link that dropped is routine, so a lost session is opened again at once. Silence
+        is not: the link is dropped to start clean, and the caller decides whether to ask
+        again. That covers a module that has locked the control as well: the firmware
+        counts 32 minutes from the passcode, yet a real module kept answering for hours,
+        so the session is not renewed by the clock.
         """
         frame = payload[2 : 2 + payload[0]]
-        if (
-            self._authenticated
-            and asyncio.get_running_loop().time() - self._granted_at >= GRANT_LIFETIME
-        ):
-            _LOGGER.debug("%s: the passcode is about to lose its effect, new session", self.mac)
-            self.close()
         if not self._authenticated:
             await self.authenticate()
         try:

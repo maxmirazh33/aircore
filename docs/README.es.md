@@ -59,10 +59,10 @@ funcionan en ambos.
 
 **Los equipos configurados en la app AUX Home**, la otra app de la marca, con una nube
 propia, también son compatibles; el inicio de sesión en AUX Home y la configuración por
-Bluetooth ya funcionaron en equipos reales, pero todavía no se ha confirmado que uno de
-estos equipos funcione de principio a fin. Si tienes uno de estos equipos, funcione o
-no, cuéntalo en un [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): el
-informe de un propietario es lo que lo confirma.
+Bluetooth ya funcionaron en equipos reales, y un propietario controla dos equipos con
+firmware 62018 por Bluetooth. Si tienes uno de estos equipos, funcione o no, cuéntalo en
+un [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): el informe de un
+propietario es lo que lo confirma.
 
 **Confirmados como funcionales en la red local:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -229,11 +229,12 @@ la clave de la sesión la guarda el firmware, no un secreto — y desbloquea el 
 para el código que AUX Home enumera. Cuando el código no abre sesión por la red y el
 módulo está a la vista del Bluetooth de Home Assistant, el equipo se añade por
 Bluetooth: a partir de entonces se consulta por una conexión Bluetooth que se mantiene
-entre consultas, con una sesión nueva cada media hora, y la entrada necesita que el
-módulo sea visible por Bluetooth cuando Home Assistant arranca. En un Home Assistant sin
-Bluetooth propio, lo hace un ESP32 como proxy de Bluetooth cerca del equipo. Con el
-firmware 62018 este camino ya abrió una sesión y aceptó el código; si funciona o no con
-tu equipo, dilo en un [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+entre consultas, y la entrada necesita que el módulo sea visible por Bluetooth cuando
+Home Assistant arranca. En un Home Assistant sin Bluetooth propio, lo hace un ESP32 como
+proxy de Bluetooth cerca del equipo. Con el firmware 62018, según el informe de un
+propietario, por este camino funcionan tanto el estado como las órdenes; si funciona o
+no con tu equipo, dilo en un
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Un equipo que todavía no está en el WiFi: por Bluetooth
 

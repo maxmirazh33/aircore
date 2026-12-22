@@ -59,8 +59,8 @@ cihazlar AC Freedom'a ekli kalır ve ikisinde de çalışır.
 
 **AUX Home uygulamasında kurulan cihazlar**, yani markanın kendi bulutu olan diğer
 uygulaması da desteklenir; AUX Home'da oturum açma ve Bluetooth ile kurulum gerçek
-cihazlarda zaten çalıştı, ancak böyle bir cihazın baştan sona çalıştığı henüz
-doğrulanmadı. Böyle bir cihazınız varsa, çalışsa da çalışmasa da lütfen bir
+cihazlarda zaten çalıştı ve bir kullanıcı, 62018 donanım yazılımlı iki cihazı Bluetooth
+üzerinden kontrol ediyor. Böyle bir cihazınız varsa, çalışsa da çalışmasa da lütfen bir
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) açarak bildirin: bunu
 doğrulanmış hâle getiren, bir kullanıcının bildirimidir.
 
@@ -226,11 +226,11 @@ eder — oturum anahtarını bir sır değil, donanım yazılımı korur — ve 
 listelediği erişim koduyla denetimi açar. Erişim kodu ağ üzerinden oturum açmadığında ve
 modül Home Assistant'ın Bluetooth'una görünür durumdayken cihaz Bluetooth üzerinden
 eklenir: bundan sonra sorgulamalar arasında açık tutulan bir Bluetooth bağlantısı
-üzerinden, her yarım saatte yeni bir oturumla sorgulanır ve kaydın, Home Assistant
-başlarken modülün Bluetooth'ta görünür olmasına ihtiyacı vardır. Kendi Bluetooth'u
-olmayan bir Home Assistant'ta bunu cihazın yakınında Bluetooth proxy görevi gören bir
-ESP32 yapar. 62018 donanım yazılımında bu yol zaten bir oturum açtı ve erişim kodunu
-kabul etti; sizin cihazınızda işe yarıyor mu, yaramıyor mu, bir
+üzerinden sorgulanır ve kaydın, Home Assistant başlarken modülün Bluetooth'ta görünür
+olmasına ihtiyacı vardır. Kendi Bluetooth'u olmayan bir Home Assistant'ta bunu cihazın
+yakınında Bluetooth proxy görevi gören bir ESP32 yapar. 62018 donanım yazılımında, bir
+kullanıcının bildirimine göre bu yolla hem durum hem komutlar çalışıyor; sizin
+cihazınızda işe yarıyor mu, yaramıyor mu, bir
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose)'a yazın.
 
 ### Henüz Wi-Fi'ye bağlı olmayan bir cihaz — Bluetooth ile

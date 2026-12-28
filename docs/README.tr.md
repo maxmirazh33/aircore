@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![AC Freedom veya AUX Home uygulamasıyla kullanılan Broadlink klimaların Home Assistant'ta yerel kontrolü](images/banner-tr.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · **Türkçe** · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**AC Freedom veya AUX Home uygulamasıyla kullanılan Broadlink klimaların Home Assistant'ta yerel kontrolü**
 
 AirCore klimayla doğrudan, kendi ağınız üzerinden konuşur: cihazın fabrika çıkışlı
 Broadlink Wi-Fi modülü doğrudan Home Assistant'a yanıt verir. Üretici bulutu yok, hesap
@@ -30,7 +28,12 @@ yok, MQTT broker yok, köprü yok; yazılım yüklenecek ya da lehimlenecek hiç
 
 AUX cihazlarını ve AUX donanımı üzerine kurulu pek çok markayı kapsar.
 
+<details>
+<summary>Ekran görüntüsü: yatak odasını ısıtan bir cihaz</summary>
+
 ![Bir yatak odasını ısıtan cihaz: bir kış öğleden sonrasının gerçek ölçümleri; kompresör devreye giriyor, tam güçte çalışıyor ve dengeye oturuyor.](images/dashboard-tr.png)
+
+</details>
 
 - [Cihazım çalışır mı?](#cihazım-çalışır-mı)
 - [Ayarların ötesinde neler okunur](#ayarların-ötesinde-neler-okunur)
@@ -55,10 +58,11 @@ uygulamaya ne de onun hesabına ihtiyaç duyar. Entegrasyonun üzerinde gelişti
 cihazlar AC Freedom'a ekli kalır ve ikisinde de çalışır.
 
 **AUX Home uygulamasında kurulan cihazlar**, yani markanın kendi bulutu olan diğer
-uygulaması da desteklenir, ancak AUX Home'da oturum açma ve Bluetooth ile kurulum henüz
-gerçek bir cihazda doğrulanmamıştır. Böyle bir cihazınız varsa, çalışsa da çalışmasa da
-lütfen bir [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) açarak
-bildirin: bunu doğrulanmış hâle getiren, bir kullanıcının bildirimidir.
+uygulaması da desteklenir; AUX Home'da oturum açma ve Bluetooth ile kurulum gerçek
+cihazlarda zaten çalıştı ve bir kullanıcı, 62018 donanım yazılımlı iki cihazı Bluetooth
+üzerinden kontrol ediyor. Böyle bir cihazınız varsa, çalışsa da çalışmasa da lütfen bir
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose) açarak bildirin: bunu
+doğrulanmış hâle getiren, bir kullanıcının bildirimidir.
 
 **Yerel ağ üzerinden çalıştığı bildirilenler:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -133,9 +137,10 @@ Mod, sıcaklık ve fanın yanı sıra entegrasyon soğutma devresinin durumunu d
 
 - **kompresörün gerçekten çalışıp çalışmadığı** — “cihaz açık mı” değil;
 - yüzde olarak **kompresör gücü**;
-- **iç ünite serpantininin, dış ünite serpantininin ve kompresörün sıcaklığı**;
+- **iç ünite eşanjörünün, dış ünite eşanjörünün ve kompresörün sıcaklığı**;
 - dış ünitenin termometresinden **dış sıcaklık**;
-- **buz çözme** — dış ünite buzunu eritirken ısıtmadaki duraklama.
+- **buz çözme** — dış ünite buzunu eritirken ısıtmadaki duraklama;
+- **arıza kodu** — bir sorun olduğunda cihazın bildirdiği kod; her şey yolundayken 0.
 
 Böylece kompresörün gerçek devreye girişleri görünür olur. Cihazı yıpratan ve elektrik
 tüketimini artıran bu devreye girişlerdir; yalnızca hava sıcaklığına bakarak bunlar
@@ -179,9 +184,16 @@ verin. Bir cihaz yanıt vermezse (farklı alt ağ, yayın paketlerini süzen yö
 adresini elle girin: tek bir adrese yöneltilen sorgu geçer ve MAC cihazın kendisinden
 okunur.
 
+<details>
+<summary>Ekran görüntüsü: cihaz ekleme</summary>
+
+![Ekleme formu ağda bulunan cihazları listeler; listede olmayan bir cihaz adresiyle eklenir.](images/add-tr.png)
+
+</details>
+
 Bir cihaz eklendikten sonra diğerleri için iletişim kutusuna gerek kalmaz. Entegrasyon
 her başladığında ağı tarar ve bulduğu cihazları Cihazlar ve hizmetler sayfasında
-**Bulundu** altına koyar; orada her birine yalnızca bir ad vermek yeterlidir. Wi-Fi
+**Keşfedilen** altına koyar; orada her birine yalnızca bir ad vermek yeterlidir. Wi-Fi
 ağına yeni katılan bir cihaz da orada görünür; yönlendiricinin başka bir adrese taşıdığı
 cihaz da öyle — MAC'inden tanınır ve yeni adres kaydedilir.
 
@@ -208,7 +220,20 @@ uygulamaya. Form bu durumda iki yol sunar:
 52xxx yazılımında cihazın elektriğini bir dakikalığına kesip yeniden eklemek de işe
 yarar.
 
-### Henüz Wi-Fi'a bağlı olmayan bir cihaz — Bluetooth ile
+Yukarıdaki yolların hiçbirine yanıt vermeyen bir modüle yine de Bluetooth üzerinden
+ulaşılabilir. AUX Home uygulamasına bağlı bir modül orada herkesten bir oturum kabul
+eder — oturum anahtarını bir sır değil, donanım yazılımı korur — ve AUX Home'un
+listelediği erişim koduyla denetimi açar. Erişim kodu ağ üzerinden oturum açmadığında ve
+modül Home Assistant'ın Bluetooth'una görünür durumdayken cihaz Bluetooth üzerinden
+eklenir: bundan sonra sorgulamalar arasında açık tutulan bir Bluetooth bağlantısı
+üzerinden sorgulanır ve kaydın, Home Assistant başlarken modülün Bluetooth'ta görünür
+olmasına ihtiyacı vardır. Kendi Bluetooth'u olmayan bir Home Assistant'ta bunu cihazın
+yakınında Bluetooth proxy görevi gören bir ESP32 yapar. 62018 donanım yazılımında, bir
+kullanıcının bildirimine göre bu yolla hem durum hem komutlar çalışıyor; sizin
+cihazınızda işe yarıyor mu, yaramıyor mu, bir
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose)'a yazın.
+
+### Henüz Wi-Fi'ye bağlı olmayan bir cihaz — Bluetooth ile
 
 Bluetooth'lu yeni bir modül (62xxx yazılımı ve AUX Home modülleri) hiçbir üretici
 uygulaması olmadan doğrudan Home Assistant tarafından kurulabilir:
@@ -216,7 +241,7 @@ uygulaması olmadan doğrudan Home Assistant tarafından kurulabilir:
 1. Cihazı, üretici uygulamasının cihaz eklerken istediği şekilde, kumandasıyla Wi-Fi
    kurulum moduna alın.
 2. Home Assistant onu Bluetooth adaptörü ya da bir Bluetooth proxy'si üzerinden duyar ve
-   **Bulundu** altında sunar — ya da formun listesinden “Bluetooth: henüz Wi-Fi'da
+   **Keşfedilen** altında sunar — ya da formun listesinden “Bluetooth: henüz Wi-Fi'da
    değil” işaretli olanı seçin.
 3. Bir ad, 2,4 GHz ağı ve parolasını girin.
 
@@ -227,9 +252,9 @@ eklenebilir. Bazı yazılımlar, uygulama modülü kurduğunda ona yeni bir eri�
 AirCore bu durumda kodu modülden ister, uygulama kodu önce aldıysa cihaz **AUX Home'da
 oturum aç ve kodu oradan al** ile yeniden eklenir.
 
-Bluetooth ile kurulum henüz gerçek bir cihazda doğrulanmamıştır: çalışsa da çalışmasa da
-lütfen bir [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) açarak
-bildirin.
+Bluetooth üzerinden kurulum, 62018 donanım yazılımlı bir modülde zaten çalıştı: modül
+ağı kabul etti ve erişim kodunu verdi. Sizin cihazınızda çalışsa da çalışmasa da lütfen
+bir [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) açarak bildirin.
 
 ### Yönlendiricinin arkasında
 
@@ -248,10 +273,12 @@ form, orada aynı cihazın yanıt verdiğini kontrol eder.
 |---|---|
 | Cihaz yanıt vermiyor | Sorguya hiçbir şey yanıt vermedi. Cihazla Home Assistant arasında UDP 80 portu (eski modül) veya TCP 12416 portu (yeni modül) geçebilmelidir; başarılı bir ping bunu kanıtlamaz. |
 | …henüz desteklenmiyor | Bir Broadlink cihazı yanıt verdi, ancak AirCore türünü henüz çözemiyor. Verdiği yanıt günlükte, `AirCore: device type` ile başlayan bir uyarıda yer alır: lütfen o satır ve modelle bir [“Another device”](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) issue'su açın. |
+| Modül yerel kontrolü reddediyor: üreticinin uygulamasında kilitli | Cihazın kurulduğu uygulama modülünü kilitlemiş; modül artık başka kimseyi içeri almıyor. Cihazı AC Freedom'a yeniden ekleyin ve ağa bağlanır bağlanmaz, uygulama oda sormadan önce kurulumu durdurun; ya da kilidi BroadLink uygulamasında kaldırın (cihazı açın, sağ üstte …, «Lock device»). |
 | …entegrasyonun cihazı okumasına izin vermedi | Yeni bir modül bağlantıyı kabul etti, sonra hiçbir yanıt vermedi. MAC'i elle girdiyseniz kontrol edin; aksi halde lütfen hata ayıklama günlüğüyle bir issue açın. |
 | Modül bu erişim kodunu kabul etmedi | Girilen erişim kodu modülün kodu değil: kontrol edip yeniden deneyin. |
 | Modül, AUX Home bulutundan gelen erişim kodunu kabul etmedi · Cihaz, Bluetooth üzerinden kendi verdiği erişim kodunu kabul etmedi | Modül bilmesi gereken bir erişim kodunu reddetti: lütfen hata ayıklama günlüğüyle bir issue açın. |
-| AUX Home e-postayı veya parolayı reddetti | Bunları ve ülkenin, hesabın oluşturulduğu ülke olduğunu kontrol edin. |
+| AUX Home e-postayı veya parolayı reddetti | Bunları kontrol edin: AUX Home uygulamasına giriş yaptığınız bilgilerle aynı olmalıdır. AirCore hesabı tüm bölgesel sunucularda arar; ülke yalnızca ilk hangisine sorulacağını belirler. |
+| AUX Home oturum açmayı reddetti: … | Form, sunucunun verdiği nedeni gösterir. Telefon numarası, Google veya Facebook ile oluşturulan bir hesabın önce AUX Home uygulamasında bir parola belirlemesi gerekir; başarısız denemelerden sonra uygulamada bir kez oturum açın, sonra yeniden deneyin. |
 | Bu hesapta bu MAC adresine sahip bir klima yok | Cihazın eklendiği hesapla oturum açın (paylaşılan bir cihaz da sayılır). |
 | Cihaz ağ bilgilerini aldı ancak erişim kodunu vermedi | Cihaz kurulum modunda değildi. Wi-Fi ayarını kumandayla sıfırlayın ve yeniden deneyin. |
 
@@ -261,14 +288,18 @@ göre şu yardımcı oluyor: cihazı uygulamada silin, Wi-Fi modülünü sıfır
 uygulamanın eşleştirmesini yalnızca cihaz Wi-Fi ağına katılana kadar sürdürün, “cihaz
 ekle” adımını tamamlamayın.
 
-Bağlantının her adımını görmek için hata ayıklama günlüğünü etkinleştirin, yeniden
-deneyin ve günlüğe bakın:
+Bir cihaz eklenirken bağlantının her adımını görmek için hata ayıklama günlüğünü yeniden
+başlatmadan açın: Geliştirici araçları → Eylemler'de YAML moduna geçin ve şunu çalıştırın:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Sonra yeniden deneyin ve günlüğe bakın. Eklenmiş bir cihaz için entegrasyon
+seçeneklerindeki **Hata ayıklama günlüğü (her adım ve ham çerçeveler)** aynısını yapar ve
+onu yeniden kapatır.
 
 Modülün erişim kodu günlüğe asla yazılmaz; MAC ise yazılır, günlüğü paylaşacaksanız onu
 gizleyin.
@@ -283,7 +314,8 @@ Entegrasyondaki “Yapılandır” düğmesi:
 | Sensörlerin sorgulanması, saniye | 30 | sıcaklık ve kompresör ayrı bir istekle gelir |
 | Sensörler, anahtarlar ve güç sınırı | açık | kapalıyken yalnızca climate varlığı kalır |
 | Yanıt zaman aşımı, saniye | 5 | cihaz erişim noktasından uzaksa artırın |
-| Hata ayıklama modu (ham paketleri günlüğe yaz) | kapalı | her sorgunun ham çerçevelerini günlüğe yazar, hata ayıklama günlüğü gerekmez |
+| Hata ayıklama günlüğü (her adım ve ham çerçeveler) | kapalı | AirCore'un her adımını ve her sorgunun ham çerçevelerini configuration.yaml ya da yeniden başlatma olmadan hemen günlüğe yazar; kapatıldığında günlük eskisi gibi olur |
+| Cihazın reddettiği işlevleri yeniden sun | kapalı | cihaz bir işlevi reddettiğinde görünür, aşağıya bakın |
 
 ## Varlıklar
 
@@ -292,16 +324,27 @@ Her klima için bir cihaz:
 - **climate** — modlar (soğutma, ısıtma, nem alma, fan, otomatik), 0,5° adımlarla ayar
   sıcaklığı, fan hızları (otomatik, düşük, orta, yüksek, sessiz, turbo), dikey
   panjurlar (salınım, otomatik ve beş sabit konum) ve yatay salınım (açık/kapalı);
-- **sensörler** — hava sıcaklığı, iç ünite serpantin sıcaklığı, kompresör gücü, dış
-  sıcaklık, dış ünite serpantin sıcaklığı, kompresör sıcaklığı ve geçmiş için mod, ayar
+- **sensörler** — hava sıcaklığı, iç ünite eşanjör sıcaklığı, kompresör gücü, dış
+  sıcaklık, dış ünite eşanjör sıcaklığı, kompresör sıcaklığı ve geçmiş için mod, ayar
   sıcaklığı, fan hızı ve iki salınım;
 - **ikili sensörler** — kompresör çalışıyor, buz çözme;
+- **tanı sensörü** — arıza kodu;
 - **anahtarlar** — ekran, uyku modu, ekonomi modu, iyonizer, kendi kendini temizleme,
-  kapandıktan sonra kurutma, kumandadaki termometre (iFeel), yardımcı ısıtma, güç
-  sınırı;
+  kapandıktan sonra kurutma, kumandadaki termometre (iFeel), yardımcı elektrikli ısıtıcı,
+  güç sınırı;
+- **az sayıda modelde bulunan işlevlerin anahtarları** — çocuk kilidi, konforlu hava akışı,
+  rüzgârsız soğutma, taze hava, kişi algılama, hava kalitesi göstergesi (taze hava
+  modüllü bir modelde havanın ne kadar temiz olduğunu gösteren ışık); bunlardan biri
+  olmayan cihaz onu reddeder, aşağıya bakın;
+- **düğme** — işlevleri denetle;
 - **sayı** — güç sınırı seviyesi.
 
+<details>
+<summary>Ekran görüntüsü: cihaz sayfası</summary>
+
 ![Bir cihazın cihaz sayfası.](images/device-tr.png)
+
+</details>
 
 **Dış ünitenin termometreleri** inverter cihazlarda bulunur. Bunlara sahip olmayan bir
 cihaz onların yerine hiçbir şey göndermez ve sensör boş kalır. Cihaz kapatıldıktan
@@ -314,7 +357,7 @@ derece fark olabilir, çünkü her sensör kendi ünitesinin son ölçümünü t
 **Ekonomi modu** kumandanın ECO düğmesidir. Cihaz onu soğutmada kabul eder; ısıtmada ve
 fan modunda anahtarı kendisi tekrar kapatır.
 
-**Yardımcı ısıtma**, bazı cihazların ısı pompasının yanında taşıdığı elektrikli
+**Yardımcı elektrikli ısıtıcı**, bazı cihazların ısı pompasının yanında taşıdığı ek
 ısıtıcıdır. Cihaz onu yalnızca ısıtma modunda açık tutar: başka herhangi bir modda ya da
 kapalıyken anahtarı kendisi tekrar kapatır.
 
@@ -325,28 +368,47 @@ ayar sıcaklığına ulaşamayabilir. Her inverter cihazda bu özellik yoktur: d
 cihazlardan bir AUX sınırı korur, Zanussi cihazları ise onu bırakıp anahtarı tekrar
 kapatır.
 
-**Kendi kontrolü olmayan işlevler** — çocuk kilidi, konforlu hava akışı, ekranda
-Fahrenheit derece — kumandanın ya da uygulamanın ayarladığı gibi kalır: Home
-Assistant'tan gelen bir komut, adını bilmediği bitleri değiştirmeden geri gönderir.
+**Kendi kontrolü olmayan işlevler** — ekrandaki Fahrenheit derece, cihazın saati ve
+geri kalanlar — kumandanın ya da uygulamanın ayarladığı gibi kalır: Home Assistant'tan
+gelen bir komut, burada adı olmayan bitleri değiştirmeden geri gönderir.
 
 Cihaz sayfası, modül bildiriyorsa Wi-Fi modülünün yazılım sürümünü de gösterir.
 
 ### Cihazda bir işlev eksikse
 
-Cihazlar farklıdır: birinde iyonizer yoktur, diğerinde elektrikli ısıtıcı; inverter
-olmayan bir cihazın dış ünitesinde termometre yoktur. Protokol bir cihazın hangi
-işlevlere sahip olduğunu söylemez, bu yüzden her cihaz varlıkların tamamını alır ve eksik
-bir işlev kendini şöyle gösterir:
+Cihazlar farklıdır: birinde iyonizer, diğerinde elektrikli ısıtıcı yoktur; invertersiz
+bir cihazın dış ünitesinde termometre yoktur. Protokol bir cihazın hangi işlevlere sahip
+olduğunu söylemez; bu yüzden her cihaz tüm varlıkları alır ve AirCore bunları kendisi
+daraltır:
 
-- **Bir anahtar** komutu alır ve birkaç saniye içinde, en geç bir sonraki ayar
-  sorgusunda kapalıya döner: cihaz yapamadığı şeyi bırakır, entegrasyon da cihazın
-  bildirdiğini gösterir. **Güç sınırı seviyesi** bu durumda “Bilinmeyen” gösterir. Hata
-  verilmez, çünkü cihaz yanıt vermiştir ve cihazda başka hiçbir şey değişmez.
-- **Geçerli moda uymayan bir işlev** de aynı görünür: ısıtmada ekonomi modu, ısıtma
-  dışında yardımcı ısıtma, fan ya da nem alma modunda uyku modu. Cihazda olmadığına
-  karar vermeden önce onu kendi modunda deneyin.
+- **Cihazın durumuna uymayan bir işlev** açılamaz ve Home Assistant nedenini söyler:
+  ekonomi modu yalnızca soğutmada ve güç sınırıyla birlikte değil, yardımcı elektrikli
+  ısıtıcı yalnızca ısıtmada, uyku modu yalnızca soğutma, nem alma ve ısıtmada, konforlu hava akışı ısıtmada ve otomatik modda değil, rüzgârsız soğutma yalnızca soğutmada, kendi
+  kendini temizleme yalnızca cihaz kapalıyken, iyonizer, iFeel, çocuk kilidi ve kişi
+  algılama yalnızca cihaz çalışırken, çocuk kilidi açıkken de kilidin kendisi dışında
+  hiçbir şey. Hava kalitesi göstergesi yalnızca taze hava açıkken çalışır. Anahtar olduğu
+  gibi kalır. Bir otomasyon önce modu değiştirir ya da bunu aynı eylemde yapar.
+- **Cihazda olmayan bir işlev** hemen anlaşılır: bir işlev açıldıktan sonra AirCore
+  cihazı birkaç saniye içinde iki kez yeniden okur; cihazın bıraktığı işlev kullanılamaz
+  hale gelir ve bir bildirim hangisi olduğunu ve hangi cihazda olduğunu söyler. Cihaz
+  daha sonra onu kendisi açık bildirirse, örneğin kumandadan ayarlandığında, yeniden
+  sunulur; seçeneklerdeki **Cihazın reddettiği işlevleri yeniden sun** bunların hepsini
+  unutturur.
+- Cihaz sayfasındaki **İşlevleri denetle** bunu bir kerede bulur: geçerli moda uyan her
+  işlevi açıp hemen kapatır ve cihazın tuttuğunu hatırlar. Güç ve mod olduğu gibi
+  kalır; başka bir modun işlevi o modda yeniden basılarak denetlenir. Kendi kendini
+  temizleme dışarıda bırakılır, çünkü iç eşanjörü donduran bir döngü başlatır. Cihaz her
+  komutta bip sesi çıkarır. Cihazın açık olarak bildirdiği bir işlev asla eksik
+  sayılmaz.
 - **Arkasında termometre olmayan bir sensör** boş kalır ya da hiç değişmeyen bir değer
   gösterir. **Buz çözme**, hiç buz çözmeyen bir cihazda kapalı kalır.
+
+<details>
+<summary>Ekran görüntüsü: «İşlevleri denetle» sonucu</summary>
+
+![«İşlevleri denetle» bildirimi: cihazda hangi işlevlerin olduğu, hangilerinin olmadığı ve artık gizlendiği, hangilerinin bu modda denetlenmediği.](images/check-tr.png)
+
+</details>
 
 Cihazınızın işine yaramayan bir varlık cihaz sayfasında devre dışı bırakılabilir.
 Olduğu gibi bırakılırsa da zararı yoktur.
@@ -359,9 +421,9 @@ cihaza verdiğiniz addan oluşturur, bu yüzden tam adlar için varlık listesin
 
 ### Odada biri varken odayı soğutmak
 
-Bir varlık sensörü, bir odanın ne zaman soğutulması gerektiğini bir programdan daha iyi
-bilir. Varlık iki dakika sürdüğünde ve oda sıcakken açın, herkes çıktıktan beş dakika
-sonra kapatın:
+Bir kişi algılama sensörü, bir odanın ne zaman soğutulması gerektiğini bir programdan daha
+iyi bilir. Algılama iki dakika sürdüğünde ve oda sıcakken açın, herkes çıktıktan beş
+dakika sonra kapatın:
 
 ```yaml
 automation:
@@ -440,7 +502,7 @@ automation:
 
 ### Takvime göre değil, kompresör saatlerine göre kendi kendini temizleme
 
-Kendi kendini temizleme döngüsü iç ünite serpantinini dondurup çözer ve tozu yıkar.
+Kendi kendini temizleme döngüsü iç ünite eşanjörünü dondurup çözer ve tozu yıkar.
 Gürültülüdür ve odayı soğutur; gerçek bir çalışmadan sonra çalıştırmaya değer — kışın
 yalnızca ısıtan bir cihazın buna her ay ihtiyacı yoktur. Kompresörün gerçekten çalıştığı
 saatleri sayın ve döngüyü, cihaz kapalıyken ve oda boşken ılık bir öğleden sonra başlatın:
@@ -556,9 +618,9 @@ automation:
 
 Varsa kapanan bir perde ya da “uyuyoruz” anahtarı, saatten daha iyi bir tetikleyicidir.
 
-### Donan serpantin için uyarı
+### Donan eşanjör için uyarı
 
-Sıfırın altında kalan bir serpantin, tıkalı bir filtre ya da az soğutucu akışkan
+Sıfırın altında kalan bir eşanjör, tıkalı bir filtre ya da az soğutucu akışkan
 demektir:
 
 ```yaml
@@ -599,13 +661,17 @@ Aynı yardımcı `time` modunda, kompresörün bugün kaç saat çalıştığın
 ## Gizlilik ve ağ
 
 - **Günlük kullanım yereldir.** Sorgular ve komutlar yalnızca Home Assistant ile cihaz
-  arasında, yerel ağ üzerinden gider. Hiçbir buluta hiçbir şey gönderilmez.
+  arasında, yerel ağ veya Bluetooth üzerinden gider. Hiçbir buluta hiçbir şey
+  gönderilmez.
 - **AUX Home bulutuna bir kez sorulur**, o da yalnızca yeni bir modül erişim kodunu
   vermediğinde oturum açmayı siz seçerseniz. E-posta ve parola bu tek istek için AUX'un
   sunucusuna gider ve saklanmaz.
-- **Bluetooth yalnızca bir cihaz onun üzerinden kurulurken kullanılır.** Wi-Fi ağı ve
-  parolası modüle Bluetooth üzerinden gider; Home Assistant ikisini de saklamaz. Modüle
-  ayrıca zaten kullanacağı AUX Home bulut adresleri verilir.
+  AirCore bir AUX ürünü değildir: AUX bulutunu her an değiştirebilir ve bu yol o zaman
+  çalışmayı bırakabilir. Yerel kontrol buna bağlı değildir.
+- **Bluetooth iki şey için kullanılır**: bir cihazı kurmak ve Bluetooth üzerinden
+  eklenmiş bir cihazı kontrol etmek. Kurulum sırasında Wi-Fi ağı ve parolası modüle
+  Bluetooth üzerinden gider; Home Assistant ikisini de saklamaz. Modüle ayrıca zaten
+  kullanacağı AUX Home bulut adresleri verilir.
 - **Saklananlar**: cihazın yapılandırma girdisinde adres, MAC ve yeni bir modül için
   erişim kodu. Tanılama verileri adresi, MAC'i ve erişim kodunu dışarıda bırakır.
 
@@ -632,11 +698,11 @@ yeniden kurardı, bu yüzden AirCore onu yazdıklarının dışında bırakır.
 mümkün değildir — protokolde dış sıcaklık yazmak için bir komut yoktur. iFeel açıkken
 cihaz sıcaklığı kumandasından alır.
 
-**Parçanın ulaşabileceğinin üzerindeki ölçümler** (80 °C üzerinde serpantin, 70 °C
+**Parçanın ulaşabileceğinin üzerindeki ölçümler** (80 °C üzerinde eşanjör, 70 °C
 üzerinde dış hava, 95 °C üzerinde kompresör) atılır: cihaz ara sıra birkaç değerin aynı
 anda sıçrayıp bir saniye sonra geri döndüğü bozuk bir paket gönderir. Sınırlar bilerek
-geniş tutulmuştur: ısıtma bir serpantini ellinin üzerine çıkarır, alttan ise hiçbir şey
-kesilmez, çünkü donan bir serpantin gerçekten sıfırın altına iner.
+geniş tutulmuştur: ısıtma bir eşanjörü ellinin üzerine çıkarır, alttan ise hiçbir şey
+kesilmez, çünkü donan bir eşanjör gerçekten sıfırın altına iner.
 
 **Yatay panjurların** yalnızca iki durumu vardır — salınıyor ya da salınmıyor. Kumanda
 onları herhangi bir noktada durdurabilse de ara konumlar bildirilmez.
@@ -669,3 +735,7 @@ bilgileri sorar. Testlerin, çevirilerin ve geri kalanın nasıl kurulacağı
 ## Lisans
 
 MIT
+
+AirCore bağımsız bir projedir; Broadlink, AUX veya cihazların üreticileri tarafından
+yapılmamış, onaylanmamış ve desteklenmemektedir. Adları yalnızca hangi cihaz ve
+uygulamalarla çalıştığını belirtmek için kullanılır.

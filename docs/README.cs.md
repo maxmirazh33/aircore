@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Místní ovládání klimatizací Broadlink s aplikací AC Freedom nebo AUX Home v Home Assistant](images/banner-cs.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · **Čeština** · [简体中文](README.zh-Hans.md)
 
@@ -11,11 +11,9 @@
 
 # AirCore
 
-**Místní ovládání klimatizací Broadlink s aplikací AC Freedom nebo AUX Home v Home Assistant**
-
 AirCore komunikuje s klimatizací přímo, přes vaši vlastní síť: tovární modul Wi-Fi
 Broadlink v jednotce odpovídá přímo Home Assistant. Žádný cloud výrobce, žádný účet,
-žádný broker MQTT, žádný most, nic se nepřeflashovává ani nepájí.
+žádný broker MQTT, žádný most, nic k přeprogramování ani k pájení.
 
 - **Funguje bez internetu.** Když cloud výrobce nefunguje, je pomalý nebo nadobro
   skončil, nebo když vypadne internet, jednotka dál dělá, co jí Home Assistant řekne.
@@ -29,7 +27,12 @@ Broadlink v jednotce odpovídá přímo Home Assistant. Žádný cloud výrobce,
 
 Pokrývá jednotky AUX a mnoho značek postavených na hardwaru AUX.
 
+<details>
+<summary>Snímek obrazovky: jednotka vytápí ložnici</summary>
+
 ![Jednotka vytápí ložnici: skutečné hodnoty z jednoho zimního odpoledne — kompresor se rozbíhá, běží na plný výkon a ustaluje se.](images/dashboard-cs.png)
+
+</details>
 
 - [Bude moje jednotka fungovat?](#bude-moje-jednotka-fungovat)
 - [Co čte nad rámec nastavení](#co-čte-nad-rámec-nastavení)
@@ -53,10 +56,11 @@ modulem Wi-Fi. Integrace při běžném používání nepotřebuje ani aplikaci,
 Jednotky, na kterých vznikla, zůstávají přidané v AC Freedom a fungují v obojím.
 
 **Jednotky nastavené v aplikaci AUX Home**, druhé aplikaci značky s vlastním cloudem,
-jsou také podporovány, ale přihlášení do AUX Home a nastavení přes Bluetooth zatím nebyly
-potvrzeny na skutečné jednotce. Pokud takovou jednotku máte, ať funguje, nebo ne, napište
-to prosím do [issue](https://github.com/maxmirazh33/aircore/issues/new/choose):
-potvrzeným se to stává díky hlášení majitele.
+jsou také podporovány; přihlášení do AUX Home i nastavení přes Bluetooth už na
+skutečných jednotkách fungovaly a jeden majitel ovládá přes Bluetooth dvě jednotky s
+firmwarem 62018. Pokud takovou jednotku máte, ať funguje, nebo ne, napište to prosím do
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose): potvrzeným se to
+stává díky hlášení majitele.
 
 **Ověřeno, že fungují přes místní síť:** AUX, Akai, Ballu, Dunham Bush, Rcool, Rinnai,
 Tornado, Zanussi.
@@ -131,7 +135,8 @@ Kromě režimu, teploty a ventilátoru integrace hlásí stav chladicího okruhu
 - **výkon kompresoru** v procentech;
 - **teplota vnitřního výměníku, venkovního výměníku a kompresoru**;
 - **teplota venku**, z teploměru venkovní jednotky;
-- **odmrazování** — přestávka v topení, zatímco venkovní jednotka rozpouští led.
+- **odmrazování** — přestávka v topení, zatímco venkovní jednotka rozpouští led;
+- **kód poruchy** — kód, který jednotka hlásí při poruše, 0, dokud je vše v pořádku.
 
 Díky tomu jsou vidět skutečné starty kompresoru. Právě starty jednotku opotřebovávají a
 zvyšují spotřebu elektřiny, a přitom z teploty vzduchu se o nich dá jen hádat.
@@ -174,6 +179,13 @@ Jednotky se v síti najdou automaticky: vyberte tu svou ze seznamu a pojmenujte 
 jednotka mlčí (jiná podsíť, router filtruje broadcasty), zadejte její adresu ručně:
 dotaz mířený na jedinou adresu projde a MAC se přečte přímo ze zařízení.
 
+<details>
+<summary>Snímek obrazovky: přidání jednotky</summary>
+
+![Formulář pro přidání ukazuje jednotky nalezené v síti; jednotku, která v seznamu chybí, přidáte podle adresy.](images/add-cs.png)
+
+</details>
+
 Jakmile je přidaná jedna jednotka, ostatní už dialog nepotřebují. Integrace při každém
 spuštění prohledá síť a nalezené jednotky zobrazí v části **Zjištěno** na stránce
 Zařízení a služby, kde stačí každou pojmenovat. Objeví se tam i jednotka, která se
@@ -201,6 +213,18 @@ nastavovala. Formulář pak nabídne dvě cesty:
 
 S firmwarem 52xxx funguje i odpojit jednotku na minutu od napájení a přidat ji znovu.
 
+Modul, který neodpovídá ani jedním ze způsobů výše, je stále dosažitelný přes Bluetooth.
+Modul svázaný s aplikací AUX Home tam přijme relaci od kohokoli — klíč relace stráží
+firmware, nikoli tajemství — a odemkne ovládání pro přístupový kód, který AUX Home
+vyjmenovává. Když přístupový kód neotevře po síti žádnou relaci a modul je vidět
+Bluetoothem Home Assistant, jednotka se přidává přes Bluetooth: od té doby se dotazuje
+přes spojení Bluetooth, které mezi dotazy zůstává otevřené, a záznam potřebuje modul
+viditelný přes Bluetooth při startu Home Assistant. V Home Assistant bez vlastního
+Bluetooth to zařídí ESP32 v roli Bluetooth proxy poblíž jednotky. S firmwarem 62018
+touto cestou podle hlášení majitele funguje stav i příkazy; jestli funguje u vaší
+jednotky, nebo ne, napište do
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+
 ### Jednotka, která ještě není na Wi-Fi — přes Bluetooth
 
 Novější modul s Bluetooth (firmware 62xxx a moduly AUX Home) dokáže nastavit sám Home
@@ -208,20 +232,20 @@ Assistant, bez jakékoli aplikace výrobce:
 
 1. Přepněte jednotku dálkovým ovladačem do režimu nastavení Wi-Fi, tak jak o to žádá
    aplikace výrobce při přidávání jednotky.
-2. Home Assistant ji zaslechne přes svůj adaptér Bluetooth nebo Bluetooth proxy a nabídne
+2. Home Assistant ji zachytí přes svůj adaptér Bluetooth nebo Bluetooth proxy a nabídne
    ji v části **Zjištěno** — nebo ji vyberte v seznamu formuláře, kde je označená
    „Bluetooth: zatím není ve Wi-Fi“.
 3. Zadejte název, síť 2,4 GHz a její heslo.
 
 Modul odpoví svým přístupovým kódem, připojí se k síti a integrace ho přidá, jakmile se
-v ní objeví — nebo se zeptá na jeho adresu, když ho Home Assistant za routerem neslyší.
+v ní objeví — nebo se zeptá na jeho adresu, když ho Home Assistant za routerem nezachytí.
 Modul zůstává bez jakéhokoli účtu výrobce a později ho lze přidat i do aplikace AUX Home.
 Některý firmware dá modulu nový přístupový kód, když ho nastavuje aplikace; AirCore si
 ho pak od modulu vyžádá, a pokud si ho aplikace vzala dřív, jednotka se přidá znovu přes
 **Přihlásit se do AUX Home a získat ho odtud**.
 
-Nastavení přes Bluetooth zatím nebylo potvrzeno na skutečné jednotce: ať funguje, nebo
-ne, napište to prosím do
+Nastavení přes Bluetooth už fungovalo na modulu s firmwarem 62018: přijal síť a vydal
+svůj přístupový kód. Jestli funguje u vaší jednotky, nebo ne, napište do
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Za routerem
@@ -232,7 +256,7 @@ novějšího modulu se ptá i na MAC adresu: klíč spojení se z ní odvozuje a
 nic neprozradí. Najdete ji v seznamu klientů routeru.
 
 Když se adresa takové jednotky změní, nic ji nenajde. Otevřete tři tečky vedle ní na
-stránce integrace, zvolte **Přenastavit** a zadejte novou adresu: formulář ověří,
+stránce integrace, zvolte **Překonfigurovat** a zadejte novou adresu: formulář ověří,
 že na ní odpovídá stejná jednotka.
 
 ## Když jednotku nelze přidat
@@ -241,10 +265,12 @@ stránce integrace, zvolte **Přenastavit** a zadejte novou adresu: formulář o
 |---|---|
 | Zařízení neodpovídá | Na dotaz nic neodpovědělo. Mezi jednotkou a Home Assistant musí procházet port UDP 80 (starší modul) nebo TCP 12416 (novější); úspěšný ping to nedokazuje. |
 | …zatím není podporován | Odpovědělo zařízení Broadlink, ale AirCore jeho typ zatím neumí dekódovat. Co odpovědělo, je v protokolu, ve varování začínajícím `AirCore: device type`: založte prosím issue [„Another device“](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) s tímto řádkem a modelem. |
+| Modul odmítá místní ovládání: je zamčený v aplikaci výrobce | Aplikace, ve které byla jednotka nastavena, zamkla její modul a ten pak nikoho jiného nepustí. Znovu přidejte jednotku do AC Freedom a nastavení přerušte, jakmile se připojí k síti, dřív než se aplikace zeptá na místnost; nebo zrušte zámek v aplikaci BroadLink (otevřete jednotku, … vpravo nahoře, «Lock device»). |
 | …nedovolil integraci jednotku přečíst | Novější modul přijal spojení a pak už nic neodpověděl. Pokud jste MAC zadali ručně, zkontrolujte ji; jinak prosím založte issue s ladicím protokolem. |
 | Modul tento přístupový kód nepřijal | Zadaný přístupový kód nepatří modulu: zkontrolujte ho a zkuste to znovu. |
 | Modul nepřijal přístupový kód z cloudu AUX Home · Jednotka nepřijala přístupový kód, který sama poskytla přes Bluetooth | Modul odmítl přístupový kód, který by měl znát: založte prosím issue s ladicím protokolem. |
-| AUX Home odmítl e-mail nebo heslo | Zkontrolujte je a také, zda je zvolena země, ve které byl účet vytvořen. |
+| AUX Home odmítl e-mail nebo heslo | Zkontrolujte je: jsou to tytéž údaje, kterými se přihlašujete do aplikace AUX Home. AirCore hledá účet na všech regionálních serverech; země jen určuje, na který se obrátí jako první. |
+| AUX Home odmítl přihlášení: … | Formulář ukáže důvod, který uvedl server. Účet vytvořený telefonním číslem, přes Google nebo Facebook nejprve potřebuje heslo nastavené v aplikaci AUX Home; po neúspěšných pokusech se jednou přihlaste v aplikaci a zkuste to znovu. |
 | Tento účet nemá žádnou klimatizaci s touto MAC adresou | Přihlaste se účtem, do kterého je jednotka přidána (sdílená jednotka se počítá). |
 | Jednotka síť převzala, ale přístupový kód si nechala | Jednotka nebyla v režimu nastavení. Resetujte její Wi-Fi dálkovým ovladačem a zkuste to znovu. |
 
@@ -253,46 +279,63 @@ síti odpovídat, jakmile je jednotka přidána do aplikace. Majitelé hlásí, 
 smažte jednotku v aplikaci, resetujte její modul Wi-Fi a projděte párování v aplikaci jen
 do chvíle, kdy se jednotka připojí k síti Wi-Fi, bez dokončení kroku „přidat zařízení“.
 
-Chcete-li vidět každý krok spojení, zapněte ladicí protokolování, zkuste to znovu a
-podívejte se do protokolu:
+Chcete-li vidět každý krok připojení při přidávání jednotky, zapněte ladicí protokol bez
+restartu: v Nástrojích pro vývojáře → Akce přepněte do režimu YAML a spusťte:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Pak to zkuste znovu a podívejte se do protokolu. U již přidané jednotky totéž dělá
+**Ladicí protokol (každý krok a surové rámce)** v možnostech integrace, kde se také
+vypíná.
 
 Přístupový kód modulu se do protokolu nikdy nezapisuje; MAC ano — zamaskujte ji, pokud
 protokol zveřejňujete.
 
 ## Možnosti
 
-Tlačítko „Nastavit“ u integrace:
+Tlačítko „Konfigurovat“ u integrace:
 
 | Možnost | Výchozí | Proč |
 |---|---|---|
-| Dotazování nastavení, sekundy | 30 | režim, cílová teplota a ventilátor se mění zřídka |
-| Dotazování senzorů, sekundy | 30 | teplota a kompresor přicházejí v samostatném požadavku |
+| Interval dotazování nastavení, sekundy | 30 | režim, cílová teplota a ventilátor se mění zřídka |
+| Interval dotazování senzorů, sekundy | 30 | teplota a kompresor přicházejí v samostatném požadavku |
 | Senzory, spínače a omezení výkonu | zapnuto | vypnutí ponechá jen entitu climate |
 | Časový limit odpovědi, sekundy | 5 | zvyšte ho, pokud je jednotka daleko od přístupového bodu |
-| Ladicí režim (zapisovat surové pakety) | vypnuto | zapisuje do protokolu surové rámce každého dotazování, bez potřeby ladicího protokolování |
+| Ladicí protokol (každý krok a surové rámce) | vypnuto | hned zapisuje do protokolu každý krok AirCore a surové rámce každého dotazu, bez configuration.yaml a bez restartu; po vypnutí je protokol jako dřív |
+| Znovu nabízet funkce, které jednotka odmítla | vypnuto | objeví se, jakmile jednotka odmítla funkci, viz níže |
 
 ## Entity
 
 Jedno zařízení na klimatizaci:
 
-- **climate** — režimy (chlazení, topení, odvlhčování, ventilátor, auto), cílová teplota s
-  krokem 0,5°, rychlosti ventilátoru (auto, nízká, střední, vysoká, tichá, turbo), svislé
-  lamely (kmitání, auto a pět pevných poloh) a vodorovné kmitání (zap./vyp.);
+- **climate** — režimy (chlazení, topení, odvlhčování, pouze ventilátor, auto), cílová
+  teplota s krokem 0,5°, rychlosti ventilátoru (auto, nízká, střední, vysoká, tichá,
+  turbo), svislé lamely (kmitání, auto a pět pevných poloh) a vodorovné kmitání
+  (zap./vyp.);
 - **senzory** — teplota vzduchu, teplota vnitřního výměníku, výkon kompresoru, venkovní
   teplota, teplota venkovního výměníku, teplota kompresoru a pro historii také režim,
   cílová teplota, rychlost ventilátoru a obě kmitání;
 - **binární senzory** — chod kompresoru, odmrazování;
-- **spínače** — displej, noční režim, úsporný režim, ionizátor, samočištění, vysušení po
+- **diagnostický senzor** — kód poruchy;
+- **spínače** — displej, noční režim, úsporný režim, ionizátor, samočištění, dosušení po
   vypnutí, teploměr v ovladači (iFeel), přídavné topení, omezení výkonu;
+- **spínače funkcí, které má jen málo modelů** — dětský zámek, komfortní proudění,
+  chlazení bez průvanu, čerstvý vzduch, detekce přítomnosti, ukazatel kvality vzduchu
+  (kontrolka modelu s modulem čerstvého vzduchu, která ukazuje, jak čistý je vzduch);
+  jednotka bez některé z nich ji odmítne, viz níže;
+- **tlačítko** — zkontrolovat funkce;
 - **číslo** — úroveň omezení výkonu.
 
+<details>
+<summary>Snímek obrazovky: stránka zařízení</summary>
+
 ![Stránka zařízení jednotky.](images/device-cs.png)
+
+</details>
 
 **Teploměry venkovní jednotky** mají invertorové jednotky. Jednotka, která je nemá, na
 jejich místě nic neposílá a senzor zůstává prázdný. Několik minut po vypnutí jednotky se
@@ -304,7 +347,7 @@ stoupá; dvě místnosti se mohou lišit o deset stupňů, protože každý senz
 hodnotu své jednotky.
 
 **Úsporný režim** je tlačítko ECO na dálkovém ovladači. Jednotka ho přijme při chlazení;
-při topení a v režimu ventilátoru spínač sama zase vypne.
+při topení a v režimu pouze ventilátor spínač sama zase vypne.
 
 **Přídavné topení** je elektrický ohřívač, který mají některé jednotky vedle tepelného
 čerpadla. Jednotka ho drží zapnutý jen v režimu topení: v jakémkoli jiném režimu nebo ve
@@ -316,27 +359,46 @@ plného výkonu, od 30 do 100 %. Volba úrovně omezení zapne; po vypnutí omez
 teploty. Ne každá invertorová jednotka ho má: z jednotek, na kterých se zkoušelo,
 jednotka AUX omezení drží a jednotky Zanussi ho zahodí a spínač zase vypnou.
 
-**Funkce bez vlastního ovládacího prvku** — dětský zámek, komfortní proudění, stupně
-Fahrenheita na displeji — zůstávají tak, jak je nastavil ovladač nebo aplikace: příkaz z
-Home Assistant posílá bity, pro které nemá název, zpět beze změny.
+**Funkce bez vlastního ovládání** — stupně Fahrenheita na displeji, hodiny jednotky a
+ostatní — zůstávají tak, jak je nastavil ovladač nebo aplikace: příkaz z Home Assistant
+posílá bity, které zde nemají jméno, zpět beze změny.
 
 Stránka zařízení ukazuje i verzi firmwaru modulu Wi-Fi, pokud ji modul hlásí.
 
 ### Když jednotce chybí funkce
 
-Jednotky se liší: jedna nemá ionizátor, jiná elektrický ohřívač, neinvertorová jednotka
-nemá ve venkovní části teploměry. Protokol neříká, které funkce jednotka má, proto každá
-jednotka dostane úplnou sadu entit a chybějící funkce se projeví takto:
+Jednotky se liší: jedna nemá ionizátor, jiná elektrické topení, jednotka bez invertoru
+nemá teploměry ve venkovní jednotce. Protokol neříká, jaké funkce jednotka má, proto
+každá dostane všechny entity a AirCore je sám zužuje:
 
-- **Spínač** příkaz přijme a během několika sekund, nejpozději při dalším dotazování
-  nastavení, se vrátí do vypnuto: jednotka zahodí, co neumí, a integrace ukazuje, co
-  jednotka hlásí. **Úroveň omezení výkonu** pak ukazuje „Neznámý“. Žádná chyba se
-  nezobrazí, protože jednotka odpověděla, a nic jiného se na ní nezmění.
-- **Funkce, která se nehodí k aktuálnímu režimu,** vypadá stejně: úsporný režim při
-  topení, přídavné topení mimo topení, noční režim v režimu ventilátoru nebo odvlhčování.
-  Než usoudíte, že ji jednotka nemá, vyzkoušejte ji v jejím vlastním režimu.
-- **Senzor, za kterým není teploměr,** zůstává prázdný nebo ukazuje hodnotu, která se
-  nikdy nemění. **Odmrazování** zůstává vypnuté u jednotky, která nikdy neodmrazuje.
+- **Funkci, která neodpovídá stavu jednotky,** nelze zapnout a Home Assistant řekne proč:
+  úsporný režim jen při chlazení a ne spolu s omezením výkonu, přídavné topení jen při
+  topení, noční režim jen při chlazení, odvlhčování a topení, komfortní proudění ne při
+  topení a ne v automatickém režimu, chlazení bez průvanu jen při chlazení, samočištění
+  jen u vypnuté jednotky, ionizátor, iFeel, dětský zámek a detekce přítomnosti jen u
+  běžící a se zapnutým dětským zámkem nic kromě něj. Ukazatel kvality vzduchu funguje jen
+  se zapnutým čerstvým vzduchem. Spínač zůstane, jak je. Automatizace nejprve přepne
+  režim, nebo to udělá ve stejné akci.
+- **Funkce, kterou jednotka nemá,** se pozná hned: po zapnutí funkce AirCore jednotku
+  během několika sekund dvakrát přečte a funkce, kterou jednotka zahodila, se stane
+  nedostupnou; oznámení řekne, která a na které jednotce. Pokud ji jednotka později sama
+  nahlásí jako zapnutou, třeba z dálkového ovladače, je znovu nabízena; **Znovu nabízet
+  funkce, které jednotka odmítla** v možnostech to vše zapomene.
+- **Zkontrolovat funkce** na stránce zařízení to zjistí najednou: zapne a hned vypne
+  každou funkci, která odpovídá aktuálnímu režimu, a zapamatuje si, co jednotka podrží.
+  Zapnutí/vypnutí a režim zůstanou, jak jsou, takže funkci jiného režimu zkontrolujete
+  dalším stiskem v tom režimu; samočištění se vynechává, protože spouští cyklus, který
+  zamrazí vnitřní výměník. Jednotka při každém příkazu pípne. Funkce, kterou jednotka
+  nahlásila jako zapnutou, se nikdy nepovažuje za chybějící.
+- **Senzor bez teploměru** zůstává prázdný nebo ukazuje hodnotu, která se nikdy nemění.
+  **Odmrazování** zůstává vypnuté u jednotky, která nikdy neodmrazuje.
+
+<details>
+<summary>Snímek obrazovky: výsledek „Zkontrolovat funkce“</summary>
+
+![Oznámení „Zkontrolovat funkce“: které funkce jednotka má, které jí chybí a jsou nyní skryté a které se v tomto režimu nekontrolovaly.](images/check-cs.png)
+
+</details>
 
 Entitu, kterou vaše jednotka nevyužije, můžete na stránce zařízení zakázat. Když ji
 necháte, nic nezkazí.
@@ -589,13 +651,16 @@ Stejný pomocník v režimu `time` ukáže, kolik hodin kompresor dnes běžel.
 ## Soukromí a síť
 
 - **Běžný provoz je místní.** Dotazování a příkazy jdou jen mezi Home Assistant a
-  jednotkou, přes místní síť. Nic se neposílá do žádného cloudu.
-- **Na cloud AUX Home se integrace obrátí jednou**, a jen pokud se sami rozhodnete přihlásit, když
-  novější modul přístupový kód nevydá. E-mail a heslo jdou na server AUX kvůli tomuto
-  jednomu požadavku a neukládají se.
-- **Bluetooth se používá jen během nastavování jednotky** přes něj. Síť Wi-Fi a její
-  heslo jdou do modulu přes Bluetooth; Home Assistant neuchovává ani jedno. Modul
-  dostane také adresy cloudu AUX Home, které by stejně používal.
+  jednotkou, přes místní síť nebo Bluetooth. Nic se neposílá do žádného cloudu.
+- **Na cloud AUX Home se integrace obrátí jednou**, a jen pokud se sami rozhodnete
+  přihlásit, když novější modul přístupový kód nevydá. E-mail a heslo jdou na server AUX
+  kvůli tomuto jednomu požadavku a neukládají se. AirCore není produkt AUX: AUX může svůj
+  cloud kdykoli změnit a tento způsob pak může přestat fungovat. Místní ovládání na něm
+  nezávisí.
+- **Bluetooth se používá ke dvěma věcem**: k nastavení jednotky a k ovládání jednotky,
+  která byla přes Bluetooth přidána. Při nastavování jdou síť Wi-Fi a její heslo do
+  modulu přes Bluetooth; Home Assistant neuchovává ani jedno. Modul dostane také adresy
+  cloudu AUX Home, které by stejně používal.
 - **Co se ukládá**: adresa, MAC a u novějšího modulu jeho přístupový kód, v konfigurační
   položce jednotky. Diagnostika vynechává adresu, MAC i přístupový kód.
 
@@ -604,7 +669,7 @@ ji ovládat, s touto integrací i bez ní. Viz [SECURITY.md](../SECURITY.md).
 
 ## Odebrání
 
-Nastavení → Zařízení a služby → **AirCore** → tři tečky vedle jednotky → „Smazat“.
+Nastavení → Zařízení a služby → **AirCore** → tři tečky vedle jednotky → „Odstranit“.
 Entity a zařízení zmizí spolu s položkou. Jednotka sama nic neztratí: integrace na ní
 neukládá žádná nastavení a nevyžaduje žádné odpárování.
 
@@ -660,3 +725,7 @@ to, co pomůže. Jak připravit testy, překlady a všechno ostatní, najdete v
 ## Licence
 
 MIT
+
+AirCore je nezávislý projekt, který nevytváří, neschvaluje ani nepodporuje Broadlink, AUX
+ani výrobci jednotek. Jejich názvy slouží jen k tomu, aby bylo jasné, s jakými zařízeními
+a aplikacemi funguje.

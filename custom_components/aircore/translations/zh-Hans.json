@@ -58,7 +58,7 @@
       },
       "wifi": {
         "title": "设置设备的 Wi-Fi",
-        "description": "MAC 为 {mac} 的设备处于配置模式，正在等待网络。Home Assistant 通过 Bluetooth 将网络发送给它并获取其访问码；随后设备加入网络，通过本地网络访问。之后仍可将其添加到 AUX Home 应用。网络必须为 2.4 GHz。",
+        "description": "MAC 为 {mac} 的设备处于配网模式，正在等待网络。Home Assistant 通过蓝牙将网络发送给它并获取其访问码；随后设备加入网络，通过本地网络访问。之后仍可将其添加到 AUX Home 应用。网络必须为 2.4 GHz。",
         "data": {
           "name": "名称",
           "ssid": "网络名称（SSID）",
@@ -82,31 +82,39 @@
     },
     "error": {
       "cannot_connect": "设备无响应：请检查地址、设备是否在线，以及 Home Assistant 能否访问 UDP 端口 80。较新的 AUX 模块则通过 TCP 端口 12416 访问。",
+      "module_locked": "模块拒绝本地控制：它已在厂商应用中被锁定。请在 AC Freedom 中重新添加设备，并在其连上网络后、应用询问房间之前立即停止设置——或在 BroadLink 应用中打开该设备，点击右上角的 …，关闭「Lock device」。然后重试。",
       "unsupported_device": "此地址上有一台 Broadlink 设备响应，但其类型 {devtype} 尚不受支持。其响应已写入 Home Assistant 日志中以“AirCore: device type”开头的一行。请在 GitHub 上提交“Another device” issue，附上该行和设备型号：支持正是基于此类报告开发的。",
       "no_session": "此地址上有一个较新的 AUX 模块响应，但它不允许集成读取设备。如果 MAC 地址是手动输入的，请检查。否则请为该集成启用调试日志，重试并在 issue 中提交日志。",
       "invalid_mac": "这不是 MAC 地址：需要十二位十六进制数字，例如 34:8e:89:00:00:00",
       "invalid_passcode": "这不是访问码：需要十个字符或二十位十六进制数字",
-      "typed_passcode_refused": "模块未接受此访问码。请检查后重试。",
-      "cloud_passcode_refused": "模块未接受来自 AUX Home 云端的访问码。请为该集成启用调试日志，重试并在 issue 中提交日志。",
-      "invalid_auth": "AUX Home 拒绝了电子邮件或密码。请确认所选国家/地区与创建账户时的一致。",
+      "typed_passcode_refused": "模块无论通过网络还是蓝牙都未接受此访问码。请检查后重试。",
+      "cloud_passcode_refused": "模块无论通过网络还是蓝牙都未接受来自 AUX Home 云端的访问码。请为该集成启用调试日志，重试并在 issue 中提交日志。",
+      "invalid_auth": "AUX Home 拒绝了电子邮件或密码。请检查它们：应与登录 AUX Home 应用时使用的相同。",
+      "cloud_refused": "AUX Home 拒绝了登录：{cloud_message}。用手机号、Google 或 Facebook 创建的账户在 AUX Home 应用中设置密码之前没有密码。多次尝试失败后，云端可能要求图片验证：请先在应用中登录一次，然后重试。",
       "account_locked": "尝试次数过多，AUX Home 已锁定该账户。请稍后再试。",
       "unit_not_on_account": "此账户中没有该 MAC 地址的空调。请使用添加了该设备的账户登录。",
       "no_cloud_passcode": "设备在此账户中，但 AUX Home 云端没有列出它的访问码。请附上调试日志报告此问题。",
       "cloud_unreachable": "无法访问 AUX Home 云端。请检查 Home Assistant 的互联网连接后重试。",
       "invalid_wifi": "网络名称须为 1 到 32 个字符，密码最多 64 个字符",
-      "bluetooth_unreachable": "Home Assistant 已无法通过 Bluetooth 检测到该设备。请将 Bluetooth 适配器或代理移近，重新让设备进入配置模式后重试。",
-      "bluetooth_failed": "设备未通过 Bluetooth 接收网络。请重新让设备进入配置模式后重试；如果仍然失败，请为该集成启用调试日志。",
-      "bluetooth_no_passcode": "设备已接收网络，但未提供访问码：它当时不在配置模式。请按照 AUX Home 应用添加设备时的要求，用遥控器重置其 Wi-Fi，然后重试。",
-      "bluetooth_passcode_refused": "设备未接受它自己通过 Bluetooth 提供的访问码。请为该集成启用调试日志，重试并在 issue 中提交日志。",
-      "another_unit": "此地址上响应的是另一台空调。请输入这台空调的地址。"
+      "bluetooth_unreachable": "Home Assistant 已无法通过蓝牙检测到该设备。请将蓝牙适配器或代理移近，重新让设备进入配网模式后重试。",
+      "bluetooth_failed": "设备未通过蓝牙接收网络。请重新让设备进入配网模式后重试；如果仍然失败，请为该集成启用调试日志。",
+      "bluetooth_no_passcode": "设备已接收网络，但未提供访问码：它当时不在配网模式。请按照 AUX Home 应用添加设备时的要求，用遥控器重置其 Wi-Fi，然后重试。",
+      "bluetooth_passcode_refused": "设备未接受它自己通过蓝牙提供的访问码。请为该集成启用调试日志，重试并在 issue 中提交日志。",
+      "another_unit": "此地址上响应的是另一台空调。请输入这台空调的地址。",
+      "passcode_refused_no_bluetooth": "模块未通过网络接受访问码，而 Home Assistant 没有蓝牙可用来在那里尝试。绑定到 AUX Home 应用的模块只通过蓝牙接受访问码：如果访问码正确，请为 Home Assistant 在设备附近配备蓝牙适配器或 ESP32 蓝牙代理，然后重试。",
+      "passcode_refused_bluetooth_unreached": "模块未通过网络接受访问码，而 Home Assistant 也无法通过蓝牙连接到模块来在那里尝试。绑定到 AUX Home 应用的模块只通过蓝牙接受访问码：如果访问码正确，请将蓝牙适配器或 ESP32 蓝牙代理移近设备，确认模块出现在蓝牙集成中，然后重试。"
     },
     "abort": {
       "already_configured": "此设备已添加。如果其地址已更改，将保存新地址",
       "cannot_connect": "设备无响应",
+      "module_locked": "模块拒绝本地控制：它已在厂商应用中被锁定。请在 AC Freedom 中重新添加设备，并在其连上网络后、应用询问房间之前立即停止设置——或在 BroadLink 应用中打开该设备，点击右上角的 …，关闭「Lock device」。然后重试。",
       "no_session": "此地址上有一个较新的 AUX 模块响应，但它不允许集成读取设备。如果 MAC 地址是手动输入的，请检查。否则请为该集成启用调试日志，重试并在 issue 中提交日志。",
       "not_supported": "此 Broadlink 设备不是空调模块",
       "bound_to_app": "此设备已在 AUX Home 应用中设置，将改为在网络中被发现",
-      "reconfigure_successful": "地址已更改。"
+      "reconfigure_successful": "地址已更改。",
+      "reconfigure_bluetooth": "此设备通过其模块的蓝牙地址访问，该地址不会改变：这里没有需要更改的内容。",
+      "passcode_refused_no_bluetooth": "模块未通过网络接受访问码，而 Home Assistant 没有蓝牙可用来在那里尝试。绑定到 AUX Home 应用的模块只通过蓝牙接受访问码：如果访问码正确，请为 Home Assistant 在设备附近配备蓝牙适配器或 ESP32 蓝牙代理，然后重试。",
+      "passcode_refused_bluetooth_unreached": "模块未通过网络接受访问码，而 Home Assistant 也无法通过蓝牙连接到模块来在那里尝试。绑定到 AUX Home 应用的模块只通过蓝牙接受访问码：如果访问码正确，请将蓝牙适配器或 ESP32 蓝牙代理移近设备，确认模块出现在蓝牙集成中，然后重试。"
     },
     "progress": {
       "join": "MAC 为 {mac} 的设备正在加入网络，最多需要两分钟。"
@@ -120,9 +128,11 @@
           "scan_interval_state": "设置轮询间隔（秒）",
           "scan_interval_sensor": "传感器轮询间隔（秒）",
           "extra_sensors": "传感器、开关和功率限制",
-          "debug_packets": "调试模式（记录原始数据包）",
-          "timeout": "响应超时（秒）"
-        }
+          "debug_packets": "调试日志（每个步骤和原始数据帧）",
+          "timeout": "响应超时（秒）",
+          "forget_refused": "重新提供设备拒绝的功能"
+        },
+        "description": "设备拒绝的功能显示为不可用：{refused}。"
       }
     }
   },
@@ -136,6 +146,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "name": "故障代码"
+      },
       "compressor_load": {
         "name": "压缩机输出"
       },
@@ -156,7 +169,7 @@
           "cool": "制冷",
           "dry": "除湿",
           "heat": "制热",
-          "fan_only": "送风"
+          "fan_only": "仅送风"
         }
       },
       "fan_speed": {
@@ -210,22 +223,40 @@
         "name": "节能模式"
       },
       "health": {
-        "name": "负离子"
+        "name": "健康（负离子）"
       },
       "clean": {
         "name": "自清洁"
       },
       "mildew": {
-        "name": "关机后干燥"
+        "name": "防霉干燥"
       },
       "ifeel": {
-        "name": "遥控器温度计"
+        "name": "iFeel（遥控器测温）"
       },
       "aux_heat": {
         "name": "电辅热"
       },
       "power_limit": {
         "name": "功率限制"
+      },
+      "child_lock": {
+        "name": "童锁"
+      },
+      "comfort_wind": {
+        "name": "舒适风"
+      },
+      "windless": {
+        "name": "无风感制冷"
+      },
+      "fresh_air": {
+        "name": "新风"
+      },
+      "presence": {
+        "name": "人体感应"
+      },
+      "air_quality_light": {
+        "name": "空气质量灯"
       }
     },
     "climate": {
@@ -268,6 +299,11 @@
       "power_limit": {
         "name": "功率限制等级"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "检查功能"
+      }
     }
   },
   "exceptions": {
@@ -279,13 +315,43 @@
     },
     "read_failed": {
       "message": "无法读取空调：{error}"
+    },
+    "check_running": {
+      "message": "功能检查已在进行中。"
+    },
+    "check_started": {
+      "message": "{name}：正在检查功能。适合当前模式的每项功能会被打开后立即关闭，设备每收到一条命令都会蜂鸣。最多需要两分钟。"
+    },
+    "check_finished": {
+      "message": "{name}：检查完成。\n\n有：{has}。\n没有，现已隐藏：{lacks}。\n此模式下未检查：{unchecked}。\n\n要检查其他模式的功能，请在该模式下再次按“检查功能”。集成选项中的“重新提供设备拒绝的功能”可恢复已隐藏的功能。"
+    },
+    "check_failed": {
+      "message": "{name}：检查已停止，设备没有响应：{error}"
+    },
+    "function_refused": {
+      "message": "{name} 未接受“{function}”：它没有此功能，因此其开关已隐藏。如有误，集成选项中的“重新提供设备拒绝的功能”可将其恢复。"
+    },
+    "needs_power_on": {
+      "message": "“{function}”仅在空调运行时可用。请先开机。"
+    },
+    "needs_power_off": {
+      "message": "“{function}”仅在空调关机时可用。"
+    },
+    "needs_mode": {
+      "message": "“{function}”仅在以下模式可用：{modes}。"
+    },
+    "not_with": {
+      "message": "“{other}”开启时，“{function}”不可用。"
+    },
+    "needs_other": {
+      "message": "“{function}”仅在“{other}”开启时可用。"
     }
   },
   "selector": {
     "unit_list": {
       "options": {
         "manual": "手动输入地址",
-        "not_on_wifi": "Bluetooth：尚未连接 Wi-Fi"
+        "not_on_wifi": "蓝牙：尚未连接 Wi-Fi"
       }
     }
   }

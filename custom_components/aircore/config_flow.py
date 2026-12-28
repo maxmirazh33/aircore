@@ -24,7 +24,7 @@ from homeassistant.helpers.selector import (
 )
 from homeassistant.helpers.translation import async_get_translations
 
-from .aplus import AcPasscodeError, Probed, make_device
+from .aplus import AcPasscodeError, AcSessionLost, Probed, make_device
 from .aplus import discover as discover_aplus
 from .aplus import probe as probe_aplus
 from .auxhome import (
@@ -34,22 +34,28 @@ from .auxhome import (
     AuxHomeError,
     AuxHomeLockedError,
     AuxHomeNoPasscode,
+    AuxHomeRefused,
     AuxHomeUnitMissing,
 )
 from .ble import (
     ADVERT_UUID,
+    NO_BLUETOOTH,
     AcBluetoothError,
     AcBluetoothNoPasscode,
+    BleAcDevice,
+    look_up,
     read_advert,
     set_up,
 )
 from .const import (
     AC_DEVICE_TYPES,
     APLUS_PORT,
+    CONF_COUNTED,
     CONF_DEBUG_PACKETS,
     CONF_DEVICE,
     CONF_DEVTYPE,
     CONF_EXTRA_SENSORS,
+    CONF_FORGET_REFUSED,
     CONF_HOST,
     CONF_MAC,
     CONF_NAME,
@@ -58,6 +64,7 @@ from .const import (
     CONF_SCAN_INTERVAL_SENSOR,
     CONF_SCAN_INTERVAL_STATE,
     CONF_TIMEOUT,
+    CONF_TRANSPORT,
     DEFAULT_DEBUG_PACKETS,
     DEFAULT_EXTRA_SENSORS,
     DEFAULT_PORT,
@@ -72,8 +79,9 @@ from .const import (
     MIN_TIMEOUT,
     SEARCH_QUIET,
     SEARCH_TIMEOUT,
+    TRANSPORT_BLE,
 )
-from .device import AcError, Found, discover, probe, research
+from .device import AcAuthError, AcError, AcLockedError, Found, discover, probe, research
 
 if TYPE_CHECKING:
     from homeassistant.components.bluetooth import BluetoothServiceInfoBleak
@@ -118,6 +126,8 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         # survive until the attempt that succeeds.
         self._passcode: bytes | None = None
         self._passcode_from: str | None = None
+        # What the AUX Home cloud said when it refused the sign-in, for the error of the form.
+        self._cloud_message = ""
         # A module that is not on WiFi yet: its Bluetooth address and the search for it on
         # the network once it has been told which one to join.
         self._ble_found: dict[str, BluetoothServiceInfoBleak] = {}
@@ -234,7 +244,10 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 try:
                     mac, passcode = await set_up(
-                        device, user_input[CONF_SSID], user_input.get(CONF_WIFI_PASSWORD, "")
+                        device,
+                        user_input[CONF_SSID],
+                        user_input.get(CONF_WIFI_PASSWORD, ""),
+                        self.hass.config.country or "",
                     )
                 except ValueError:
                     errors["base"] = "invalid_wifi"
@@ -375,11 +388,20 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @callback
     def _abort_if_known(self, host: str) -> None:
-        """Refuse a unit that is added already; it only gets the address it answered from."""
-        if self.unique_id is not None and (
-            entry := self.hass.config_entries.async_entry_for_domain_unique_id(
-                DOMAIN, self.unique_id
+        """Refuse a unit that is added already; it only gets the address it answered from.
+
+        A unit controlled over Bluetooth keeps its Bluetooth address: its module is still
+        on the network and answers there, but the address it answers from is not the one
+        the unit is reached at.
+        """
+        if (
+            self.unique_id is not None
+            and (
+                entry := self.hass.config_entries.async_entry_for_domain_unique_id(
+                    DOMAIN, self.unique_id
+                )
             )
+            and entry.data.get(CONF_TRANSPORT) != TRANSPORT_BLE
         ):
             self._move(entry, host)
         self._abort_if_unique_id_configured()
@@ -527,7 +549,14 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         await self.async_set_unique_id(mac)
         self._abort_if_known(host)
 
-        device = make_device(host, mac, port, passcode=self._passcode, devtype=devtype)
+        device = make_device(
+            host,
+            mac,
+            port,
+            passcode=self._passcode,
+            devtype=devtype,
+            searching=True,
+        )
         try:
             await device.authenticate()
         except AcError as err:
@@ -541,7 +570,25 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             # A newer module that took the connection and then kept silent is a report
             # worth filing, not a wrong address; a passcode the module did not hand out
             # itself is the first suspect.
-            if port != APLUS_PORT:
+            if isinstance(err, AcLockedError):
+                reason = "module_locked"
+            elif port == APLUS_PORT and self._passcode is not None:
+                # The passcode is known and the module would not take it over the
+                # network. Over Bluetooth it may still: the session key there is
+                # guarded by the firmware, not by the passcode, and the passcode
+                # unlocks the control.
+                made = await self._create_over_bluetooth(name, mac)
+                if isinstance(made, str):
+                    reason = made
+                elif made is not None:
+                    return made
+                else:
+                    reason = (
+                        f"{self._passcode_from}_passcode_refused"
+                        if self._passcode_from is not None
+                        else "no_session"
+                    )
+            elif port != APLUS_PORT:
                 reason = "cannot_connect"
             elif self._passcode_from is not None:
                 reason = f"{self._passcode_from}_passcode_refused"
@@ -557,9 +604,59 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         data = {CONF_HOST: host, CONF_MAC: mac, CONF_PORT: port, CONF_NAME: name}
         if device.passcode is not None:
             data[CONF_PASSCODE] = device.passcode.hex()
+        if device.counted:
+            data[CONF_COUNTED] = True
         if port != APLUS_PORT and devtype != DEVICE_TYPE:
             data[CONF_DEVTYPE] = devtype
         return self.async_create_entry(title=name, data=data)
+
+    async def _create_over_bluetooth(self, name: str, mac: str) -> ConfigFlowResult | str | None:
+        """Add a unit that takes its control over Bluetooth.
+
+        The entry, when the module took the passcode there; the error to show, when the
+        road could not be tried — no Bluetooth in Home Assistant, or the module out of
+        its reach; None, when the module refused the passcode over Bluetooth as well.
+        The module is looked up by its MAC, which is its Bluetooth address as well; the
+        passcode that is already known travels with the entry.
+        """
+        if self._passcode is None:
+            return None
+        raw = mac.replace(":", "").replace("-", "").lower()
+        address = ":".join(raw[at : at + 2] for at in range(0, len(raw), 2)).upper()
+        ble = look_up(self.hass, address)
+        if ble == NO_BLUETOOTH:
+            _LOGGER.debug("%s: Home Assistant has no Bluetooth that connects", mac)
+            return "passcode_refused_no_bluetooth"
+        if isinstance(ble, str):
+            _LOGGER.debug("%s: not seen over Bluetooth", mac)
+            return "passcode_refused_bluetooth_unreached"
+        device = BleAcDevice(ble, mac, self._passcode)
+        try:
+            await device.authenticate()
+        except AcSessionLost as err:
+            # The link broke on the way: the module said nothing about the passcode.
+            _LOGGER.debug("%s: not reached over Bluetooth: %s", mac, err)
+            return "passcode_refused_bluetooth_unreached"
+        except AcAuthError as err:
+            _LOGGER.debug("%s: not added over Bluetooth: %s", mac, err)
+            return None
+        except AcError as err:
+            _LOGGER.debug("%s: not reached over Bluetooth: %s", mac, err)
+            return "passcode_refused_bluetooth_unreached"
+        finally:
+            device.close()
+        _LOGGER.debug("%s: added over Bluetooth", mac)
+        return self.async_create_entry(
+            title=name,
+            data={
+                CONF_HOST: address,
+                CONF_MAC: mac,
+                CONF_PORT: APLUS_PORT,
+                CONF_NAME: name,
+                CONF_PASSCODE: self._passcode.hex(),
+                CONF_TRANSPORT: TRANSPORT_BLE,
+            },
+        )
 
     async def async_step_passcode(
         self, user_input: dict[str, Any] | None = None
@@ -628,7 +725,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 async_get_clientsession(self.hass), COUNTRIES.get(country, country)
             )
             try:
-                passcode = await client.passcode(
+                secrets = await client.secrets(
                     user_input[CONF_EMAIL], user_input[CONF_PASSWORD], self._mac
                 )
             except AuxHomeAuthError:
@@ -639,11 +736,14 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "unit_not_on_account"
             except AuxHomeNoPasscode:
                 errors["base"] = "no_cloud_passcode"
+            except AuxHomeRefused as err:
+                errors["base"] = "cloud_refused"
+                self._cloud_message = f"{err.message or 'no message'} (code {err.code})"
             except AuxHomeError as err:
                 _LOGGER.debug("AUX Home: %s", err)
                 errors["base"] = "cloud_unreachable"
             else:
-                self._passcode, self._passcode_from = passcode, CLOUD
+                self._passcode, self._passcode_from = secrets.passcode, CLOUD
                 return await self._create(
                     self._name, self._host, self._mac, self._port, self.async_step_aux_home
                 )
@@ -667,7 +767,7 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="aux_home",
             data_schema=schema,
             errors=errors,
-            description_placeholders={"mac": self._mac},
+            description_placeholders={"mac": self._mac, "cloud_message": self._cloud_message},
         )
 
     async def async_step_reconfigure(
@@ -680,6 +780,10 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
         unit: another one answering there is refused instead of taking over the entry.
         """
         entry = self._get_reconfigure_entry()
+        if entry.data.get(CONF_TRANSPORT) == TRANSPORT_BLE:
+            # Reached by its Bluetooth address, which does not change: there is nothing
+            # to enter, and an address on the network would cut the unit off.
+            return self.async_abort(reason="reconfigure_bluetooth")
         errors: dict[str, str] = {}
 
         if user_input is not None:
@@ -697,14 +801,17 @@ class BroadlinkAcConfigFlow(ConfigFlow, domain=DOMAIN):
                     host,
                     mac,
                     port,
-                    passcode=bytes.fromhex(passcode) if passcode else None,
+                    passcode=bytes.fromhex(passcode) if passcode is not None else None,
                     devtype=entry.data.get(CONF_DEVTYPE, DEVICE_TYPE),
                 )
                 try:
                     await device.authenticate()
                 except AcError as err:
                     _LOGGER.debug("%s: address not changed: %s", host, err)
-                    errors["base"] = "no_session" if port == APLUS_PORT else "cannot_connect"
+                    if isinstance(err, AcLockedError):
+                        errors["base"] = "module_locked"
+                    else:
+                        errors["base"] = "no_session" if port == APLUS_PORT else "cannot_connect"
                 else:
                     self._move(entry, host)
                     return self.async_abort(reason="reconfigure_successful")
@@ -731,8 +838,13 @@ class BroadlinkAcOptionsFlow(OptionsFlow):
     """Runtime options: polling rates, debugging, extra sensors."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        capabilities = coordinator.capabilities if coordinator is not None else None
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            chosen = dict(user_input)
+            if chosen.pop(CONF_FORGET_REFUSED, False) and capabilities is not None:
+                await capabilities.async_forget()
+            return self.async_create_entry(title="", data=chosen)
 
         options = self.config_entry.options
         interval = vol.All(int, vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL))
@@ -760,4 +872,20 @@ class BroadlinkAcOptionsFlow(OptionsFlow):
                 ): bool,
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema)
+        refused = sorted(capabilities.refused) if capabilities is not None else []
+        if refused:
+            schema = schema.extend({vol.Optional(CONF_FORGET_REFUSED, default=False): bool})
+        return self.async_show_form(
+            step_id="init",
+            data_schema=schema,
+            description_placeholders={"refused": await self._names(refused) or "—"},
+        )
+
+    async def _names(self, fields: list[str]) -> str:
+        """The functions as the device page names them, in the language of the user."""
+        strings = await async_get_translations(
+            self.hass, self.hass.config.language, "entity", [DOMAIN]
+        )
+        return ", ".join(
+            strings.get(f"component.{DOMAIN}.entity.switch.{field}.name", field) for field in fields
+        )

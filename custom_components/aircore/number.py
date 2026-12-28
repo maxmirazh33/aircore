@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import CONF_NAME, POWER_LIMIT_MAX, POWER_LIMIT_MIN
-from .entity import AcEntity
+from .entity import AcFunctionEntity
 
 # The unit serves one command at a time.
 PARALLEL_UPDATES = 1
@@ -23,7 +23,7 @@ async def async_setup_entry(
     async_add_entities([AcPowerLimit(coordinator, entry.entry_id, name)])
 
 
-class AcPowerLimit(AcEntity, NumberEntity):
+class AcPowerLimit(AcFunctionEntity, NumberEntity):
     """How far the compressor may go, in percent of its full output.
 
     The unit keeps the number only while the limit is switched on, so there is nothing
@@ -32,6 +32,7 @@ class AcPowerLimit(AcEntity, NumberEntity):
     """
 
     _attr_translation_key = "power_limit"
+    _function = "power_limit"
     _attr_native_min_value = POWER_LIMIT_MIN
     _attr_native_max_value = POWER_LIMIT_MAX
     _attr_native_step = 1

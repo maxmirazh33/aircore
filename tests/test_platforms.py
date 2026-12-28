@@ -4,6 +4,8 @@ from dataclasses import replace
 import logging
 from unittest.mock import patch
 
+from homeassistant.components.button import DOMAIN as BUTTON_DOMAIN
+from homeassistant.components.button import SERVICE_PRESS
 from homeassistant.components.climate import (
     ATTR_CURRENT_TEMPERATURE,
     ATTR_FAN_MODE,
@@ -41,15 +43,19 @@ from homeassistant.const import (
     STATE_UNKNOWN,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 import pytest
 
+from custom_components.aircore.capabilities import Capabilities
 from custom_components.aircore.climate import AcClimate
 from custom_components.aircore.const import (
     CONF_DEBUG_PACKETS,
     CONF_DEVTYPE,
     CONF_EXTRA_SENSORS,
+    CONF_FORGET_REFUSED,
     CONF_HOST,
     CONF_MAC,
     CONF_NAME,
@@ -243,15 +249,34 @@ async def test_switch_toggles_feature(hass: HomeAssistant, setup_integration, mo
 async def test_auxiliary_heat_is_written(
     hass: HomeAssistant, setup_integration, mock_device
 ) -> None:
-    """The switch is there for every unit and changes its own field of the state."""
+    """The switch is there for every unit; outside heating it says why it cannot be on."""
     assert hass.states.get("switch.air_conditioner_auxiliary_heat").state == STATE_OFF
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            SERVICE_TURN_ON,
+            {ATTR_ENTITY_ID: "switch.air_conditioner_auxiliary_heat"},
+            blocking=True,
+        )
 
-    await hass.services.async_call(
-        SWITCH_DOMAIN,
-        SERVICE_TURN_ON,
-        {ATTR_ENTITY_ID: "switch.air_conditioner_auxiliary_heat"},
-        blocking=True,
-    )
+    heating = bytearray(STATE_SAMPLE)
+    heating[0x0F] = (heating[0x0F] & 0b00011111) | (4 << 5)
+    with patch("custom_components.aircore.device.AcDevice.read_state", return_value=bytes(heating)):
+        await hass.services.async_call(
+            CLIMATE_DOMAIN,
+            SERVICE_SET_HVAC_MODE,
+            {ATTR_ENTITY_ID: CLIMATE, ATTR_HVAC_MODE: HVACMode.HEAT},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+        assert hass.states.get("switch.air_conditioner_auxiliary_heat").state == STATE_OFF
+
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            SERVICE_TURN_ON,
+            {ATTR_ENTITY_ID: "switch.air_conditioner_auxiliary_heat"},
+            blocking=True,
+        )
 
     assert mock_device.written[-1].aux_heat is True
 
@@ -501,18 +526,39 @@ async def test_changed_options_reload_the_entry(
     assert setup_integration.runtime_data.debug_packets is True
 
 
-async def test_debug_mode_logs_packets(
+async def test_debug_logging_follows_the_option(
     hass: HomeAssistant, setup_integration, mock_device, caplog
 ) -> None:
-    """In debug mode raw packets end up in the log — that is what reports rely on."""
-    coordinator = setup_integration.runtime_data
-    coordinator.debug_packets = True
+    """The option alone switches debug logging of the integration, raw frames included."""
+    logger = logging.getLogger("custom_components.aircore")
+    before = logger.level
 
-    with caplog.at_level(logging.DEBUG, logger="custom_components.aircore.coordinator"):
-        await coordinator.async_refresh()
+    hass.config_entries.async_update_entry(setup_integration, options={CONF_DEBUG_PACKETS: True})
+    await hass.async_block_till_done()
+    assert logger.level == logging.DEBUG
 
+    with caplog.at_level(logging.DEBUG, logger="custom_components.aircore"):
+        await setup_integration.runtime_data.async_refresh()
     assert STATE_SAMPLE.hex() in caplog.text
     assert SENSOR_WORKING.hex() in caplog.text
+
+    hass.config_entries.async_update_entry(setup_integration, options={CONF_DEBUG_PACKETS: False})
+    await hass.async_block_till_done()
+    assert logger.level == before
+
+
+async def test_unloading_gives_the_level_back(
+    hass: HomeAssistant, setup_integration, mock_device
+) -> None:
+    logger = logging.getLogger("custom_components.aircore")
+    logger.setLevel(logging.WARNING)
+    hass.config_entries.async_update_entry(setup_integration, options={CONF_DEBUG_PACKETS: True})
+    await hass.async_block_till_done()
+    assert logger.level == logging.DEBUG
+
+    await hass.config_entries.async_unload(setup_integration.entry_id)
+    assert logger.level == logging.WARNING
+    logger.setLevel(logging.NOTSET)
 
 
 async def test_temperature_and_mode_arrive_together(
@@ -607,3 +653,69 @@ async def test_temperatures_reach_the_state(hass: HomeAssistant, setup_integrati
 
     assert state.attributes[ATTR_TEMPERATURE] == 24.0
     assert state.attributes[ATTR_CURRENT_TEMPERATURE] is not None
+
+
+async def test_a_refused_function_is_offered_again_from_the_options(
+    hass: HomeAssistant, mock_config_entry, mock_device
+) -> None:
+    """A function the unit turned down is unavailable until the options forget it."""
+    await Capabilities(hass, MAC)._store.async_save({"refused": {"power_limit": True}})
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get("switch.air_conditioner_power_limit").state == STATE_UNAVAILABLE
+    assert hass.states.get("number.air_conditioner_power_limit_level").state == STATE_UNAVAILABLE
+    assert hass.states.get("switch.air_conditioner_display").state != STATE_UNAVAILABLE
+
+    result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
+    assert result["description_placeholders"] == {"refused": "Power limit"}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_FORGET_REFUSED: True}
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert CONF_FORGET_REFUSED not in mock_config_entry.options
+    assert hass.states.get("switch.air_conditioner_power_limit").state == STATE_OFF
+
+
+async def test_the_check_button_marks_what_the_unit_dropped(
+    hass: HomeAssistant, setup_integration, mock_device
+) -> None:
+    """The captured unit answers every reading the same, so it keeps nothing switched on."""
+    with patch("custom_components.aircore.coordinator.CHECK_PAUSE", 0):
+        await hass.services.async_call(
+            BUTTON_DOMAIN,
+            SERVICE_PRESS,
+            {ATTR_ENTITY_ID: "button.air_conditioner_check_functions"},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+
+    assert hass.states.get("switch.air_conditioner_child_lock").state == STATE_UNAVAILABLE
+    assert hass.states.get("switch.air_conditioner_power_limit").state == STATE_UNAVAILABLE
+    # Already on in the captured settings: the unit has it, nothing to switch.
+    assert hass.states.get("switch.air_conditioner_display").state == STATE_ON
+
+
+async def test_notifications_name_the_unit_as_the_device_page_does(
+    hass: HomeAssistant, setup_integration, mock_device
+) -> None:
+    """The name given on the device page, with the area, found within the entry."""
+    devices = dr.async_get(hass)
+    (device,) = dr.async_entries_for_config_entry(devices, setup_integration.entry_id)
+    area = ar.async_get(hass).async_create("Nursery")
+    devices.async_update_device(device.id, name_by_user="Wall unit", area_id=area.id)
+
+    with patch("custom_components.aircore.coordinator.CHECK_PAUSE", 0):
+        await hass.services.async_call(
+            BUTTON_DOMAIN,
+            SERVICE_PRESS,
+            {ATTR_ENTITY_ID: "button.air_conditioner_check_functions"},
+            blocking=True,
+        )
+        await hass.async_block_till_done()
+
+    notifications = hass.data["persistent_notification"]
+    assert any("Wall unit (Nursery)" in n["message"] for n in notifications.values())

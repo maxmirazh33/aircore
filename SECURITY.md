@@ -22,13 +22,15 @@ cannot be fixed on the Home Assistant side. Keep the units on a network you trus
 - **Newer module in setup mode, Bluetooth.** While a module waits to be set up, it takes
   a WiFi network from anyone in Bluetooth range and answers with its passcode. Setup mode
   ends when the module is set up or after half an hour.
+- **Newer module, control over Bluetooth.** The session opens for anyone in Bluetooth
+  range, and the passcode of the module unlocks the control.
 
 The details are in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ## What the integration does with data
 
-- **Polling and commands stay on the local network.** Nothing is sent to any cloud in
-  daily use.
+- **Polling and commands stay on the local network or the Bluetooth link to the unit.**
+  Nothing is sent to any cloud in daily use.
 - **The AUX Home cloud is asked once, and only on request.** When a newer module keeps its
   passcode back, the user may sign in to AUX Home in the form. The email and the password
   are sent to AUX's server over HTTPS for that one sign-in, used to read the passcode of

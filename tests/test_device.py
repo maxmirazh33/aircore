@@ -113,17 +113,26 @@ def test_outdoor_reading_beyond_the_possible_is_discarded(device):
 
 
 def test_defrost_is_read(device):
-    """Byte 12 tells that the outdoor unit is melting its ice: bit 5, on some units bit 3."""
+    """Bit 5 of byte 12 tells that the outdoor unit is melting its ice."""
     assert device.parse_sensor(SENSOR_WORKING, AcState()).defrost is False
 
-    for bit in (5, 3):
+    packet = bytearray(SENSOR_WORKING)
+    packet[0x0C] |= 1 << 5
+    assert device.parse_sensor(bytes(packet), AcState()).defrost is True
+
+    # Bit 3 is the indoor fan running, bit 7 the cleaning: neither is defrosting.
+    for bit in (3, 7):
         packet = bytearray(SENSOR_WORKING)
         packet[0x0C] |= 1 << bit
-        assert device.parse_sensor(bytes(packet), AcState()).defrost is True
+        assert device.parse_sensor(bytes(packet), AcState()).defrost is False
+
+
+def test_fault_code_is_read(device):
+    assert device.parse_sensor(SENSOR_WORKING, AcState()).fault_code == SENSOR_WORKING[0x1D]
 
     packet = bytearray(SENSOR_WORKING)
-    packet[0x0C] |= 0b10000000
-    assert device.parse_sensor(bytes(packet), AcState()).defrost is False
+    packet[0x1D] = 12
+    assert device.parse_sensor(bytes(packet), AcState()).fault_code == 12
 
 
 def test_coil_temperature_out_of_range_discarded(device):
@@ -314,7 +323,6 @@ def test_write_does_not_send_back_the_timer(device):
     """Echoing the timer of the remote would arm it again with every command."""
     device._authenticated = True
     reported = bytearray(STATE_SAMPLE)
-    reported[0x0B] |= 0b00000011
     reported[0x0D] |= 0b00000101
     reported[0x0E] |= 0b00011110
     reported[0x12] |= 0b01000000
@@ -324,10 +332,25 @@ def test_write_does_not_send_back_the_timer(device):
         asyncio.run(device.write_state(state))
         sent = send.call_args[0][1][2:25]
 
-    assert sent[0x0B] & 0b00011111 == 0
     assert sent[0x0D] & 0b00011111 == 0
     assert sent[0x0E] & 0b00111111 == 0
     assert sent[0x12] & 0b01000000 == 0
+
+
+def test_write_keeps_the_clock_of_the_unit(device):
+    """Bytes 11 and 12 hold the clock of the unit: a command must not set it to 0:15."""
+    device._authenticated = True
+    reported = bytearray(STATE_SAMPLE)
+    reported[0x0B] = (reported[0x0B] & 0b11100000) | 18
+    reported[0x0C] = (reported[0x0C] & 0b10000000) | 42
+    state = device.parse_state(bytes(reported), AcState())
+
+    with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
+        asyncio.run(device.write_state(state))
+        sent = send.call_args[0][1][2:25]
+
+    assert sent[0x0B] & 0b00011111 == 18
+    assert sent[0x0C] & 0b00111111 == 42
 
 
 def test_read_state_retries_when_busy(device):
@@ -507,3 +530,31 @@ def test_tcl_state_leaves_out_what_looks_secret() -> None:
 )
 def test_tcl_state_that_does_not_decode_is_written_raw(answer: bytes) -> None:
     assert _tcl_state(answer) == answer.hex()
+
+
+@pytest.mark.parametrize(
+    ("field", "index", "bit"),
+    [
+        ("child_lock", 0x14, 5),
+        ("comfort_wind", 0x14, 7),
+        ("windless", 0x12, 0),
+        ("fresh_air", 0x0F, 4),
+        ("presence", 0x0F, 0),
+        ("air_quality_light", 0x16, 4),
+    ],
+)
+def test_functions_of_some_models_are_read_and_written(device, field, index, bit):
+    """Each of them is read from its bit and written back from the state, not the reading."""
+    device._authenticated = True
+    reported = bytearray(STATE_SAMPLE)
+    reported[index] |= 1 << bit
+    state = device.parse_state(bytes(reported), AcState())
+    assert getattr(state, field) is True
+
+    with patch.object(device, "_send", return_value=b"\x00" * 40) as send:
+        asyncio.run(device.write_state(state))
+        assert send.call_args[0][1][2:25][index] >> bit & 1
+
+        setattr(state, field, False)
+        asyncio.run(device.write_state(state))
+        assert not send.call_args[0][1][2:25][index] >> bit & 1

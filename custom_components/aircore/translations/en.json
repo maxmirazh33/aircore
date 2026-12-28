@@ -82,13 +82,15 @@
     },
     "error": {
       "cannot_connect": "Device does not respond: check the address, that it is online and that UDP port 80 is reachable from Home Assistant. Newer AUX modules are reached on TCP port 12416 instead.",
+      "module_locked": "The module refuses local control: it is locked in the vendor app. Add the unit to AC Freedom again and stop the setup as soon as it has joined the network, before the app asks for a room — or, in the BroadLink app, open the unit, tap … at the top right and turn «Lock device» off. Then try again.",
       "unsupported_device": "A Broadlink device answered at this address, but its type {devtype} is not supported yet. What it answered was written to the Home Assistant log, in a line that starts with «AirCore: device type». Open an issue «Another device» on GitHub with that line and the model of the device: support is built from such reports.",
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log in an issue.",
       "invalid_mac": "This is not a MAC address: twelve hexadecimal digits are expected, for example 34:8e:89:00:00:00",
       "invalid_passcode": "This is not a passcode: ten characters or twenty hex digits are expected",
-      "typed_passcode_refused": "The module did not accept this passcode. Check it and try again.",
-      "cloud_passcode_refused": "The module did not accept the passcode from the AUX Home cloud. Enable debug logging for the integration, try again and report the log in an issue.",
-      "invalid_auth": "AUX Home refused the email or the password. Check that the country is the one the account was created in.",
+      "typed_passcode_refused": "The module did not accept this passcode, neither over the network nor over Bluetooth. Check it and try again.",
+      "cloud_passcode_refused": "The module did not accept the passcode from the AUX Home cloud, neither over the network nor over Bluetooth. Enable debug logging for the integration, try again and report the log in an issue.",
+      "invalid_auth": "AUX Home refused the email or the password. Check them: they are the ones you sign in to the AUX Home app with.",
+      "cloud_refused": "AUX Home refused the sign-in: {cloud_message}. An account made with a phone number, Google or Facebook has no password until one is set in the AUX Home app. After failed attempts the cloud may want a picture check: sign in once in the app, then try again.",
       "account_locked": "AUX Home locked the account after too many attempts. Wait a while and try again.",
       "unit_not_on_account": "This account has no air conditioner with this MAC address. Sign in with the account the unit is added to.",
       "no_cloud_passcode": "The unit is on the account, but the AUX Home cloud lists no passcode for it. Please report this with the debug log.",
@@ -98,15 +100,21 @@
       "bluetooth_failed": "The unit did not take the network over Bluetooth. Put it into setup mode again and retry; enable debug logging for the integration if it keeps failing.",
       "bluetooth_no_passcode": "The unit took the network but kept its passcode: it was not in setup mode. Reset its WiFi with the remote, the way the AUX Home app asks to when adding a unit, and try again.",
       "bluetooth_passcode_refused": "The unit did not accept the passcode it handed out over Bluetooth. Enable debug logging for the integration, try again and report the log in an issue.",
-      "another_unit": "Another air conditioner answers at this address. Enter the address of this one."
+      "another_unit": "Another air conditioner answers at this address. Enter the address of this one.",
+      "passcode_refused_no_bluetooth": "The module did not accept the passcode over the network, and Home Assistant has no Bluetooth to try it there. A module bound to the AUX Home app takes its passcode only over Bluetooth: if the passcode is right, give Home Assistant a Bluetooth adapter or an ESP32 Bluetooth proxy near the unit and try again.",
+      "passcode_refused_bluetooth_unreached": "The module did not accept the passcode over the network, and Home Assistant could not reach it over Bluetooth to try it there. A module bound to the AUX Home app takes its passcode only over Bluetooth: if the passcode is right, bring the Bluetooth adapter or an ESP32 Bluetooth proxy closer to the unit, check that the module shows up in the Bluetooth integration, and try again."
     },
     "abort": {
       "already_configured": "This device is already added. If its address has changed, the new one is saved",
       "cannot_connect": "Device does not respond",
+      "module_locked": "The module refuses local control: it is locked in the vendor app. Add the unit to AC Freedom again and stop the setup as soon as it has joined the network, before the app asks for a room — or, in the BroadLink app, open the unit, tap … at the top right and turn «Lock device» off. Then try again.",
       "no_session": "A newer AUX module answers at this address, but it did not let the integration read the unit. If you typed the MAC address by hand, check it. Otherwise enable debug logging for the integration, try again and report the log in an issue.",
       "not_supported": "This Broadlink device is not an air conditioner module",
       "bound_to_app": "This unit is set up in the AUX Home app and is found on the network instead",
-      "reconfigure_successful": "The address is changed."
+      "reconfigure_successful": "The address is changed.",
+      "reconfigure_bluetooth": "This unit is reached over Bluetooth at the address of its module, which does not change: there is nothing to change here.",
+      "passcode_refused_no_bluetooth": "The module did not accept the passcode over the network, and Home Assistant has no Bluetooth to try it there. A module bound to the AUX Home app takes its passcode only over Bluetooth: if the passcode is right, give Home Assistant a Bluetooth adapter or an ESP32 Bluetooth proxy near the unit and try again.",
+      "passcode_refused_bluetooth_unreached": "The module did not accept the passcode over the network, and Home Assistant could not reach it over Bluetooth to try it there. A module bound to the AUX Home app takes its passcode only over Bluetooth: if the passcode is right, bring the Bluetooth adapter or an ESP32 Bluetooth proxy closer to the unit, check that the module shows up in the Bluetooth integration, and try again."
     },
     "progress": {
       "join": "The unit with the MAC {mac} is joining the network. This takes up to two minutes."
@@ -120,9 +128,11 @@
           "scan_interval_state": "Settings poll, seconds",
           "scan_interval_sensor": "Sensor poll, seconds",
           "extra_sensors": "Sensors, switches and power limit",
-          "debug_packets": "Debug mode (log raw packets)",
-          "timeout": "Response timeout, seconds"
-        }
+          "debug_packets": "Debug logging (every step and the raw frames)",
+          "timeout": "Response timeout, seconds",
+          "forget_refused": "Offer the functions the unit turned down again"
+        },
+        "description": "Functions the unit turned down, shown as unavailable: {refused}."
       }
     }
   },
@@ -136,6 +146,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "name": "Fault code"
+      },
       "compressor_load": {
         "name": "Compressor output"
       },
@@ -153,10 +166,10 @@
         "state": {
           "off": "Off",
           "auto": "Auto",
-          "cool": "Cooling",
-          "dry": "Drying",
-          "heat": "Heating",
-          "fan_only": "Fan"
+          "cool": "Cool",
+          "dry": "Dry",
+          "heat": "Heat",
+          "fan_only": "Fan only"
         }
       },
       "fan_speed": {
@@ -226,6 +239,24 @@
       },
       "power_limit": {
         "name": "Power limit"
+      },
+      "child_lock": {
+        "name": "Child lock"
+      },
+      "comfort_wind": {
+        "name": "Comfort airflow"
+      },
+      "windless": {
+        "name": "Windless cooling"
+      },
+      "fresh_air": {
+        "name": "Fresh air"
+      },
+      "presence": {
+        "name": "Presence sensing"
+      },
+      "air_quality_light": {
+        "name": "Air quality indicator"
       }
     },
     "climate": {
@@ -268,6 +299,11 @@
       "power_limit": {
         "name": "Power limit level"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "Check functions"
+      }
     }
   },
   "exceptions": {
@@ -279,6 +315,36 @@
     },
     "read_failed": {
       "message": "The air conditioner could not be read: {error}"
+    },
+    "check_running": {
+      "message": "A check of functions is already running."
+    },
+    "check_started": {
+      "message": "{name}: checking which functions it has. Each function that fits the current mode is switched on and back off, and the unit beeps at every command. This takes up to two minutes."
+    },
+    "check_finished": {
+      "message": "{name}: the check is done.\n\nHas: {has}.\nLacks, now hidden: {lacks}.\nNot checked in this mode: {unchecked}.\n\nPress «Check functions» again in another mode to check the functions of that mode. «Offer the functions the unit turned down again» in the options of the integration brings the hidden ones back."
+    },
+    "check_failed": {
+      "message": "{name}: the check stopped, the unit did not answer: {error}"
+    },
+    "function_refused": {
+      "message": "{name} did not take «{function}»: it has no such function, so its switch is hidden. If that is wrong, «Offer the functions the unit turned down again» in the options of the integration brings it back."
+    },
+    "needs_power_on": {
+      "message": "«{function}» works only while the air conditioner runs. Switch it on first."
+    },
+    "needs_power_off": {
+      "message": "«{function}» works only while the air conditioner is off."
+    },
+    "needs_mode": {
+      "message": "«{function}» works only in these modes: {modes}."
+    },
+    "not_with": {
+      "message": "«{function}» does not work while «{other}» is on."
+    },
+    "needs_other": {
+      "message": "«{function}» works only while «{other}» is on."
     }
   },
   "selector": {

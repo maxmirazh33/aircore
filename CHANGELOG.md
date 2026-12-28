@@ -3,6 +3,100 @@
 What changed in each release, newest first. The section of a version is also the
 description of its GitHub release, which the Marketplace and HACS show next to the update.
 
+## 1.3.0 — 2026-12-28
+
+### Added
+
+- A diagnostic sensor with the fault code the unit reports, 0 while all is well.
+- Switches for functions few models have — child lock, comfort airflow, windless
+  cooling, fresh air, presence sensing, air quality indicator. A unit without the function
+  turns it down, and its switch becomes unavailable, see the next lines.
+- A «Check functions» button: it switches each function that fits the current mode on and
+  back off and remembers which ones the unit kept, so the functions the unit lacks become
+  unavailable at once. Power and mode stay as they are; self-clean is left out. A
+  notification says that the check runs and then what it found.
+- Adding a newer module whose passcode opens no session — a module of the AUX Home app
+  whose passcode from the cloud is turned down — also asks for the passcode with the
+  plain request the module may answer on the same port, up to three times. The passcode
+  is still tried first, and a unit that is added keeps to its passcode while it is
+  polled, so the units that work stay as they are.
+- A module that keeps its passcode to itself — bound to the AUX Home app, silent to
+  every passcode request over the network — is controlled over Bluetooth. The session
+  key of that road is guarded by the firmware, not by a secret, and the passcode
+  unlocks the control. The link and the session are held between polls, and the session
+  is opened anew whenever the link drops or the module falls silent. A unit is added
+  over Bluetooth when its passcode, from the cloud or typed in, opens no session over
+  the network and the module is in sight of the Bluetooth of Home Assistant. When it is
+  not, the form says which way — Home Assistant has no Bluetooth that connects, or it
+  could not reach the module — and what to bring near the unit. The entry keeps the
+  Bluetooth address — the module found on the network does not move it, and there is
+  no address to reconfigure — and waits at startup until the module is seen over
+  Bluetooth; the adapter or proxy that reaches it is looked up anew before every link.
+  On a Home Assistant without Bluetooth of its own, an ESP32 acting as a Bluetooth
+  proxy does.
+- A newer module that stays silent to every session over the network is also tried with
+  counted frames while it is added: a counter of the session travels inside the
+  encryption, the way the frames of the Bluetooth road are counted, first with the
+  passcode and then with the value of the firmware. The way a unit was taken is kept
+  with its entry — the value of the firmware, when it opened the session, in place of
+  the passcode — so the units that answer without the counter never wait through it.
+- A function the unit lacks is found out at once: after a function is switched on, the
+  unit is read back twice within seconds, and a function it has dropped becomes
+  unavailable, with a notification that names it and the unit. The unit undoes it by
+  reporting the function on, and an option of the integration offers all of them again.
+  A function the unit has reported on is never taken for missing.
+
+### Changed
+
+- The README opens with a banner in its language. Its screenshots are taken anew with the
+  current interface, two more show adding a unit and the result of «Check functions»,
+  and all four are folded away until opened.
+- The device of a unit is looked up within its own entry, as Home Assistant 2027.8 will
+  require: a lookup by identifier alone stops working there.
+- **Debug logging** in the options of the integration switches the whole debug log of
+  AirCore on and off by itself — every step and the raw frames — at once, with no
+  configuration.yaml or restart; switched off, the log is as before. The raw frames are
+  written at debug level, so Home Assistant's own «Enable debug logging» shows them too.
+- Switching on a function that does not fit the state of the unit is refused with the
+  reason — economy mode outside cooling, auxiliary heat outside heating, sleep mode in fan
+  and auto modes, self-clean while the unit runs, anything but the lock while the child
+  lock is on — instead of being sent and thrown back by the unit.
+- The debug log of the sign-in to AUX Home shows what the cloud lists for the unit — its
+  model and functions among the rest. The passcode and anything naming the account, the
+  network or a place show only by name and length, never by value. With the debug log
+  on, it also shows the firmware the cloud has for the Wi-Fi module of the unit.
+
+### Fixed
+
+- The warning of an AUX Home server that an account is locked after a few more failed
+  attempts was taken for a lock: the form said the account was locked, and the other
+  servers were not asked. It is now taken like a wrong email or password, so the account
+  is still looked for on the other servers, and a lock is reported only when a server
+  says the account is locked.
+- Signing in to AUX Home with an account of the Americas, Asia or Russia: AirCore asked
+  only the European server, which answers «incorrect account or password» to an account
+  it does not keep just as to a wrong password. It now asks the server of the chosen
+  country first, then the other regional servers, and stays with the one that keeps the
+  account; the email or the password is called wrong only when no server takes them. A
+  server that cannot be reached no longer ends the sign-in.
+- A refusal of AUX Home other than a wrong password — a picture check, an account made with
+  a phone number or a social login and no password, an account the server limits — is no
+  longer shown as a wrong password: the form shows the message of the server, and the
+  other regional servers are still asked.
+- AirCore says in the README that it is an independent project, and that AUX may change
+  its cloud and so end the sign-in to AUX Home; the local control does not depend on it.
+- A command from Home Assistant set the clock of the unit to 0:15: the bytes taken for a
+  part of the timer hold the clock. They are now sent back as the unit reported them; the
+  timer itself is still left out.
+- Defrosting was also read from a bit that tells the indoor fan runs, so on some units the
+  defrost sensor came on outside defrosting. Only the defrost bit is read now.
+- A module locked in the vendor app was reported as a unit that does not respond. Its
+  refusal of the session is now told apart: the form says the module is locked and how to
+  switch the lock off, and the discovery and the debug log tell whether a module is locked.
+- Setting up a unit over Bluetooth tells the module the AUX Home cloud of the region of the
+  country of Home Assistant, in five fields. It was told the defaults of its firmware,
+  which lead to the cloud in China.
+
 ## 1.2.0 — 2026-12-15
 
 ### Added
@@ -78,6 +172,17 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   output of an inverter unit, 30 to 100 %. Not every unit has it; one that does not
   turns the switch back off.
 
+### Changed
+
+- The setup form opens in about three seconds instead of six: the search for units no
+  longer waits out its whole time once the units have answered.
+- A newer module that keeps its passcode back is reported after about four seconds
+  instead of eleven: it is no longer asked three times in a row.
+- The README tells by the AC Freedom app whether a unit fits, lists the brands and
+  explains the two kinds of WiFi module. It also describes what a switch or a sensor
+  does on a unit that lacks the function.
+- A release is installed from the archive attached to it, `aircore.zip`.
+
 ### Fixed
 
 - **Coil temperature** was read on the wrong scale: a unit at rest showed a coil several
@@ -90,17 +195,6 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   that were switched on in the app or with the remote. The same now goes for the
   functions that have no control here, such as child lock and comfortable wind.
 
-### Changed
-
-- The setup form opens in about three seconds instead of six: the search for units no
-  longer waits out its whole time once the units have answered.
-- A newer module that keeps its passcode back is reported after about four seconds
-  instead of eleven: it is no longer asked three times in a row.
-- The README tells by the AC Freedom app whether a unit fits, lists the brands and
-  explains the two kinds of WiFi module. It also describes what a switch or a sensor
-  does on a unit that lacks the function.
-- A release is installed from the archive attached to it, `aircore.zip`.
-
 ## 1.0.10 — 2026-12-07
 
 ### Added
@@ -112,6 +206,12 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ## 1.0.9 — 2026-12-07
 
+### Added
+
+- A unit that the router moved to another address can be brought back by adding it again
+  by the new address: it is recognised by MAC, and the stored address is replaced.
+  Before, it had to be deleted first.
+
 ### Fixed
 
 - Home Assistant 2026.11 and newer no longer logs deprecation warnings about the climate
@@ -122,12 +222,6 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   leaves the new value on screen.
 - On Home Assistant 2026.12 and newer, a unit that is offline is logged once at info
   level instead of as an error.
-
-### Added
-
-- A unit that the router moved to another address can be brought back by adding it again
-  by the new address: it is recognised by MAC, and the stored address is replaced.
-  Before, it had to be deleted first.
 
 ## 1.0.8 — 2026-12-07
 
@@ -210,6 +304,11 @@ description of its GitHub release, which the Marketplace and HACS show next to t
 
 ## 1.0.1 — 2026-08-10
 
+### Changed
+
+- Fan speeds are ordered by airflow — auto, mute, low, medium, high, turbo — instead of
+  listing the ordinary speeds first and the special ones after them.
+
 ### Fixed
 
 - A request the device did not answer is now repeated, on reads as well as on commands.
@@ -217,11 +316,6 @@ description of its GitHub release, which the Marketplace and HACS show next to t
   units lost 51 polls between them. Previously only a device answering "busy" was
   retried, so a lost packet took the entities to unavailable until the next poll, and a
   lost command was reported as refused although the unit had never heard it.
-
-### Changed
-
-- Fan speeds are ordered by airflow — auto, mute, low, medium, high, turbo — instead of
-  listing the ordinary speeds first and the special ones after them.
 
 ## 1.0.0 — 2026-08-09
 

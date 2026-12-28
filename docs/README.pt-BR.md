@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Controle local de ares-condicionados Broadlink com o app AC Freedom ou AUX Home no Home Assistant](images/banner-pt-BR.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · **Português (Brasil)** · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**Controle local de ares-condicionados Broadlink com o app AC Freedom ou AUX Home no Home Assistant**
 
 O AirCore conversa com o ar-condicionado diretamente, pela sua própria rede: o módulo
 Wi-Fi Broadlink de fábrica do aparelho responde ao próprio Home Assistant. Sem nuvem do
@@ -31,7 +29,12 @@ fabricante, sem conta, sem broker MQTT, sem ponte, nada para regravar ou soldar.
 
 Atende aparelhos AUX e as muitas marcas construídas sobre o hardware da AUX.
 
+<details>
+<summary>Captura de tela: um aparelho aquecendo um quarto</summary>
+
 ![Um aparelho aquecendo um quarto: leituras reais de uma tarde de inverno, com o compressor partindo, trabalhando na potência máxima e se estabilizando.](images/dashboard-pt-BR.png)
+
+</details>
 
 - [Meu aparelho vai funcionar?](#meu-aparelho-vai-funcionar)
 - [O que ele lê além das configurações](#o-que-ele-lê-além-das-configurações)
@@ -56,10 +59,11 @@ app nem da conta dele. Os aparelhos em que ela foi escrita continuam adicionados
 AC Freedom e funcionam nos dois.
 
 **Aparelhos configurados no app AUX Home**, o outro app da marca, com nuvem própria,
-também são suportados, mas o login no AUX Home e a configuração por Bluetooth ainda não
-foram confirmados em um aparelho real. Se você tem um aparelho assim, funcionando ou não,
-conte em uma [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): é o
-relato de um dono que confirma.
+também são suportados; o login no AUX Home e a configuração por Bluetooth já funcionaram
+em aparelhos reais, e um dono controla dois aparelhos com firmware 62018 por Bluetooth.
+Se você tem um aparelho assim, funcionando ou não, conte em uma
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose): é o relato de um dono
+que confirma.
 
 **Funcionamento pela rede local confirmado:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -137,7 +141,9 @@ refrigeração:
 - **potência do compressor** em porcentagem;
 - **temperatura da serpentina interna, da serpentina externa e do compressor**;
 - **temperatura externa**, pelo termômetro da unidade externa;
-- **degelo** — a pausa no aquecimento enquanto a unidade externa derrete o gelo.
+- **degelo** — a pausa no aquecimento enquanto a unidade externa derrete o gelo;
+- **código de falha** — o código que o aparelho informa quando algo dá errado, 0 enquanto
+  está tudo bem.
 
 Isso deixa visíveis as partidas reais do compressor. São as partidas que desgastam o
 aparelho e puxam o consumo de energia, mas só pela temperatura do ar dá apenas para
@@ -181,6 +187,13 @@ nome a ele. Se um aparelho não responder (sub-rede diferente, roteador filtrand
 broadcasts), digite o endereço dele à mão: uma consulta direcionada a um único endereço
 passa, e o MAC é lido do próprio dispositivo.
 
+<details>
+<summary>Captura de tela: adicionando um aparelho</summary>
+
+![O formulário de adição lista os aparelhos encontrados na rede; um aparelho que não aparece é adicionado pelo endereço.](images/add-pt-BR.png)
+
+</details>
+
 Depois que um aparelho é adicionado, os outros não precisam do diálogo. Toda vez que
 inicia, a integração procura na rede e coloca os aparelhos encontrados em
 **Descoberto** na página Dispositivos e serviços, onde cada um só precisa de um nome. Um
@@ -192,7 +205,7 @@ que o roteador mudou para outro endereço — ele é reconhecido pelo MAC e o no
 
 Um módulo mais novo protege a conexão com um código de acesso e entrega esse código só
 uma vez: o firmware 52xxx depois de cada vez que é ligado na energia, firmwares
-posteriores só enquanto o módulo está sendo configurado. A integração pega o código
+posteriores só enquanto o módulo está sendo configurado. A integração obtém o código
 quando o aparelho é adicionado e o guarda. Um aparelho configurado no AC Freedom
 normalmente é adicionado na hora: segundo o relato de um dono, o app chega ao aparelho
 pela nuvem e não mexe no código de acesso.
@@ -201,7 +214,7 @@ Um módulo que não entrega o código de acesso já o entregou antes, muito prov
 app que o configurou. O formulário então oferece dois caminhos:
 
 - **Entrar no AUX Home e obtê-lo de lá** — a integração entra uma vez, encontra o
-  aparelho pelo MAC e pega o código de acesso que a nuvem AUX Home guarda para ele. O
+  aparelho pelo MAC e obtém o código de acesso que a nuvem AUX Home guarda para ele. O
   e-mail e a senha são usados só nessa consulta e não são armazenados; daí em diante o
   aparelho é acessado localmente. Uma conta AUX Home fica conectada em um dispositivo de
   cada vez, então o app no celular é desconectado e você precisa entrar nele de novo.
@@ -210,6 +223,18 @@ app que o configurou. O formulário então oferece dois caminhos:
 
 Com o firmware 52xxx, desligar o aparelho da tomada por um minuto e adicioná-lo de novo
 também funciona.
+
+Um módulo que não responde a nenhuma das formas acima continua alcançável por Bluetooth.
+Um módulo vinculado ao aplicativo AUX Home aceita ali uma sessão de qualquer um — a
+chave da sessão é guardada pelo firmware, não por um segredo — e libera o controle para
+o código que o AUX Home lista. Quando o código não abre sessão pela rede e o módulo está
+à vista do Bluetooth do Home Assistant, o aparelho é adicionado por Bluetooth: daí em
+diante ele é consultado por uma conexão Bluetooth mantida entre as consultas, e a
+entrada precisa do módulo visível por Bluetooth quando o Home Assistant inicia. Em um
+Home Assistant sem Bluetooth próprio, um ESP32 como proxy de Bluetooth perto do aparelho
+faz isso. Com o firmware 62018, segundo o relato de um dono, tanto o estado quanto os
+comandos funcionam por este caminho; se funciona ou não com o seu aparelho, diga em uma
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Um aparelho que ainda não está no Wi-Fi — por Bluetooth
 
@@ -228,11 +253,12 @@ assim que ele aparece lá — ou pede o endereço dele quando o Home Assistant n
 atrás de um roteador. O módulo fica livre de qualquer conta de fabricante e ainda pode
 ser adicionado ao app AUX Home depois. Alguns firmwares dão ao módulo um novo código de
 acesso quando o app o configura; o AirCore então pede o código ao módulo e, se o app o
-tiver pegado primeiro, o aparelho é adicionado de novo com **Entrar no AUX Home e obtê-lo
+tiver obtido primeiro, o aparelho é adicionado de novo com **Entrar no AUX Home e obtê-lo
 de lá**.
 
-A configuração por Bluetooth ainda não foi confirmada em um aparelho real: funcionando ou
-não, conte em uma [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+A configuração por Bluetooth já funcionou em um módulo com firmware 62018: ele aceitou a
+rede e entregou seu código. Se funciona ou não com o seu aparelho, conte em uma
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Atrás de um roteador
 
@@ -252,10 +278,12 @@ formulário verifica se o mesmo aparelho responde ali.
 |---|---|
 | O dispositivo não responde | Nada respondeu à consulta. A porta UDP 80 (módulo mais antigo) ou a porta TCP 12416 (o mais novo) tem que passar entre o aparelho e o Home Assistant; um ping bem-sucedido não prova que passa. |
 | …ainda não é suportado | Um dispositivo Broadlink respondeu, mas o AirCore ainda não sabe decodificar o tipo dele. O que ele respondeu está no log, em um aviso que começa com `AirCore: device type`: abra uma issue [“Another device”](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) com essa linha e o modelo. |
+| O módulo recusa o controle local: ele está bloqueado no app do fabricante | O app com que o aparelho foi configurado bloqueou o módulo, que não deixa mais ninguém entrar. Adicione o aparelho de novo no AC Freedom e interrompa a configuração assim que ele entrar na rede, antes de o app pedir um cômodo; ou tire o bloqueio no app BroadLink (abra o aparelho, … no canto superior direito, «Lock device»). |
 | …não deixou a integração ler o aparelho | Um módulo mais novo aceitou a conexão e depois não respondeu nada. Se você digitou o MAC, confira; caso contrário, abra uma issue com o log de depuração. |
 | O módulo não aceitou este código de acesso | O código digitado não é o do módulo: confira e tente de novo. |
 | O módulo não aceitou o código de acesso da nuvem AUX Home · O aparelho não aceitou o código de acesso que ele mesmo entregou por Bluetooth | O módulo recusou um código que ele deveria conhecer: abra uma issue com o log de depuração. |
-| O AUX Home recusou o e-mail ou a senha | Confira os dois e se o país é aquele em que a conta foi criada. |
+| O AUX Home recusou o e-mail ou a senha | Confira-os: são os mesmos com que você entra no app AUX Home. O AirCore procura a conta em todos os servidores regionais; o país só decide qual é consultado primeiro. |
+| O AUX Home recusou o login: … | O formulário mostra o motivo dado pelo servidor. Uma conta criada com número de telefone, Google ou Facebook precisa primeiro de uma senha definida no app AUX Home; após tentativas sem sucesso, entre uma vez no app e tente novamente. |
 | Esta conta não tem nenhum ar-condicionado com este endereço MAC | Entre com a conta à qual o aparelho foi adicionado (um aparelho compartilhado também vale). |
 | O aparelho aceitou a rede, mas guardou seu código de acesso | O aparelho não estava no modo de configuração. Redefina o Wi-Fi dele com o controle remoto e tente de novo. |
 
@@ -265,13 +293,19 @@ donos, isto ajuda: exclua o aparelho no app, redefina o módulo Wi-Fi e faça o
 pareamento do app só até o aparelho entrar na rede Wi-Fi, sem concluir a etapa
 «adicionar dispositivo».
 
-Para ver cada passo da conexão, ative o log de depuração, tente de novo e olhe o log:
+Para ver cada etapa da conexão enquanto um aparelho está sendo adicionado, ligue o log de
+depuração sem reiniciar: em Ferramentas de desenvolvedor → Ações, mude para o modo YAML e
+execute:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Depois tente de novo e veja o log. Para um aparelho já adicionado, **Log de depuração
+(cada etapa e os quadros brutos)** nas opções da integração faz o mesmo e o desliga de
+novo.
 
 O código de acesso do módulo nunca é gravado no log; o MAC é — oculte-o se for publicar
 o log.
@@ -286,13 +320,14 @@ O botão “Configurar” da integração:
 | Consulta dos sensores, segundos | 30 | temperatura e compressor vêm em uma consulta separada |
 | Sensores, interruptores e limite de potência | ligado | desligado deixa só a entidade climate |
 | Tempo limite de resposta, segundos | 5 | aumente se o aparelho estiver longe do ponto de acesso |
-| Modo de depuração (registrar pacotes brutos) | desligado | grava no log os quadros brutos de cada consulta, sem precisar do log de depuração |
+| Log de depuração (cada etapa e os quadros brutos) | desligado | grava na hora no log cada etapa do AirCore e os quadros brutos de cada consulta, sem configuration.yaml nem reinício; desligado, o log volta a ser como antes |
+| Oferecer de novo as funções que o aparelho recusou | desligado | aparece quando o aparelho recusou uma função, veja abaixo |
 
 ## Entidades
 
 Um dispositivo por ar-condicionado:
 
-- **climate** — modos (resfriamento, aquecimento, desumidificação, ventilação, auto),
+- **climate** — modos (resfriar, aquecer, desumidificar, ventilador, automático),
   temperatura desejada em passos de 0,5°, velocidades do ventilador (auto, baixa, média,
   alta, silencioso, turbo), aletas verticais (oscilação, auto e cinco posições fixas) e
   oscilação horizontal (liga/desliga);
@@ -301,12 +336,23 @@ Um dispositivo por ar-condicionado:
   compressor, além de modo, temperatura desejada, velocidade do ventilador e as duas
   oscilações para o histórico;
 - **sensores binários** — compressor funcionando, degelo;
+- **sensor de diagnóstico** — código de falha;
 - **interruptores** — display, modo noturno, modo econômico, ionizador, autolimpeza,
   secagem após desligar, termômetro do controle remoto (iFeel), aquecimento auxiliar,
   limite de potência;
+- **interruptores de funções que poucos modelos têm** — trava infantil, fluxo de ar
+  confortável, resfriamento sem vento, ar fresco, detecção de presença, indicador de
+  qualidade do ar (a luz de um modelo com módulo de ar fresco que mostra quão limpo está o
+  ar); um aparelho sem alguma delas a recusa, veja abaixo;
+- **botão** — verificar funções;
 - **número** — nível do limite de potência.
 
+<details>
+<summary>Captura de tela: a página do dispositivo</summary>
+
 ![A página do dispositivo de um aparelho.](images/device-pt-BR.png)
+
+</details>
 
 **Os termômetros da unidade externa** existem em aparelhos inverter. Um aparelho que não
 os tem não envia nada no lugar deles, e o sensor fica vazio. Alguns minutos depois que o
@@ -331,30 +377,50 @@ chegar à temperatura desejada em frio ou calor intensos. Nem todo aparelho inve
 esse recurso: dos aparelhos em que foi testado, um AUX mantém o limite, e os Zanussi o
 descartam e voltam o interruptor para desligado.
 
-**Funções sem controle próprio** — trava para crianças, vento confortável, graus
-Fahrenheit no display — ficam do jeito que o controle remoto ou o app as deixou: um
-comando do Home Assistant devolve sem alteração os bits para os quais ele não tem nome.
+**Funções sem controle próprio** — graus Fahrenheit no display, o relógio do aparelho e
+o resto — ficam como o controle remoto ou o app as deixaram: um comando do Home Assistant
+devolve sem alteração os bits que aqui não têm nome.
 
 A página do dispositivo também mostra a versão do firmware do módulo Wi-Fi, quando o
 módulo a informa.
 
 ### Quando falta uma função ao aparelho
 
-Os aparelhos são diferentes: um não tem ionizador, outro não tem aquecedor elétrico, um
-aparelho liga-desliga não tem termômetros na parte externa. O protocolo não diz quais
-funções um aparelho tem, por isso todo aparelho recebe o conjunto completo de entidades,
-e uma função ausente se mostra assim:
+Os aparelhos são diferentes: um não tem ionizador, outro não tem resistência elétrica,
+um aparelho sem inverter não tem termômetros na unidade externa. O protocolo não diz
+quais funções um aparelho tem, então cada aparelho recebe todas as entidades, e o
+AirCore as restringe sozinho:
 
-- **Um interruptor** aceita o comando e volta para desligado em poucos segundos, no
-  máximo na próxima consulta das configurações: o aparelho descarta o que não sabe
-  fazer, e a integração mostra o que o aparelho informa. **Nível do limite de potência**
-  então mostra “Desconhecido”. Nenhum erro aparece, porque o aparelho respondeu, e nada
-  mais nele muda.
-- **Uma função que não combina com o modo atual** se comporta igual: modo econômico no
-  aquecimento, aquecimento auxiliar fora do aquecimento, modo noturno na ventilação ou na
-  desumidificação. Teste no modo dela antes de concluir que o aparelho não a tem.
+- **Uma função que não combina com o estado do aparelho** não pode ser ligada, e o Home
+  Assistant diz por quê: o modo econômico só na refrigeração e não junto com o limite de
+  potência, o aquecimento auxiliar só no aquecimento, o modo noturno só na refrigeração,
+  desumidificação e aquecimento, o fluxo de ar confortável nem no aquecimento nem no
+  automático, o resfriamento sem vento só na refrigeração, a autolimpeza só com o aparelho
+  desligado, o ionizador, o iFeel, a trava infantil e a detecção de presença só com o
+  aparelho funcionando e, com a trava infantil ligada, nada além dela. O indicador de
+  qualidade do ar só funciona com o ar fresco ligado. O interruptor fica como está. Uma
+  automação troca o modo primeiro, ou faz isso na mesma ação.
+- **Uma função que falta ao aparelho** é descoberta na hora: depois que uma função é
+  ligada, o AirCore lê o aparelho de novo duas vezes em poucos segundos, e uma função que
+  o aparelho descartou fica indisponível, com uma notificação que diz qual e em qual
+  aparelho. Se depois o aparelho a informar ligada, pelo controle remoto, por exemplo, ela
+  volta a ser oferecida; **Oferecer de novo as funções que o aparelho recusou** nas opções
+  esquece tudo isso.
+- **Verificar funções**, na página do dispositivo, descobre isso de uma vez: liga e
+  desliga em seguida cada função que combina com o modo atual e guarda o que o aparelho
+  mantém. A energia e o modo ficam como estão, então uma função de outro modo é
+  verificada apertando de novo nesse modo; a autolimpeza fica de fora, pois inicia um
+  ciclo que congela a serpentina interna. O aparelho apita a cada comando. Uma função que
+  o aparelho informou ligada nunca é tida como ausente.
 - **Um sensor sem termômetro por trás** fica vazio ou mostra um valor que nunca muda.
-  **Degelo** fica desligado em um aparelho que nunca faz degelo.
+  **Degelo** fica desligado em um aparelho que nunca degela.
+
+<details>
+<summary>Captura de tela: o resultado de “Verificar funções”</summary>
+
+![A notificação de “Verificar funções”: quais funções o aparelho tem, quais faltam e agora ficam ocultas, e quais não foram verificadas neste modo.](images/check-pt-BR.png)
+
+</details>
 
 Uma entidade que não serve para o seu aparelho pode ser desativada na página do
 dispositivo. Se ficar como está, não faz mal nenhum.
@@ -611,14 +677,16 @@ O mesmo helper no modo `time` mostra quantas horas o compressor trabalhou hoje.
 ## Privacidade e rede
 
 - **O uso diário é local.** Consultas e comandos passam só entre o Home Assistant e o
-  aparelho, pela rede local. Nada é enviado a nenhuma nuvem.
+  aparelho, pela rede local ou por Bluetooth. Nada é enviado a nenhuma nuvem.
 - **A nuvem AUX Home é consultada uma vez**, e só se você escolher entrar quando um
   módulo mais novo não entrega o código de acesso. O e-mail e a senha vão para o
   servidor da AUX nessa única consulta e não são armazenados.
-- **O Bluetooth só é usado enquanto um aparelho está sendo configurado** por ele. A rede
-  Wi-Fi e a senha dela vão para o módulo por Bluetooth; o Home Assistant não guarda
-  nenhuma das duas. O módulo também recebe os endereços da nuvem AUX Home que ele usaria
-  de qualquer forma.
+  O AirCore não é um produto da AUX: a AUX pode mudar sua nuvem a qualquer momento, e
+  então este caminho pode deixar de funcionar. O controle local não depende dele.
+- **O Bluetooth é usado para duas coisas**: configurar um aparelho e controlar um
+  aparelho adicionado por Bluetooth. Durante a configuração, a rede Wi-Fi e a senha dela
+  vão para o módulo por Bluetooth; o Home Assistant não guarda nenhuma das duas. O
+  módulo também recebe os endereços da nuvem AUX Home que ele usaria de qualquer forma.
 - **O que é armazenado**: o endereço, o MAC e, para um módulo mais novo, o código de
   acesso dele, na entrada de configuração do aparelho. Os diagnósticos deixam de fora o
   endereço, o MAC e o código de acesso.
@@ -686,3 +754,7 @@ que ajuda. Como montar os testes, as traduções e o resto está em
 ## Licença
 
 MIT
+
+O AirCore é um projeto independente, não feito, endossado nem suportado pela Broadlink,
+pela AUX ou pelos fabricantes dos aparelhos. Os nomes deles são usados apenas para dizer
+com quais dispositivos e apps ele funciona.

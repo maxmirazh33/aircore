@@ -49,3 +49,20 @@ class AcEntity(CoordinatorEntity[AcCoordinator]):
     @property
     def available(self) -> bool:
         return self.coordinator.last_update_success
+
+
+class AcFunctionEntity(AcEntity):
+    """The control of one function, offered only where the unit can use it.
+
+    A function that does not fit the state of the unit, or that the unit has turned
+    down, is shown as unavailable: a switch that the unit throws back at once would
+    only mislead.
+    """
+
+    _function: str
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.capabilities.offered(
+            self._function, self.coordinator.state
+        )

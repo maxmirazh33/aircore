@@ -67,7 +67,7 @@
       },
       "module_address": {
         "title": "Indirizzo dell'unità",
-        "description": "L'unità con MAC {mac} ha ricevuto la rete e il codice di accesso, ma Home Assistant non l'ha sentita in rete: potrebbe trovarsi dietro un router. Inserisci l'indirizzo che il router le ha assegnato; lo mostra l'elenco dei client del router.",
+        "description": "L'unità con MAC {mac} ha ricevuto la rete e il codice di accesso, ma Home Assistant non l'ha rilevata in rete: potrebbe trovarsi dietro un router. Inserisci l'indirizzo che il router le ha assegnato; lo mostra l'elenco dei client del router.",
         "data": {
           "host": "Indirizzo IP"
         }
@@ -82,31 +82,39 @@
     },
     "error": {
       "cannot_connect": "Il dispositivo non risponde: controlla l'indirizzo, che sia online e che la porta UDP 80 sia raggiungibile da Home Assistant. I moduli AUX più recenti si raggiungono invece sulla porta TCP 12416.",
+      "module_locked": "Il modulo rifiuta il controllo locale: è bloccato nell'app del produttore. Aggiungi di nuovo l'unità in AC Freedom e interrompi la configurazione appena si è collegata alla rete, prima che l'app chieda una stanza — oppure, nell'app BroadLink, apri l'unità, tocca … in alto a destra e disattiva «Lock device». Poi riprova.",
       "unsupported_device": "A questo indirizzo ha risposto un dispositivo Broadlink, ma il suo tipo {devtype} non è ancora supportato. La sua risposta è stata scritta nel registro di Home Assistant, in una riga che inizia con «AirCore: device type». Apri su GitHub una issue «Another device» con quella riga e il modello del dispositivo: il supporto nasce da segnalazioni come questa.",
       "no_session": "A questo indirizzo risponde un modulo AUX più recente, ma non ha permesso all'integrazione di leggere l'unità. Se hai inserito l'indirizzo MAC a mano, controllalo. Altrimenti attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
       "invalid_mac": "Questo non è un indirizzo MAC: servono dodici cifre esadecimali, ad esempio 34:8e:89:00:00:00",
       "invalid_passcode": "Questo non è un codice di accesso: servono dieci caratteri o venti cifre esadecimali",
-      "typed_passcode_refused": "Il modulo non ha accettato questo codice di accesso. Controllalo e riprova.",
-      "cloud_passcode_refused": "Il modulo non ha accettato il codice di accesso del cloud AUX Home. Attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
-      "invalid_auth": "AUX Home ha rifiutato l'email o la password. Verifica che il paese sia quello in cui è stato creato l'account.",
+      "typed_passcode_refused": "Il modulo non ha accettato questo codice di accesso, né in rete né via Bluetooth. Controllalo e riprova.",
+      "cloud_passcode_refused": "Il modulo non ha accettato il codice di accesso del cloud AUX Home, né in rete né via Bluetooth. Attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
+      "invalid_auth": "AUX Home ha rifiutato l'email o la password. Controllali: sono gli stessi con cui accedi all'app AUX Home.",
+      "cloud_refused": "AUX Home ha rifiutato l'accesso: {cloud_message}. Un account creato con un numero di telefono, Google o Facebook non ha una password finché non ne viene impostata una nell'app AUX Home. Dopo tentativi falliti il cloud può chiedere una verifica con immagine: accedi una volta nell'app, poi riprova.",
       "account_locked": "AUX Home ha bloccato l'account dopo troppi tentativi. Attendi un po' e riprova.",
       "unit_not_on_account": "Questo account non ha nessun condizionatore con questo indirizzo MAC. Accedi con l'account a cui è aggiunta l'unità.",
       "no_cloud_passcode": "L'unità è nell'account, ma il cloud AUX Home non riporta alcun codice di accesso per essa. Segnalalo allegando il log di debug.",
       "cloud_unreachable": "Il cloud AUX Home non è raggiungibile. Controlla la connessione a Internet di Home Assistant e riprova.",
       "invalid_wifi": "Il nome della rete deve avere da 1 a 32 caratteri e la password al massimo 64",
-      "bluetooth_unreachable": "Home Assistant non sente più l'unità tramite Bluetooth. Avvicina l'adattatore o il proxy Bluetooth, rimetti l'unità in modalità di configurazione e riprova.",
+      "bluetooth_unreachable": "Home Assistant non rileva più l'unità tramite Bluetooth. Avvicina l'adattatore o il proxy Bluetooth, rimetti l'unità in modalità di configurazione e riprova.",
       "bluetooth_failed": "L'unità non ha accettato la rete tramite Bluetooth. Rimettila in modalità di configurazione e riprova; se continua a non riuscire, attiva il log di debug dell'integrazione.",
       "bluetooth_no_passcode": "L'unità ha accettato la rete ma ha tenuto per sé il codice di accesso: non era in modalità di configurazione. Reimposta il suo Wi-Fi con il telecomando, come chiede l'app AUX Home quando si aggiunge un'unità, e riprova.",
       "bluetooth_passcode_refused": "L'unità non ha accettato il codice di accesso che lei stessa ha fornito tramite Bluetooth. Attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
-      "another_unit": "A questo indirizzo risponde un altro condizionatore. Inserisci l'indirizzo di questo."
+      "another_unit": "A questo indirizzo risponde un altro condizionatore. Inserisci l'indirizzo di questo.",
+      "passcode_refused_no_bluetooth": "Il modulo non ha accettato il codice di accesso in rete, e Home Assistant non ha il Bluetooth per provarlo lì. Un modulo associato all'app AUX Home accetta il suo codice solo via Bluetooth: se il codice è giusto, dai a Home Assistant un adattatore Bluetooth o un proxy Bluetooth ESP32 vicino all'unità e riprova.",
+      "passcode_refused_bluetooth_unreached": "Il modulo non ha accettato il codice di accesso in rete, e Home Assistant non è riuscito a raggiungerlo via Bluetooth per provarlo lì. Un modulo associato all'app AUX Home accetta il suo codice solo via Bluetooth: se il codice è giusto, avvicina l'adattatore Bluetooth o un proxy Bluetooth ESP32 all'unità, controlla che il modulo compaia nell'integrazione Bluetooth e riprova."
     },
     "abort": {
       "already_configured": "Questo dispositivo è già stato aggiunto. Se il suo indirizzo è cambiato, viene salvato quello nuovo",
       "cannot_connect": "Il dispositivo non risponde",
+      "module_locked": "Il modulo rifiuta il controllo locale: è bloccato nell'app del produttore. Aggiungi di nuovo l'unità in AC Freedom e interrompi la configurazione appena si è collegata alla rete, prima che l'app chieda una stanza — oppure, nell'app BroadLink, apri l'unità, tocca … in alto a destra e disattiva «Lock device». Poi riprova.",
       "no_session": "A questo indirizzo risponde un modulo AUX più recente, ma non ha permesso all'integrazione di leggere l'unità. Se hai inserito l'indirizzo MAC a mano, controllalo. Altrimenti attiva il log di debug dell'integrazione, riprova e allega il log a una issue.",
       "not_supported": "Questo dispositivo Broadlink non è un modulo per condizionatori",
       "bound_to_app": "Questa unità è configurata nell'app AUX Home e viene invece trovata in rete",
-      "reconfigure_successful": "L'indirizzo è stato cambiato."
+      "reconfigure_successful": "L'indirizzo è stato cambiato.",
+      "reconfigure_bluetooth": "Questa unità si raggiunge via Bluetooth all'indirizzo del suo modulo, che non cambia: qui non c'è nulla da modificare.",
+      "passcode_refused_no_bluetooth": "Il modulo non ha accettato il codice di accesso in rete, e Home Assistant non ha il Bluetooth per provarlo lì. Un modulo associato all'app AUX Home accetta il suo codice solo via Bluetooth: se il codice è giusto, dai a Home Assistant un adattatore Bluetooth o un proxy Bluetooth ESP32 vicino all'unità e riprova.",
+      "passcode_refused_bluetooth_unreached": "Il modulo non ha accettato il codice di accesso in rete, e Home Assistant non è riuscito a raggiungerlo via Bluetooth per provarlo lì. Un modulo associato all'app AUX Home accetta il suo codice solo via Bluetooth: se il codice è giusto, avvicina l'adattatore Bluetooth o un proxy Bluetooth ESP32 all'unità, controlla che il modulo compaia nell'integrazione Bluetooth e riprova."
     },
     "progress": {
       "join": "L'unità con MAC {mac} si sta connettendo alla rete. Ci vogliono fino a due minuti."
@@ -120,9 +128,11 @@
           "scan_interval_state": "Lettura delle impostazioni, secondi",
           "scan_interval_sensor": "Lettura dei sensori, secondi",
           "extra_sensors": "Sensori, interruttori e limite di potenza",
-          "debug_packets": "Modalità debug (registra i pacchetti grezzi)",
-          "timeout": "Timeout di risposta, secondi"
-        }
+          "debug_packets": "Registro di debug (ogni passaggio e i frame grezzi)",
+          "timeout": "Timeout di risposta, secondi",
+          "forget_refused": "Offrire di nuovo le funzioni rifiutate dall'unità"
+        },
+        "description": "Funzioni rifiutate dall'unità, mostrate come non disponibili: {refused}."
       }
     }
   },
@@ -136,6 +146,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "name": "Codice di guasto"
+      },
       "compressor_load": {
         "name": "Potenza del compressore"
       },
@@ -152,8 +165,8 @@
         "name": "Modalità",
         "state": {
           "off": "Spento",
-          "auto": "Auto",
-          "cool": "Raffreddamento",
+          "auto": "Automatico",
+          "cool": "Freddo",
           "dry": "Deumidificazione",
           "heat": "Riscaldamento",
           "fan_only": "Ventilazione"
@@ -226,6 +239,24 @@
       },
       "power_limit": {
         "name": "Limite di potenza"
+      },
+      "child_lock": {
+        "name": "Blocco bambini"
+      },
+      "comfort_wind": {
+        "name": "Flusso d'aria comfort"
+      },
+      "windless": {
+        "name": "Raffrescamento senza correnti d'aria"
+      },
+      "fresh_air": {
+        "name": "Aria fresca"
+      },
+      "presence": {
+        "name": "Rilevamento presenza"
+      },
+      "air_quality_light": {
+        "name": "Indicatore qualità dell'aria"
       }
     },
     "climate": {
@@ -268,6 +299,11 @@
       "power_limit": {
         "name": "Livello del limite di potenza"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "Verifica funzioni"
+      }
     }
   },
   "exceptions": {
@@ -279,6 +315,36 @@
     },
     "read_failed": {
       "message": "Impossibile leggere il condizionatore: {error}"
+    },
+    "check_running": {
+      "message": "Una verifica delle funzioni è già in corso."
+    },
+    "check_started": {
+      "message": "{name}: verifica delle funzioni in corso. Ogni funzione adatta alla modalità attuale viene accesa e subito spenta, e l'unità emette un bip a ogni comando. Ci vogliono fino a due minuti."
+    },
+    "check_finished": {
+      "message": "{name}: la verifica è terminata.\n\nPresenti: {has}.\nAssenti, ora nascoste: {lacks}.\nNon verificate in questa modalità: {unchecked}.\n\nPremi di nuovo «Verifica funzioni» in un'altra modalità per verificare le funzioni di quella modalità. «Offrire di nuovo le funzioni rifiutate dall'unità», nelle opzioni dell'integrazione, riporta quelle nascoste."
+    },
+    "check_failed": {
+      "message": "{name}: la verifica si è interrotta, l'unità non ha risposto: {error}"
+    },
+    "function_refused": {
+      "message": "{name} non ha accettato «{function}»: non ha questa funzione, quindi il suo interruttore è nascosto. Se è un errore, «Offrire di nuovo le funzioni rifiutate dall'unità», nelle opzioni dell'integrazione, lo riporta."
+    },
+    "needs_power_on": {
+      "message": "«{function}» funziona solo con il condizionatore acceso. Accendilo prima."
+    },
+    "needs_power_off": {
+      "message": "«{function}» funziona solo con il condizionatore spento."
+    },
+    "needs_mode": {
+      "message": "«{function}» funziona solo in queste modalità: {modes}."
+    },
+    "not_with": {
+      "message": "«{function}» non funziona mentre «{other}» è attivo."
+    },
+    "needs_other": {
+      "message": "«{function}» funziona solo con «{other}» attivo."
     }
   },
   "selector": {

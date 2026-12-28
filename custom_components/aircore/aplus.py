@@ -68,6 +68,21 @@ MAX_MESSAGE = 4096
 # A session is confirmed by reading the settings, the same request the polling sends.
 SETTINGS_REQUEST = bytes.fromhex("bb0006800000020011012b7e")
 SESSION_TIMEOUT = 3.0
+# The length of a passcode; a longer one is also tried cut to this.
+MAX_PASSCODE = 10
+# The module also hands its passcode out to a request of eight plain bytes on the same
+# TCP port, outside the framed messages. The answer: a 4-byte header, a length, a flag,
+# the command 7 (big-endian), the length of the passcode (big-endian) and the passcode;
+# or the framed answer to a passcode request.
+PLAIN_PASSCODE_REQUEST = bytes.fromhex("0000000303000006")
+# A value the firmware of the newer modules carries instead of a passcode. The
+# Bluetooth road builds the guard of its session from it, so a module that counts its
+# frames may build the key of the network session from it too. Tried only while a unit
+# is added, after the passcode.
+FIXED_SECRET = bytes.fromhex("31e6f76259c08feb78e0")
+PLAIN_PASSCODE_REPLY = 7
+PLAIN_HEADER = 10
+PLAIN_ATTEMPTS = 3
 DISCOVERY_TIMEOUT = 3.0
 
 
@@ -170,6 +185,15 @@ async def _open_link[P: asyncio.Protocol](
     return protocol
 
 
+def _plain_answer_complete(data: bytes) -> bool:
+    """Whether an answer to the plain passcode request has come in whole."""
+    if data[:2] == MAGIC:
+        return len(data) >= 4 and len(data) >= int.from_bytes(data[2:4], "little")
+    return len(data) >= PLAIN_HEADER and len(data) >= PLAIN_HEADER + int.from_bytes(
+        data[8:10], "big"
+    )
+
+
 def crc16(data: bytes) -> int:
     """CRC-16/CCITT-FALSE, the checksum that closes every message."""
     crc = 0xFFFF
@@ -230,13 +254,26 @@ class AplusAcDevice(AcDevice):
         port: int = APLUS_PORT,
         timeout: float = 5.0,
         passcode: bytes | None = None,
+        searching: bool = False,
+        counted: bool = False,
     ) -> None:
         super().__init__(host, mac, port, timeout)
         self.passcode = passcode
+        # Whether the unit is being added: only then is the other way to the passcode
+        # tried — the plain passcode request. A unit that works keeps the plain way of
+        # 1.2 while it is polled, so that a module that stalls for a while is not kept
+        # waiting through it.
+        self.searching = searching
+        # Whether the frames for the unit travel with a counter of the session inside
+        # the encryption, the way the Bluetooth road counts them. Kept from the time
+        # the unit was added; a module that answers without it never sees it.
+        self.counted = counted
         self._link: _Link | None = None
         self._buffer = b""
         self._serial = 0
         self._session_key = b""
+        # The counter that travels inside the encryption when the frames are counted.
+        self._counting = 0
         # Which byte order of the MAC the module builds its key from, and whether it
         # repeats the serial number of a request in the answer. Neither is known before
         # the first exchange; both are remembered once seen.
@@ -304,8 +341,10 @@ class AplusAcDevice(AcDevice):
         That includes what the system already holds for the connection and the event
         loop has not read in yet: it is let through until a turn brings nothing more.
         """
+        thrown = bytearray(self._buffer)
         self._buffer = b""
         while self._link is not None:
+            thrown += self._link.received
             self._link.received.clear()
             # One turn of the loop learns that the connection has something to read,
             # the next one reads it.
@@ -313,6 +352,28 @@ class AplusAcDevice(AcDevice):
             await asyncio.sleep(0)
             if self._link is None or not self._link.received:
                 break
+        self._note_confirmation(bytes(thrown))
+
+    def _note_confirmation(self, data: bytes) -> None:
+        """Log a session confirmation among frames thrown away; the rest goes unread."""
+        while len(data) >= 4 and data[:2] == MAGIC:
+            length = int.from_bytes(data[2:4], "little")
+            if not 10 <= length <= MAX_MESSAGE or len(data) < length:
+                return
+            parsed = unpack(data[:length])
+            data = data[length:]
+            if parsed is not None and parsed[0] == REPLY + SESSION:
+                self._log_confirmation(parsed[2])
+
+    def _log_confirmation(self, payload: bytes) -> None:
+        # The module confirms a new session with "ok" under the session key; the session
+        # is proven by the answer to the request all the same.
+        confirmed = decrypt(self._session_key, payload) == b"ok"
+        _LOGGER.debug(
+            "%s: session %s by the module",
+            self.mac,
+            "confirmed" if confirmed else "answered without the confirmation",
+        )
 
     async def _ask_passcode(self) -> bytes:
         """Ask the module for its passcode; it answers once."""
@@ -330,6 +391,10 @@ class AplusAcDevice(AcDevice):
                 late = await self._ask_details(wait)
                 if late is not None:
                     return late
+                if self.searching:
+                    plain = await self._ask_plain_passcode(wait)
+                    if plain is not None:
+                        return plain
                 raise AcPasscodeError(
                     f"device {self.host} did not hand out its passcode: the module gives "
                     "it once, after a power-up or only after it is set up, and someone, most "
@@ -339,6 +404,93 @@ class AplusAcDevice(AcDevice):
                 _LOGGER.debug("%s: message of type %#06x ignored", self.mac, kind)
                 continue
             return self._passcode_from(payload)
+
+    async def _ask_plain_passcode(self, wait: float) -> bytes | None:
+        """Ask for the passcode with the plain request, on a connection of its own.
+
+        A module that keeps silent on the framed request may still answer this one, and
+        it is not handed out only once, so it is asked a few times. The connection of
+        the session is closed first, the next step opens a new one.
+        """
+        self.close()
+        for attempt in range(1, PLAIN_ATTEMPTS + 1):
+            data = await self._plain_exchange(wait)
+            if data is None:
+                return None
+            if data:
+                return self._plain_passcode_from(data)
+            _LOGGER.debug(
+                "%s: no answer to the plain passcode request, attempt %s", self.mac, attempt
+            )
+        return None
+
+    async def _plain_exchange(self, wait: float) -> bytes | None:
+        """Send the plain request and collect the answer; None without a connection."""
+        try:
+            link = await _open_link(self.host, self.port, self.timeout, _Link)
+        except OSError as err:
+            _LOGGER.debug("%s: no connection for the plain passcode request: %s", self.mac, err)
+            return None
+        data = b""
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + wait
+        try:
+            link.write(PLAIN_PASSCODE_REQUEST)
+            while not _plain_answer_complete(data):
+                left = deadline - loop.time()
+                if left <= 0:
+                    break
+                try:
+                    async with asyncio.timeout(left):
+                        chunk = await link.read()
+                except (TimeoutError, OSError):
+                    break
+                if not chunk:
+                    break
+                data += chunk
+        finally:
+            link.close()
+        return data
+
+    def _plain_passcode_from(self, data: bytes) -> bytes | None:
+        """The passcode in an answer to the plain request, framed or plain."""
+        if data[:2] == MAGIC:
+            parsed = unpack(data[: int.from_bytes(data[2:4], "little")])
+            if parsed is not None and parsed[0] == REPLY + PASSCODE:
+                try:
+                    passcode = self._passcode_from(parsed[2])
+                except AcAuthError:
+                    passcode = None
+                if passcode:
+                    return passcode
+            _LOGGER.debug(
+                "%s: framed answer to the plain passcode request not understood: type %s, %s bytes",
+                self.mac,
+                f"{parsed[0]:#06x}" if parsed is not None else "unknown",
+                len(data),
+            )
+            return None
+        if len(data) < PLAIN_HEADER:
+            _LOGGER.debug("%s: plain passcode reply too short: %s", self.mac, data.hex())
+            return None
+        command = int.from_bytes(data[6:8], "big")
+        length = int.from_bytes(data[8:10], "big")
+        passcode = data[PLAIN_HEADER : PLAIN_HEADER + length]
+        if command != PLAIN_PASSCODE_REPLY or not length or len(passcode) != length:
+            _LOGGER.debug(
+                "%s: plain passcode reply not understood: %s, %s bytes",
+                self.mac,
+                data[:PLAIN_HEADER].hex(),
+                len(data),
+            )
+            return None
+        _LOGGER.debug(
+            "%s: passcode of %s bytes from the plain request, reply header %s",
+            self.mac,
+            length,
+            data[:PLAIN_HEADER].hex(),
+        )
+        return passcode
 
     def _passcode_from(self, payload: bytes) -> bytes:
         if not payload or not 0 < payload[0] < len(payload):
@@ -382,7 +534,7 @@ class AplusAcDevice(AcDevice):
         kept = self.passcode is not None
         if self.passcode is None:
             self.passcode = await self._ask_passcode()
-        if await self._open_session(self.passcode):
+        if await self._open_session(self.passcode, self.counted):
             return
         if kept:
             try:
@@ -392,7 +544,27 @@ class AplusAcDevice(AcDevice):
             if renewed != self.passcode:
                 _LOGGER.debug("%s: the module has a new passcode", self.mac)
                 self.passcode = renewed
-                if await self._open_session(renewed):
+                if await self._open_session(renewed, self.counted):
+                    return
+        if self.searching and not self.counted:
+            # A newer module may count its frames the way the Bluetooth road does: a
+            # counter of the session travels inside the encryption, and a frame without
+            # it is dropped without a word. The fixed value of the firmware is tried
+            # with it as well, as a session key of its own; the one that opens the
+            # session is kept in place of the passcode, so that polling opens it again.
+            for secret, what in (
+                (self.passcode, "the passcode"),
+                (FIXED_SECRET, "the fixed value"),
+            ):
+                _LOGGER.debug("%s: trying %s with counted frames", self.mac, what)
+                if await self._open_session(secret, counted=True):
+                    if secret != self.passcode:
+                        _LOGGER.debug(
+                            "%s: session open with %s, kept in place of the passcode",
+                            self.mac,
+                            what,
+                        )
+                        self.passcode = secret
                     return
         self.close()
         raise AcAuthError(
@@ -401,14 +573,26 @@ class AplusAcDevice(AcDevice):
             "protocol this integration does not know"
         )
 
-    async def _open_session(self, passcode: bytes) -> bool:
-        """Try the passcode with the MAC in both byte orders."""
+    async def _open_session(self, passcode: bytes, counted: bool = False) -> bool:
+        """Try the passcode with the MAC in both byte orders.
+
+        A passcode is ten characters; one that came longer is also tried cut to ten.
+        """
+        if await self._open_session_with(passcode, counted):
+            return True
+        return len(passcode) > MAX_PASSCODE and await self._open_session_with(
+            passcode[:MAX_PASSCODE], counted
+        )
+
+    async def _open_session_with(self, passcode: bytes, counted: bool = False) -> bool:
         wait = min(self.timeout, SESSION_TIMEOUT)
         for flipped in (self._mac_reversed, not self._mac_reversed):
             address = self._mac_bytes()[::-1] if flipped else self._mac_bytes()
             try:
                 if self._link is None:
                     await self._connect()
+                self.counted = counted
+                self._counting = 0
                 session_key = os.urandom(16)
                 opener = hashlib.md5(passcode + address).digest()
                 self._transmit(
@@ -444,7 +628,13 @@ class AplusAcDevice(AcDevice):
         request, as long as the module repeats it.
         """
         await self._drain()
-        serial = self._transmit(DATA, encrypt(self._session_key, frame))
+        body = frame
+        if self.counted:
+            # The counter of the session travels inside the encryption, ahead of the
+            # frame of the unit, and rises by one with every frame.
+            body = self._counting.to_bytes(2, "little") + frame
+            self._counting = self._counting % 0xFFFF + 1
+        serial = self._transmit(DATA, encrypt(self._session_key, body))
         deadline = asyncio.get_running_loop().time() + timeout
         spare: bytes | None = None
         while True:
@@ -457,13 +647,22 @@ class AplusAcDevice(AcDevice):
                 # repeat it, so from now on the first frame is taken for the answer.
                 self._echoes_serial = False
                 return spare
-            if kind != REPLY + DATA:
+            if kind == REPLY + SESSION:
+                self._log_confirmation(payload)
+                continue
+            # A module that counts its frames may send those of the unit back under the
+            # type of the request itself, as it does over Bluetooth.
+            if kind != REPLY + DATA and not (self.counted and kind == DATA):
                 # Only the type is logged: a message of another kind may carry the passcode.
                 _LOGGER.debug(
                     "%s: message of type %#06x, %s bytes ignored", self.mac, kind, len(payload)
                 )
                 continue
             plain = decrypt(self._session_key, payload)
+            if plain is not None and self.counted and plain[2:3] == b"\xbb":
+                # The module counts its way back as well: its answer carries a counter
+                # of its own ahead of the frame.
+                plain = plain[2:]
             if plain is None or plain[:1] != b"\xbb":
                 _LOGGER.debug(
                     "%s: frame with serial %s is not an answer of the unit: %s %s",
@@ -517,13 +716,15 @@ def make_device(
     timeout: float = 5.0,
     passcode: bytes | None = None,
     devtype: int = DEVICE_TYPE,
+    searching: bool = False,
+    counted: bool = False,
 ) -> AcDevice:
     """The device of an entry; the port tells which kind of module it has.
 
     The Broadlink type matters to an older module only: a newer one never sees it.
     """
     if port == APLUS_PORT:
-        return AplusAcDevice(host, mac, port, timeout, passcode)
+        return AplusAcDevice(host, mac, port, timeout, passcode, searching, counted)
     return AcDevice(host, mac, port, timeout, devtype)
 
 

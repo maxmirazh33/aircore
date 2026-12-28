@@ -67,7 +67,7 @@
       },
       "module_address": {
         "title": "Adresse de l'appareil",
-        "description": "L'appareil de MAC {mac} a reçu son réseau et son code d'accès, mais Home Assistant ne l'a pas entendu sur le réseau : il se trouve peut-être derrière un routeur. Saisissez l'adresse que le routeur lui a attribuée ; la liste des clients du routeur l'indique.",
+        "description": "L'appareil de MAC {mac} a reçu son réseau et son code d'accès, mais Home Assistant ne l'a pas détecté sur le réseau : il se trouve peut-être derrière un routeur. Saisissez l'adresse que le routeur lui a attribuée ; la liste des clients du routeur l'indique.",
         "data": {
           "host": "Adresse IP"
         }
@@ -82,31 +82,39 @@
     },
     "error": {
       "cannot_connect": "L'appareil ne répond pas : vérifiez l'adresse, qu'il est en ligne et que le port UDP 80 est joignable depuis Home Assistant. Les modules AUX récents sont joints sur le port TCP 12416 à la place.",
+      "module_locked": "Le module refuse le contrôle local : il est verrouillé dans l'application du fabricant. Ajoutez de nouveau l'appareil dans AC Freedom et interrompez la configuration dès qu'il a rejoint le réseau, avant que l'application ne demande une pièce — ou, dans l'application BroadLink, ouvrez l'appareil, touchez … en haut à droite et désactivez « Lock device ». Réessayez ensuite.",
       "unsupported_device": "Un appareil Broadlink a répondu à cette adresse, mais son type {devtype} n'est pas encore pris en charge. Sa réponse a été écrite dans le journal de Home Assistant, sur une ligne commençant par « AirCore: device type ». Ouvrez sur GitHub une issue « Another device » avec cette ligne et le modèle de l'appareil : la prise en charge se construit à partir de tels rapports.",
       "no_session": "Un module AUX récent répond à cette adresse, mais il n'a pas laissé l'intégration lire l'appareil. Si vous avez saisi l'adresse MAC à la main, vérifiez-la. Sinon, activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
       "invalid_mac": "Ce n'est pas une adresse MAC : douze chiffres hexadécimaux sont attendus, par exemple 34:8e:89:00:00:00",
       "invalid_passcode": "Ce n'est pas un code d'accès : dix caractères ou vingt chiffres hexadécimaux sont attendus",
-      "typed_passcode_refused": "Le module n'a pas accepté ce code d'accès. Vérifiez-le et réessayez.",
-      "cloud_passcode_refused": "Le module n'a pas accepté le code d'accès du cloud AUX Home. Activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
-      "invalid_auth": "AUX Home a refusé l'e-mail ou le mot de passe. Vérifiez que le pays est celui dans lequel le compte a été créé.",
+      "typed_passcode_refused": "Le module n'a accepté ce code d'accès ni par le réseau ni par Bluetooth. Vérifiez-le et réessayez.",
+      "cloud_passcode_refused": "Le module n'a accepté le code d'accès du cloud AUX Home ni par le réseau ni par Bluetooth. Activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
+      "invalid_auth": "AUX Home a refusé l'e-mail ou le mot de passe. Vérifiez-les : ce sont ceux avec lesquels vous vous connectez à l'application AUX Home.",
+      "cloud_refused": "AUX Home a refusé la connexion : {cloud_message}. Un compte créé avec un numéro de téléphone, Google ou Facebook n'a pas de mot de passe tant qu'il n'en a pas été défini un dans l'application AUX Home. Après des tentatives échouées, le cloud peut demander une vérification par image : connectez-vous une fois dans l'application, puis réessayez.",
       "account_locked": "AUX Home a verrouillé le compte après trop de tentatives. Patientez un moment et réessayez.",
       "unit_not_on_account": "Ce compte n'a aucun climatiseur avec cette adresse MAC. Connectez-vous avec le compte auquel l'appareil est ajouté.",
       "no_cloud_passcode": "L'appareil figure sur le compte, mais le cloud AUX Home n'indique aucun code d'accès pour lui. Merci de le signaler avec le journal de débogage.",
       "cloud_unreachable": "Le cloud AUX Home est injoignable. Vérifiez la connexion Internet de Home Assistant et réessayez.",
       "invalid_wifi": "Le nom du réseau doit compter de 1 à 32 caractères et le mot de passe au plus 64",
-      "bluetooth_unreachable": "Home Assistant n'entend plus l'appareil par Bluetooth. Rapprochez l'adaptateur ou le proxy Bluetooth, remettez l'appareil en mode configuration et réessayez.",
+      "bluetooth_unreachable": "Home Assistant ne détecte plus l'appareil par Bluetooth. Rapprochez l'adaptateur ou le proxy Bluetooth, remettez l'appareil en mode configuration et réessayez.",
       "bluetooth_failed": "L'appareil n'a pas accepté le réseau par Bluetooth. Remettez-le en mode configuration et réessayez ; activez la journalisation de débogage de l'intégration si l'échec persiste.",
       "bluetooth_no_passcode": "L'appareil a accepté le réseau mais a gardé son code d'accès : il n'était pas en mode configuration. Réinitialisez son Wi-Fi avec la télécommande, comme le demande l'application AUX Home lors de l'ajout d'un appareil, et réessayez.",
       "bluetooth_passcode_refused": "L'appareil n'a pas accepté le code d'accès qu'il a lui-même donné par Bluetooth. Activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
-      "another_unit": "Un autre climatiseur répond à cette adresse. Saisissez l'adresse de celui-ci."
+      "another_unit": "Un autre climatiseur répond à cette adresse. Saisissez l'adresse de celui-ci.",
+      "passcode_refused_no_bluetooth": "Le module n'a pas accepté le code d'accès par le réseau, et Home Assistant n'a pas de Bluetooth pour l'essayer par là. Un module lié à l'application AUX Home n'accepte son code que par Bluetooth : si le code est bon, donnez à Home Assistant un adaptateur Bluetooth ou un proxy Bluetooth ESP32 près de l'appareil, puis réessayez.",
+      "passcode_refused_bluetooth_unreached": "Le module n'a pas accepté le code d'accès par le réseau, et Home Assistant n'a pas pu le joindre en Bluetooth pour l'essayer par là. Un module lié à l'application AUX Home n'accepte son code que par Bluetooth : si le code est bon, rapprochez l'adaptateur Bluetooth ou un proxy Bluetooth ESP32 de l'appareil, vérifiez que le module apparaît dans l'intégration Bluetooth, puis réessayez."
     },
     "abort": {
       "already_configured": "Cet appareil est déjà ajouté. Si son adresse a changé, la nouvelle est enregistrée",
       "cannot_connect": "L'appareil ne répond pas",
+      "module_locked": "Le module refuse le contrôle local : il est verrouillé dans l'application du fabricant. Ajoutez de nouveau l'appareil dans AC Freedom et interrompez la configuration dès qu'il a rejoint le réseau, avant que l'application ne demande une pièce — ou, dans l'application BroadLink, ouvrez l'appareil, touchez … en haut à droite et désactivez « Lock device ». Réessayez ensuite.",
       "no_session": "Un module AUX récent répond à cette adresse, mais il n'a pas laissé l'intégration lire l'appareil. Si vous avez saisi l'adresse MAC à la main, vérifiez-la. Sinon, activez la journalisation de débogage de l'intégration, réessayez et joignez le journal à une issue.",
       "not_supported": "Cet appareil Broadlink n'est pas un module de climatiseur",
       "bound_to_app": "Cet appareil est configuré dans l'application AUX Home ; il est trouvé sur le réseau à la place",
-      "reconfigure_successful": "L'adresse a été modifiée."
+      "reconfigure_successful": "L'adresse a été modifiée.",
+      "reconfigure_bluetooth": "Cet appareil est joint par Bluetooth à l'adresse de son module, qui ne change pas : il n'y a rien à modifier ici.",
+      "passcode_refused_no_bluetooth": "Le module n'a pas accepté le code d'accès par le réseau, et Home Assistant n'a pas de Bluetooth pour l'essayer par là. Un module lié à l'application AUX Home n'accepte son code que par Bluetooth : si le code est bon, donnez à Home Assistant un adaptateur Bluetooth ou un proxy Bluetooth ESP32 près de l'appareil, puis réessayez.",
+      "passcode_refused_bluetooth_unreached": "Le module n'a pas accepté le code d'accès par le réseau, et Home Assistant n'a pas pu le joindre en Bluetooth pour l'essayer par là. Un module lié à l'application AUX Home n'accepte son code que par Bluetooth : si le code est bon, rapprochez l'adaptateur Bluetooth ou un proxy Bluetooth ESP32 de l'appareil, vérifiez que le module apparaît dans l'intégration Bluetooth, puis réessayez."
     },
     "progress": {
       "join": "L'appareil de MAC {mac} rejoint le réseau. Cela prend jusqu'à deux minutes."
@@ -120,9 +128,11 @@
           "scan_interval_state": "Interrogation des réglages, secondes",
           "scan_interval_sensor": "Interrogation des capteurs, secondes",
           "extra_sensors": "Capteurs, interrupteurs et limitation de puissance",
-          "debug_packets": "Mode débogage (journaliser les paquets bruts)",
-          "timeout": "Délai de réponse, secondes"
-        }
+          "debug_packets": "Journal de débogage (chaque étape et les trames brutes)",
+          "timeout": "Délai de réponse, secondes",
+          "forget_refused": "Proposer à nouveau les fonctions refusées par l'appareil"
+        },
+        "description": "Fonctions refusées par l'appareil, affichées comme indisponibles : {refused}."
       }
     }
   },
@@ -136,6 +146,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "name": "Code de panne"
+      },
       "compressor_load": {
         "name": "Puissance du compresseur"
       },
@@ -151,12 +164,12 @@
       "mode": {
         "name": "Mode",
         "state": {
-          "off": "Arrêt",
+          "off": "Éteint",
           "auto": "Auto",
-          "cool": "Refroidissement",
+          "cool": "Climatisation",
           "dry": "Déshumidification",
           "heat": "Chauffage",
-          "fan_only": "Ventilation"
+          "fan_only": "Ventilation uniquement"
         }
       },
       "fan_speed": {
@@ -226,6 +239,24 @@
       },
       "power_limit": {
         "name": "Limitation de puissance"
+      },
+      "child_lock": {
+        "name": "Sécurité enfant"
+      },
+      "comfort_wind": {
+        "name": "Flux d'air confort"
+      },
+      "windless": {
+        "name": "Froid sans courant d'air"
+      },
+      "fresh_air": {
+        "name": "Air frais"
+      },
+      "presence": {
+        "name": "Détection de présence"
+      },
+      "air_quality_light": {
+        "name": "Indicateur de qualité de l'air"
       }
     },
     "climate": {
@@ -268,6 +299,11 @@
       "power_limit": {
         "name": "Niveau de limitation de puissance"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "Vérifier les fonctions"
+      }
     }
   },
   "exceptions": {
@@ -279,6 +315,36 @@
     },
     "read_failed": {
       "message": "Impossible de lire le climatiseur : {error}"
+    },
+    "check_running": {
+      "message": "Une vérification des fonctions est déjà en cours."
+    },
+    "check_started": {
+      "message": "{name} : vérification des fonctions en cours. Chaque fonction qui convient au mode actuel est activée puis aussitôt éteinte, et l'appareil bipe à chaque commande. Cela prend jusqu'à deux minutes."
+    },
+    "check_finished": {
+      "message": "{name} : la vérification est terminée.\n\nPrésentes : {has}.\nAbsentes, désormais masquées : {lacks}.\nNon vérifiées dans ce mode : {unchecked}.\n\nAppuyez de nouveau sur « Vérifier les fonctions » dans un autre mode pour vérifier les fonctions de ce mode. « Proposer à nouveau les fonctions refusées par l'appareil », dans les options de l'intégration, fait revenir celles qui sont masquées."
+    },
+    "check_failed": {
+      "message": "{name} : la vérification s'est arrêtée, l'appareil n'a pas répondu : {error}"
+    },
+    "function_refused": {
+      "message": "{name} n'a pas accepté « {function} » : il n'a pas cette fonction, son interrupteur est donc masqué. Si c'est une erreur, « Proposer à nouveau les fonctions refusées par l'appareil », dans les options de l'intégration, le fait revenir."
+    },
+    "needs_power_on": {
+      "message": "« {function} » ne fonctionne que pendant que le climatiseur tourne. Allumez-le d'abord."
+    },
+    "needs_power_off": {
+      "message": "« {function} » ne fonctionne que lorsque le climatiseur est éteint."
+    },
+    "needs_mode": {
+      "message": "« {function} » ne fonctionne que dans ces modes : {modes}."
+    },
+    "not_with": {
+      "message": "« {function} » ne fonctionne pas tant que « {other} » est activé."
+    },
+    "needs_other": {
+      "message": "« {function} » ne fonctionne que lorsque « {other} » est activé."
     }
   },
   "selector": {

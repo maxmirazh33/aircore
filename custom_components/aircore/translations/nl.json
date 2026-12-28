@@ -67,7 +67,7 @@
       },
       "module_address": {
         "title": "Adres van het apparaat",
-        "description": "Het apparaat met MAC {mac} heeft zijn netwerk en toegangscode, maar Home Assistant heeft het niet op het netwerk gehoord: het zit mogelijk achter een router. Voer het adres in dat de router het heeft gegeven; de clientlijst van de router toont het.",
+        "description": "Het apparaat met MAC {mac} heeft zijn netwerk en toegangscode, maar Home Assistant heeft het niet op het netwerk gevonden: het zit mogelijk achter een router. Voer het adres in dat de router het heeft gegeven; de clientlijst van de router toont het.",
         "data": {
           "host": "IP-adres"
         }
@@ -82,31 +82,39 @@
     },
     "error": {
       "cannot_connect": "Apparaat reageert niet: controleer het adres, of het online is en of UDP-poort 80 bereikbaar is vanaf Home Assistant. Nieuwere AUX-modules worden in plaats daarvan bereikt op TCP-poort 12416.",
+      "module_locked": "De module weigert lokale bediening: hij is vergrendeld in de app van de fabrikant. Voeg het apparaat opnieuw toe in AC Freedom en stop de installatie zodra het met het netwerk is verbonden, voordat de app om een ruimte vraagt — of open het apparaat in de BroadLink-app, tik rechtsboven op … en zet «Lock device» uit. Probeer het daarna opnieuw.",
       "unsupported_device": "Er antwoordde een Broadlink-apparaat op dit adres, maar het type {devtype} wordt nog niet ondersteund. Het antwoord is in het logboek van Home Assistant geschreven, op een regel die begint met ‘AirCore: device type’. Open een issue ‘Another device’ op GitHub met die regel en het model van het apparaat: ondersteuning wordt gebouwd op basis van zulke meldingen.",
-      "no_session": "Er antwoordt een nieuwere AUX-module op dit adres, maar hij liet de integratie het apparaat niet uitlezen. Als je het MAC-adres handmatig hebt ingevoerd, controleer het dan. Schakel anders debuglogging in voor de integratie, probeer het opnieuw en meld het logboek in een issue.",
+      "no_session": "Er antwoordt een nieuwere AUX-module op dit adres, maar hij liet de integratie het apparaat niet uitlezen. Als je het MAC-adres handmatig hebt ingevoerd, controleer het dan. Schakel anders debuglogging in voor de integratie, probeer het opnieuw en voeg het logboek toe aan een issue.",
       "invalid_mac": "Dit is geen MAC-adres: er worden twaalf hexadecimale cijfers verwacht, bijvoorbeeld 34:8e:89:00:00:00",
       "invalid_passcode": "Dit is geen toegangscode: er worden tien tekens of twintig hexadecimale cijfers verwacht",
-      "typed_passcode_refused": "De module heeft deze toegangscode niet geaccepteerd. Controleer hem en probeer het opnieuw.",
-      "cloud_passcode_refused": "De module heeft de toegangscode uit de AUX Home-cloud niet geaccepteerd. Schakel debuglogging in voor de integratie, probeer het opnieuw en meld het logboek in een issue.",
-      "invalid_auth": "AUX Home heeft het e-mailadres of het wachtwoord geweigerd. Controleer of het land overeenkomt met het land waarin het account is aangemaakt.",
+      "typed_passcode_refused": "De module heeft deze toegangscode niet geaccepteerd, niet via het netwerk en niet via Bluetooth. Controleer hem en probeer het opnieuw.",
+      "cloud_passcode_refused": "De module heeft de toegangscode uit de AUX Home-cloud niet geaccepteerd, niet via het netwerk en niet via Bluetooth. Schakel debuglogging in voor de integratie, probeer het opnieuw en voeg het logboek toe aan een issue.",
+      "invalid_auth": "AUX Home heeft het e-mailadres of het wachtwoord geweigerd. Controleer ze: het zijn dezelfde waarmee je inlogt in de AUX Home-app.",
+      "cloud_refused": "AUX Home heeft het aanmelden geweigerd: {cloud_message}. Een account dat met een telefoonnummer, Google of Facebook is aangemaakt, heeft geen wachtwoord tot er een is ingesteld in de AUX Home-app. Na mislukte pogingen kan de cloud om een captcha vragen: meld je één keer aan in de app en probeer het daarna opnieuw.",
       "account_locked": "AUX Home heeft het account geblokkeerd na te veel pogingen. Wacht even en probeer het opnieuw.",
       "unit_not_on_account": "Dit account heeft geen airco met dit MAC-adres. Log in met het account waaraan het apparaat is toegevoegd.",
       "no_cloud_passcode": "Het apparaat staat in het account, maar de AUX Home-cloud geeft er geen toegangscode voor. Meld dit alsjeblieft met het debuglogboek.",
       "cloud_unreachable": "De AUX Home-cloud is niet bereikbaar. Controleer de internetverbinding van Home Assistant en probeer het opnieuw.",
       "invalid_wifi": "De netwerknaam moet 1 tot 32 tekens lang zijn en het wachtwoord maximaal 64",
-      "bluetooth_unreachable": "Home Assistant hoort het apparaat niet meer via Bluetooth. Breng de Bluetooth-adapter of -proxy dichterbij, zet het apparaat opnieuw in de instelmodus en probeer het nog eens.",
+      "bluetooth_unreachable": "Home Assistant ontvangt het apparaat niet meer via Bluetooth. Breng de Bluetooth-adapter of -proxy dichterbij, zet het apparaat opnieuw in de instelmodus en probeer het nog eens.",
       "bluetooth_failed": "Het apparaat heeft het netwerk via Bluetooth niet overgenomen. Zet het opnieuw in de instelmodus en probeer het nog eens; schakel debuglogging in voor de integratie als het blijft mislukken.",
       "bluetooth_no_passcode": "Het apparaat heeft het netwerk overgenomen, maar zijn toegangscode niet afgegeven: het stond niet in de instelmodus. Reset de wifi met de afstandsbediening, zoals de AUX Home-app vraagt bij het toevoegen van een apparaat, en probeer het opnieuw.",
-      "bluetooth_passcode_refused": "Het apparaat heeft de toegangscode die het zelf via Bluetooth afgaf niet geaccepteerd. Schakel debuglogging in voor de integratie, probeer het opnieuw en meld het logboek in een issue.",
-      "another_unit": "Op dit adres antwoordt een andere airco. Voer het adres van deze in."
+      "bluetooth_passcode_refused": "Het apparaat heeft de toegangscode die het zelf via Bluetooth afgaf niet geaccepteerd. Schakel debuglogging in voor de integratie, probeer het opnieuw en voeg het logboek toe aan een issue.",
+      "another_unit": "Op dit adres antwoordt een andere airco. Voer het adres van deze in.",
+      "passcode_refused_no_bluetooth": "De module heeft de toegangscode via het netwerk niet geaccepteerd, en Home Assistant heeft geen Bluetooth om hem daar te proberen. Een module die aan de AUX Home-app gekoppeld is, accepteert zijn code alleen via Bluetooth: als de code klopt, geef Home Assistant een Bluetooth-adapter of een ESP32-Bluetooth-proxy bij het apparaat en probeer het opnieuw.",
+      "passcode_refused_bluetooth_unreached": "De module heeft de toegangscode via het netwerk niet geaccepteerd, en Home Assistant kon hem via Bluetooth niet bereiken om hem daar te proberen. Een module die aan de AUX Home-app gekoppeld is, accepteert zijn code alleen via Bluetooth: als de code klopt, zet de Bluetooth-adapter of een ESP32-Bluetooth-proxy dichter bij het apparaat, controleer of de module in de Bluetooth-integratie verschijnt en probeer het opnieuw."
     },
     "abort": {
       "already_configured": "Dit apparaat is al toegevoegd. Als het adres is gewijzigd, wordt het nieuwe opgeslagen",
       "cannot_connect": "Apparaat reageert niet",
-      "no_session": "Er antwoordt een nieuwere AUX-module op dit adres, maar hij liet de integratie het apparaat niet uitlezen. Als je het MAC-adres handmatig hebt ingevoerd, controleer het dan. Schakel anders debuglogging in voor de integratie, probeer het opnieuw en meld het logboek in een issue.",
+      "module_locked": "De module weigert lokale bediening: hij is vergrendeld in de app van de fabrikant. Voeg het apparaat opnieuw toe in AC Freedom en stop de installatie zodra het met het netwerk is verbonden, voordat de app om een ruimte vraagt — of open het apparaat in de BroadLink-app, tik rechtsboven op … en zet «Lock device» uit. Probeer het daarna opnieuw.",
+      "no_session": "Er antwoordt een nieuwere AUX-module op dit adres, maar hij liet de integratie het apparaat niet uitlezen. Als je het MAC-adres handmatig hebt ingevoerd, controleer het dan. Schakel anders debuglogging in voor de integratie, probeer het opnieuw en voeg het logboek toe aan een issue.",
       "not_supported": "Dit Broadlink-apparaat is geen aircomodule",
       "bound_to_app": "Dit apparaat is ingesteld in de AUX Home-app en wordt in plaats daarvan op het netwerk gevonden",
-      "reconfigure_successful": "Het adres is gewijzigd."
+      "reconfigure_successful": "Het adres is gewijzigd.",
+      "reconfigure_bluetooth": "Dit apparaat wordt via Bluetooth bereikt op het adres van zijn module, en dat verandert niet: hier valt niets te wijzigen.",
+      "passcode_refused_no_bluetooth": "De module heeft de toegangscode via het netwerk niet geaccepteerd, en Home Assistant heeft geen Bluetooth om hem daar te proberen. Een module die aan de AUX Home-app gekoppeld is, accepteert zijn code alleen via Bluetooth: als de code klopt, geef Home Assistant een Bluetooth-adapter of een ESP32-Bluetooth-proxy bij het apparaat en probeer het opnieuw.",
+      "passcode_refused_bluetooth_unreached": "De module heeft de toegangscode via het netwerk niet geaccepteerd, en Home Assistant kon hem via Bluetooth niet bereiken om hem daar te proberen. Een module die aan de AUX Home-app gekoppeld is, accepteert zijn code alleen via Bluetooth: als de code klopt, zet de Bluetooth-adapter of een ESP32-Bluetooth-proxy dichter bij het apparaat, controleer of de module in de Bluetooth-integratie verschijnt en probeer het opnieuw."
     },
     "progress": {
       "join": "Het apparaat met MAC {mac} maakt verbinding met het netwerk. Dit duurt tot twee minuten."
@@ -117,12 +125,14 @@
       "init": {
         "title": "Instellingen voor uitlezen",
         "data": {
-          "scan_interval_state": "Instellingen uitlezen, seconden",
-          "scan_interval_sensor": "Sensoren uitlezen, seconden",
+          "scan_interval_state": "Interval voor uitlezen instellingen, seconden",
+          "scan_interval_sensor": "Interval voor uitlezen sensoren, seconden",
           "extra_sensors": "Sensoren, schakelaars en vermogensbegrenzing",
-          "debug_packets": "Debugmodus (ruwe pakketten loggen)",
-          "timeout": "Time-out voor antwoord, seconden"
-        }
+          "debug_packets": "Foutopsporingslogboek (elke stap en de ruwe frames)",
+          "timeout": "Time-out voor antwoord, seconden",
+          "forget_refused": "Geweigerde functies opnieuw aanbieden"
+        },
+        "description": "Functies die het apparaat weigerde, getoond als niet beschikbaar: {refused}."
       }
     }
   },
@@ -136,6 +146,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "name": "Storingscode"
+      },
       "compressor_load": {
         "name": "Compressorvermogen"
       },
@@ -152,11 +165,11 @@
         "name": "Modus",
         "state": {
           "off": "Uit",
-          "auto": "Auto",
+          "auto": "Automatisch",
           "cool": "Koelen",
-          "dry": "Drogen",
+          "dry": "Droog",
           "heat": "Verwarmen",
-          "fan_only": "Ventilator"
+          "fan_only": "Alleen ventilator"
         }
       },
       "fan_speed": {
@@ -165,7 +178,7 @@
           "auto": "Auto",
           "mute": "Stil",
           "low": "Laag",
-          "medium": "Middel",
+          "medium": "Gemiddeld",
           "high": "Hoog",
           "turbo": "Turbo"
         }
@@ -226,6 +239,24 @@
       },
       "power_limit": {
         "name": "Vermogensbegrenzing"
+      },
+      "child_lock": {
+        "name": "Kinderslot"
+      },
+      "comfort_wind": {
+        "name": "Comfortabele luchtstroom"
+      },
+      "windless": {
+        "name": "Koelen zonder tocht"
+      },
+      "fresh_air": {
+        "name": "Verse lucht"
+      },
+      "presence": {
+        "name": "Aanwezigheidsdetectie"
+      },
+      "air_quality_light": {
+        "name": "Luchtkwaliteitsindicator"
       }
     },
     "climate": {
@@ -237,7 +268,7 @@
               "auto": "Auto",
               "mute": "Stil",
               "low": "Laag",
-              "medium": "Middel",
+              "medium": "Gemiddeld",
               "high": "Hoog",
               "turbo": "Turbo"
             }
@@ -268,6 +299,11 @@
       "power_limit": {
         "name": "Niveau vermogensbegrenzing"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "Functies controleren"
+      }
     }
   },
   "exceptions": {
@@ -279,6 +315,36 @@
     },
     "read_failed": {
       "message": "De airco kon niet worden uitgelezen: {error}"
+    },
+    "check_running": {
+      "message": "Er loopt al een controle van de functies."
+    },
+    "check_started": {
+      "message": "{name}: de functies worden gecontroleerd. Elke functie die bij de huidige modus past, wordt aan- en meteen weer uitgezet, en het apparaat piept bij elke opdracht. Dit duurt tot twee minuten."
+    },
+    "check_finished": {
+      "message": "{name}: de controle is klaar.\n\nAanwezig: {has}.\nOntbreekt, nu verborgen: {lacks}.\nNiet gecontroleerd in deze modus: {unchecked}.\n\nDruk in een andere modus opnieuw op „Functies controleren” om de functies van die modus te controleren. „Geweigerde functies opnieuw aanbieden” in de opties van de integratie haalt de verborgen functies terug."
+    },
+    "check_failed": {
+      "message": "{name}: de controle is gestopt, het apparaat antwoordde niet: {error}"
+    },
+    "function_refused": {
+      "message": "{name} nam „{function}” niet aan: het heeft deze functie niet, dus de schakelaar is verborgen. Klopt dat niet, dan haalt „Geweigerde functies opnieuw aanbieden” in de opties van de integratie hem terug."
+    },
+    "needs_power_on": {
+      "message": "„{function}” werkt alleen als de airco aan staat. Zet hem eerst aan."
+    },
+    "needs_power_off": {
+      "message": "„{function}” werkt alleen als de airco uit staat."
+    },
+    "needs_mode": {
+      "message": "„{function}” werkt alleen in deze modi: {modes}."
+    },
+    "not_with": {
+      "message": "„{function}” werkt niet zolang „{other}” aan staat."
+    },
+    "needs_other": {
+      "message": "„{function}” werkt alleen als „{other}” aan staat."
     }
   },
   "selector": {

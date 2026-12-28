@@ -15,15 +15,20 @@ from custom_components.aircore.auxhome import (
     ACCOUNT_KEY,
     COUNTRIES,
     DEVICES_PATH,
-    HOST,
+    HOSTS,
     LOGIN_PATH,
+    MODULE_FIRMWARE_PATH,
     PUBLIC_KEY_PATH,
+    REGIONS,
+    AuxHomeAccountMissing,
     AuxHomeAuthError,
     AuxHomeClient,
     AuxHomeError,
     AuxHomeLockedError,
     AuxHomeNoPasscode,
+    AuxHomeRefused,
     AuxHomeUnitMissing,
+    describe_unit,
     encrypt_password,
     find_unit,
     scramble_account,
@@ -98,6 +103,9 @@ class FakeResponse:
 class FakeCloud:
     """Stands in for the HTTP session: answers by path and notes every request.
 
+    A reply may also be a dict of hosts, for a path that each regional server answers
+    in its own way.
+
     Plain asyncio.run is used instead of the test plugin: its older releases take the
     thread that shuts down an event loop for a thread the test left behind.
     """
@@ -105,11 +113,16 @@ class FakeCloud:
     def __init__(self, replies: dict[str, object]) -> None:
         self.replies = replies
         self.calls: list[tuple[str, str, dict]] = []
+        self.hosts: list[str] = []
 
     def request(self, method: str, url: str, **kwargs) -> FakeResponse:
-        path = url.removeprefix(HOST)
+        host = next(host for host in HOSTS.values() if url.startswith(host + "/"))
+        path = url.removeprefix(host)
         self.calls.append((method, path, kwargs))
-        reply = self.replies[path]
+        self.hosts.append(host)
+        reply = self.replies.get(path, (404, {"code": 404, "message": "not found"}))
+        if isinstance(reply, dict) and host in reply:
+            reply = reply[host]
         if isinstance(reply, Exception):
             raise reply
         status, body = reply if isinstance(reply, tuple) else (200, reply)
@@ -125,7 +138,7 @@ def _cloud(login, devices=None) -> FakeCloud:
 
 def _passcode(cloud: FakeCloud) -> bytes:
     client = AuxHomeClient(cloud, "PER")
-    return asyncio.run(client.passcode("owner@example.com", "secret", MAC))
+    return asyncio.run(client.secrets("owner@example.com", "secret", MAC)).passcode
 
 
 def test_passcode_is_read_for_the_unit() -> None:
@@ -175,8 +188,244 @@ def test_unit_without_a_passcode(devices, failure) -> None:
         _passcode(cloud)
 
 
+MISSING = {"code": 60107, "message": "Account does not exist"}
+SIGNED_IN = {"code": 200, "data": {"token": {"token": "t0ken"}}}
+KEY_REPLY = {"code": 200, "data": PUBLIC}
+EU, US, SG, RU = HOSTS["eu"], HOSTS["us"], HOSTS["sg"], HOSTS["ru"]
+
+
+def test_server_of_the_country_is_asked_first() -> None:
+    cloud = _cloud(
+        {**dict.fromkeys(HOSTS.values(), MISSING), US: SIGNED_IN}, {"code": 200, "data": [UNIT]}
+    )
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+
+    # Peru is served from the Americas: neither the key nor the units are asked elsewhere.
+    assert set(cloud.hosts) == {US}
+
+
+def test_account_made_under_another_country_is_found() -> None:
+    cloud = _cloud(
+        {US: MISSING, EU: MISSING, SG: SIGNED_IN, RU: MISSING},
+        {"code": 200, "data": [UNIT]},
+    )
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+
+    # The units are asked for on the server that kept the account.
+    assert cloud.hosts == [US] * 2 + [EU] * 2 + [SG] * 3
+
+
+def test_server_that_cannot_be_reached_is_passed_over() -> None:
+    cloud = _cloud(
+        {**dict.fromkeys(HOSTS.values(), MISSING), EU: SIGNED_IN}, {"code": 200, "data": [UNIT]}
+    )
+    cloud.replies[PUBLIC_KEY_PATH] = {
+        **dict.fromkeys(HOSTS.values(), KEY_REPLY),
+        US: aiohttp.ClientError("down"),
+    }
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+
+
+def test_account_that_no_server_keeps() -> None:
+    cloud = _cloud(MISSING)
+
+    with pytest.raises(AuxHomeAuthError, match="no AUX Home server"):
+        _passcode(cloud)
+
+    assert set(cloud.hosts) == set(HOSTS.values())
+
+
+def test_server_that_cannot_be_reached_may_keep_the_account() -> None:
+    cloud = _cloud(MISSING)
+    cloud.replies[PUBLIC_KEY_PATH] = {
+        **dict.fromkeys(HOSTS.values(), KEY_REPLY),
+        US: aiohttp.ClientError("down"),
+    }
+
+    with pytest.raises(AuxHomeError) as failure:
+        _passcode(cloud)
+
+    assert not isinstance(failure.value, AuxHomeAuthError)
+
+
+NO_PERMISSION = {"code": 60500, "message": "没有权限"}
+
+
+def test_refusal_of_one_server_does_not_end_the_sign_in() -> None:
+    cloud = _cloud(
+        {US: NO_PERMISSION, EU: SIGNED_IN, SG: MISSING, RU: MISSING},
+        {"code": 200, "data": [UNIT]},
+    )
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+
+
+def test_refusal_is_told_with_the_words_of_the_server() -> None:
+    cloud = _cloud({**dict.fromkeys(HOSTS.values(), MISSING), US: NO_PERMISSION})
+
+    with pytest.raises(AuxHomeRefused) as failure:
+        _passcode(cloud)
+
+    # Not taken for a wrong password: the code and the message are kept for the form.
+    assert not isinstance(failure.value, AuxHomeAuthError)
+    assert (failure.value.code, failure.value.message) == (60500, "没有权限")
+
+
+WRONG = {"code": 60009, "message": "Incorrect account or password"}
+
+
+def test_account_kept_elsewhere_is_found_past_incorrect_account_or_password() -> None:
+    """Every server answers so for an account it does not keep, as for a wrong password."""
+    cloud = _cloud({US: WRONG, EU: WRONG, SG: WRONG, RU: SIGNED_IN}, {"code": 200, "data": [UNIT]})
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+
+
+def test_wrong_password_is_told_once_every_server_refused_it() -> None:
+    cloud = _cloud(WRONG)
+
+    with pytest.raises(AuxHomeAuthError) as failure:
+        _passcode(cloud)
+
+    assert not isinstance(failure.value, AuxHomeAccountMissing)
+    assert set(cloud.hosts) == set(HOSTS.values())
+
+
+def test_locked_account_is_not_tried_on_other_servers() -> None:
+    cloud = _cloud({"code": 9021, "message": "locked"})
+
+    with pytest.raises(AuxHomeLockedError):
+        _passcode(cloud)
+
+    assert set(cloud.hosts) == {US}
+
+
+def test_lock_warning_is_a_wrong_password_and_the_other_servers_are_asked() -> None:
+    """Code 9022 warns of a lock to come and may come from a server without the account."""
+    cloud = _cloud(
+        {"code": 9022, "message": "Account will be locked after 5 consecutive failed attempts."}
+    )
+
+    with pytest.raises(AuxHomeAuthError) as failure:
+        _passcode(cloud)
+
+    assert not isinstance(failure.value, AuxHomeAccountMissing)
+    assert set(cloud.hosts) == set(HOSTS.values())
+
+
+def test_server_that_cannot_be_reached_comes_before_a_wrong_password() -> None:
+    cloud = _cloud(WRONG)
+    cloud.replies[PUBLIC_KEY_PATH] = {
+        **dict.fromkeys(HOSTS.values(), KEY_REPLY),
+        RU: aiohttp.ClientError("down"),
+    }
+
+    with pytest.raises(AuxHomeError) as failure:
+        _passcode(cloud)
+
+    assert not isinstance(failure.value, AuxHomeAuthError)
+
+
+def test_regions_name_countries_and_servers_that_exist() -> None:
+    assert set(REGIONS) <= set(COUNTRIES.values())
+    assert set(REGIONS.values()) <= set(HOSTS)
+
+
 def test_cloud_that_sends_no_key() -> None:
     cloud = FakeCloud({PUBLIC_KEY_PATH: {"code": 200, "data": None}})
 
     with pytest.raises(AuxHomeError, match="no sign-in key"):
         asyncio.run(AuxHomeClient(cloud, "PER").sign_in("owner@example.com", "secret"))
+
+
+def test_unit_is_described_without_what_is_private() -> None:
+    unit = {
+        **UNIT,
+        "deviceSupport": [34, 38],
+        "modelId": "KFR-35GW",
+        "description": "kept",
+        "ssid": "Home WiFi",
+        "userId": "u1",
+        "deviceIp": "192.168.1.5",
+        "lat": 1.5,
+    }
+
+    described = json.loads(describe_unit(unit))
+
+    assert described["deviceSupport"] == [34, 38]
+    assert described["modelId"] == "KFR-35GW"
+    assert described["description"] == "kept"
+    assert described["passcode"] == "<hidden, 10 characters>"
+    assert described["ssid"] == "<hidden, 9 characters>"
+    assert described["lat"] == "<hidden>"
+    for value in ("Zx9Qw7Er5T", "Home WiFi", "u1", "192.168.1.5", "1.5"):
+        assert value not in json.dumps(described)
+
+
+def test_firmware_of_the_module_is_logged_with_the_debug_log(caplog) -> None:
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+    cloud = _cloud(
+        {"code": 200, "data": {"token": {"token": "t0ken"}}},
+        {"code": 200, "data": [UNIT]},
+    )
+    cloud.replies[MODULE_FIRMWARE_PATH] = {
+        "code": 200,
+        "data": {"version": "00062031", "url": "https://example.com/fw.bin"},
+    }
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+
+    asked = [call for call in cloud.calls if call[1] == MODULE_FIRMWARE_PATH]
+    assert asked[0][2]["params"] == {"deviceId": "d1"}
+    assert asked[0][2]["headers"]["Authorization"] == "bearer t0ken"
+    assert '"version": "00062031"' in caplog.text
+
+
+def test_firmware_of_the_module_that_the_cloud_does_not_tell(caplog) -> None:
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+    cloud = _cloud(
+        {"code": 200, "data": {"token": {"token": "t0ken"}}},
+        {"code": 200, "data": [UNIT, {"mac": "aa"}]},
+    )
+    cloud.replies[MODULE_FIRMWARE_PATH] = {"code": 65001, "message": "Device does not exist"}
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+    assert "AUX Home tells no firmware of the module" in caplog.text
+
+
+def test_firmware_of_the_module_is_not_asked_for_without_the_debug_log() -> None:
+    cloud = _cloud(
+        {"code": 200, "data": {"token": {"token": "t0ken"}}},
+        {"code": 200, "data": [UNIT]},
+    )
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+    assert all(call[1] != MODULE_FIRMWARE_PATH for call in cloud.calls)
+
+
+def test_unit_without_an_id_is_not_asked_about_its_firmware(caplog) -> None:
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+    unit = {key: value for key, value in UNIT.items() if key != "deviceId"}
+    cloud = _cloud(
+        {"code": 200, "data": {"token": {"token": "t0ken"}}},
+        {"code": 200, "data": [unit]},
+    )
+
+    assert _passcode(cloud) == b"Zx9Qw7Er5T"
+    assert all(call[1] != MODULE_FIRMWARE_PATH for call in cloud.calls)
+
+
+def test_secrets_carry_the_passcode(caplog) -> None:
+    caplog.set_level("DEBUG", logger="custom_components.aircore")
+    cloud = _cloud(
+        {"code": 200, "data": {"token": {"token": "t0ken"}}},
+        {"code": 200, "data": [UNIT]},
+    )
+    client = AuxHomeClient(cloud, "PER")
+
+    secrets = asyncio.run(client.secrets("owner@example.com", "secret", MAC))
+
+    assert secrets.passcode == b"Zx9Qw7Er5T"

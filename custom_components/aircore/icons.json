@@ -54,6 +54,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "default": "mdi:alert-circle-outline"
+      },
       "ambient_temperature": {
         "default": "mdi:home-thermometer"
       },
@@ -115,6 +118,29 @@
       },
       "sleep": {
         "default": "mdi:sleep"
+      },
+      "child_lock": {
+        "default": "mdi:lock-outline"
+      },
+      "comfort_wind": {
+        "default": "mdi:weather-windy"
+      },
+      "windless": {
+        "default": "mdi:fan-off"
+      },
+      "fresh_air": {
+        "default": "mdi:air-filter"
+      },
+      "presence": {
+        "default": "mdi:motion-sensor"
+      },
+      "air_quality_light": {
+        "default": "mdi:lightbulb-outline"
+      }
+    },
+    "button": {
+      "check_functions": {
+        "default": "mdi:clipboard-check-outline"
       }
     }
   }

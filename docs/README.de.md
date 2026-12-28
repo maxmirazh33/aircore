@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Lokale Steuerung von Broadlink-Klimaanlagen mit der App AC Freedom oder AUX Home in Home Assistant](images/banner-de.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · **Deutsch** · [Français](README.fr.md) · [Nederlands](README.nl.md) · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**Lokale Steuerung von Broadlink-Klimaanlagen mit der App AC Freedom oder AUX Home in Home Assistant**
 
 AirCore spricht direkt mit der Klimaanlage, über dein eigenes Netzwerk: Das werkseitige
 Broadlink-WLAN-Modul des Geräts antwortet Home Assistant selbst. Keine Hersteller-Cloud,
@@ -32,7 +30,12 @@ kein Konto, kein MQTT-Broker, keine Bridge, nichts zu flashen oder zu löten.
 Unterstützt werden Geräte von AUX und von den vielen Marken, die auf AUX-Hardware
 aufbauen.
 
+<details>
+<summary>Screenshot: ein Gerät heizt das Schlafzimmer</summary>
+
 ![Ein Gerät heizt ein Schlafzimmer: echte Messwerte eines Winternachmittags – der Kompressor startet, läuft mit voller Leistung und pendelt sich ein.](images/dashboard-de.png)
+
+</details>
 
 - [Funktioniert mein Gerät?](#funktioniert-mein-gerät)
 - [Was es über die Einstellungen hinaus liest](#was-es-über-die-einstellungen-hinaus-liest)
@@ -57,11 +60,12 @@ weder die App noch deren Konto. Die Geräte, an denen sie entwickelt wurde, blei
 AC Freedom eingebunden und funktionieren in beiden.
 
 **Geräte, die in der App AUX Home eingerichtet sind** – der zweiten App der Marke, mit
-eigener Cloud –, werden ebenfalls unterstützt, aber die Anmeldung bei AUX Home und die
-Einrichtung über Bluetooth wurden noch an keinem echten Gerät bestätigt. Wenn du ein
-solches Gerät hast, sag bitte in einem
-[Issue](https://github.com/maxmirazh33/aircore/issues/new/choose), ob es funktioniert
-oder nicht: Erst durch den Bericht eines Besitzers gilt es als bestätigt.
+eigener Cloud –, werden ebenfalls unterstützt; die Anmeldung bei AUX Home und die
+Einrichtung über Bluetooth haben an echten Geräten schon funktioniert, und ein Besitzer
+steuert zwei Geräte mit Firmware 62018 über Bluetooth. Wenn du ein solches Gerät hast,
+sag bitte in einem [Issue](https://github.com/maxmirazh33/aircore/issues/new/choose), ob
+es funktioniert oder nicht: Erst durch den Bericht eines Besitzers gilt es als
+bestätigt.
 
 **Im lokalen Netzwerk als funktionierend gemeldet:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -139,7 +143,9 @@ Neben Modus, Temperatur und Lüfter meldet die Integration den Zustand des Kält
 - **Kompressorleistung** in Prozent;
 - **Temperatur des Innenwärmetauschers, des Außenwärmetauschers und des Kompressors**;
 - **Außentemperatur**, vom Thermometer des Außengeräts;
-- **Abtauen** – die Heizpause, während das Außengerät sein Eis abtaut.
+- **Abtauen** – die Heizpause, während das Außengerät sein Eis abtaut;
+- **Fehlercode** – der Code, den das Gerät bei einer Störung meldet, 0 solange alles in
+  Ordnung ist.
 
 So werden echte Kompressorstarts sichtbar. Die Starts sind es, die das Gerät verschleißen
 und den Stromverbrauch treiben, doch anhand der Lufttemperatur allein kann man nur über
@@ -184,6 +190,13 @@ Namen. Bleibt ein Gerät stumm (anderes Subnetz, der Router filtert Broadcasts),
 Adresse von Hand ein: Eine Anfrage an eine einzelne Adresse kommt durch, und die MAC wird
 vom Gerät selbst gelesen.
 
+<details>
+<summary>Screenshot: ein Gerät hinzufügen</summary>
+
+![Das Formular zum Hinzufügen listet die im Netzwerk gefundenen Geräte auf; ein fehlendes Gerät wird über seine Adresse hinzugefügt.](images/add-de.png)
+
+</details>
+
 Ist ein Gerät hinzugefügt, brauchen die übrigen den Dialog nicht. Bei jedem Start sucht die
 Integration das Netzwerk ab und zeigt die gefundenen Geräte unter **Entdeckt** auf der
 Seite Geräte & Dienste, wo jedes nur noch einen Namen braucht. Ein Gerät, das gerade dem
@@ -206,14 +219,28 @@ an die App, mit der es eingerichtet wurde. Das Formular bietet dann zwei Wege an
 - **Bei AUX Home anmelden und ihn von dort abrufen** – die Integration meldet sich einmal
   an, findet das Gerät an seiner MAC und holt den Passcode, den die AUX Home Cloud dafür
   aufbewahrt. E-Mail und Passwort werden nur für diese eine Anfrage verwendet und nicht
-  gespeichert; danach wird das Gerät lokal erreicht. Ein AUX Home Konto bleibt immer nur
+  gespeichert; danach wird das Gerät lokal erreicht. Ein AUX-Home-Konto bleibt immer nur
   auf einem Gerät angemeldet, deshalb wird die App auf dem Handy abgemeldet und du musst
   dich dort erneut anmelden.
-- **Passcode eingeben** – zehn Zeichen, wie die AUX Home Cloud ihn führt, oder zwanzig
+- **Passcode eingeben** – zehn Zeichen, wie die AUX Home Cloud ihn auflistet, oder zwanzig
   Hexadezimalziffern.
 
 Mit Firmware 52xxx geht es auch so: das Gerät für eine Minute vom Strom trennen und erneut
 hinzufügen.
+
+Ein Modul, das auf keinen der Wege oben antwortet, ist trotzdem über Bluetooth
+erreichbar. Ein an die AUX-Home-App gebundenes Modul nimmt dort von jedem eine Sitzung
+an — den Schlüssel der Sitzung hütet die Firmware, kein Geheimnis — und gibt die
+Steuerung für den Passcode frei, den AUX Home listet. Wenn der Passcode über das
+Netzwerk keine Sitzung öffnet und das Modul für das Bluetooth von Home Assistant
+sichtbar ist, wird das Gerät über Bluetooth hinzugefügt: von da an wird es über eine
+Bluetooth-Verbindung abgefragt, die zwischen den Abfragen bestehen bleibt, und der
+Eintrag braucht das Modul beim Start von Home Assistant sichtbar über Bluetooth. In
+einem Home Assistant ohne eigenes Bluetooth übernimmt das ein ESP32 als Bluetooth-Proxy
+in der Nähe des Geräts. Mit Firmware 62018 funktionieren auf diesem Weg laut dem Bericht
+eines Besitzers sowohl der Zustand als auch die Befehle; ob er bei deinem Gerät geht
+oder nicht, schreib bitte in ein
+[Issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Ein Gerät, das noch nicht im WLAN ist – über Bluetooth
 
@@ -222,21 +249,22 @@ Assistant selbst einrichten, ganz ohne App des Herstellers:
 
 1. Versetze das Gerät mit seiner Fernbedienung in den WLAN-Einrichtungsmodus, so wie es die
    App des Herstellers beim Hinzufügen eines Geräts verlangt.
-2. Home Assistant hört es über seinen Bluetooth-Adapter oder einen Bluetooth-Proxy und
+2. Home Assistant empfängt es über seinen Bluetooth-Adapter oder einen Bluetooth-Proxy und
    bietet es unter **Entdeckt** an – oder wähle es in der Liste des Formulars, markiert mit
    „Bluetooth: noch nicht im WLAN“.
 3. Gib einen Namen, das 2,4-GHz-Netzwerk und sein Passwort ein.
 
 Das Modul antwortet mit seinem Passcode, tritt dem Netzwerk bei, und die Integration fügt es
 hinzu, sobald es dort auftaucht – oder fragt nach seiner Adresse, wenn Home Assistant es
-hinter einem Router nicht hört. Das Modul bleibt frei von jedem Herstellerkonto und kann
+hinter einem Router nicht findet. Das Modul bleibt frei von jedem Herstellerkonto und kann
 später trotzdem zur App AUX Home hinzugefügt werden. Manche Firmware gibt dem Modul einen
 neuen Passcode, wenn die App es einrichtet; AirCore fragt das Modul dann danach, und wenn
 die App ihn zuerst geholt hat, wird das Gerät erneut mit **Bei AUX Home anmelden und ihn
 von dort abrufen** hinzugefügt.
 
-Die Einrichtung über Bluetooth wurde noch an keinem echten Gerät bestätigt: Ob sie
-funktioniert oder nicht, sag es bitte in einem
+Die Einrichtung über Bluetooth hat an einem Modul mit Firmware 62018 schon funktioniert:
+es hat das Netzwerk angenommen und seinen Passcode herausgegeben. Ob sie bei deinem
+Gerät geht oder nicht, sag es bitte in einem
 [Issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Hinter einem Router
@@ -257,10 +285,12 @@ ein: Das Formular prüft, dass dort dasselbe Gerät antwortet.
 |---|---|
 | Das Gerät antwortet nicht | Auf die Anfrage hat nichts geantwortet. UDP-Port 80 (älteres Modul) oder TCP-Port 12416 (neueres) muss zwischen dem Gerät und Home Assistant durchgehen; ein erfolgreicher Ping beweist das nicht. |
 | …wird noch nicht unterstützt | Ein Broadlink-Gerät hat geantwortet, aber AirCore kann seinen Typ noch nicht dekodieren. Was es geantwortet hat, steht im Protokoll, in einer Warnung, die mit `AirCore: device type` beginnt: Bitte eröffne ein Issue [„Another device“](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) mit dieser Zeile und dem Modell. |
-| …hat die Integration das Gerät nicht lesen lassen | Ein neueres Modul hat die Verbindung angenommen und dann nichts geantwortet. Wenn du die MAC eingegeben hast, prüfe sie; andernfalls eröffne bitte ein Issue mit dem Debug-Protokoll. |
+| Das Modul verweigert die lokale Steuerung: Es ist in der App des Herstellers gesperrt | Die App, mit der das Gerät eingerichtet wurde, hat sein Modul gesperrt; danach lässt es niemand anderen herein. Füge das Gerät erneut in AC Freedom hinzu und brich die Einrichtung ab, sobald es mit dem Netzwerk verbunden ist, bevor die App nach einem Raum fragt; oder hebe die Sperre in der BroadLink App auf (Gerät öffnen, … oben rechts, «Lock device»). |
+| …hat der Integration nicht erlaubt, das Gerät auszulesen | Ein neueres Modul hat die Verbindung angenommen und dann nichts geantwortet. Wenn du die MAC eingegeben hast, prüfe sie; andernfalls eröffne bitte ein Issue mit dem Debug-Protokoll. |
 | Das Modul hat diesen Passcode nicht akzeptiert | Der eingegebene Passcode ist nicht der des Moduls: Prüfe ihn und versuche es erneut. |
 | Das Modul hat den Passcode aus der AUX Home Cloud nicht akzeptiert · Das Gerät hat den Passcode, den es über Bluetooth ausgegeben hat, nicht akzeptiert | Das Modul hat einen Passcode abgelehnt, den es kennen müsste: Bitte eröffne ein Issue mit dem Debug-Protokoll. |
-| AUX Home hat die E-Mail oder das Passwort abgelehnt | Prüfe beides und ob das Land dasjenige ist, in dem das Konto erstellt wurde. |
+| AUX Home hat die E-Mail oder das Passwort abgelehnt | Prüfe sie: Es sind dieselben, mit denen du dich in der AUX Home App anmeldest. AirCore sucht das Konto auf allen regionalen Servern; das Land bestimmt nur, welcher zuerst gefragt wird. |
+| AUX Home hat die Anmeldung abgelehnt: … | Das Formular zeigt den Grund, den der Server nennt. Ein Konto, das mit einer Telefonnummer, Google oder Facebook erstellt wurde, braucht zuerst ein Passwort in der AUX Home App; nach fehlgeschlagenen Versuchen melde dich einmal in der App an und versuche es dann erneut. |
 | In diesem Konto gibt es keine Klimaanlage mit dieser MAC-Adresse | Melde dich mit dem Konto an, zu dem das Gerät hinzugefügt ist (ein geteiltes Gerät zählt auch). |
 | Das Gerät hat das Netzwerk übernommen, aber seinen Passcode behalten | Das Gerät war nicht im Einrichtungsmodus. Setze sein WLAN mit der Fernbedienung zurück und versuche es erneut. |
 
@@ -270,14 +300,19 @@ berichten, dass Folgendes hilft: das Gerät in der App löschen, sein WLAN-Modul
 und die Kopplung der App nur so weit durchlaufen, bis das Gerät dem WLAN beitritt, ohne den
 Schritt „Gerät hinzufügen“ abzuschließen.
 
-Um jeden Schritt der Verbindung zu sehen, aktiviere die Debug-Protokollierung, versuche es
-erneut und schau ins Protokoll:
+Um jeden Schritt der Verbindung zu sehen, während ein Gerät hinzugefügt wird, schalte das
+Debug-Protokoll ohne Neustart ein: Wechsle unter Entwicklerwerkzeuge → Aktionen in den
+YAML-Modus und führe aus:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Versuche es dann erneut und sieh ins Protokoll. Für ein bereits hinzugefügtes Gerät
+erledigt das **Debug-Protokoll (jeder Schritt und die Rohdaten)** in den Optionen der
+Integration dasselbe und schaltet es dort auch wieder aus.
 
 Der Passcode des Moduls wird nie ins Protokoll geschrieben; die MAC schon, verdecke sie,
 wenn du das Protokoll veröffentlichst.
@@ -288,29 +323,41 @@ Die Schaltfläche „Konfigurieren“ der Integration:
 
 | Option | Standard | Wozu |
 |---|---|---|
-| Abfrage der Einstellungen, Sekunden | 30 | Modus, Sollwert und Lüfter ändern sich selten |
-| Abfrage der Sensoren, Sekunden | 30 | Temperatur und Kompressor kommen in einer eigenen Anfrage |
+| Abfrageintervall der Einstellungen, Sekunden | 30 | Modus, Sollwert und Lüfter ändern sich selten |
+| Abfrageintervall der Sensoren, Sekunden | 30 | Temperatur und Kompressor kommen in einer eigenen Anfrage |
 | Sensoren, Schalter und Leistungsbegrenzung | an | aus lässt nur die Climate-Entität übrig |
 | Antwort-Timeout, Sekunden | 5 | erhöhen, wenn das Gerät weit vom Access Point entfernt steht |
-| Debug-Modus (Rohpakete protokollieren) | aus | schreibt die Rohdaten jeder Abfrage ins Protokoll, ohne dass die Debug-Protokollierung nötig ist |
+| Debug-Protokoll (jeder Schritt und die Rohdaten) | aus | schreibt jeden Schritt von AirCore und die Rohdaten jeder Abfrage sofort ins Protokoll, ohne configuration.yaml und ohne Neustart; ausgeschaltet ist das Protokoll wie zuvor |
+| Abgelehnte Funktionen wieder anbieten | aus | erscheint, sobald das Gerät eine Funktion abgelehnt hat, siehe unten |
 
 ## Entitäten
 
 Ein Gerät pro Klimaanlage:
 
-- **climate** – Modi (Kühlen, Heizen, Entfeuchten, Ventilator, Auto), Solltemperatur in
+- **climate** – Modi (Kühlen, Heizen, Entfeuchten, Nur Lüfter, Auto), Solltemperatur in
   0,5°-Schritten, Lüfterstufen (Auto, Niedrig, Mittel, Hoch, Leise, Turbo), vertikale
   Lamellen (Schwenken, Auto und fünf feste Positionen) und horizontales Schwenken (an/aus);
 - **Sensoren** – Lufttemperatur, Temperatur des Innenwärmetauschers, Kompressorleistung,
   Außentemperatur, Temperatur des Außenwärmetauschers, Kompressortemperatur sowie Modus,
   Solltemperatur, Lüfterstufe und beide Schwenkfunktionen für den Verlauf;
 - **Binärsensoren** – Kompressor läuft, Abtauen;
+- **Diagnosesensor** – Fehlercode;
 - **Schalter** – Display, Schlafmodus, Sparmodus, Ionisator, Selbstreinigung, Trocknen
   nach dem Ausschalten, Thermometer in der Fernbedienung (iFeel), Zusatzheizung,
   Leistungsbegrenzung;
+- **Schalter für Funktionen, die nur wenige Modelle haben** – Kindersicherung,
+  Komfort-Luftstrom, Kühlen ohne Luftzug, Frischluft, Anwesenheitserkennung,
+  Luftqualitätsanzeige (die Leuchte eines Modells mit Frischluftmodul, die zeigt, wie
+  sauber die Luft ist); ein Gerät ohne eine davon lehnt sie ab, siehe unten;
+- **Taste** – Funktionen prüfen;
 - **Zahl** – Stufe der Leistungsbegrenzung.
 
+<details>
+<summary>Screenshot: die Geräteseite</summary>
+
 ![Die Geräteseite eines Geräts.](images/device-de.png)
+
+</details>
 
 **Die Thermometer des Außengeräts** gibt es bei Inverter-Geräten. Ein Gerät ohne sie
 schickt an ihrer Stelle nichts, und der Sensor bleibt leer. Ein paar Minuten nach dem
@@ -335,31 +382,52 @@ erreicht bei starkem Frost oder großer Hitze den Sollwert womöglich nicht. Nic
 Inverter-Gerät hat sie: Von den Geräten, an denen sie ausprobiert wurde, hält ein AUX-Gerät
 die Begrenzung, Zanussi-Geräte verwerfen sie und stellen den Schalter wieder auf aus.
 
-**Funktionen ohne eigenes Bedienelement** – Kindersicherung, angenehmer Luftstrom, Grad
-Fahrenheit im Display – bleiben so, wie die Fernbedienung oder die App sie eingestellt hat:
-Ein Befehl aus Home Assistant schickt die Bits, für die er keinen Namen hat, unverändert
+**Funktionen ohne eigene Steuerung** – Grad Fahrenheit auf dem Display, die Uhr des
+Geräts und der Rest – bleiben so, wie Fernbedienung oder App sie eingestellt haben: Ein
+Befehl aus Home Assistant sendet die Bits, für die es hier keinen Namen gibt, unverändert
 zurück.
 
-Die Geräteseite zeigt auch die Firmware-Version des WLAN-Moduls, wenn das Modul eine meldet.
+Die Geräteseite zeigt auch die Firmware-Version des WLAN-Moduls, wenn das Modul eine
+meldet.
 
 ### Wenn einem Gerät eine Funktion fehlt
 
-Geräte unterscheiden sich: Einem fehlt der Ionisator, einem anderen die elektrische Heizung,
-ein Gerät ohne Inverter hat keine Thermometer im Außenteil. Das Protokoll verrät nicht,
-welche Funktionen ein Gerät hat, deshalb bekommt jedes Gerät den vollen Satz Entitäten, und
-eine fehlende Funktion zeigt sich so:
+Geräte unterscheiden sich: einem fehlt der Ionisator, einem anderen die Elektroheizung,
+ein Gerät ohne Inverter hat keine Thermometer im Außengerät. Das Protokoll verrät nicht,
+welche Funktionen ein Gerät hat, daher bekommt jedes Gerät alle Entitäten, und AirCore
+grenzt sie selbst ein:
 
-- **Ein Schalter** nimmt den Befehl an und springt innerhalb von Sekunden zurück auf aus,
-  spätestens mit der nächsten Abfrage der Einstellungen: Das Gerät verwirft, was es nicht
-  kann, und die Integration zeigt, was das Gerät meldet. **Stufe der Leistungsbegrenzung**
-  zeigt dann „Unbekannt“. Es gibt keinen Fehler, weil das Gerät ja geantwortet hat, und
-  sonst ändert sich nichts daran.
-- **Eine Funktion, die nicht zum aktuellen Modus passt,** sieht genauso aus: Sparmodus beim
-  Heizen, Zusatzheizung außerhalb des Heizens, Schlafmodus im Ventilator- oder
-  Entfeuchtungsmodus. Probiere sie in ihrem eigenen Modus aus, bevor du entscheidest, dass
-  das Gerät sie nicht hat.
+- **Eine Funktion, die nicht zum Zustand des Geräts passt,** lässt sich nicht einschalten,
+  und Home Assistant sagt, warum: der Sparmodus nur beim Kühlen und nicht zusammen mit der
+  Leistungsbegrenzung, die Zusatzheizung nur beim Heizen, der Schlafmodus nur beim Kühlen,
+  Entfeuchten und Heizen, Komfort-Luftstrom nicht beim Heizen und nicht im Automatikbetrieb,
+  Kühlen ohne Luftzug nur beim Kühlen, die Selbstreinigung nur bei ausgeschaltetem Gerät,
+  Ionisator, iFeel, Kindersicherung und Anwesenheitserkennung nur bei laufendem Gerät, bei
+  eingeschalteter Kindersicherung nichts außer ihr. Die Luftqualitätsanzeige funktioniert
+  nur bei eingeschalteter Frischluft. Der Schalter bleibt, wie er ist. Eine
+  Automatisierung schaltet zuerst den Modus um oder tut es in derselben Aktion.
+- **Eine Funktion, die dem Gerät fehlt,** zeigt sich sofort: Nach dem Einschalten einer
+  Funktion liest AirCore das Gerät binnen Sekunden zweimal zurück, und eine Funktion, die
+  das Gerät verworfen hat, wird nicht verfügbar; eine Benachrichtigung nennt sie und das
+  Gerät. Meldet das Gerät sie später selbst als an, etwa von der Fernbedienung gesetzt,
+  wird sie wieder angeboten; **Abgelehnte Funktionen wieder anbieten** in den Optionen
+  vergisst all das.
+- **Funktionen prüfen** auf der Geräteseite findet das sofort heraus: Es schaltet jede
+  Funktion, die zum aktuellen Modus passt, ein und gleich wieder aus und merkt sich, was
+  das Gerät behält. Ein/Aus-Zustand und Modus bleiben, wie sie sind; eine Funktion eines
+  anderen Modus prüft man mit einem weiteren Druck in diesem Modus. Die Selbstreinigung
+  bleibt außen vor, weil sie einen Zyklus startet, der den Innenwärmetauscher vereist.
+  Das Gerät piept bei jedem Befehl. Eine Funktion, die das Gerät einmal als an gemeldet
+  hat, gilt nie als fehlend.
 - **Ein Sensor ohne Thermometer dahinter** bleibt leer oder zeigt einen Wert, der sich nie
-  ändert. **Abtauen** bleibt bei einem Gerät, das nie abtaut, aus.
+  ändert. **Abtauen** bleibt aus bei einem Gerät, das nie abtaut.
+
+<details>
+<summary>Screenshot: das Ergebnis von „Funktionen prüfen“</summary>
+
+![Die Meldung von „Funktionen prüfen“: welche Funktionen das Gerät hat, welche ihm fehlen und nun ausgeblendet sind und welche in diesem Modus nicht geprüft wurden.](images/check-de.png)
+
+</details>
 
 Eine Entität, die dein Gerät nicht braucht, kannst du auf der Geräteseite deaktivieren.
 Lässt du sie stehen, schadet sie nicht.
@@ -615,13 +683,18 @@ Derselbe Helfer im Modus `time` zeigt, wie viele Stunden der Kompressor heute ge
 
 ## Datenschutz und Netzwerk
 
-- **Der Alltag ist lokal.** Abfragen und Befehle laufen nur zwischen Home Assistant und dem
-  Gerät, über das lokale Netzwerk. Nichts wird an irgendeine Cloud geschickt.
+- **Der Alltag ist lokal.** Abfragen und Befehle laufen nur zwischen Home Assistant und
+  dem Gerät, über das lokale Netzwerk oder Bluetooth. Nichts wird an irgendeine Cloud
+  geschickt.
 - **Die AUX Home Cloud wird einmal gefragt**, und nur wenn du dich anmelden willst, weil ein
   neueres Modul seinen Passcode zurückhält. E-Mail und Passwort gehen für diese eine Anfrage
   an den Server von AUX und werden nicht gespeichert.
-- **Bluetooth wird nur verwendet, während ein Gerät darüber eingerichtet wird.** Das WLAN
-  und sein Passwort gehen per Bluetooth an das Modul; Home Assistant speichert keins von
+  AirCore ist kein Produkt von AUX: AUX kann seine Cloud jederzeit ändern, und dieser
+  Weg funktioniert dann womöglich nicht mehr. Die lokale Steuerung hängt nicht davon
+  ab.
+- **Bluetooth wird für zwei Dinge verwendet**: um ein Gerät einzurichten und um ein
+  Gerät zu steuern, das über Bluetooth hinzugefügt wurde. Bei der Einrichtung gehen das
+  WLAN und sein Passwort per Bluetooth an das Modul; Home Assistant speichert keins von
   beiden. Das Modul bekommt außerdem die Adressen der AUX Home Cloud, die es ohnehin
   verwenden würde.
 - **Was gespeichert wird**: die Adresse, die MAC und bei einem neueren Modul sein Passcode,
@@ -644,8 +717,8 @@ in HACS oder im Marketplace) und starte Home Assistant neu.
 ## Bekannte Einschränkungen
 
 **Timer** werden nicht angeboten. Der Einstellungsrahmen enthält zwar den Timer der
-Fernbedienung – Stunden, Minuten und ein Bit, das ihn scharf schaltet –, aber ihn
-zurückzuschicken würde ihn mit jedem Befehl erneut scharf schalten, deshalb lässt AirCore
+Fernbedienung – Stunden, Minuten und ein Bit, das ihn aktiviert –, aber ihn
+zurückzuschicken würde ihn mit jedem Befehl erneut aktivieren, deshalb lässt AirCore
 ihn bei dem, was es schreibt, weg.
 
 **iFeel** lässt sich ein- und ausschalten, aber dem Gerät die Werte deines eigenen Sensors
@@ -693,3 +766,7 @@ dem, was hilft. Wie man die Tests, die Übersetzungen und den Rest einrichtet, s
 ## Lizenz
 
 MIT
+
+AirCore ist ein unabhängiges Projekt und wird weder von Broadlink, AUX noch den
+Herstellern der Geräte erstellt, unterstützt oder empfohlen. Ihre Namen werden nur
+genannt, um zu sagen, mit welchen Geräten und Apps es funktioniert.

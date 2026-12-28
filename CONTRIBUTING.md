@@ -12,12 +12,14 @@ for what a report needs:
 - the app the unit is set up in (AC Freedom or AUX Home) and the firmware number of the
   module that app shows;
 - how Home Assistant reaches the unit (same network, another VLAN or subnet);
-- the **debug log** of the attempt:
+- the **debug log** of the attempt: «Debug logging» in the options of the integration
+  for a unit that is added, or, for one that cannot be added, this action in Developer
+  tools → Actions (YAML mode) — neither needs a restart:
 
   ```yaml
-  logger:
-    logs:
-      custom_components.aircore: debug
+  action: logger.set_level
+  data:
+    custom_components.aircore: debug
   ```
 
 - for a unit that is added, the **diagnostics** of its device (device page → three dots
@@ -102,8 +104,9 @@ sent the way the real firmware does; a change to a transport is tested against t
   change to the README goes to every translation in the same commit. `tests/test_readmes.py`
   checks that each translation has the shape of `README.md`: the same headings at the same
   levels, the same code blocks byte for byte, the same images (with its own language code),
-  the same number of rows in each table, the same line of languages at the top (only the
-  bold one moves) and the `ha-marketplace:exclude` markers in the same section. Native
+  the same number of rows in each table, the same number of paragraphs and list items in
+  each section, the same line of languages at the top (only the bold one moves) and the
+  `ha-marketplace:exclude` markers in the same section. Native
   speakers are welcome to correct a translation of the interface or of the README in a
   pull request.
 - **Keeping translations in step**: `tests/translation_sync.json` records, for every

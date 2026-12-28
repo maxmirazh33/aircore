@@ -1,4 +1,4 @@
-<img src="../custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Lokale bediening van Broadlink-airco's met de app AC Freedom of AUX Home in Home Assistant](images/banner-nl.png)
 
 [English](../README.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · **Nederlands** · [Italiano](README.it.md) · [Polski](README.pl.md) · [Português (Brasil)](README.pt-BR.md) · [Türkçe](README.tr.md) · [Čeština](README.cs.md) · [简体中文](README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 # AirCore
-
-**Lokale bediening van Broadlink-airco's met de app AC Freedom of AUX Home in Home Assistant**
 
 AirCore praat rechtstreeks met de airco, via je eigen netwerk: de originele
 Broadlink-wifimodule van het apparaat antwoordt Home Assistant zelf. Geen cloud van de
@@ -30,7 +28,12 @@ fabrikant, geen account, geen MQTT-broker, geen bridge, niets te flashen of te s
 
 Het ondersteunt apparaten van AUX en de vele merken die op AUX-hardware zijn gebouwd.
 
+<details>
+<summary>Schermafbeelding: een apparaat verwarmt een slaapkamer</summary>
+
 ![Een apparaat verwarmt een slaapkamer: echte metingen van één winterse middag, met de compressor die start, op vol vermogen draait en tot rust komt.](images/dashboard-nl.png)
+
+</details>
 
 - [Werkt mijn apparaat?](#werkt-mijn-apparaat)
 - [Wat het naast de instellingen uitleest](#wat-het-naast-de-instellingen-uitleest)
@@ -55,10 +58,11 @@ het account ervan niet nodig. De apparaten waarop hij is geschreven, blijven toe
 AC Freedom en werken in beide.
 
 **Apparaten die in de app AUX Home zijn ingesteld**, de andere app van het merk, met een
-eigen cloud, worden ook ondersteund, maar inloggen bij AUX Home en het instellen via
-Bluetooth zijn nog niet op een echt apparaat bevestigd. Heb je zo'n apparaat, laat dan in
-een [issue](https://github.com/maxmirazh33/aircore/issues/new/choose) weten of het werkt
-of niet: pas door de melding van een eigenaar geldt het als bevestigd.
+eigen cloud, worden ook ondersteund; inloggen bij AUX Home en het instellen via
+Bluetooth hebben al op echte apparaten gewerkt, en een eigenaar bedient twee apparaten
+met firmware 62018 via Bluetooth. Heb je zo'n apparaat, laat dan in een
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose) weten of het werkt of
+niet: pas door de melding van een eigenaar geldt het als bevestigd.
 
 **Gemeld als werkend via het lokale netwerk:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -94,7 +98,7 @@ Rinnai, Tornado en York die sinds ongeveer 2020 zijn gemaakt.
 
 Een oudere module meldt zijn Broadlink-type, en AC Freedom kent meer airco's dan type
 `0x4E2A`: multisplit- en VRF-systemen, apparaten met stappen van 0,5°, apparaten zonder
-automatische stand of met meer ventilatorsnelheden (types `0x62C0`, `0xAF7F`, `0xAF82`,
+automatische modus of met meer ventilatorsnelheden (types `0x62C0`, `0xAF7F`, `0xAF82`,
 `0x621F`, `0x6228`, `0x51C5`, `0x6245`, `0xAC56`, `0x4EA4`). AirCore accepteert ze
 **experimenteel**: ze worden gevonden en toegevoegd zoals elk apparaat en op dezelfde
 manier gedecodeerd, maar geen enkele is al op een echt apparaat bevestigd. Op de
@@ -137,15 +141,17 @@ koelcircuit:
 - **temperatuur van de binnenwarmtewisselaar, van de buitenwarmtewisselaar en van de
   compressor**;
 - **buitentemperatuur**, van de thermometer van de buitenunit;
-- **ontdooien** – de pauze in het verwarmen terwijl de buitenunit zijn ijs laat smelten.
+- **ontdooien** – de pauze in het verwarmen terwijl de buitenunit zijn ijs laat smelten;
+- **storingscode** – de code die het apparaat meldt als er iets mis is, 0 zolang alles in
+  orde is.
 
 Zo worden echte compressorstarts zichtbaar. Juist de starts verslijten het apparaat en
 drijven het stroomverbruik op, terwijl je er op basis van alleen de luchttemperatuur
 slechts naar kunt raden.
 
-Modus, ingestelde temperatuur, ventilatorsnelheid en beide swings zijn ook als sensoren
-naast de climate-entiteit beschikbaar, omdat Home Assistant voor climate-attributen
-behalve de temperatuur geen geschiedenis tekent.
+Modus, ingestelde temperatuur, ventilatorsnelheid en beide zwenkfuncties zijn ook als
+sensoren naast de climate-entiteit beschikbaar, omdat Home Assistant voor
+climate-attributen behalve de temperatuur geen geschiedenis tekent.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installatie
@@ -178,8 +184,15 @@ Portugees (Brazilië), Turks, Tsjechisch en Chinees (vereenvoudigd).
 
 Apparaten worden automatisch op het netwerk gevonden: kies het jouwe uit de lijst en geef
 het een naam. Blijft een apparaat stil (ander subnet, router die broadcasts filtert), voer
-dan het adres handmatig in: een verzoek dat op één adres is gericht komt erdoor, en het MAC
-wordt van het apparaat zelf gelezen.
+dan het adres handmatig in: een verzoek dat op één adres is gericht komt erdoor, en het
+MAC-adres wordt van het apparaat zelf gelezen.
+
+<details>
+<summary>Schermafbeelding: een apparaat toevoegen</summary>
+
+![Het formulier voor toevoegen toont de apparaten die op het netwerk zijn gevonden; een apparaat dat ontbreekt, voeg je toe via zijn adres.](images/add-nl.png)
+
+</details>
 
 Is er eenmaal één apparaat toegevoegd, dan hebben de andere het dialoogvenster niet nodig.
 Bij elke start doorzoekt de integratie het netwerk en zet de gevonden apparaten onder
@@ -212,6 +225,19 @@ app waarmee hij is ingesteld. Het formulier biedt dan twee mogelijkheden:
 Met firmware 52xxx werkt het ook om de stroom van het apparaat een minuut te onderbreken en
 het opnieuw toe te voegen.
 
+Een module die op geen enkele manier hierboven antwoordt, is nog steeds via Bluetooth te
+bereiken. Een module die aan de AUX Home-app gebonden is, aanvaardt daar een sessie van
+wie dan ook — de sleutel van de sessie wordt door de firmware bewaakt, niet door een
+geheim — en geeft de bediening vrij voor de toegangscode die AUX Home vermeldt. Wanneer
+de code over het netwerk geen sessie opent en de module in zicht is van de Bluetooth van
+Home Assistant, wordt het apparaat via Bluetooth toegevoegd: vanaf dan wordt het
+uitgelezen over een Bluetooth-verbinding die tussen twee uitleesbeurten open blijft, en
+heeft de invoer nodig dat de module via Bluetooth zichtbaar is wanneer Home Assistant
+start. In een Home Assistant zonder eigen Bluetooth doet een ESP32 als Bluetooth-proxy
+bij het apparaat dat. Met firmware 62018 werken langs deze weg volgens de melding van
+een eigenaar zowel de status als de opdrachten; of het bij jouw apparaat werkt of niet,
+zeg het in een [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+
 ### Een apparaat dat nog niet op wifi zit: via Bluetooth
 
 Een nieuwere module met Bluetooth (firmware 62xxx en de modules van AUX Home) kan door Home
@@ -219,22 +245,22 @@ Assistant zelf worden ingesteld, zonder app van de fabrikant:
 
 1. Zet het apparaat met de afstandsbediening in de wifi-instelmodus, zoals de app van de
    fabrikant vraagt bij het toevoegen van een apparaat.
-2. Home Assistant hoort het via zijn Bluetooth-adapter of een Bluetooth-proxy en biedt het
-   aan onder **Ontdekt** – of kies het in de lijst van het formulier, gemarkeerd met
+2. Home Assistant ontvangt het via zijn Bluetooth-adapter of een Bluetooth-proxy en biedt
+   het aan onder **Ontdekt** – of kies het in de lijst van het formulier, gemarkeerd met
    ‘Bluetooth: nog niet op wifi’.
 3. Voer een naam, het 2,4 GHz-netwerk en het wachtwoord ervan in.
 
 De module antwoordt met zijn toegangscode, verbindt met het netwerk, en de integratie voegt
 hem toe zodra hij daar verschijnt – of vraagt om zijn adres als Home Assistant hem achter
-een router niet hoort. De module blijft vrij van elk account van de fabrikant en kan later
+een router niet vindt. De module blijft vrij van elk account van de fabrikant en kan later
 alsnog aan de app AUX Home worden toegevoegd. Sommige firmware geeft de module een nieuwe
 toegangscode wanneer de app hem instelt; AirCore vraagt de module er dan om, en als de app
 hem als eerste heeft opgehaald, wordt het apparaat opnieuw toegevoegd met **Inloggen bij
 AUX Home en hem daar ophalen**.
 
-Het instellen via Bluetooth is nog niet op een echt apparaat bevestigd: of het werkt of
-niet, laat het weten in een
-[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+De instelling via Bluetooth heeft al gewerkt op een module met firmware 62018: die nam
+het netwerk aan en gaf zijn toegangscode af. Of het bij jouw apparaat werkt of niet, zeg
+het in een [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Achter een router
 
@@ -245,7 +271,7 @@ verbinding wordt ermee beveiligd, en over een router heen verraadt niets het. De
 clientlijst van de router laat het zien.
 
 Niets vindt zo'n apparaat terug als zijn adres verandert. Open de drie puntjes ernaast op
-de pagina van de integratie, kies **Herconfigureer** en voer het nieuwe adres in: het
+de pagina van de integratie, kies **Herconfigureren** en voer het nieuwe adres in: het
 formulier controleert of daar hetzelfde apparaat antwoordt.
 
 ## Als een apparaat niet kan worden toegevoegd
@@ -254,10 +280,12 @@ formulier controleert of daar hetzelfde apparaat antwoordt.
 |---|---|
 | Apparaat reageert niet | Niets antwoordde op het verzoek. UDP-poort 80 (oudere module) of TCP-poort 12416 (nieuwere) moet tussen het apparaat en Home Assistant worden doorgelaten; een geslaagde ping bewijst dat niet. |
 | …wordt nog niet ondersteund | Er antwoordde een Broadlink-apparaat, maar AirCore kan het type nog niet decoderen. Wat het antwoordde staat in het logboek, in een waarschuwing die begint met `AirCore: device type`: open een issue [‘Another device’](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) met die regel en het model. |
-| …liet de integratie het apparaat niet uitlezen | Een nieuwere module nam de verbinding aan en antwoordde daarna niets. Als je het MAC hebt ingevoerd, controleer het; open anders een issue met het debuglogboek. |
+| De module weigert lokale bediening: hij is vergrendeld in de app van de fabrikant | De app waarmee het apparaat is ingesteld heeft de module vergrendeld, die daarna niemand anders meer binnenlaat. Voeg het apparaat opnieuw toe in AC Freedom en stop de installatie zodra het met het netwerk is verbonden, voordat de app om een ruimte vraagt; of hef de vergrendeling op in de BroadLink-app (open het apparaat, … rechtsboven, «Lock device»). |
+| …liet de integratie het apparaat niet uitlezen | Een nieuwere module nam de verbinding aan en antwoordde daarna niets. Als je het MAC-adres hebt ingevoerd, controleer het; open anders een issue met het debuglogboek. |
 | De module heeft deze toegangscode niet geaccepteerd | De ingevoerde toegangscode is niet die van de module: controleer hem en probeer het opnieuw. |
 | De module heeft de toegangscode uit de AUX Home-cloud niet geaccepteerd · Het apparaat heeft de toegangscode die het zelf via Bluetooth afgaf niet geaccepteerd | De module weigerde een toegangscode die hij zou moeten kennen: open een issue met het debuglogboek. |
-| AUX Home heeft het e-mailadres of het wachtwoord geweigerd | Controleer ze, en of het land overeenkomt met het land waarin het account is aangemaakt. |
+| AUX Home heeft het e-mailadres of het wachtwoord geweigerd | Controleer ze: het zijn dezelfde waarmee je inlogt in de AUX Home-app. AirCore zoekt het account op alle regionale servers; het land bepaalt alleen welke als eerste wordt gevraagd. |
+| AUX Home heeft het aanmelden geweigerd: … | Het formulier toont de reden die de server gaf. Een account dat met een telefoonnummer, Google of Facebook is aangemaakt, heeft eerst een wachtwoord nodig dat in de AUX Home-app is ingesteld; meld je na mislukte pogingen één keer aan in de app en probeer het daarna opnieuw. |
 | Dit account heeft geen airco met dit MAC-adres | Log in met het account waaraan het apparaat is toegevoegd (een gedeeld apparaat telt ook). |
 | Het apparaat heeft het netwerk overgenomen, maar zijn toegangscode niet afgegeven | Het apparaat stond niet in de instelmodus. Reset de wifi met de afstandsbediening en probeer het opnieuw. |
 
@@ -267,59 +295,78 @@ toegevoegd. Eigenaren melden dat dit helpt: verwijder het apparaat in de app, re
 wifimodule en doorloop het koppelen in de app alleen tot het apparaat met het wifinetwerk
 verbonden is, zonder de stap ‘apparaat toevoegen’ af te ronden.
 
-Om elke stap van de verbinding te zien, schakel je debuglogging in, probeer je het opnieuw
-en bekijk je het logboek:
+Om elke stap van de verbinding te zien terwijl een apparaat wordt toegevoegd, zet je het
+foutopsporingslogboek aan zonder herstart: ga in Ontwikkelhulpmiddelen → Acties naar de
+YAML-modus en voer uit:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
 
-De toegangscode van de module wordt nooit in het logboek geschreven; het MAC wel, maskeer
-het als je het logboek deelt.
+Probeer het daarna opnieuw en bekijk het logboek. Voor een apparaat dat al is toegevoegd
+doet **Foutopsporingslogboek (elke stap en de ruwe frames)** in de opties van de
+integratie hetzelfde en zet het daar ook weer uit.
+
+De toegangscode van de module wordt nooit in het logboek geschreven; het MAC-adres wel,
+maskeer het als je het logboek deelt.
 
 ## Opties
 
-De knop ‘Configureer’ van de integratie:
+De knop ‘Configureren’ van de integratie:
 
 | Optie | Standaard | Waarom |
 |---|---|---|
-| Instellingen uitlezen, seconden | 30 | modus, doel en ventilator veranderen zelden |
-| Sensoren uitlezen, seconden | 30 | temperatuur en compressor komen in een apart verzoek |
+| Interval voor uitlezen instellingen, seconden | 30 | modus, doel en ventilator veranderen zelden |
+| Interval voor uitlezen sensoren, seconden | 30 | temperatuur en compressor komen in een apart verzoek |
 | Sensoren, schakelaars en vermogensbegrenzing | aan | uit laat alleen de climate-entiteit over |
 | Time-out voor antwoord, seconden | 5 | verhoog dit als het apparaat ver van het access point staat |
-| Debugmodus (ruwe pakketten loggen) | uit | schrijft de ruwe frames van elke uitlezing naar het logboek, zonder dat debuglogging nodig is |
+| Foutopsporingslogboek (elke stap en de ruwe frames) | uit | schrijft elke stap van AirCore en de ruwe frames van elke uitlezing meteen naar het logboek, zonder configuration.yaml of herstart; uitgeschakeld is het logboek weer zoals voorheen |
+| Geweigerde functies opnieuw aanbieden | uit | verschijnt zodra het apparaat een functie heeft geweigerd, zie hieronder |
 
 ## Entiteiten
 
 Eén apparaat per airco:
 
-- **climate** – modi (koelen, verwarmen, drogen, ventilator, auto), doeltemperatuur in
-  stappen van 0,5°, ventilatorsnelheden (auto, laag, middel, hoog, stil, turbo), verticale
-  lamellen (swing, auto en vijf vaste standen) en horizontale swing (aan/uit);
+- **climate** – modi (koelen, verwarmen, drogen, alleen ventilator, auto), doeltemperatuur
+  in stappen van 0,5°, ventilatorsnelheden (auto, laag, gemiddeld, hoog, stil, turbo),
+  verticale lamellen (zwenken, auto en vijf vaste standen) en horizontaal zwenken
+  (aan/uit);
 - **sensoren** – luchttemperatuur, temperatuur binnenwarmtewisselaar, compressorvermogen,
   buitentemperatuur, temperatuur buitenwarmtewisselaar, compressortemperatuur, en modus,
-  doeltemperatuur, ventilatorsnelheid en beide swings voor de geschiedenis;
+  doeltemperatuur, ventilatorsnelheid en beide zwenkfuncties voor de geschiedenis;
 - **binaire sensoren** – compressor draait, ontdooien;
+- **diagnosesensor** – storingscode;
 - **schakelaars** – display, slaapmodus, spaarstand, ionisator, zelfreiniging, drogen na
   uitschakelen, thermometer in afstandsbediening (iFeel), bijverwarming,
   vermogensbegrenzing;
+- **schakelaars voor functies die weinig modellen hebben** – kinderslot, comfortabele
+  luchtstroom, koelen zonder tocht, verse lucht, aanwezigheidsdetectie,
+  luchtkwaliteitsindicator (het lampje van een model met een verseluchtmodule dat laat
+  zien hoe schoon de lucht is); een apparaat zonder een ervan weigert die, zie hieronder;
+- **knop** – functies controleren;
 - **getal** – niveau vermogensbegrenzing.
+
+<details>
+<summary>Schermafbeelding: de apparaatpagina</summary>
 
 ![De apparaatpagina van een apparaat.](images/device-nl.png)
 
-**De thermometers van de buitenunit** zitten in inverterapparaten. Een apparaat zonder
-stuurt er niets voor in de plaats, en de sensor blijft leeg. Een paar minuten nadat het
-apparaat is uitgeschakeld wordt de buitenunit stil, en alle drie de waarden blijven zoals ze
-waren tot hij weer iets meldt: eens in de paar uur, of wanneer het apparaat wordt
-ingeschakeld. Een compressor die een uur na het stoppen dertig graden aangeeft, is zo'n
-overblijfsel. Bij kou wordt de buitenunit bovendien om de paar uur wakker terwijl het
-apparaat uit staat, en de compressortemperatuur stijgt vanzelf; twee kamers kunnen tien
-graden verschillen omdat elke sensor de laatste waarde van zijn eigen unit vasthoudt.
+</details>
+
+**De thermometers van de buitenunit** komen voor bij inverterapparaten. Een apparaat dat
+ze niet heeft, stuurt er niets voor in de plaats, en de sensor blijft leeg. Een paar
+minuten nadat het apparaat is uitgeschakeld wordt de buitenunit stil, en alle drie de
+waarden blijven zoals ze waren tot hij weer iets meldt: eens in de paar uur, of wanneer
+het apparaat wordt ingeschakeld. Een compressor die een uur na het stoppen dertig graden
+aangeeft, is zo'n overblijfsel. Bij kou wordt de buitenunit bovendien om de paar uur
+wakker terwijl het apparaat uit staat, en de compressortemperatuur stijgt vanzelf; twee
+kamers kunnen tien graden verschillen omdat elke sensor de laatste waarde van zijn eigen
+apparaat vasthoudt.
 
 **Spaarstand** is de ECO-knop van de afstandsbediening. Het apparaat accepteert hem bij
-koelen; bij verwarmen en in de ventilatorstand zet het de schakelaar vanzelf weer uit.
+koelen; bij verwarmen en in de ventilatormodus zet het de schakelaar vanzelf weer uit.
 
 **Bijverwarming** is het elektrische verwarmingselement dat sommige apparaten naast de
 warmtepomp hebben. Het apparaat houdt het alleen in de verwarmingsmodus aan: in elke andere
@@ -333,30 +380,51 @@ inverterapparaat heeft het: van de apparaten waarop het is geprobeerd, houdt een
 de begrenzing vast, en apparaten van Zanussi laten hem vallen en zetten de schakelaar weer
 uit.
 
-**Functies zonder eigen bediening** – kinderslot, comfortabele luchtstroom, graden
-Fahrenheit op het display – blijven zoals de afstandsbediening of de app ze heeft ingesteld:
-een opdracht van Home Assistant stuurt de bits waarvoor hij geen naam heeft ongewijzigd
-terug.
+**Functies zonder eigen bediening** – graden Fahrenheit op het display, de klok van het
+apparaat en de rest – blijven zoals de afstandsbediening of de app ze instelde: een
+opdracht uit Home Assistant stuurt de bits die hier geen naam hebben ongewijzigd terug.
 
 De apparaatpagina toont ook de firmwareversie van de wifimodule, als de module die meldt.
 
 ### Als een apparaat een functie mist
 
 Apparaten verschillen: het ene heeft geen ionisator, het andere geen elektrisch
-verwarmingselement, een aan-uitapparaat heeft geen thermometers in de buitenunit. Het
-protocol vertelt niet welke functies een apparaat heeft, dus elk apparaat krijgt de volledige
-set entiteiten, en een ontbrekende functie laat zich zo zien:
+verwarmingselement, een apparaat zonder inverter heeft geen thermometers in de
+buitenunit. Het protocol vertelt niet welke functies een apparaat heeft, dus elk
+apparaat krijgt alle entiteiten en AirCore beperkt ze zelf:
 
-- **Een schakelaar** neemt de opdracht aan en gaat binnen enkele seconden terug naar uit,
-  uiterlijk bij de volgende uitlezing van de instellingen: het apparaat laat vallen wat het
-  niet kan, en de integratie toont wat het apparaat meldt. **Niveau vermogensbegrenzing**
-  toont dan ‘Onbekend’. Er verschijnt geen foutmelding, want het apparaat heeft wel
-  geantwoord, en verder verandert er niets.
-- **Een functie die niet bij de huidige modus past** ziet er hetzelfde uit: spaarstand bij
-  verwarmen, bijverwarming buiten verwarmen, slaapmodus in de ventilator- of droogstand.
-  Probeer hem in zijn eigen modus voordat je besluit dat het apparaat hem mist.
+- **Een functie die niet bij de toestand van het apparaat past** kan niet aan, en Home
+  Assistant zegt waarom: de spaarstand alleen bij koelen en niet samen met de
+  vermogensbegrenzing, de bijverwarming alleen bij verwarmen, de slaapmodus alleen bij
+  koelen, ontvochtigen en verwarmen, comfortabele luchtstroom niet bij verwarmen en niet
+  in de automodus, koelen zonder tocht alleen bij koelen, zelfreiniging alleen als het
+  apparaat uit staat, de ionisator, iFeel, het kinderslot en aanwezigheidsdetectie alleen
+  als het draait en, met het kinderslot aan, niets dan het slot zelf. De
+  luchtkwaliteitsindicator werkt alleen als verse lucht aan staat. De schakelaar blijft
+  zoals hij is. Een automatisering schakelt eerst de modus om, of doet dat in dezelfde
+  actie.
+- **Een functie die het apparaat mist** komt meteen aan het licht: nadat een functie is
+  aangezet, leest AirCore het apparaat binnen enkele seconden twee keer terug, en een
+  functie die het apparaat heeft laten vallen wordt niet beschikbaar, met een melding die
+  zegt welke en op welk apparaat. Meldt het apparaat haar later zelf als aan, bijvoorbeeld
+  ingesteld met de afstandsbediening, dan wordt ze weer aangeboden; **Geweigerde functies
+  opnieuw aanbieden** in de opties vergeet dit allemaal.
+- **Functies controleren** op de apparaatpagina zoekt dit in één keer uit: het zet elke
+  functie die bij de huidige modus past aan en meteen weer uit en onthoudt wat het
+  apparaat vasthoudt. Aan/uit en modus blijven zoals ze zijn, dus een functie van een
+  andere modus controleer je door in die modus nog eens te drukken; zelfreiniging blijft
+  buiten beschouwing, omdat die een cyclus start die de binnenwarmtewisselaar laat
+  bevriezen. Het apparaat piept bij elke opdracht. Een functie die het apparaat als aan
+  heeft gemeld, geldt nooit als ontbrekend.
 - **Een sensor zonder thermometer erachter** blijft leeg of toont een waarde die nooit
   verandert. **Ontdooien** blijft uit bij een apparaat dat nooit ontdooit.
+
+<details>
+<summary>Schermafbeelding: het resultaat van ‘Functies controleren’</summary>
+
+![De melding van ‘Functies controleren’: welke functies het apparaat heeft, welke ontbreken en nu verborgen zijn, en welke in deze modus niet zijn gecontroleerd.](images/check-nl.png)
+
+</details>
 
 Een entiteit waar je apparaat niets aan heeft, kun je op de apparaatpagina uitschakelen.
 Laat je hem staan, dan kan dat geen kwaad.
@@ -615,18 +683,21 @@ gedraaid.
 ## Privacy en netwerk
 
 - **Het dagelijks gebruik is lokaal.** Uitlezen en opdrachten gaan alleen tussen Home
-  Assistant en het apparaat, via het lokale netwerk. Er wordt niets naar een cloud
-  gestuurd.
-- **De AUX Home-cloud wordt één keer gevraagd**, en alleen als je ervoor kiest om in te
+  Assistant en het apparaat, via het lokale netwerk of Bluetooth. Er wordt niets naar
+  een cloud gestuurd.
+- **De AUX Home-cloud wordt één keer geraadpleegd**, en alleen als je ervoor kiest om in te
   loggen wanneer een nieuwere module zijn toegangscode achterhoudt. Het e-mailadres en het
   wachtwoord gaan voor dat ene verzoek naar de server van AUX en worden niet opgeslagen.
-- **Bluetooth wordt alleen gebruikt terwijl een apparaat** daarmee wordt ingesteld. Het
-  wifinetwerk en het wachtwoord ervan gaan via Bluetooth naar de module; Home Assistant
+  AirCore is geen product van AUX: AUX kan zijn cloud op elk moment wijzigen, en deze
+  weg kan dan ophouden te werken. De lokale bediening hangt er niet van af.
+- **Bluetooth wordt voor twee dingen gebruikt**: om een apparaat in te stellen en om een
+  apparaat te bedienen dat via Bluetooth is toegevoegd. Bij het instellen gaan het
+  wifinetwerk en het wachtwoord ervan via Bluetooth naar de module; Home Assistant
   bewaart geen van beide. De module krijgt ook de adressen van de AUX Home-cloud die hij
   toch al zou gebruiken.
-- **Wat wordt opgeslagen**: het adres, het MAC en, voor een nieuwere module, de
+- **Wat wordt opgeslagen**: het adres, het MAC-adres en, voor een nieuwere module, de
   toegangscode, in de configuratie-invoer van het apparaat. De diagnose laat het adres, het
-  MAC en de toegangscode weg.
+  MAC-adres en de toegangscode weg.
 
 De lokale protocollen van deze modules zijn zwakke sloten: wie een apparaat via het netwerk
 kan bereiken, kan het bedienen, met of zonder deze integratie. Zie
@@ -635,7 +706,7 @@ kan bereiken, kan het bedienen, met of zonder deze integratie. Zie
 ## Verwijderen
 
 Instellingen → Apparaten en diensten → **AirCore** → drie puntjes naast het apparaat →
-‘Verwijder’. Entiteiten en het apparaat verdwijnen samen met de invoer. Het apparaat zelf
+‘Verwijderen’. Entiteiten en het apparaat verdwijnen samen met de invoer. Het apparaat zelf
 verliest niets: de integratie slaat er geen instellingen op en vereist geen ontkoppeling.
 
 Om de integratie helemaal te verwijderen, verwijder je `custom_components/aircore` (of
@@ -691,3 +762,7 @@ wat helpt. Hoe je de tests, de vertalingen en de rest opzet, staat in
 ## Licentie
 
 MIT
+
+AirCore is een onafhankelijk project, niet gemaakt, goedgekeurd of ondersteund door
+Broadlink, AUX of de fabrikanten van de apparaten. Hun namen worden alleen gebruikt om te
+zeggen met welke apparaten en apps het werkt.

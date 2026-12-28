@@ -6,9 +6,11 @@ to AUX's cloud when it registers there. The cloud lists it with every device of 
 account, so signing in once is enough to add the unit; from then on the integration
 talks to the module locally and the account is not kept.
 
-The sign-in is the one the AUX Home app makes: the server hands out an RSA key for the
-password, the email is scrambled with a key that ships inside the app, and the country
-of the account picks the server-side region.
+The sign-in: the server hands out an RSA key for the password, the email is scrambled
+with a fixed key, and the country of the account goes along with it. An account lives on
+one of four regional servers, which all speak the same API; the others answer that the
+account does not exist. The server of the country is asked first, then
+the rest in turn, so an account made under another country is found as well.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ from collections.abc import Iterable
 import json
 import logging
 import time
-from typing import Any
+from typing import Any, NamedTuple
 
 import aiohttp
 from cryptography.hazmat.primitives import padding, serialization
@@ -28,12 +30,31 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 _LOGGER = logging.getLogger(__name__)
 
-HOST = "https://eu-smthome-api.aux-global.com"
+# The regional servers of AUX Home; China has a cloud of its own. The Russian server
+# answers without a region prefix.
+HOSTS = {
+    "eu": "https://eu-smthome-api.aux-global.com",
+    "us": "https://us-smthome-api.aux-global.com",
+    "sg": "https://sg-smthome-api.aux-global.com",
+    "ru": "https://smthome-api.aux-global.com",
+}
+# The region of each country served outside Europe; every other country is served from
+# Europe.
+REGIONS = {
+    **dict.fromkeys(("USA", "CAN", "MEX", "BRA", "ARG", "COL", "PRY", "PER", "DOM", "PRI"), "us"),
+    **dict.fromkeys(
+        ("THA", "MMR", "KHM", "LAO", "VNM", "PHL", "MYS", "SGP", "BRN", "IDN", "TLS", "TWN"),
+        "sg",
+    ),
+    "CHN": "sg",
+    "RUS": "ru",
+}
 PUBLIC_KEY_PATH = "/app/auth/getPubkey"
 LOGIN_PATH = "/app/auth/login/pwd"
 DEVICES_PATH = "/app/user_device"
+MODULE_FIRMWARE_PATH = "/app/device/wifi_software/upgradeInfo"
 USER_AGENT = "AUXAC/2.3.2 (iPhone; iOS 18.6.2; Scale/3.00)"
-# What the app sends before it has a token of its own; it names the app, not a user.
+# The token sent before the sign-in gives one of its own; it names no user.
 APP_TOKEN = (
     "MDczZTVlYzk2NTJjNGM2N2JjOWE1ZmI0YWU2NGRhMzZAZGUyMTRjNDZmOGY2NGZjMmEzNjQ1ODM5YmI1OTQyZjU="
 )
@@ -291,9 +312,67 @@ COUNTRIES = {
     "ZM": "ZMB",
     "ZW": "ZWE",
 }
-# Codes of a refused sign-in: a wrong email or password, and too many attempts.
-REFUSED = {60009}
-LOCKED = {9021, 9022}
+# Codes of a refused sign-in: a wrong email or password, an account the server does not
+# keep, and too many attempts. 9022 warns that the account is locked after a few more
+# failed attempts; it is no lock, and it comes also from a server that does not keep the
+# account, so it is taken like any wrong email or password.
+REFUSED = {60009, 9022}
+ACCOUNT_MISSING = {60107}
+LOCKED = {9021}
+
+
+# Fields of a unit in the device list that are not written to the log: the passcode
+# and anything naming the account, the network or a place.
+PRIVATE_WORDS = (
+    "pass",
+    "pwd",
+    "key",
+    "token",
+    "secret",
+    "ssid",
+    "email",
+    "phone",
+    "user",
+    "owner",
+    "account",
+    "address",
+    "city",
+    "location",
+)
+PRIVATE_ENDINGS = ("ip", "lat", "lng", "lon", "latitude", "longitude")
+
+
+def _private(key: str) -> bool:
+    name = key.lower()
+    return any(word in name for word in PRIVATE_WORDS) or name.endswith(PRIVATE_ENDINGS)
+
+
+def _hidden(value: Any) -> str:
+    if isinstance(value, str):
+        return f"<hidden, {len(value)} characters>"
+    return "<hidden>" if value not in (None, "") else "<empty>"
+
+
+def describe_unit(unit: dict[str, Any]) -> str:
+    """The fields of a unit in the device list for the log.
+
+    A private field is shown by its name and the length of its value only: which
+    fields the cloud keeps for a unit tells what it may need, the values are not for a
+    log.
+    """
+    shown = {key: _hidden(value) if _private(str(key)) else value for key, value in unit.items()}
+    return json.dumps(shown, ensure_ascii=False, sort_keys=True, default=str)[:4000]
+
+
+class UnitSecrets(NamedTuple):
+    """What the cloud keeps for a unit that a session may be opened with."""
+
+    passcode: bytes
+
+
+def region_of(country: str) -> str:
+    """The region of the AUX Home cloud that serves a country, named by two or three letters."""
+    return REGIONS.get(COUNTRIES.get(country, country), "eu")
 
 
 class AuxHomeError(Exception):
@@ -302,6 +381,24 @@ class AuxHomeError(Exception):
 
 class AuxHomeAuthError(AuxHomeError):
     """The cloud refused the email and password."""
+
+
+class AuxHomeAccountMissing(AuxHomeAuthError):
+    """This server keeps no account with the email; another region may."""
+
+
+class AuxHomeRefused(AuxHomeError):
+    """The cloud refused the sign-in for another reason, which its message names.
+
+    A picture check after failed attempts, an account made with a phone number or a
+    social login and no password, or an account the server limits: the code and the
+    message of the server are kept to be shown.
+    """
+
+    def __init__(self, code: object, message: str) -> None:
+        super().__init__(f"the sign-in was refused: code {code}, {message}")
+        self.code = code
+        self.message = message
 
 
 class AuxHomeLockedError(AuxHomeError):
@@ -317,7 +414,7 @@ class AuxHomeNoPasscode(AuxHomeError):
 
 
 def scramble_account(email: str) -> str:
-    """The email the way the app sends it: AES-128-ECB with the key of the app."""
+    """The email the way the server takes it: AES-128-ECB with a fixed key."""
     padder = padding.PKCS7(128).padder()
     data = padder.update(email.encode()) + padder.finalize()
     encryptor = Cipher(algorithms.AES(ACCOUNT_KEY), modes.ECB()).encryptor()
@@ -375,6 +472,7 @@ class AuxHomeClient:
     def __init__(self, session: aiohttp.ClientSession, country: str) -> None:
         self._session = session
         self._country = country
+        self._host = HOSTS["eu"]
 
     async def _call(self, method: str, path: str, token: str = APP_TOKEN, **kwargs: Any) -> Any:
         headers = {
@@ -388,7 +486,7 @@ class AuxHomeClient:
         }
         try:
             async with self._session.request(
-                method, HOST + path, headers=headers, timeout=TIMEOUT, **kwargs
+                method, self._host + path, headers=headers, timeout=TIMEOUT, **kwargs
             ) as response:
                 status, text = response.status, await response.text()
         except (aiohttp.ClientError, TimeoutError) as err:
@@ -401,15 +499,68 @@ class AuxHomeClient:
         if status < 400 and code == 200:
             return reply.get("data")
         message = reply.get("message", "") if isinstance(reply, dict) else ""
-        _LOGGER.debug("AUX Home %s: HTTP %s, code %s, %s", path, status, code, message)
+        _LOGGER.debug(
+            "AUX Home %s%s: HTTP %s, code %s, %s", self._host, path, status, code, message
+        )
         if path == LOGIN_PATH:
+            if code in ACCOUNT_MISSING:
+                raise AuxHomeAccountMissing(f"no account with this email: {message}")
             if code in LOCKED or status == 429:
                 raise AuxHomeLockedError(f"the account is locked for now: {message}")
-            if code in REFUSED or status in (401, 403) or (status < 500 and code is not None):
+            if code in REFUSED or status in (401, 403):
                 raise AuxHomeAuthError(f"the email or the password was refused: {message}")
+            if status < 500 and code is not None:
+                raise AuxHomeRefused(code, message)
         raise AuxHomeError(f"{path} failed: HTTP {status}, code {code}, {message}")
 
+    def hosts(self) -> list[str]:
+        """The servers to ask: the one of the country first, then the others."""
+        own = HOSTS[region_of(self._country)]
+        return [own, *(host for host in HOSTS.values() if host != own)]
+
     async def sign_in(self, email: str, password: str) -> str:
+        """Sign in on the regional server that keeps the account, and stay with it.
+
+        A server answers «incorrect account or password» alike to a wrong password and
+        to an account it does not keep, so that answer is passed over too, and so is a
+        server that cannot be reached or refuses for a reason of its own: an account kept
+        by another server is still found. Only a locked account ends the sign-in at once.
+        If no server signs in, a refusal of its own is reported first, then a server that
+        could not be reached, as it may keep the account, then the wrong email or password.
+        """
+        refused: AuxHomeRefused | None = None
+        unreachable: AuxHomeError | None = None
+        wrong: AuxHomeAuthError | None = None
+        for host in self.hosts():
+            self._host = host
+            try:
+                token = await self._sign_in_here(email, password)
+            except AuxHomeAccountMissing:
+                continue
+            except AuxHomeLockedError:
+                raise
+            except AuxHomeAuthError as err:
+                wrong = wrong or err
+                continue
+            except AuxHomeRefused as err:
+                _LOGGER.debug("AUX Home: %s refused the sign-in: %s", host, err)
+                refused = refused or err
+                continue
+            except AuxHomeError as err:
+                _LOGGER.debug("AUX Home: %s is passed over: %s", host, err)
+                unreachable = err
+                continue
+            _LOGGER.debug("AUX Home: the account is kept by %s", host)
+            return token
+        if refused is not None:
+            raise refused
+        if unreachable is not None:
+            raise unreachable
+        if wrong is not None:
+            raise wrong
+        raise AuxHomeAuthError("no AUX Home server keeps an account with this email")
+
+    async def _sign_in_here(self, email: str, password: str) -> str:
         public_key = await self._call("GET", PUBLIC_KEY_PATH)
         if not isinstance(public_key, str) or not public_key:
             raise AuxHomeError("the cloud sent no sign-in key")
@@ -429,7 +580,7 @@ class AuxHomeClient:
             raise AuxHomeError("the sign-in reply carries no token") from err
         return token
 
-    async def passcode(self, email: str, password: str, mac: str) -> bytes:
+    async def secrets(self, email: str, password: str, mac: str) -> UnitSecrets:
         """The passcode the cloud lists for the unit with this MAC."""
         token = await self.sign_in(email, password)
         devices = await self._call("GET", DEVICES_PATH, token, params={"getStatus": "1"})
@@ -445,4 +596,32 @@ class AuxHomeClient:
             len(passcode),
             unit.get("wifi_soft_version"),
         )
-        return passcode.encode()
+        # What the cloud tells about the unit besides the passcode — its model and the
+        # functions it has — is not read yet; the log keeps it for building that.
+        _LOGGER.debug("%s: AUX Home lists the unit as %s", mac, describe_unit(unit))
+        if _LOGGER.isEnabledFor(logging.DEBUG):
+            await self._log_module_firmware(token, unit, mac)
+        return UnitSecrets(passcode.encode())
+
+    async def _log_module_firmware(self, token: str, unit: dict[str, Any], mac: str) -> None:
+        """Log the firmware the cloud has for the module of the unit, for a report.
+
+        The listing of a unit does not tell the firmware of its module for every kind of
+        module; the cloud does when asked for an update. Asked only with the debug log
+        on, and nothing is lost when it does not answer.
+        """
+        device_id = unit.get("deviceId") or unit.get("did")
+        if not isinstance(device_id, str) or not device_id:
+            return
+        try:
+            firmware = await self._call(
+                "GET", MODULE_FIRMWARE_PATH, token, params={"deviceId": device_id}
+            )
+        except AuxHomeError as err:
+            _LOGGER.debug("%s: AUX Home tells no firmware of the module: %s", mac, err)
+            return
+        _LOGGER.debug(
+            "%s: AUX Home firmware of the module: %s",
+            mac,
+            json.dumps(firmware, ensure_ascii=False, sort_keys=True, default=str)[:2000],
+        )

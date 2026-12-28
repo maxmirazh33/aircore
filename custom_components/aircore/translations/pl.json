@@ -67,7 +67,7 @@
       },
       "module_address": {
         "title": "Adres urządzenia",
-        "description": "Urządzenie o adresie MAC {mac} ma już sieć i kod dostępu, ale Home Assistant nie usłyszał go w sieci: może znajdować się za routerem. Wprowadź adres, który przydzielił mu router; pokazuje go lista klientów routera.",
+        "description": "Urządzenie o adresie MAC {mac} ma już sieć i kod dostępu, ale Home Assistant nie wykrył go w sieci: może znajdować się za routerem. Wprowadź adres, który przydzielił mu router; pokazuje go lista klientów routera.",
         "data": {
           "host": "Adres IP"
         }
@@ -82,31 +82,39 @@
     },
     "error": {
       "cannot_connect": "Urządzenie nie odpowiada: sprawdź adres, czy jest w sieci i czy port UDP 80 jest osiągalny z Home Assistant. Nowsze moduły AUX odpowiadają zamiast tego na porcie TCP 12416.",
+      "module_locked": "Moduł odmawia sterowania lokalnego: jest zablokowany w aplikacji producenta. Dodaj urządzenie ponownie w AC Freedom i przerwij konfigurację, gdy tylko połączy się z siecią, zanim aplikacja zapyta o pokój — albo w aplikacji BroadLink otwórz urządzenie, stuknij … w prawym górnym rogu i wyłącz «Lock device». Następnie spróbuj ponownie.",
       "unsupported_device": "Pod tym adresem odpowiedziało urządzenie Broadlink, ale jego typ {devtype} nie jest jeszcze obsługiwany. Jego odpowiedź zapisano w logu Home Assistant, w wierszu zaczynającym się od „AirCore: device type”. Otwórz na GitHubie zgłoszenie „Another device” z tym wierszem i modelem urządzenia: obsługa powstaje na podstawie takich zgłoszeń.",
       "no_session": "Pod tym adresem odpowiada nowszy moduł AUX, ale nie pozwolił integracji odczytać urządzenia. Jeśli adres MAC został wpisany ręcznie, sprawdź go. W przeciwnym razie włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
       "invalid_mac": "To nie jest adres MAC: oczekiwano dwunastu cyfr szesnastkowych, na przykład 34:8e:89:00:00:00",
       "invalid_passcode": "To nie jest kod dostępu: oczekiwano dziesięciu znaków lub dwudziestu cyfr szesnastkowych",
-      "typed_passcode_refused": "Moduł nie przyjął tego kodu dostępu. Sprawdź go i spróbuj ponownie.",
-      "cloud_passcode_refused": "Moduł nie przyjął kodu dostępu z chmury AUX Home. Włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
-      "invalid_auth": "AUX Home odrzucił adres e-mail lub hasło. Sprawdź, czy wybrany kraj to ten, w którym utworzono konto.",
+      "typed_passcode_refused": "Moduł nie przyjął tego kodu dostępu ani przez sieć, ani przez Bluetooth. Sprawdź go i spróbuj ponownie.",
+      "cloud_passcode_refused": "Moduł nie przyjął kodu dostępu z chmury AUX Home ani przez sieć, ani przez Bluetooth. Włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
+      "invalid_auth": "AUX Home odrzucił adres e-mail lub hasło. Sprawdź je: to te same, którymi logujesz się w aplikacji AUX Home.",
+      "cloud_refused": "AUX Home odrzucił logowanie: {cloud_message}. Konto utworzone za pomocą numeru telefonu, Google lub Facebooka nie ma hasła, dopóki nie zostanie ustawione w aplikacji AUX Home. Po nieudanych próbach chmura może wymagać weryfikacji captcha: zaloguj się raz w aplikacji i spróbuj ponownie.",
       "account_locked": "AUX Home zablokował konto po zbyt wielu próbach. Odczekaj chwilę i spróbuj ponownie.",
       "unit_not_on_account": "To konto nie ma klimatyzatora z tym adresem MAC. Zaloguj się na konto, do którego dodano urządzenie.",
       "no_cloud_passcode": "Urządzenie jest na koncie, ale chmura AUX Home nie podaje dla niego kodu dostępu. Zgłoś to, dołączając log debugowania.",
       "cloud_unreachable": "Chmura AUX Home jest nieosiągalna. Sprawdź połączenie Home Assistant z internetem i spróbuj ponownie.",
       "invalid_wifi": "Nazwa sieci musi mieć od 1 do 32 znaków, a hasło do 64",
-      "bluetooth_unreachable": "Home Assistant nie słyszy już urządzenia przez Bluetooth. Przybliż adapter lub proxy Bluetooth, ponownie przełącz urządzenie w tryb konfiguracji i spróbuj jeszcze raz.",
+      "bluetooth_unreachable": "Home Assistant nie odbiera już sygnału urządzenia przez Bluetooth. Przybliż adapter lub proxy Bluetooth, ponownie przełącz urządzenie w tryb konfiguracji i spróbuj jeszcze raz.",
       "bluetooth_failed": "Urządzenie nie przyjęło sieci przez Bluetooth. Ponownie przełącz je w tryb konfiguracji i spróbuj jeszcze raz; jeśli nadal się nie udaje, włącz logowanie debugowania integracji.",
       "bluetooth_no_passcode": "Urządzenie przyjęło sieć, ale zachowało kod dostępu: nie było w trybie konfiguracji. Zresetuj jego Wi-Fi pilotem, tak jak prosi aplikacja AUX Home przy dodawaniu urządzenia, i spróbuj ponownie.",
       "bluetooth_passcode_refused": "Urządzenie nie przyjęło kodu dostępu, który samo przekazało przez Bluetooth. Włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
-      "another_unit": "Pod tym adresem odpowiada inny klimatyzator. Wprowadź adres tego."
+      "another_unit": "Pod tym adresem odpowiada inny klimatyzator. Wprowadź adres tego klimatyzatora.",
+      "passcode_refused_no_bluetooth": "Moduł nie przyjął kodu dostępu przez sieć, a Home Assistant nie ma Bluetooth, żeby spróbować tam. Moduł powiązany z aplikacją AUX Home przyjmuje swój kod tylko przez Bluetooth: jeśli kod jest poprawny, daj Home Assistant adapter Bluetooth lub proxy Bluetooth na ESP32 w pobliżu urządzenia i spróbuj ponownie.",
+      "passcode_refused_bluetooth_unreached": "Moduł nie przyjął kodu dostępu przez sieć, a Home Assistant nie zdołał połączyć się z nim przez Bluetooth, żeby spróbować tam. Moduł powiązany z aplikacją AUX Home przyjmuje swój kod tylko przez Bluetooth: jeśli kod jest poprawny, przysuń adapter Bluetooth lub proxy Bluetooth na ESP32 bliżej urządzenia, sprawdź, czy moduł widać w integracji Bluetooth, i spróbuj ponownie."
     },
     "abort": {
       "already_configured": "To urządzenie jest już dodane. Jeśli jego adres się zmienił, zapisano nowy",
       "cannot_connect": "Urządzenie nie odpowiada",
+      "module_locked": "Moduł odmawia sterowania lokalnego: jest zablokowany w aplikacji producenta. Dodaj urządzenie ponownie w AC Freedom i przerwij konfigurację, gdy tylko połączy się z siecią, zanim aplikacja zapyta o pokój — albo w aplikacji BroadLink otwórz urządzenie, stuknij … w prawym górnym rogu i wyłącz «Lock device». Następnie spróbuj ponownie.",
       "no_session": "Pod tym adresem odpowiada nowszy moduł AUX, ale nie pozwolił integracji odczytać urządzenia. Jeśli adres MAC został wpisany ręcznie, sprawdź go. W przeciwnym razie włącz logowanie debugowania integracji, spróbuj ponownie i dołącz log do zgłoszenia.",
       "not_supported": "To urządzenie Broadlink nie jest modułem klimatyzatora",
       "bound_to_app": "To urządzenie jest skonfigurowane w aplikacji AUX Home i zamiast tego zostanie znalezione w sieci",
-      "reconfigure_successful": "Adres został zmieniony."
+      "reconfigure_successful": "Adres został zmieniony.",
+      "reconfigure_bluetooth": "To urządzenie jest osiągane przez Bluetooth pod adresem swojego modułu, który się nie zmienia: nie ma tu czego zmieniać.",
+      "passcode_refused_no_bluetooth": "Moduł nie przyjął kodu dostępu przez sieć, a Home Assistant nie ma Bluetooth, żeby spróbować tam. Moduł powiązany z aplikacją AUX Home przyjmuje swój kod tylko przez Bluetooth: jeśli kod jest poprawny, daj Home Assistant adapter Bluetooth lub proxy Bluetooth na ESP32 w pobliżu urządzenia i spróbuj ponownie.",
+      "passcode_refused_bluetooth_unreached": "Moduł nie przyjął kodu dostępu przez sieć, a Home Assistant nie zdołał połączyć się z nim przez Bluetooth, żeby spróbować tam. Moduł powiązany z aplikacją AUX Home przyjmuje swój kod tylko przez Bluetooth: jeśli kod jest poprawny, przysuń adapter Bluetooth lub proxy Bluetooth na ESP32 bliżej urządzenia, sprawdź, czy moduł widać w integracji Bluetooth, i spróbuj ponownie."
     },
     "progress": {
       "join": "Urządzenie o adresie MAC {mac} łączy się z siecią. Trwa to do dwóch minut."
@@ -117,12 +125,14 @@
       "init": {
         "title": "Ustawienia odpytywania",
         "data": {
-          "scan_interval_state": "Odpytywanie ustawień, sekundy",
-          "scan_interval_sensor": "Odpytywanie czujników, sekundy",
+          "scan_interval_state": "Interwał odpytywania ustawień, sekundy",
+          "scan_interval_sensor": "Interwał odpytywania czujników, sekundy",
           "extra_sensors": "Czujniki, przełączniki i ograniczenie mocy",
-          "debug_packets": "Tryb debugowania (surowe pakiety w logu)",
-          "timeout": "Limit czasu odpowiedzi, sekundy"
-        }
+          "debug_packets": "Dziennik debugowania (każdy krok i surowe ramki)",
+          "timeout": "Limit czasu odpowiedzi, sekundy",
+          "forget_refused": "Ponownie oferować funkcje odrzucone przez urządzenie"
+        },
+        "description": "Funkcje odrzucone przez urządzenie, pokazane jako niedostępne: {refused}."
       }
     }
   },
@@ -136,6 +146,9 @@
       }
     },
     "sensor": {
+      "fault_code": {
+        "name": "Kod usterki"
+      },
       "compressor_load": {
         "name": "Wydajność sprężarki"
       },
@@ -151,12 +164,12 @@
       "mode": {
         "name": "Tryb",
         "state": {
-          "off": "Wyłączony",
-          "auto": "Auto",
-          "cool": "Chłodzenie",
-          "dry": "Osuszanie",
-          "heat": "Grzanie",
-          "fan_only": "Wentylacja"
+          "off": "wyłączono",
+          "auto": "auto",
+          "cool": "chłodzenie",
+          "dry": "osuszanie",
+          "heat": "grzanie",
+          "fan_only": "tylko wentylator"
         }
       },
       "fan_speed": {
@@ -174,9 +187,9 @@
         "name": "Wahanie w pionie",
         "state": {
           "top": "Góra",
-          "middle1": "Środek-góra",
+          "middle1": "Górny środek",
           "middle2": "Środek",
-          "middle3": "Środek-dół",
+          "middle3": "Dolny środek",
           "bottom": "Dół",
           "swing": "Wahanie",
           "auto": "Auto"
@@ -226,6 +239,24 @@
       },
       "power_limit": {
         "name": "Ograniczenie mocy"
+      },
+      "child_lock": {
+        "name": "Blokada rodzicielska"
+      },
+      "comfort_wind": {
+        "name": "Komfortowy przepływ powietrza"
+      },
+      "windless": {
+        "name": "Chłodzenie bez nawiewu"
+      },
+      "fresh_air": {
+        "name": "Świeże powietrze"
+      },
+      "presence": {
+        "name": "Wykrywanie obecności"
+      },
+      "air_quality_light": {
+        "name": "Wskaźnik jakości powietrza"
       }
     },
     "climate": {
@@ -246,9 +277,9 @@
             "name": "Wahanie w pionie",
             "state": {
               "top": "Góra",
-              "middle1": "Środek-góra",
+              "middle1": "Górny środek",
               "middle2": "Środek",
-              "middle3": "Środek-dół",
+              "middle3": "Dolny środek",
               "bottom": "Dół",
               "swing": "Wahanie",
               "auto": "Auto"
@@ -268,6 +299,11 @@
       "power_limit": {
         "name": "Poziom ograniczenia mocy"
       }
+    },
+    "button": {
+      "check_functions": {
+        "name": "Sprawdź funkcje"
+      }
     }
   },
   "exceptions": {
@@ -279,6 +315,36 @@
     },
     "read_failed": {
       "message": "Nie udało się odczytać klimatyzatora: {error}"
+    },
+    "check_running": {
+      "message": "Sprawdzanie funkcji już trwa."
+    },
+    "check_started": {
+      "message": "{name}: trwa sprawdzanie funkcji. Każda funkcja pasująca do bieżącego trybu jest włączana i zaraz wyłączana, a urządzenie piszczy przy każdym poleceniu. Potrwa to do dwóch minut."
+    },
+    "check_finished": {
+      "message": "{name}: sprawdzanie zakończone.\n\nMa: {has}.\nNie ma, teraz ukryte: {lacks}.\nNiesprawdzone w tym trybie: {unchecked}.\n\nNaciśnij ponownie „Sprawdź funkcje” w innym trybie, aby sprawdzić funkcje tego trybu. „Ponownie oferować funkcje odrzucone przez urządzenie” w opcjach integracji przywraca ukryte."
+    },
+    "check_failed": {
+      "message": "{name}: sprawdzanie przerwane, urządzenie nie odpowiedziało: {error}"
+    },
+    "function_refused": {
+      "message": "{name}: urządzenie nie przyjęło „{function}”: nie ma tej funkcji, więc jej przełącznik jest ukryty. Jeśli to błąd, „Ponownie oferować funkcje odrzucone przez urządzenie” w opcjach integracji ją przywróci."
+    },
+    "needs_power_on": {
+      "message": "„{function}” działa tylko przy włączonym klimatyzatorze. Najpierw go włącz."
+    },
+    "needs_power_off": {
+      "message": "„{function}” działa tylko przy wyłączonym klimatyzatorze."
+    },
+    "needs_mode": {
+      "message": "„{function}” działa tylko w trybach: {modes}."
+    },
+    "not_with": {
+      "message": "„{function}” nie działa, gdy włączone jest „{other}”."
+    },
+    "needs_other": {
+      "message": "„{function}” działa tylko przy włączonym „{other}”."
     }
   },
   "selector": {

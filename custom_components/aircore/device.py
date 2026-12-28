@@ -56,6 +56,10 @@ _LOGGER = logging.getLogger(__name__)
 SECRET_WORDS = ("ssid", "pass", "pwd", "psk", "key", "token", "secret")
 
 
+# What a module locked in the vendor app answers the request for a session with.
+LOCKED_ERROR = 0xFFFF
+
+
 class AcError(Exception):
     """Communication with the air conditioner failed."""
 
@@ -65,6 +69,20 @@ class AcError(Exception):
 
 class AcAuthError(AcError):
     """The device rejected the request as unauthorised."""
+
+    # The error code of the reply, when the device sent one.
+    code: int | None = None
+
+
+class AcLockedError(AcAuthError):
+    """The module refuses every session: it is locked in the vendor app.
+
+    Newer Broadlink modules can be locked from the app that set them up; a locked module
+    answers the request for a session with error 0xffff and says so in byte 0x7F of its
+    hello. Asking again changes nothing until the lock is switched off.
+    """
+
+    final = True
 
 
 class AcNoAnswerError(AcError):
@@ -80,6 +98,8 @@ class Found(TypedDict):
     devtype: NotRequired[int]
     # The port of the local channel, told for the newer modules.
     port: NotRequired[int]
+    # Whether an older module says it is locked in the vendor app.
+    locked: NotRequired[bool]
 
 
 @dataclass
@@ -102,6 +122,13 @@ class AcState:
     mildew: bool = False
     power_limit: bool = False
     power_limit_value: int = 0
+    # Functions of some models only; a unit without them drops the bit.
+    child_lock: bool = False
+    comfort_wind: bool = False
+    windless: bool = False
+    fresh_air: bool = False
+    presence: bool = False
+    air_quality_light: bool = False
     fixation_vertical: int = 0
     fixation_horizontal: int = 0
     ambient_temperature: float | None = None
@@ -112,6 +139,8 @@ class AcState:
     outdoor_coil_temperature: float | None = None
     compressor_temperature: float | None = None
     defrost: bool = False
+    # The fault code the unit reports, 0 when there is none.
+    fault_code: int | None = None
     raw_state: bytes | None = field(default=None, repr=False)
     raw_sensor: bytes | None = field(default=None, repr=False)
 
@@ -149,6 +178,10 @@ class AcDevice:
     transport = "broadlink"
     # What a newer module hands out once and has to be kept; the older ones have none.
     passcode: bytes | None = None
+    # Whether the frames for the unit carry a counter of the session inside the
+    # encryption. Kept from the time the unit was added; only a newer module over TCP
+    # has a way without it, so the rest never set it.
+    counted = False
 
     def __init__(
         self,
@@ -228,7 +261,9 @@ class AcDevice:
 
         error = response[0x22] | (response[0x23] << 8)
         if error:
-            raise AcAuthError(f"device returned error {error:#06x}")
+            failure = AcAuthError(f"device returned error {error:#06x}")
+            failure.code = error
+            raise failure
 
         return _aes(self._key, self._iv, response[0x38:], False)
 
@@ -265,7 +300,15 @@ class AcDevice:
         self._iv = INITIAL_IV
         self._id = bytes(4)
 
-        decrypted = await self._send(0x65, bytes(payload))
+        try:
+            decrypted = await self._send(0x65, bytes(payload))
+        except AcAuthError as err:
+            if err.code == LOCKED_ERROR:
+                raise AcLockedError(
+                    f"device returned error {LOCKED_ERROR:#06x} to the request for a "
+                    "session: the module is locked in the vendor app"
+                ) from err
+            raise
         if len(decrypted) < 0x14:
             raise AcAuthError("authentication reply too short")
 
@@ -418,7 +461,11 @@ class AcDevice:
         payload[0x0D] = (state.fan_speed & 0x07) << 5
         payload[0x0E] = (int(state.mute) << 7) | (int(state.turbo) << 6)
         payload[0x0F] = (
-            ((state.mode & 0x07) << 5) | (int(state.sleep) << 2) | (int(state.ifeel) << 3)
+            ((state.mode & 0x07) << 5)
+            | (int(state.fresh_air) << 4)
+            | (int(state.ifeel) << 3)
+            | (int(state.sleep) << 2)
+            | int(state.presence)
         )
         payload[0x12] = (
             (int(state.power) << 5)
@@ -426,8 +473,15 @@ class AcDevice:
             | (int(state.eco) << 3)
             | (int(state.clean) << 2)
             | (int(state.health) << 1)
+            | int(state.windless)
         )
-        payload[0x14] = (int(state.display) << 4) | (int(state.mildew) << 3)
+        payload[0x14] = (
+            (int(state.comfort_wind) << 7)
+            | (int(state.child_lock) << 5)
+            | (int(state.display) << 4)
+            | (int(state.mildew) << 3)
+        )
+        payload[0x16] = int(state.air_quality_light) << 4
         if state.power_limit:
             limit = min(max(state.power_limit_value, POWER_LIMIT_MIN), POWER_LIMIT_MAX)
             payload[0x15] = 0x80 | limit
@@ -435,7 +489,7 @@ class AcDevice:
         reported = state.raw_state
         if reported is not None and len(reported) >= len(payload):
             for index, mask in UNNAMED_SETTINGS.items():
-                payload[index] |= reported[index] & mask
+                payload[index] = (payload[index] & ~mask) | (reported[index] & mask)
 
         async with self._busy:
             await self._attempt(self._wrap(bytes(payload)), "settings write")
@@ -456,6 +510,12 @@ class AcDevice:
         state.clean = bool(data[0x12] >> 2 & 1)
         state.eco = bool(data[0x12] >> 3 & 1)
         state.aux_heat = bool(data[0x12] >> 4 & 1)
+        state.windless = bool(data[0x12] & 1)
+        state.presence = bool(data[0x0F] & 1)
+        state.fresh_air = bool(data[0x0F] >> 4 & 1)
+        state.child_lock = bool(data[0x14] >> 5 & 1)
+        state.comfort_wind = bool(data[0x14] >> 7 & 1)
+        state.air_quality_light = bool(len(data) > 0x16 and data[0x16] >> 4 & 1)
         # The shortest reply that is still taken ends one byte before the limit.
         limit = data[0x15] if len(data) > 0x15 else 0
         state.power_limit = bool(limit >> 7 & 1)
@@ -497,6 +557,7 @@ class AcDevice:
             )
 
         state.defrost = bool(data[0x0C] & DEFROST_BITS)
+        state.fault_code = data[0x1D]
 
         if not self.answered_first_time:
             _LOGGER.debug(
@@ -694,10 +755,18 @@ async def _scan(
                 continue
             devtype = response[0x34] | response[0x35] << 8
             mac = bytes(reversed(response[0x3A:0x40])).hex()
+            unit: Found = {"host": addr[0], "mac": mac, "devtype": devtype}
+            if len(response) > 0x7F:
+                unit["locked"] = bool(response[0x7F])
             _LOGGER.debug(
-                "probe %s: reply from %s, MAC %s, device type %#06x", target, addr[0], mac, devtype
+                "probe %s: reply from %s, MAC %s, device type %#06x, locked: %s",
+                target,
+                addr[0],
+                mac,
+                devtype,
+                _yes_no(unit.get("locked")),
             )
-            found[mac] = {"host": addr[0], "mac": mac, "devtype": devtype}
+            found[mac] = unit
             if first_only:
                 break
             if quiet is not None:
@@ -777,11 +846,10 @@ async def research(
     except (AcError, OSError) as err:
         parts = [f"hello: {_silence(err)}"]
     tcl = devtype in TCL_DEVICE_TYPES
-    # A module of the Intelligent AC app bound in the app may be locked: the hello says
-    # so in byte 0x7F, and such a module refuses the session.
-    locked = tcl and len(reply) > 0x7F and bool(reply[0x7F])
+    # A module bound in the app may be locked: the hello says so in byte 0x7F, and such a
+    # module refuses the session.
+    parts.append(f"locked: {_yes_no(bool(reply[0x7F]) if len(reply) > 0x7F else None)}")
     if tcl:
-        parts.append(f"locked: {'unknown' if len(reply) <= 0x7F else 'yes' if locked else 'no'}")
         questions = {"state": _tcl_get()}
     else:
         questions = {
@@ -793,7 +861,7 @@ async def research(
     try:
         await device.authenticate()
     except (AcError, OSError) as err:
-        refusal = f"no session, {_silence(err)}" + (", the module is locked" if locked else "")
+        refusal = f"no session, {_silence(err)}"
         parts += [f"{name}: {refusal}" for name in questions]
     else:
         for name, frame in questions.items():
@@ -810,6 +878,10 @@ async def research(
         host,
         ", ".join(parts),
     )
+
+
+def _yes_no(flag: bool | None) -> str:
+    return "unknown" if flag is None else "yes" if flag else "no"
 
 
 def _tcl_get() -> bytes:

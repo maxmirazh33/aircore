@@ -1,4 +1,4 @@
-<img src="custom_components/aircore/brand/logo.png" alt="AirCore" width="420">
+![Local control of Broadlink air conditioners with the AC Freedom or AUX Home app in Home Assistant](docs/images/banner-en.png)
 
 **English** · [Русский](docs/README.ru.md) · [Español](docs/README.es.md) · [Deutsch](docs/README.de.md) · [Français](docs/README.fr.md) · [Nederlands](docs/README.nl.md) · [Italiano](docs/README.it.md) · [Polski](docs/README.pl.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Türkçe](docs/README.tr.md) · [Čeština](docs/README.cs.md) · [简体中文](docs/README.zh-Hans.md)
 
@@ -10,8 +10,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 # AirCore
-
-**Local control of Broadlink air conditioners with the AC Freedom or AUX Home app in Home Assistant**
 
 AirCore talks to the air conditioner directly, over your own network: the factory
 Broadlink WiFi module of the unit answers Home Assistant itself. No vendor cloud, no
@@ -30,7 +28,12 @@ account, no MQTT broker, no bridge, nothing to flash or solder.
 
 It covers AUX units and the many brands built on AUX hardware.
 
+<details>
+<summary>Screenshot: a unit heating a bedroom</summary>
+
 ![A unit heating a bedroom: real readings of one winter afternoon, with the compressor starting, running at full output and settling.](docs/images/dashboard-en.png)
+
+</details>
 
 - [Will my unit work?](#will-my-unit-work)
 - [What it reads beyond the settings](#what-it-reads-beyond-the-settings)
@@ -54,11 +57,12 @@ electronics and the same WiFi module. The integration needs neither the app nor 
 account in daily use. The units it was written on stay added to AC Freedom and work in
 both.
 
-**Units set up in the AUX Home app**, the other app of the brand with a cloud of its own,
-are supported as well, but signing in to AUX Home and the setup over Bluetooth have not
-been confirmed on a real unit yet. If you have such a unit, whether it works or not,
-please say so in an [issue](https://github.com/maxmirazh33/aircore/issues/new/choose): an
-owner's report is what makes it confirmed.
+**Units set up in the AUX Home app**, the other app of the brand with a cloud of its
+own, are supported as well. Signing in to AUX Home and the setup over Bluetooth have
+both worked on real units, and an owner controls two units with firmware 62018 over
+Bluetooth. If you have such a unit, whether it works or not, please say so in an
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose): an owner's report is
+what makes it confirmed.
 
 **Reported working over the local network:** AUX, Akai, Ballu, Dunham Bush, Rcool,
 Rinnai, Tornado, Zanussi.
@@ -134,7 +138,8 @@ refrigeration circuit:
 - **compressor output** as a percentage;
 - **temperature of the indoor coil, of the outdoor coil and of the compressor**;
 - **temperature outside**, from the thermometer of the outdoor unit;
-- **defrosting** — the pause in heating while the outdoor unit melts its ice.
+- **defrosting** — the pause in heating while the outdoor unit melts its ice;
+- **fault code** — the code the unit reports when something is wrong, 0 while all is well.
 
 That makes real compressor starts visible. Starts are what wears the unit down and drives
 electricity consumption, yet from air temperature alone you can only guess about them.
@@ -177,6 +182,13 @@ name. If a unit stays silent (different subnet, router filtering broadcasts), en
 address by hand: a probe aimed at a single address gets through, and the MAC is read from
 the device itself.
 
+<details>
+<summary>Screenshot: adding a unit</summary>
+
+![The form for adding a unit lists the units found on the network; a unit that is not there is added by its address.](docs/images/add-en.png)
+
+</details>
+
 Once one unit is added, the rest do not need the dialog. Every time it starts, the
 integration searches the network and puts the units it finds under **Discovered** on the
 Devices & services page, where each only needs a name. A unit that has just joined the
@@ -205,6 +217,18 @@ that set it up. The form then offers two ways on:
 With firmware 52xxx, switching the unit off at the mains for a minute and adding it again
 works too.
 
+A module that answers none of the ways above is still reachable over Bluetooth. A module
+that is bound to the AUX Home app takes a session there from anyone — the key of the
+session is guarded by the firmware, not by a secret — and unlocks the control to the
+passcode that AUX Home lists. When the passcode opens no session over the network and
+the module is in sight of the Bluetooth of Home Assistant, the unit is added over
+Bluetooth: from then on it is polled over a Bluetooth link that is held between polls,
+and the entry needs the module seen over Bluetooth when Home Assistant starts. On a Home
+Assistant without Bluetooth of its own, an ESP32 acting as a Bluetooth proxy near the
+unit does. With firmware 62018 both the state and the commands work this way, by an
+owner's report; whether it works for your unit or not, please say so in an
+[issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
+
 ### A unit that is not on WiFi yet — over Bluetooth
 
 A newer module with Bluetooth (firmware 62xxx and the modules of AUX Home) can be set up
@@ -224,8 +248,8 @@ the AUX Home app later. Some firmware gives the module a new passcode when the a
 it up; AirCore then asks the module for it, and if the app has taken it first, the unit
 is added again with **Sign in to AUX Home and take it from there**.
 
-Nobody has confirmed the setup over Bluetooth on a real unit yet: whether it works or
-not, please say so in an
+The setup over Bluetooth has worked on a module with firmware 62018: it took the network
+and handed out its passcode. Whether it works for your unit or not, please say so in an
 [issue](https://github.com/maxmirazh33/aircore/issues/new/choose).
 
 ### Behind a router
@@ -245,10 +269,12 @@ the same unit answers there.
 |---|---|
 | Device does not respond | Nothing answered the probe. UDP port 80 (older module) or TCP port 12416 (newer one) has to pass between the unit and Home Assistant; a successful ping does not prove that it does. |
 | …is not supported yet | A Broadlink device answered, but AirCore cannot decode its type yet. What it answered is in the log, in a warning that starts with `AirCore: device type`: please open an issue [«Another device»](https://github.com/maxmirazh33/aircore/issues/new?template=other-device.yml) with that line and the model. |
+| The module refuses local control: it is locked in the vendor app | The app that set the unit up has locked its module, which then lets nothing else in. Add the unit to AC Freedom again and stop the setup as soon as it has joined the network, before the app asks for a room; or switch the lock off in the BroadLink app (open the unit, … at the top right, «Lock device»). |
 | …did not let the integration read the unit | A newer module took the connection and then answered nothing. If you typed the MAC, check it; otherwise please open an issue with the debug log. |
 | The module did not accept this passcode | The typed passcode is not the module's: check it and try again. |
 | The module did not accept the passcode from the AUX Home cloud · The unit did not accept the passcode it handed out over Bluetooth | The module refused a passcode it should know: please open an issue with the debug log. |
-| AUX Home refused the email or the password | Check them and that the country is the one the account was created in. |
+| AUX Home refused the email or the password | Check them: they are the ones you sign in to the AUX Home app with. AirCore looks for the account on every regional server; the country only decides which one is asked first. |
+| AUX Home refused the sign-in: … | The form shows the reason the server gave. An account made with a phone number, Google or Facebook needs a password set in the AUX Home app first; after failed attempts, sign in once in the app, then try again. |
 | This account has no air conditioner with this MAC address | Sign in with the account the unit is added to (a shared unit counts). |
 | The unit took the network but kept its passcode | The unit was not in setup mode. Reset its WiFi with the remote and try again. |
 
@@ -257,13 +283,18 @@ on the local network once the unit is added to the app. Owners report that this 
 delete the unit in the app, reset its WiFi module, and go through the app's pairing only
 until the unit joins the WiFi network, without finishing the «add device» step.
 
-To see every step of the connection, enable debug logging, try again and look at the log:
+To see every step of the connection while a unit is being added, switch debug logging on
+without a restart: in Developer tools → Actions switch to YAML mode and run:
 
 ```yaml
-logger:
-  logs:
-    custom_components.aircore: debug
+action: logger.set_level
+data:
+  custom_components.aircore: debug
 ```
+
+Then try again and look at the log. For a unit that is added, **Debug logging (every step
+and the raw frames)** in the options of the integration does the same and switches it off
+again.
 
 The passcode of the module is never written to the log; the MAC is, mask it if you post
 the log.
@@ -278,7 +309,8 @@ The «Configure» button on the integration:
 | Sensor poll, seconds | 30 | temperature and compressor come in a separate request |
 | Sensors, switches and power limit | on | off leaves only the climate entity |
 | Response timeout, seconds | 5 | raise it if the unit sits far from the access point |
-| Debug mode (log raw packets) | off | writes the raw frames of every poll to the log, no debug logging needed |
+| Debug logging (every step and the raw frames) | off | writes every step of AirCore and the raw frames of every poll to the log at once, with no configuration.yaml or restart; switched off, the log is as before |
+| Offer the functions the unit turned down again | off | shown once the unit has turned a function down, see below |
 
 ## Entities
 
@@ -291,11 +323,22 @@ One device per air conditioner:
   temperature, outdoor coil temperature, compressor temperature, and mode, target
   temperature, fan speed and both swings for history;
 - **binary sensors** — compressor running, defrost;
+- **diagnostic sensor** — fault code;
 - **switches** — display, sleep mode, economy mode, ionizer, self-clean, dry after
   shutdown, remote thermometer (iFeel), auxiliary heat, power limit;
+- **switches of functions few models have** — child lock, comfort airflow, windless
+  cooling, fresh air, presence sensing, air quality indicator (the light of a model with a
+  fresh air module that shows how clean the air is); a unit without one turns it down, see
+  below;
+- **button** — check functions;
 - **number** — power limit level.
 
+<details>
+<summary>Screenshot: the device page</summary>
+
 ![The device page of a unit.](docs/images/device-en.png)
+
+</details>
 
 **The thermometers of the outdoor unit** exist on inverter units. A unit that has none
 sends nothing in their place, and the sensor stays empty. A few minutes after the unit
@@ -320,9 +363,9 @@ the setpoint in hard frost or heat. Not every inverter unit has it: of the units
 tried on, an AUX one keeps the limit, and Zanussi ones drop it and turn the switch back
 off.
 
-**Functions without a control of their own** — child lock, comfortable wind, degrees
-Fahrenheit on the display — stay the way the remote or the app set them: a command from
-Home Assistant sends the bits it has no name for back unchanged.
+**Functions without a control of their own** — degrees Fahrenheit on the display, the
+clock of the unit and the rest — stay the way the remote or the app set them: a command
+from Home Assistant sends the bits it has no name for back unchanged.
 
 The device page also shows the firmware version of the WiFi module, when the module
 reports one.
@@ -331,18 +374,36 @@ reports one.
 
 Units differ: one has no ionizer, another no electric heater, an on-off unit has no
 thermometers in its outdoor part. The protocol does not tell which functions a unit has,
-so every unit gets the full set of entities, and a missing function shows itself like
-this:
+so every unit gets the full set of entities, and AirCore narrows them down by itself:
 
-- **A switch** takes the command and goes back to off within seconds, at the latest
-  with the next settings poll: the unit drops what it cannot do, and the integration
-  shows what the unit reports. **Power limit level** then reads «Unknown». No error is
-  raised, because the unit did answer, and nothing else about it changes.
-- **A function that does not fit the current mode** looks the same: economy mode in
-  heating, auxiliary heat outside heating, sleep mode in fan or dry mode. Try it in its
-  own mode before deciding that the unit lacks it.
+- **A function that does not fit the state of the unit** cannot be switched on, and Home
+  Assistant says why: economy mode only while cooling and not with the power limit,
+  auxiliary heat only while heating, sleep mode only in cooling, drying and heating,
+  comfort airflow not in heating and auto modes, windless cooling only while cooling,
+  self-clean only while the unit is off, the ionizer, iFeel, child lock and presence
+  sensing only while it runs, nothing but the lock while the child lock is on. The air
+  quality indicator works only with fresh air on. The switch stays as it is. An automation
+  switches the mode first, or in the same action.
+- **A function the unit lacks** is found out at once: after a function is switched on,
+  AirCore reads the unit back twice within seconds, and a function the unit has dropped
+  becomes unavailable, with a notification that says which and on which unit. If the
+  unit later reports it on, set from the remote, say, it is offered again; **Offer the
+  functions the unit turned down again** in the options forgets all of it.
+- **Check functions** on the device page finds this out at once: it switches each function
+  that fits the current mode on and back off and remembers which ones the unit kept. Power
+  and mode stay as they are, so a function of another mode is checked by pressing again in
+  that mode; self-clean is left out, as it starts a cycle that freezes the indoor coil.
+  The unit beeps at every command. A function the unit has reported on is never taken for
+  missing.
 - **A sensor with no thermometer behind it** stays empty or shows a value that never
   changes. **Defrost** stays off on a unit that never defrosts.
+
+<details>
+<summary>Screenshot: the result of «Check functions»</summary>
+
+![The notification of «Check functions»: which functions the unit has, which it lacks and are now hidden, and which were not checked in this mode.](docs/images/check-en.png)
+
+</details>
 
 An entity your unit has no use for can be disabled on the device page. Left as it is,
 it does no harm.
@@ -596,13 +657,16 @@ The same helper in `time` mode shows how many hours the compressor worked today.
 ## Privacy and network
 
 - **Daily use is local.** Polling and commands go between Home Assistant and the unit
-  only, over the local network. Nothing is sent to any cloud.
+  only, over the local network or Bluetooth. Nothing is sent to any cloud.
 - **The AUX Home cloud is asked once**, and only if you choose to sign in when a newer
   module keeps its passcode back. The email and the password go to AUX's server for that
   one request and are not stored.
-- **Bluetooth is used only while a unit is being set up** over it. The WiFi network and
-  its password go to the module over Bluetooth; Home Assistant keeps neither. The module
-  is also given the AUX Home cloud addresses it would use anyway.
+  AirCore is not an AUX product: AUX may change its cloud at any time, and this way may
+  then stop working. The local control does not depend on it.
+- **Bluetooth is used for two things**: to set a unit up, and to control a unit that was
+  added over Bluetooth. During the setup the WiFi network and its password go to the
+  module over Bluetooth; Home Assistant keeps neither. The module is also given the AUX
+  Home cloud addresses it would use anyway.
 - **What is stored**: the address, the MAC and, for a newer module, its passcode, in the
   configuration entry of the unit. Diagnostics leave out the address, the MAC and the
   passcode.
@@ -667,3 +731,7 @@ How to set up the tests, the translations and the rest is in
 ## License
 
 MIT
+
+AirCore is an independent project, not made, endorsed or supported by Broadlink, AUX or
+the makers of the units. Their names are used only to say which devices and apps it works
+with.

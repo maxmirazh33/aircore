@@ -40,6 +40,12 @@ class AcSensorDescription(SensorEntityDescription):
 
 SENSORS: tuple[AcSensorDescription, ...] = (
     AcSensorDescription(
+        key="fault_code",
+        translation_key="fault_code",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=lambda state: state.fault_code,
+    ),
+    AcSensorDescription(
         key="compressor_load",
         translation_key="compressor_load",
         native_unit_of_measurement=PERCENTAGE,
